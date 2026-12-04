@@ -3,7 +3,7 @@
 Your travel world in one place: where you've been, where you lived, where you want to go, and your trips as digital postcards.
 
 **Live demo:** [add your Vercel link]
-**Status:** v0.1 in progress
+**Status:** Phase 1 in progress; web and mobile launch together after a closed beta
 **Instagram:** [@postcards.fromworld](https://www.instagram.com/postcards.fromworld)
 
 <!-- Add a screenshot or GIF here: ![Postcards](docs/screenshot.png) -->
@@ -12,33 +12,36 @@ Your travel world in one place: where you've been, where you lived, where you wa
 
 Travelers want a fun way to see where they have been and where they want to go, and to share it. Most travel-map apps ask you to sign up first and stop at coloring a map, so people use them once and forget them.
 
-## What v0.1 does
+## What Phase 1 does
 
 - Mark countries on a world map as **visited**, **lived** or **want to go**
 - Add a first visit year and a short note to each country
 - Fun travel stats: countries, continents, most visited continent, first trip
-- A digital passport: a stamp for every country and collections to complete
+- A digital passport: a stamp for every country, rare stamps and collections to complete (including Schengen)
+- A small celebration for every new country, bigger ones for milestones
 - A 1080×1350 card ready for Instagram
+- Challenge a friend with a link and compare maps
 - No sign-up: data stays in your browser
 
 ## What I left out on purpose
 
-v0.1 tests one question: **do people enjoy building their map and come back to complete collections?** Everything else waits until that is answered.
+Phase 1 tests one question: **do people enjoy building their map, come back to complete collections and challenge their friends?** The rest comes in later phases.
 
 | Postponed | Phase | Reason |
 | --- | --- | --- |
-| Sign-in, sync, trips, postcards with photos | v0.2 | Ask for an account only after the user has seen the value |
-| Day plans, "on this day" memories, yearly recap | v0.3 | Retention features need real usage data first |
-| Mobile app | v0.4 | The architecture is ready for it; the web proves the idea first |
-| Community and following | v0.5 | Needs accounts and enough public content |
+| Cities, Türkiye province map, museums and UNESCO sites | Phase 2 | Countries first; cities add a second level on the same model |
+| Sign-in, sync, postcards with photos, travel lists | Phase 3 | Ask for an account only after the user has something to lose |
+| Mobile app | Phase 4 | The shared packages are ready for it |
+| Weekly content, email, seasonal challenges | Phase 5 | Needs the product to be complete first |
+| Day plans, "on this day", yearly recap, community | After launch | Needs real usage data and public content |
 
 The full plan is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Architecture in short
 
 - **Monorepo**: Next.js web app now, Expo mobile app later, shared TypeScript packages for domain logic, data access, design tokens and translations.
-- **Repository pattern**: v0.1 stores data locally; v0.2 switches to Supabase without changing the UI.
-- **Supabase** from v0.2: PostgreSQL with Row Level Security, Auth, Storage, Edge Functions.
+- **Repository pattern**: Phases 1–2 store data locally; Phase 3 switches to Supabase without changing the UI.
+- **Supabase** from Phase 3: PostgreSQL with Row Level Security, Auth, Edge Functions. Photos in Cloudflare R2 (ADR 0013).
 
 ## How I built it
 
@@ -55,7 +58,7 @@ Real examples of this process are in [`docs/ai-workflow.md`](docs/ai-workflow.md
 
 ## Tech stack
 
-Next.js · TypeScript · pnpm + Turborepo · d3-geo · Jest · GitHub Actions · Vercel · Supabase (v0.2) · Expo (v0.4)
+Next.js · TypeScript · pnpm + Turborepo · d3-geo · Jest · GitHub Actions · Vercel · Supabase (Phase 3) · Cloudflare R2 (Phase 3) · Expo (Phase 4)
 
 ## Run locally
 
@@ -80,7 +83,7 @@ The web app is deployed on [Vercel](https://vercel.com) from this repository.
    - Install: `pnpm install --frozen-lockfile` (pnpm version from `packageManager` in the root `package.json`)
    - Build: `cd ../.. && pnpm turbo run build --filter=@postcards/web`
 5. **Node.js version:** 24.x or newer (Project Settings → Build and Deployment).
-6. No environment variables are needed yet. From v0.2 the Supabase keys are added here, never committed.
+6. No environment variables are needed yet. From Phase 3 the Supabase and R2 keys are added here, never committed.
 
 Every push to `main` deploys to production; every pull request gets a preview URL.
 

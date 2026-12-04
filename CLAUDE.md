@@ -12,7 +12,8 @@ Postcards is a personal travel world: visited countries, a wishlist and travel m
 - `packages/data`: repository interfaces and implementations
 - `packages/tokens`: design tokens; `packages/i18n`: TR and EN strings
 - Tests: Jest (+ React Testing Library in apps)
-- Backend from v0.2: Supabase (Postgres, Auth, Storage, Edge Functions)
+- Backend from Phase 3: Supabase (Postgres, Auth, Edge Functions); photos in Cloudflare R2 (ADR 0013)
+- Phases and launch: `ARCHITECTURE.md` §2 and ADR 0010 (older "v0.x" labels are mapped there)
 
 ## Commands
 - `pnpm dev` – run the web app
