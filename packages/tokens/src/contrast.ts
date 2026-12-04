@@ -164,6 +164,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ),
   ...statusPairs,
   {
+    name: 'mapUnavailable / mapLand',
+    kind: 'informative',
+    foreground: (t) => t.colors.mapUnavailable,
+    background: (t) => t.colors.mapLand,
+  },
+  {
     name: 'mapLand / mapOcean',
     kind: 'informative',
     foreground: (t) => t.colors.mapLand,

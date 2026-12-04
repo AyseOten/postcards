@@ -56,5 +56,6 @@ Shown for design decisions only. Status is also shown as text (legend, panel, li
 | visited: mapFill / mapLand | `#E07A5F` / `#E8E2D9` | 2.29 | – | `#E07A5F` / `#3A342D` | 4.17 | – |
 | lived: mapFill / mapLand | `#3D84A8` / `#E8E2D9` | 3.22 | – | `#3D84A8` / `#3A342D` | 2.96 | – |
 | wishlist: mapFill / mapLand | `#F4A261` / `#E8E2D9` | 1.60 | – | `#F4A261` / `#3A342D` | 5.96 | – |
+| mapUnavailable / mapLand | `#CFC8BE` / `#E8E2D9` | 1.29 | – | `#2A2622` / `#3A342D` | 1.22 | – |
 | mapLand / mapOcean | `#E8E2D9` / `#FAF8F5` | 1.21 | – | `#3A342D` / `#181614` | 1.47 | – |
 

@@ -37,6 +37,8 @@ export interface ThemeColors {
   mapOcean: Hex;
   mapLand: Hex;
   mapLandBorder: Hex;
+  /** Territories and disputed areas: drawn, but not markable (ADR 0005). */
+  mapUnavailable: Hex;
 }
 
 export interface Theme {
@@ -66,6 +68,7 @@ const light: Theme = {
     mapOcean: p.creamPaper,
     mapLand: p.stoneLand,
     mapLandBorder: p.white,
+    mapUnavailable: p.stoneUnavailable,
   },
   status: {
     visited: {
@@ -114,6 +117,7 @@ const dark: Theme = {
     mapOcean: p.midnightKraft,
     mapLand: p.weatheredLand,
     mapLandBorder: p.midnightKraft,
+    mapUnavailable: p.weatheredUnavailable,
   },
   status: {
     visited: {

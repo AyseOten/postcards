@@ -1,0 +1,27 @@
+.view {
+  position: relative;
+}
+
+.canvas {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-level1);
+}
+
+.messages {
+  min-height: var(--space-lg);
+}
+
+.note,
+.error {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--text-body-md-font-size);
+  line-height: var(--text-body-md-line-height);
+}
+
+.note {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-accent-text);
+}
