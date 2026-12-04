@@ -1,6 +1,6 @@
 # @postcards/core
 
-Pure TypeScript domain logic shared by web, mobile and server: types, country reference data and (soon) map geometry and business rules. No React, Next.js, browser or Node APIs; an ESLint rule enforces this for `src/`.
+Pure TypeScript domain logic shared by web, mobile and server: types, country reference data, map geometry and (soon) business rules. No React, Next.js, browser or Node APIs; an ESLint rule enforces this for `src/`.
 
 ## Country data
 
@@ -41,3 +41,21 @@ pnpm --filter @postcards/core generate:countries
 ```
 
 After updating either source package: regenerate, run `pnpm test`, and review the diff of `data.generated.ts`. The tests check that every country is still present, names and continents are set, and overrides still differ from the source.
+
+## Map geometry
+
+| File | What it is |
+| --- | --- |
+| `src/map/map-config.ts` | Hand-made decisions: width, precision, shapes without id, territories, disputed areas, dot coordinates |
+| `src/map/map.generated.ts` | SVG paths (viewBox 1000×520) and dots. Generated; do not edit by hand. |
+| `src/map/index.ts` | Public API: `getMapViewBox`, `getMapShapes`, `getMapDots` |
+| `scripts/generate-map.mjs` | The generator (d3-geo Natural Earth projection, topojson-client) |
+
+Source: [`world-atlas`](https://github.com/topojson/world-atlas) 2.0.2 (ISC), made from [Natural Earth](https://www.naturalearthdata.com/) data (public domain). Only the generator reads it, so it is a dev dependency. See ADR 0006.
+
+```bash
+pnpm --filter @postcards/core generate:map
+```
+
+This also writes `docs/design/map-preview.svg` for review. `pnpm test` fails if either file is out of date.
+
