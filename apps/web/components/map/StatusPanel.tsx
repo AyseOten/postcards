@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { MARK_STATUSES, type MarkStatus } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
+import { StatusIcon } from './StatusIcon';
 import styles from './StatusPanel.module.css';
 
 interface StatusPanelProps {
@@ -13,9 +14,18 @@ interface StatusPanelProps {
   onClose: () => void;
 }
 
-/** Choose Gittim / Yaşadım / Gitmek istiyorum, or remove (SPEC.md §5.1). */
+/**
+ * Choose Gittim / Yaşadım / İstiyorum, or remove (SPEC.md §5.1). A card below the map on
+ * phones, so the map stays visible; a side panel from 768px (ADR 0009).
+ */
 export function StatusPanel({ placeName, status, onChoose, onRemove, onClose }: StatusPanelProps) {
   const messages = getMessages();
+  // Three buttons side by side need the short wishlist label (ADR 0003).
+  const label = {
+    visited: messages.status.visited,
+    lived: messages.status.lived,
+    wishlist: messages.status.wishlistShort,
+  };
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -26,7 +36,6 @@ export function StatusPanel({ placeName, status, onChoose, onRemove, onClose }: 
   return (
     <section
       className={styles.panel}
-      role="dialog"
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key === 'Escape') onClose();
@@ -56,7 +65,8 @@ export function StatusPanel({ placeName, status, onChoose, onRemove, onClose }: 
             aria-pressed={status === option}
             onClick={() => onChoose(option)}
           >
-            {messages.status[option]}
+            <StatusIcon status={option} />
+            {label[option]}
           </button>
         ))}
       </div>

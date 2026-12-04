@@ -64,12 +64,23 @@ describe('WorldMap', () => {
 });
 
 describe('MapView (SPEC.md §5.1)', () => {
+  it('shows the legend above the map and a tap hint on it', async () => {
+    const { container } = await renderMap(fakeRepository().repository);
+    const legend = screen.getByRole('list', { name: m.map.legend });
+    const map = container.querySelector('svg');
+    expect(map).not.toBeNull();
+    if (map) {
+      expect(legend.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(screen.getByText(m.map.tapHint)).toBeInTheDocument();
+  });
+
   it('opens the status panel when a country is tapped', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     fireEvent.click(shape(container, 'JP'));
 
-    const panel = screen.getByRole('dialog', { name: 'Japonya' });
-    for (const label of [m.status.visited, m.status.lived, m.status.wishlist]) {
+    const panel = screen.getByRole('region', { name: 'Japonya' });
+    for (const label of [m.status.visited, m.status.lived, m.status.wishlistShort]) {
       expect(within(panel).getByRole('button', { name: label })).toHaveAttribute(
         'aria-pressed',
         'false',
@@ -105,7 +116,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     const { container } = await renderMap(repository);
 
     fireEvent.click(shape(container, 'MT').querySelector('circle[data-hit]') as Element);
-    expect(screen.getByRole('dialog', { name: 'Malta' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Malta' })).toBeInTheDocument();
   });
 
   it('shows stored marks on load', async () => {
@@ -135,26 +146,26 @@ describe('MapView (SPEC.md §5.1)', () => {
 
     expect(repository.remove).toHaveBeenCalledWith('TR');
     expect(styles(container)).not.toContain('--status-visited-map-fill');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('closes the panel with Escape and with the close button', async () => {
     const { container } = await renderMap(fakeRepository().repository);
 
     fireEvent.click(shape(container, 'JP'));
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('region'), { key: 'Escape' });
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
 
     fireEvent.click(shape(container, 'JP'));
     fireEvent.click(screen.getByRole('button', { name: m.map.close }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('explains that a territory cannot be marked (ADR 0005)', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     fireEvent.click(shape(container, 'GL'));
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Grönland · Danimarka toprağı · işaretlenemez',
     );

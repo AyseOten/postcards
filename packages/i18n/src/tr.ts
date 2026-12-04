@@ -17,6 +17,7 @@ export const tr = {
     /** Accessible name of a place on the map, e.g. "Japonya, Gittim". */
     placeLabel: '{place}, {status}',
     panelHint: 'Durumunu seç',
+    tapHint: 'Ülkelere dokunarak durumu değiştir',
     remove: 'Kaldır',
     close: 'Kapat',
     territory: '{place} · {owner} toprağı · işaretlenemez',

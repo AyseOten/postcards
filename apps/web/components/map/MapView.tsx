@@ -54,30 +54,33 @@ export function MapView({ children, places, repository = marksRepository }: MapV
   return (
     <div className={styles.view}>
       <style>{statusStyles(marks, selected)}</style>
-      {/* Clicks are handled once for the whole map; keyboard access comes with zoom (3b). */}
-      <div className={styles.canvas} onClick={handleClick}>
-        {children}
-      </div>
-
       <MapLegend marks={marks} />
+
+      <div className={styles.stage}>
+        {/* Clicks are handled once for the whole map; keyboard access comes with zoom (3b). */}
+        <div className={styles.canvas} onClick={handleClick}>
+          {children}
+          <p className={styles.hint}>{messages.map.tapHint}</p>
+        </div>
+
+        {selected && selectedPlace && (
+          <StatusPanel
+            placeName={selectedPlace.name}
+            status={byCode.get(selected)?.status}
+            onChoose={(status) => void setStatus(selected, status)}
+            onRemove={() => {
+              void remove(selected);
+              setSelected(undefined);
+            }}
+            onClose={() => setSelected(undefined)}
+          />
+        )}
+      </div>
 
       <div className={styles.messages} role="status">
         {note && <p className={styles.note}>{note}</p>}
         {saveFailed && <p className={styles.error}>{messages.map.saveError}</p>}
       </div>
-
-      {selected && selectedPlace && (
-        <StatusPanel
-          placeName={selectedPlace.name}
-          status={byCode.get(selected)?.status}
-          onChoose={(status) => void setStatus(selected, status)}
-          onRemove={() => {
-            void remove(selected);
-            setSelected(undefined);
-          }}
-          onClose={() => setSelected(undefined)}
-        />
-      )}
     </div>
   );
 }

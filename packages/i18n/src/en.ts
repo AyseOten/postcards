@@ -16,6 +16,7 @@ export const en: Messages = {
     unmarked: 'Not marked',
     placeLabel: '{place}, {status}',
     panelHint: 'Choose a status',
+    tapHint: 'Tap a country to change its status',
     remove: 'Remove',
     close: 'Close',
     territory: '{place} · territory of {owner} · cannot be marked',
