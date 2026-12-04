@@ -1,3 +1,9 @@
+export {
+  InvalidMarkError,
+  LocalMarksRepository,
+  MARKS_STORAGE_KEY,
+  parseStoredMarks,
+} from './local-marks-repository';
 export type { MarksRepository } from './marks-repository';
 export {
   DEFAULT_THEME,

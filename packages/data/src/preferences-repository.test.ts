@@ -5,27 +5,7 @@ import {
   parseStoredTheme,
   PREFERENCES_STORAGE_KEY,
 } from './preferences-repository';
-import type { KeyValueStorage } from './storage';
-
-function memoryStorage(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  const storage: KeyValueStorage = {
-    getItem: (key) => items.get(key) ?? null,
-    setItem: (key, value) => {
-      items.set(key, value);
-    },
-  };
-  return { storage, items };
-}
-
-const throwingStorage: KeyValueStorage = {
-  getItem: () => {
-    throw new Error('SecurityError');
-  },
-  setItem: () => {
-    throw new Error('QuotaExceededError');
-  },
-};
+import { memoryStorage, throwingStorage } from './test-storage';
 
 describe('parseStoredTheme', () => {
   it.each<[string | null | undefined, ThemePreference]>([
