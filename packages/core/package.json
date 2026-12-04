@@ -8,11 +8,15 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
-    "generate:countries": "node scripts/generate-countries.mjs && prettier --write src/countries/data.generated.ts"
+    "test": "jest && node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs --check",
+    "generate:countries": "node scripts/generate-countries.mjs && prettier --write src/countries/data.generated.ts",
+    "generate:map": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs && prettier --write src/map/map.generated.ts"
   },
   "devDependencies": {
     "countries-list": "3.4.1",
-    "i18n-iso-countries": "7.14.0"
+    "d3-geo": "3.1.2",
+    "i18n-iso-countries": "7.14.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
   }
 }

@@ -1,0 +1,138 @@
+import { isCountry, isMarkable, MARKABLE_CODES } from '../countries';
+import {
+  DISPUTED,
+  getMapDots,
+  getMapShapes,
+  getMapViewBox,
+  SHAPES_WITHOUT_ID,
+  TERRITORIES,
+} from './index';
+
+const shapes = getMapShapes();
+const dots = getMapDots();
+const { width, height } = getMapViewBox();
+const markableShapes = shapes.filter((s) => s.kind === 'markable');
+const shapeByCode = new Map(shapes.map((s) => [s.code, s]));
+
+/** All x,y pairs in an SVG path produced by d3-geo (M/L/Z commands, "x,y" coordinates). */
+function points(d: string): [number, number][] {
+  return [...d.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)].map((m) => [
+    Number(m[1]),
+    Number(m[2]),
+  ]);
+}
+
+describe('map view box', () => {
+  it('is 1000 wide with the Natural Earth aspect ratio (~0.52)', () => {
+    expect(width).toBe(1000);
+    expect(height / width).toBeGreaterThan(0.5);
+    expect(height / width).toBeLessThan(0.54);
+  });
+});
+
+describe('map coverage', () => {
+  it('shows every markable place exactly once, as a shape or a dot', () => {
+    const shown = [...markableShapes.map((s) => s.code), ...dots.map((d) => d.code)].sort();
+    expect(shown).toEqual([...MARKABLE_CODES]);
+  });
+
+  it('has one shape per code', () => {
+    expect(new Set(shapes.map((s) => s.code)).size).toBe(shapes.length);
+  });
+
+  it('only uses markable codes for markable shapes', () => {
+    for (const shape of markableShapes) expect(isMarkable(shape.code)).toBe(true);
+  });
+
+  it('draws Antarctica as a markable shape (ADR 0005)', () => {
+    expect(shapeByCode.get('AQ')?.kind).toBe('markable');
+  });
+});
+
+describe('shapes without an id in world-atlas (ADR 0005)', () => {
+  it('maps N. Cyprus to XN, Kosovo to XK and Somaliland to SO', () => {
+    expect(SHAPES_WITHOUT_ID).toEqual({ Kosovo: 'XK', 'N. Cyprus': 'XN', Somaliland: 'SO' });
+    for (const code of ['XN', 'XK', 'SO', 'CY']) {
+      expect(shapeByCode.get(code)?.kind).toBe('markable');
+    }
+  });
+
+  it('draws Cyprus and Northern Cyprus as two separate shapes', () => {
+    expect(shapeByCode.get('CY')?.d).not.toBe(shapeByCode.get('XN')?.d);
+  });
+
+  it('merges Somaliland into a single Somalia shape', () => {
+    expect(shapes.filter((s) => s.code === 'SO')).toHaveLength(1);
+  });
+});
+
+describe('territories and disputed areas (ADR 0005)', () => {
+  it('draws the five territories grey with the country they belong to', () => {
+    const territories = shapes.filter((s) => s.kind === 'territory');
+    expect(territories.map((s) => s.code)).toEqual(['FK', 'GL', 'NC', 'PR', 'TF']);
+    for (const territory of territories) {
+      expect(territory.belongsTo).toBe(TERRITORIES[territory.code]);
+      expect(isCountry(territory.belongsTo ?? '')).toBe(true);
+      expect(isMarkable(territory.code)).toBe(false);
+    }
+  });
+
+  it('draws Western Sahara as disputed, without an owner', () => {
+    const disputed = shapes.filter((s) => s.kind === 'disputed');
+    expect(disputed.map((s) => s.code)).toEqual([...DISPUTED]);
+    expect(disputed[0]?.belongsTo).toBeUndefined();
+    expect(isMarkable('EH')).toBe(false);
+  });
+});
+
+describe('geometry', () => {
+  it.each(shapes.map((s) => [s.code, s] as const))(
+    '%s has a non-empty path inside the view box',
+    (_code, shape) => {
+      expect(shape.d.startsWith('M')).toBe(true);
+      const coords = points(shape.d);
+      expect(coords.length).toBeGreaterThan(2);
+      for (const [x, y] of coords) {
+        expect(x).toBeGreaterThanOrEqual(-1);
+        expect(x).toBeLessThanOrEqual(width + 1);
+        expect(y).toBeGreaterThanOrEqual(-1);
+        expect(y).toBeLessThanOrEqual(height + 1);
+      }
+    },
+  );
+
+  it('places every dot inside the view box', () => {
+    for (const dot of dots) {
+      expect(dot.x).toBeGreaterThanOrEqual(0);
+      expect(dot.x).toBeLessThanOrEqual(width);
+      expect(dot.y).toBeGreaterThanOrEqual(0);
+      expect(dot.y).toBeLessThanOrEqual(height);
+    }
+  });
+
+  it('places known countries roughly where they are', () => {
+    // Projected x grows eastward, y grows southward.
+    const center = (code: string): [number, number] => {
+      const coords = points(shapeByCode.get(code)?.d ?? '');
+      return [
+        coords.reduce((sum, [x]) => sum + x, 0) / coords.length,
+        coords.reduce((sum, [, y]) => sum + y, 0) / coords.length,
+      ];
+    };
+    const [trX, trY] = center('TR');
+    const [jpX] = center('JP');
+    const [brX, brY] = center('BR');
+    expect(jpX).toBeGreaterThan(trX);
+    expect(brX).toBeLessThan(trX);
+    expect(brY).toBeGreaterThan(trY);
+  });
+
+  it('gives Tuvalu a dot from DOT_COORDINATES and Malta one from the 50m data', () => {
+    expect(dots.map((d) => d.code)).toEqual(expect.arrayContaining(['TV', 'MT', 'SG', 'VA']));
+  });
+
+  it('keeps the generated data small enough for the web bundle', () => {
+    const size = shapes.reduce((sum, s) => sum + s.d.length, 0);
+    expect(size).toBeLessThan(140_000);
+  });
+});
