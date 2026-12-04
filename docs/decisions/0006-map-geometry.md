@@ -20,6 +20,8 @@ SPEC.md §4 asks for map geometry from `world-atlas` (countries-110m), with nume
    - Generation fails if a 110m shape is neither a markable place nor listed in `map-config.ts` as a territory or disputed area.
    - Shapes without a numeric id are mapped by their dataset feature name in `SHAPES_WITHOUT_ID`: N. Cyprus → XN, Kosovo → XK, Somaliland → SO (merged into one Somalia shape). This is a fixed table for one dataset, not name matching of user input.
 5. **Small countries are dots.** The 29 markable countries without a 110m shape get a dot at the centroid of their 50m shape. Tuvalu, which has no 50m shape either, uses hand coordinates (`DOT_COORDINATES`).
+   - **Dots look like the shapes in every state.** An unmarked dot has the land color with an outline (`controlBorder`, 3:1 against the ocean), so it never looks marked. A marked dot uses that status's fill and outline, exactly like a marked country.
+   - Reason: the first preview drew dots in the "visited" color, and in review they read as already marked.
 6. **Coordinates are rounded to 1 decimal.** This roughly halves the file and is invisible at screen size. A test keeps the path data under 140 KB.
 7. **A review preview** (`docs/design/map-preview.svg`) is generated with the data.
 

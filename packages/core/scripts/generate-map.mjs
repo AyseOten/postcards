@@ -123,6 +123,7 @@ export const MAP_DOTS: readonly MapDot[] = ${JSON.stringify(dots, null, 2)};
 `;
 
 // Review aid only (docs/design/map-preview.svg); colors are fixed here on purpose.
+// Unmarked state everywhere: dots look like unmarked land with an outline (ADR 0006).
 const fill = { markable: '#E8E2D9', territory: '#C9C2B8', disputed: '#C9C2B8' };
 const preview = [
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_WIDTH} ${height}" role="img">`,
@@ -134,7 +135,7 @@ const preview = [
   ),
   ...dots.map(
     (d) =>
-      `<circle cx="${d.x}" cy="${d.y}" r="2.5" fill="#9A442D"><title>${d.code}</title></circle>`,
+      `<circle cx="${d.x}" cy="${d.y}" r="2.5" fill="#E8E2D9" stroke="#8E8378" stroke-width="1"><title>${d.code}</title></circle>`,
   ),
   `</svg>`,
   '',
