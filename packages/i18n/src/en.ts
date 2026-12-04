@@ -14,6 +14,21 @@ export const en: Messages = {
     light: 'Light',
     dark: 'Dark',
   },
+  titles: {
+    ready: 'Ready to Go',
+    'weekend-explorer': 'Weekend Explorer',
+    'passport-collector': 'Passport Collector',
+    'border-hunter': 'Border Hunter',
+    'world-traveler': 'World Traveler',
+    'legendary-nomad': 'Legendary Nomad',
+  },
+  collections: {
+    'first-5': 'First 5 Countries',
+    'first-10': 'First 10 Countries',
+    'first-25': 'First 25 Countries',
+    'first-50': 'First 50 Countries',
+    'all-continents': 'All Continents',
+  },
   regions: {
     mediterranean: 'Mediterranean',
     balkans: 'Balkans',
