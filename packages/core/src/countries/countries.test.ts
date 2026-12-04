@@ -10,6 +10,7 @@ import {
   getCountry,
   getMarkable,
   getMarkableByContinent,
+  getPlaceName,
   isContinent,
   isCountry,
   isMarkable,
@@ -211,5 +212,22 @@ describe('continents', () => {
   it('rejects unknown continents', () => {
     expect(isContinent('XX')).toBe(false);
     expect(isContinent('eu')).toBe(false);
+  });
+});
+
+describe('getPlaceName', () => {
+  it('names markable places', () => {
+    expect(getPlaceName('TR')).toEqual({ tr: 'Türkiye', en: 'Türkiye' });
+    expect(getPlaceName('XN')?.tr).toBe('Kuzey Kıbrıs Türk Cumhuriyeti');
+    expect(getPlaceName('AQ')?.tr).toBe('Antarktika');
+  });
+
+  it('names territories and disputed areas that cannot be marked', () => {
+    expect(getPlaceName('GL')).toEqual({ tr: 'Grönland', en: 'Greenland' });
+    expect(getPlaceName('EH')?.tr).toBe('Batı Sahara');
+  });
+
+  it('returns undefined for unknown codes', () => {
+    expect(getPlaceName('XX')).toBeUndefined();
   });
 });

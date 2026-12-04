@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, getMessages, isLocale, LOCALES } from './index';
+import { DEFAULT_LOCALE, format, getMessages, isLocale, LOCALES } from './index';
 
 function keyPaths(value: object, prefix = ''): string[] {
   return Object.entries(value).flatMap(([key, child]) =>
@@ -35,5 +35,30 @@ describe('isLocale', () => {
 
   it.each(['de', 'TR', '', null])('rejects %p', (value) => {
     expect(isLocale(value)).toBe(false);
+  });
+});
+
+describe('format', () => {
+  it('fills placeholders', () => {
+    expect(format('{place}, {status}', { place: 'Japonya', status: 'Gittim' })).toBe(
+      'Japonya, Gittim',
+    );
+  });
+
+  it('accepts numbers', () => {
+    expect(format('{count} ülke', { count: 3 })).toBe('3 ülke');
+  });
+
+  it('leaves unknown placeholders visible', () => {
+    expect(format('{place} · {owner}', { place: 'Grönland' })).toBe('Grönland · {owner}');
+  });
+
+  it('uses the same placeholders in every language', () => {
+    const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    const tr = getMessages('tr').map;
+    const en = getMessages('en').map;
+    for (const key of Object.keys(tr) as (keyof typeof tr)[]) {
+      expect(placeholders(en[key])).toEqual(placeholders(tr[key]));
+    }
   });
 });

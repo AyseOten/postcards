@@ -1,0 +1,57 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+  font-weight: var(--text-label-md-font-weight);
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  border: 2px solid;
+}
+
+.count {
+  font-weight: var(--text-label-sm-font-weight);
+}
+
+.item[data-status='visited'] {
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+.item[data-status='visited'] .swatch {
+  background: var(--status-visited-map-fill);
+  border-color: var(--status-visited-map-stroke);
+}
+
+.item[data-status='lived'] {
+  background: var(--status-lived-chip-background);
+  color: var(--status-lived-chip-text);
+}
+.item[data-status='lived'] .swatch {
+  background: var(--status-lived-map-fill);
+  border-color: var(--status-lived-map-stroke);
+}
+
+.item[data-status='wishlist'] {
+  background: var(--status-wishlist-chip-background);
+  color: var(--status-wishlist-chip-text);
+}
+.item[data-status='wishlist'] .swatch {
+  background: var(--status-wishlist-map-fill);
+  border-color: var(--status-wishlist-map-stroke);
+}

@@ -1,0 +1,39 @@
+/*
+ * Unmarked state. Marked colors are added per country by MapView (statusStyles.ts).
+ * :where() keeps these defaults at the lowest specificity so those rules always win.
+ * All values from tokens.
+ */
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-map-ocean);
+  border-radius: var(--radius-lg);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map :where(path[data-kind='markable'], [data-kind='markable'] circle[data-dot]) {
+  fill: var(--color-map-land);
+  stroke: var(--color-map-land-border);
+  stroke-width: 0.5;
+  cursor: pointer;
+}
+
+.map :where(path[data-kind='territory'], path[data-kind='disputed']) {
+  fill: var(--color-map-unavailable);
+  stroke: var(--color-map-land-border);
+  stroke-width: 0.5;
+  cursor: help;
+}
+
+.map :where(circle[data-hit]) {
+  fill: transparent;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .map :where([data-kind='markable']:hover, [data-kind='markable']:hover circle[data-dot]) {
+    opacity: 0.8;
+  }
+}

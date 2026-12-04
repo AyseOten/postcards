@@ -1,0 +1,104 @@
+/* Bottom sheet on phones, side panel from 768px (ADR 0009). All values from tokens. */
+.panel {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  padding: var(--space-md) var(--space-md) var(--space-lg);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level3);
+}
+
+@media (min-width: 768px) {
+  .panel {
+    position: absolute;
+    inset: var(--space-md) var(--space-md) auto auto;
+    width: 320px;
+    border-radius: var(--radius-lg);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline-sm-font-size);
+  line-height: var(--text-headline-sm-line-height);
+  font-weight: var(--text-headline-sm-font-weight);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.close {
+  min-width: var(--min-tap-size);
+  min-height: var(--min-tap-size);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-headline-sm-font-size);
+  cursor: pointer;
+}
+
+.hint {
+  margin: var(--space-xs) 0 var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.option {
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--text-title-md-font-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+.option[data-status='visited'][aria-pressed='true'] {
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.option[data-status='lived'][aria-pressed='true'] {
+  background: var(--status-lived-chip-background);
+  color: var(--status-lived-chip-text);
+}
+
+.option[data-status='wishlist'][aria-pressed='true'] {
+  background: var(--status-wishlist-chip-background);
+  color: var(--status-wishlist-chip-text);
+}
+
+.option[aria-pressed='true']::after {
+  content: ' ✓';
+}
+
+.remove {
+  margin-top: var(--space-md);
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  cursor: pointer;
+}

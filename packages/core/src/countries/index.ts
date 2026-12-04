@@ -93,6 +93,23 @@ export function getMarkable(code: CountryCode): Country | undefined {
   return byCode.get(code);
 }
 
+const rawByCode: ReadonlyMap<CountryCode, RawCountry> = new Map(
+  [...RAW_COUNTRIES, ...EXTRA_COUNTRIES].map((raw) => [raw.code, raw]),
+);
+
+/**
+ * Display name of any place in the data, markable or not (e.g. territories such as Greenland
+ * that the map draws grey). Same naming rule as for countries: override, else first source name.
+ */
+export function getPlaceName(code: CountryCode): Readonly<Record<NameLocale, string>> | undefined {
+  const markablePlace = byCode.get(code);
+  if (markablePlace) return markablePlace.name;
+  const raw = rawByCode.get(code);
+  if (!raw) return undefined;
+  const override = DISPLAY_NAME_OVERRIDES[code];
+  return { tr: override?.tr ?? raw.tr[0] ?? code, en: override?.en ?? raw.en[0] ?? code };
+}
+
 /** Everything markable on a continent; Antarctica is the special region AQ. */
 export function getMarkableByContinent(continent: Continent): readonly Country[] {
   return markable.filter((item) => item.continent === continent);

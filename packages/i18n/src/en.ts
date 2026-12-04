@@ -5,8 +5,23 @@ export const en: Messages = {
     name: 'Postcards',
     tagline: 'Your travel world in one place',
   },
-  home: {
-    comingSoon: 'Your map is coming soon.',
+  status: {
+    visited: 'Visited',
+    lived: 'Lived',
+    wishlist: 'Want to go',
+    wishlistShort: 'Want to go',
+  },
+  map: {
+    label: 'World map',
+    unmarked: 'Not marked',
+    placeLabel: '{place}, {status}',
+    panelHint: 'Choose a status',
+    remove: 'Remove',
+    close: 'Close',
+    territory: '{place} · territory of {owner} · cannot be marked',
+    disputed: '{place} · disputed area · cannot be marked',
+    saveError: 'Could not save. Try again.',
+    legend: 'Legend',
   },
   theme: {
     label: 'Theme',

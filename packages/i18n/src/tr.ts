@@ -4,8 +4,25 @@ export const tr = {
     name: 'Postcards',
     tagline: 'Seyahat dünyan tek bir yerde',
   },
-  home: {
-    comingSoon: 'Haritan çok yakında burada.',
+  /** Mark statuses (SPEC.md §5.1, ADR 0003). `wishlistShort` is for chips and the legend. */
+  status: {
+    visited: 'Gittim',
+    lived: 'Yaşadım',
+    wishlist: 'Gitmek istiyorum',
+    wishlistShort: 'İstiyorum',
+  },
+  map: {
+    label: 'Dünya haritası',
+    unmarked: 'İşaretlenmedi',
+    /** Accessible name of a place on the map, e.g. "Japonya, Gittim". */
+    placeLabel: '{place}, {status}',
+    panelHint: 'Durumunu seç',
+    remove: 'Kaldır',
+    close: 'Kapat',
+    territory: '{place} · {owner} toprağı · işaretlenemez',
+    disputed: '{place} · tartışmalı bölge · işaretlenemez',
+    saveError: 'Kaydedilemedi. Tekrar dene.',
+    legend: 'Lejant',
   },
   theme: {
     label: 'Tema',

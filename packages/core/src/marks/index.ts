@@ -7,3 +7,4 @@ export {
   type MarkCheck,
   type MarkError,
 } from './validate';
+export { nextMark } from './next-mark';

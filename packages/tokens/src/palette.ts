@@ -31,6 +31,7 @@ export const palette = {
   creamMuted: '#F5F1EB',
   stoneBorder: '#ECE7DF',
   stoneLand: '#E8E2D9',
+  stoneUnavailable: '#CFC8BE', // added: territories and disputed areas on the map (grey)
   stoneControl: '#8E8378', // added: form control outline, 3:1
   warmCharcoal: '#2D2621',
   inkTaupe: '#70655B',
@@ -42,6 +43,7 @@ export const palette = {
   sepiaMuted: '#2B2723',
   weatheredBorder: '#342F2A',
   weatheredLand: '#3A342D',
+  weatheredUnavailable: '#2A2622', // added: territories and disputed areas on the map (grey)
   weatheredControl: '#857A70', // added: form control outline, 3:1
   creamIvory: '#F3EEE8',
   softHaze: '#A3988F',
