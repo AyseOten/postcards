@@ -10,9 +10,9 @@ import {
   type ReactNode,
 } from 'react';
 import type { CountryCode, CountryMark, MarkStatus } from '@postcards/core';
-import type { MarksRepository } from '@postcards/data';
+import type { MarksRepository, PreferencesRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
-import { marksRepository } from '../../lib/repositories';
+import { marksRepository, preferencesRepository } from '../../lib/repositories';
 import { useMessages } from '../I18nProvider';
 import { CountryDetail } from './CountryDetail';
 import { CountryList } from './CountryList';
@@ -46,6 +46,8 @@ interface MapViewProps {
   /** Size of the map's viewBox (from getMapViewBox). */
   world: Size;
   repository?: MarksRepository;
+  /** Remembers flat map or globe between visits. */
+  preferences?: PreferencesRepository;
 }
 
 interface Undo {
@@ -60,7 +62,13 @@ interface Undo {
  * - a tap on a marked country, a long press or a right click opens the status menu;
  * - pinch, wheel, drag and the zoom buttons move only the map.
  */
-export function MapView({ children, places, world, repository = marksRepository }: MapViewProps) {
+export function MapView({
+  children,
+  places,
+  world,
+  repository = marksRepository,
+  preferences = preferencesRepository,
+}: MapViewProps) {
   const messages = useMessages();
   const { marks, byCode, loaded, saveFailed, setStatus, remove, restore, saveDetails } =
     useMarks(repository);
@@ -70,6 +78,22 @@ export function MapView({ children, places, world, repository = marksRepository 
   /** The place just marked, so it pops onto the map. */
   const [fresh, setFresh] = useState<CountryCode>();
   const [mode, setMode] = useState<MapMode>('flat');
+  useEffect(() => {
+    let active = true;
+    preferences.getMapView().then((stored) => {
+      if (active) setMode(stored);
+    });
+    return () => {
+      active = false;
+    };
+  }, [preferences]);
+  const changeMode = useCallback(
+    (next: MapMode) => {
+      setMode(next);
+      void preferences.setMapView(next);
+    },
+    [preferences],
+  );
   /** The country whose detail is open (SPEC.md §5.2). */
   const [detail, setDetail] = useState<CountryCode>();
   const closeDetail = useCallback(() => setDetail(undefined), []);
@@ -220,7 +244,7 @@ export function MapView({ children, places, world, repository = marksRepository 
               onReset={viewport.reset}
             />
           )}
-          <ViewToggle mode={mode} onChange={setMode} />
+          <ViewToggle mode={mode} onChange={changeMode} />
           {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend marks={marks} />}
           {stamp && (
             <MarkStamp

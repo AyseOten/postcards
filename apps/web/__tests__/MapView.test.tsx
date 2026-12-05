@@ -154,6 +154,33 @@ describe('MapView (SPEC.md §5.1)', () => {
     size.mockRestore();
   });
 
+  it('remembers the globe for the next visit', async () => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as never;
+    const preferences = {
+      getTheme: jest.fn(async () => 'system' as const),
+      setTheme: jest.fn(async () => {}),
+      getMapView: jest.fn(async () => 'globe' as const),
+      setMapView: jest.fn(async () => {}),
+    };
+    render(
+      <MapView
+        places={buildPlaces('tr')}
+        world={getMapViewBox()}
+        repository={fakeRepository().repository}
+        preferences={preferences}
+      >
+        <WorldMap />
+      </MapView>,
+    );
+    await act(async () => {});
+    expect(screen.getByRole('button', { name: m.map.viewGlobe })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: m.map.viewFlat }));
+    expect(preferences.setMapView).toHaveBeenCalledWith('flat');
+  });
+
   it('draws the globe outline and grid behind the countries', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     const svg = container.querySelector('svg[role="group"]') as SVGSVGElement;

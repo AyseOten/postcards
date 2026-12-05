@@ -39,6 +39,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - A "Düz | Küre" switch in the map's top corner. The globe shows the same places, colors and legend, and works the same way: one tap marks Gittim, a tap on a marked country, a long press or a right click opens the menu, and every change can be undone (ADR 0017).
 - Globe: drag turns it, the wheel, a pinch or + / − zoom (1×–6×), and "Başa dön" turns it back to Türkiye. Only the side facing the viewer is drawn; small countries are dots.
 - The globe spins in from the west to Türkiye when opened (no spin with reduced motion). Its code and data load only when it is opened.
+- The choice (Düz or Küre) is remembered for the next visit (`PreferencesRepository`).
 
 **Zoom and pan (only the map, never the page).**
 - \+ / − and a "Başa dön" (⌂) button in a corner of the map. "Başa dön" returns to the start view (the whole world on wide screens, Türkiye in the middle on phones) and is disabled while that view is shown.
