@@ -5,7 +5,7 @@
 
 ## Context
 
-Web (now) and mobile (v0.4) share domain logic, data access, design tokens and strings (`ARCHITECTURE.md` §3). The tooling has to keep shared packages simple and enforce the architecture rules in `CLAUDE.md`.
+Web (now) and mobile (v0.4) share domain logic, data access, design tokens and strings (`ARCHITECTURE.md` §6, formerly §3). The tooling has to keep shared packages simple and enforce the architecture rules in `CLAUDE.md`.
 
 ## Decision
 

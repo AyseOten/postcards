@@ -1,89 +1,142 @@
 # Postcards – Architecture
 
-Postcards is a personal travel world: where you have been, where you lived, where you want to go, your trips and your memories as digital postcards. Web first, mobile app later, one backend for both.
+Postcards (working name, see §5) is a global travel app. People collect the countries, cities and flights they have taken on one map, see their trips year by year on a timeline, keep "what to buy there" lists and share them with friends, and compare maps with friends. It launches on **web, iPhone and Android together**, once the product is mature (ADR 0010), with one backend for all.
 
-This document describes the target product, the architecture that supports it, and the order in which to build it. Each phase is shippable on its own.
+This document describes the target product, the architecture that supports it, and the order in which to build it. Each phase works on its own.
 
 ---
 
 ## 1. What makes Postcards different
 
-Many apps only color a world map. Postcards combines five things and adds a reason to come back between trips:
-
 | Pillar | What it is |
 | --- | --- |
-| **My World Map** | Mark countries as *visited*, *lived* or *want to go*. Tap a country to see your personal history there. |
-| **Travel Stats** | Countries, cities, continents, most visited continent, first trip, latest country: fun facts, not just a count. |
-| **Digital Passport** | A stamp for every country and collections to complete: first 5, 10, 25 countries, every continent, regions like "Mediterranean". |
-| **My Trips** | Upcoming trips with day plans and places to visit; after the trip, an album of postcards. |
-| **Community** | Public travel profiles, shared routes and photos, discovering new destinations. |
+| **One map** | Countries painted by status (*visited*, *lived*, *want to go*); cities, places and flights as pins. |
+| **Trips** | A timeline by year and month, routes, flights with airports, "add to calendar", countdowns, a yearly recap. |
+| **Explore and lists** | A page per country with a quick guide and lists: to buy, to eat, to see, to do. Lists can be shared by link. |
+| **Friends** | Compare maps by link without an account; follow and comment with an account. |
+| **Passport** | Stats, a stamp per country, rare stamps, collections (Schengen, 81 provinces, capitals, UNESCO sites), postcards, share cards. |
+| **Celebration** | Every new place is a moment; even loading screens are part of the brand. |
 
-What only Postcards has:
-- **Turkish first**, international from day one.
-- **Curated country pages** built from the @postcards.fromworld Instagram content, so the app is never empty.
-- **Postcards as content**: every trip turns into shareable postcards, which brings people back after each journey.
+Principles:
+- **Global from day one.** Every string comes from `packages/i18n`. Language is detected automatically and can be changed at any time; the layout supports right-to-left languages. Place names show in the user's language; dates, numbers and distances follow the user's locale (km / mi).
+- **A feature that costs us nothing is free** (ADR 0014). Only features with a real running cost (AI trip plans, unlimited photos) can be paid. No ads.
+- **No daily streak** (ADR 0012): people do not travel every day.
+- **Security first** (§13): travel history, future trip dates and photos can reveal when someone's home is empty.
 
 ---
 
 ## 2. Product scope by phase
 
-| Phase | Users get | Why they come back |
+Each phase ends in a working state. Business rules written in the web phases live in the shared packages, so the mobile phase does not rewrite them. The launch happens when the closed-beta criteria are met, not on a date (ADR 0010).
+
+| Phase | What is built | Platform |
 | --- | --- | --- |
-| **v0.1 Map & Passport** | Map with visited / lived / want to go; country detail (year, note); fun stats; passport stamps and collections; share card. No sign-up; data stays in the browser. | Completing collections, planning the wishlist, sharing |
-| **v0.2 Account, Trips & Postcards** | Google/Apple sign-in and sync; trips (past and upcoming, with countries and cities); postcards (photo + note + date); public profile link; markable territories. | Every trip creates new content |
-| **v0.3 Planning & Retention** | Day plans and places to visit for upcoming trips; "on this day" memories; yearly recap; curated country pages; traveler levels and badge titles. | Reasons to open the app between trips |
-| **v0.4 Mobile** | iOS/Android app, same account and data, push notifications. | Reminders and memories on the phone |
-| **v0.5 Community** | Follow travelers, feed of public postcards and routes, discover destinations. | Social |
+| **Phase 0 – Foundation** | Monorepo, CI, country data, tokens, theme, map geometry (Northern Cyprus, Somaliland and Kosovo mappings, grey areas, small-country dots) | Shared + web |
+| **Phase 1 – Map & Passport** | Five-tab navigation skeleton, country marking and notes, country card, search, country list under the map, stats, passport and collections, Schengen collection, first version of celebration and loading animations, share card, compare link, language selection. No sign-up; data stays on the device. | Web |
+| **Phase 2 – Cities & places** | City data, cities in the list, pin view with clustering, country progress, UNESCO sites and museums, new collections | Web |
+| **Phase 3 – Trips** | Trips, routes, flights and airport data, timeline, "add to calendar" (.ics), countdown, yearly recap. Stored on the device first, moved to the account in Phase 4. | Web |
+| **Phase 4 – Account, lists & sharing** | Supabase, Google and Apple sign-in, sync, sign-in invitation, account deletion and data export, postcards and photo upload (R2), Explore and country pages, lists and curated lists, list share links, following and comments, report and block, privacy pages | Web |
+| **Phase 5 – Mobile app** | Expo app with the web features plus foldable and large-screen layouts, push, location welcome, haptics, offline lists, widget, finding trips in the photo gallery | Mobile |
+| **Phase 6 – Content & polish** | Curated content and lists, email digests, analytics, design and celebration polish, English copy, store pages and screenshots | Both |
+| **Closed beta** | 10–20 people: web link, TestFlight and Google Play closed testing | Both |
+| **Launch** | App Store and Google Play release | Both |
+| **After launch** | Paid features (AI trip plan, unlimited photos), province and region painting, automatic flight data, boarding-pass scan, groups and rankings | Both |
+
+Until launch, the web app is shared only with a small test group (ADR 0010).
 
 ---
 
-## 3. Key decisions
+## 3. App structure: five tabs
 
-These are made now so that later phases do not require a rewrite.
+The same structure on web (top navigation) and mobile (bottom navigation). Tabs that are not built yet show a friendly "coming soon" screen.
+
+| Tab | Contents | Phase |
+| --- | --- | --- |
+| 1. **Map** | World map (painted and pin views), search, country list under the map (cities when expanded), country card | 1, 2 |
+| 2. **Trips** | Timeline by year and month, flights, routes, calendar, countdown | 3 |
+| 3. **Explore** | Country pages: quick guide, to-do and to-buy lists, "Where to go this month?" | 4 |
+| 4. **Friends** | Compare, shared lists, people you follow | 1 (compare link), 4 |
+| 5. **Passport** | Stats, stamps, collections, postcards, yearly recap, settings | 1, 3, 4 |
+
+**Map views.**
+- **Painted view:** countries are filled with their status color.
+- **Pin view:** cities, places and flight points are pins. Pins show names when zoomed in and cluster when zoomed out ("6 pins in Italy").
+- Cities are never painted, only pinned. The data model can carry city and province painting later (ADR 0011); it is not built now.
+
+**Responsive layout.** No screen assumes a fixed device size. Layouts adapt to the window width so the same screens work on small phones, foldables (outer screen, large inner screen, half-folded), tablets and desktop. Large widths show two columns (map on one side, list or timeline on the other).
+
+---
+
+## 4. Web and mobile
+
+Both use the same account and data, with different jobs:
+
+|  | Web (Next.js) | Mobile app (Expo) |
+| --- | --- | --- |
+| Job | The door: shared lists, compare links, public profiles, pages found on Google | The main experience |
+| Public pages | Compare page, shared list pages, public profile, shared cards and postcards, with link previews | — (store listing) |
+| Using the app | All five tabs | All five tabs |
+| Mobile only | — | Widget, location welcome, haptics on stamps, offline lists and passport, finding trips in the photo gallery (on the device) |
+| Notifications | Email and in-app messages | Push |
+
+---
+
+## 5. App identity and languages
+
+- **Name, logo and domain in one place.** The name is not final. The app name, short name, logo paths, domain and social handle live in one configuration module (`packages/core/src/brand`) and in the i18n strings. Components never hard-code them. Renaming the app changes only those files.
+- **Languages.** Turkish and English at first; the target is to add Spanish, German, French, Italian and Portuguese soon after.
+  - The language is detected from the browser or phone and saved when the user picks one. A language switch is always available (web: top navigation; app: Settings).
+  - The document sets `lang` and `dir`. Layout uses logical CSS properties (`margin-inline-start`, `inset-inline-end`) so right-to-left languages (Arabic) work without a rewrite.
+  - Shared list pages and store pages are multilingual too.
+
+---
+
+## 6. Key decisions
 
 | Decision | Choice | Reason |
 | --- | --- | --- |
 | Repo structure | **Monorepo** (pnpm workspaces + Turborepo) | Web and mobile share types, business logic and design tokens. |
-| Web app | **Next.js** (App Router, TypeScript) on Vercel | SEO and link previews for public profiles and postcards; API routes in the same project. |
-| Mobile app | **Expo (React Native)** | Reuses the shared TypeScript packages and existing React knowledge. |
-| Backend | **Supabase**: PostgreSQL, Auth, Storage, Edge Functions | One backend for web and mobile; Row Level Security. |
-| Business logic | **`packages/core`**: pure TypeScript, no React, no browser APIs | Runs unchanged on web, mobile and server; easy to unit test. |
-| Data access | **Repository interfaces** with interchangeable implementations | v0.1 stores data locally; v0.2 switches to Supabase without touching the UI. |
+| Web app | **Next.js** (App Router, TypeScript) on Vercel | SEO and link previews for public pages; API routes in the same project. |
+| Mobile app | **Expo (React Native)** | Reuses the shared TypeScript packages. |
+| Launch | **Web and mobile together**, after a closed beta | ADR 0010. |
+| Backend | **Supabase**: PostgreSQL, Auth, Edge Functions | One backend for web and mobile; Row Level Security. |
+| Photos | **Cloudflare R2** (S3-compatible) | No download charges; portable S3 API. ADR 0013. |
+| Free and paid | Features without a running cost are free; paid features are checked through **entitlements**, never by plan name in the UI | ADR 0014. |
+| Business logic | **`packages/core`**: pure TypeScript, no React, no browser APIs | Runs on web, mobile and server; easy to unit test. |
+| Data access | **Repository interfaces** with interchangeable implementations | Phases 1–3 store data on the device; Phase 4 switches to Supabase without touching the UI. |
 | Map | Projection and paths computed with **d3-geo** in `packages/core`, rendered as SVG | Same map data on web (SVG) and mobile (react-native-svg). |
-| Reference data | Countries (ISO alpha-2, TR/EN names, continent, regions) in `packages/core`; cities from a geodata source in v0.2 | ISO codes everywhere avoid name mismatches. |
-| Gamification | Stamps and collections are **computed** from marks by pure functions, not stored | Rules can change without migrating data. |
-| Languages | **i18n from day one** (Turkish, English) | International product. |
-| Analytics | Event tracking from v0.1 (e.g. PostHog) | Measures whether people come back. |
-
-> If the mobile app is later built natively (Swift/Kotlin) instead of Expo, the backend, database and API stay the same; only the shared TypeScript packages are not reused.
+| Identity of things | Countries by **ISO alpha-2**, airports by **IATA code**, cities and places by a **stable source ID** | Never match by name (ADR 0011, ADR 0015). |
+| Gamification | Stamps and collections are **computed** from marks, not stored. **No daily streak.** | Rules can change without migrating data; ADR 0012. |
+| Animations | Code-based (CSS/SVG) first; a light format shared by web and mobile (e.g. Lottie) only if needed | Small bundle; "reduce motion" respected. |
+| Analytics | Privacy-friendly tool behind a small `track()` wrapper, set up before the closed beta | Measures the launch criteria; provider can change. |
 
 ---
 
-## 4. System overview
+## 7. System overview
 
 ```mermaid
 flowchart LR
   subgraph Clients
     W[Web app<br/>Next.js]
-    M[Mobile app<br/>Expo, v0.4]
+    M[Mobile app<br/>Expo, Phase 5]
   end
   subgraph Shared packages
-    C[packages/core<br/>domain logic, reference data, map, stamps]
+    C[packages/core<br/>domain logic, reference data, map, rules, entitlements]
     D[packages/data<br/>repositories]
     T[packages/tokens<br/>design tokens]
-    I[packages/i18n<br/>TR / EN]
+    I[packages/i18n<br/>languages]
   end
   subgraph Supabase
     A[Auth<br/>Google, Apple]
     DB[(PostgreSQL<br/>with RLS)]
-    S[Storage<br/>postcard photos]
-    E[Edge Functions<br/>card images, reminders]
+    E[Edge Functions<br/>reminders, digests, AI plan]
   end
+  R[(Cloudflare R2<br/>photos)]
   W --> C & D & T & I
   M --> C & D & T & I
-  D -->|v0.1| L[(Local storage)]
-  D -->|v0.2+| DB
-  D --> S
+  D -->|Phases 1–3| L[(On-device storage)]
+  D -->|Phase 4+| DB
+  D -->|signed URLs| R
   W --> A
   M --> A
   E --> DB
@@ -91,23 +144,23 @@ flowchart LR
 
 ---
 
-## 5. Repository structure
+## 8. Repository structure
 
 ```text
 postcards/
 ├── apps/
-│   ├── web/                 # Next.js app (v0.1)
-│   └── mobile/              # Expo app (v0.4)
+│   ├── web/                 # Next.js app (Phase 1)
+│   └── mobile/              # Expo app (Phase 5)
 ├── packages/
-│   ├── core/                # domain types, rules, reference data, map geometry, stamps
+│   ├── core/                # domain types, rules, reference data, map geometry, brand config, entitlements
 │   ├── data/                # repository interfaces + local and Supabase implementations
 │   ├── tokens/              # colors, spacing, typography for web and mobile
-│   └── i18n/                # TR and EN strings
+│   └── i18n/                # strings for every language
 ├── supabase/
 │   ├── migrations/          # versioned SQL schema
 │   └── functions/           # Edge Functions
 ├── docs/
-│   ├── analysis.md          # problem, users, user stories, flows
+│   ├── analysis.md
 │   ├── api.md
 │   ├── security.md
 │   ├── ai-workflow.md
@@ -120,14 +173,17 @@ postcards/
 
 ---
 
-## 6. Domain model
+## 9. Domain model
 
 ```ts
 // packages/core
 type CountryCode = string;                       // ISO 3166-1 alpha-2, e.g. "TR"
+type CityId = string;                            // stable ID from the city source, never the name (ADR 0011)
+type PlaceId = string;                           // stable ID from the source, e.g. a UNESCO site number
+type AirportCode = string;                       // IATA, e.g. "IST" (ADR 0015)
 type MarkStatus = 'visited' | 'lived' | 'wishlist';
 
-interface CountryMark {                          // v0.1
+interface CountryMark {                          // Phase 1
   countryCode: CountryCode;
   status: MarkStatus;
   firstVisitYear?: number;
@@ -135,58 +191,117 @@ interface CountryMark {                          // v0.1
   createdAt: string;
 }
 
-interface Trip {                                 // v0.2
+interface CityMark {                             // Phase 2
+  cityId: CityId;
+  countryCode: CountryCode;
+  status: MarkStatus;
+  note?: string;
+  createdAt: string;
+}
+
+interface PlaceMark {                            // Phase 2: museums, UNESCO sites, national parks
+  placeId: PlaceId;
+  countryCode: CountryCode;
+  cityId?: CityId;
+  status: MarkStatus;
+  createdAt: string;
+}
+
+interface Trip {                                 // Phase 3
   id: string;
   title: string;
-  startDate?: string;
+  startDate?: string;                            // never in a share link or public page while upcoming (§13)
   endDate?: string;
   status: 'planned' | 'completed';
+  companions?: string;
   stops: TripStop[];
+  flights: Flight[];
   visibility: 'private' | 'public';
 }
 
-interface TripStop {
+interface TripStop {                             // Phase 3: an ordered stop on the route
   countryCode: CountryCode;
-  city?: string;
+  cityId?: CityId;
   order: number;
   arrivalDate?: string;
+  departureDate?: string;
+  stayNote?: string;
+  transportFromPrevious?: 'flight' | 'train' | 'car' | 'bus' | 'boat' | 'other';
 }
 
-interface PlanItem {                             // v0.3
-  tripId: string;
-  day: number;
-  title: string;
-  place?: string;
-  note?: string;
+interface Flight {                               // Phase 3, entered by hand
+  id: string;
+  tripId?: string;
+  from: AirportCode;
+  to: AirportCode;
+  date: string;
+  flightNumber?: string;
 }
 
-interface Postcard {                             // v0.2
+interface Postcard {                             // Phase 4
   id: string;
   tripId?: string;
   countryCode: CountryCode;
-  city?: string;
+  cityId?: CityId;
   date?: string;
   note?: string;
-  photoPath?: string;                            // Supabase Storage path
+  photoKeys: string[];                           // R2 object keys (ADR 0013)
   visibility: 'private' | 'public';
   createdAt: string;
+}
+
+interface TravelList {                           // Phase 4
+  id: string;
+  countryCode: CountryCode;
+  cityId?: CityId;
+  kind: 'buy' | 'eat' | 'see' | 'do';
+  title: string;
+  source: 'user' | 'curated';
+  shareId?: string;                              // long random ID when shared; removed to revoke the link
+}
+
+interface ListItem {                             // Phase 4
+  listId: string;
+  name: string;
+  note?: string;
+  photoKey?: string;
+  placeId?: PlaceId;
+  done: boolean;
+}
+
+type Plan = 'free' | 'premium';                  // stored on the profile (ADR 0014)
+type Entitlement = 'ai-trip-plan' | 'unlimited-photos' | 'high-res-photos';
+
+interface Entitlements {                         // computed from the plan; the UI asks only this
+  has(feature: Entitlement): boolean;
+  limit(quota: 'photos-per-postcard' | 'photos-total' | 'ai-plans-per-month'): number;
 }
 
 interface Stamp {                                // computed, not stored
   countryCode: CountryCode;
   earnedAt: string;
+  rare: boolean;                                 // Phase 1: from a fixed list (SPEC.md §5.11)
 }
 
 interface Collection {                           // computed, not stored
-  id: string;                                    // e.g. "first-10", "all-continents", "mediterranean"
+  id: string;                                    // e.g. "first-10", "all-continents", "schengen", "tr-provinces"
   progress: number;                              // 0–1
   completed: boolean;
 }
 ```
 
-Business rules are pure functions in `packages/core`: `getTravelerTitle`, `getWorldPercent`, `getTravelStats`, `getStamps`, `getCollections`. A completed trip marks its countries as visited.
+Business rules are pure functions in `packages/core`: titles, world percentage, stats, stamps, collections, comparison, and later city, trip and flight rules (great-circle distance, "you flew around the world 1.4 times").
 
-## 7. Data access
+**City rules (ADR 0011):**
+- Marking a city as visited or lived makes its country visited, if the country is unmarked or on the wishlist. A country marked lived stays lived.
+- A city on the wishlist does not change its country. Removing a city does not change its country.
+- A country can be marked without any cities.
+
+**Trip rules (Phase 3):**
+- A planned trip moves its wishlist countries to "upcoming trip"; when the trip ends, the app suggests marking them visited.
+- A completed trip suggests marking its countries and cities visited.
+
+## 10. Data access
 
 The UI never talks to storage directly:
 
@@ -197,23 +312,29 @@ interface MarksRepository {
   upsert(mark: CountryMark): Promise<void>;
   remove(code: CountryCode): Promise<void>;
 }
-// v0.2: TripsRepository, PostcardsRepository with the same pattern
+// Phase 1: PreferencesRepository (theme, language)
+// Phase 2: CityMarksRepository, PlaceMarksRepository
+// Phase 3: TripsRepository (trips, stops, flights)
+// Phase 4: PostcardsRepository, PhotosRepository (R2 via signed URLs), ListsRepository,
+//          FollowsRepository, ProfileRepository (plan → entitlements)
 ```
 
 | Phase | Implementation |
 | --- | --- |
-| v0.1 | `LocalMarksRepository` (localStorage) |
-| v0.2 | Supabase repositories; on first sign-in, local data is uploaded once |
-| v0.4 | Same Supabase repositories on mobile; AsyncStorage as offline cache |
+| 1–3 | Local repositories (on-device storage) |
+| 4 | Supabase repositories; on first sign-in, local data is uploaded once |
+| 5 | Same Supabase repositories on mobile; on-device storage as offline cache |
 
-## 8. Database (from v0.2)
+## 11. Database (from Phase 4)
 
 ```sql
 create table profiles (
   id uuid primary key references auth.users,
   username text unique,
   display_name text,
-  is_public boolean default false,
+  locale text,
+  visibility text not null default 'followers' check (visibility in ('followers', 'public')),
+  plan text not null default 'free' check (plan in ('free', 'premium')),   -- ADR 0014; changed only by the server
   created_at timestamptz default now()
 );
 
@@ -227,6 +348,26 @@ create table country_marks (
   primary key (user_id, country_code)
 );
 
+create table city_marks (
+  user_id uuid references profiles on delete cascade,
+  city_id text not null,                -- stable source ID (ADR 0011)
+  country_code char(2) not null,
+  status text not null check (status in ('visited', 'lived', 'wishlist')),
+  note text,
+  created_at timestamptz default now(),
+  primary key (user_id, city_id)
+);
+
+create table place_marks (
+  user_id uuid references profiles on delete cascade,
+  place_id text not null,
+  country_code char(2) not null,
+  city_id text,
+  status text not null check (status in ('visited', 'lived', 'wishlist')),
+  created_at timestamptz default now(),
+  primary key (user_id, place_id)
+);
+
 create table trips (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references profiles on delete cascade,
@@ -234,6 +375,7 @@ create table trips (
   start_date date,
   end_date date,
   status text not null check (status in ('planned', 'completed')),
+  companions text,
   visibility text not null default 'private' check (visibility in ('private', 'public')),
   created_at timestamptz default now()
 );
@@ -242,18 +384,22 @@ create table trip_stops (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid references trips on delete cascade,
   country_code char(2) not null,
-  city text,
+  city_id text,
   stop_order int not null,
-  arrival_date date
+  arrival_date date,
+  departure_date date,
+  stay_note text,
+  transport_from_previous text
 );
 
-create table plan_items (               -- v0.3
+create table flights (
   id uuid primary key default gen_random_uuid(),
-  trip_id uuid references trips on delete cascade,
-  day int not null,
-  title text not null,
-  place text,
-  note text
+  user_id uuid references profiles on delete cascade,
+  trip_id uuid references trips on delete set null,
+  from_airport char(3) not null,        -- IATA (ADR 0015)
+  to_airport char(3) not null,
+  flight_date date not null,
+  flight_number text
 );
 
 create table postcards (
@@ -261,86 +407,193 @@ create table postcards (
   user_id uuid references profiles on delete cascade,
   trip_id uuid references trips on delete set null,
   country_code char(2) not null,
-  city text,
+  city_id text,
   date date,
   note text,
-  photo_path text,
   visibility text not null default 'private' check (visibility in ('private', 'public')),
   created_at timestamptz default now()
 );
 
-create table follows (                  -- v0.5
+create table postcard_photos (
+  postcard_id uuid references postcards on delete cascade,
+  object_key text not null,             -- R2 key; never public by URL alone (ADR 0013)
+  photo_order int not null,
+  primary key (postcard_id, photo_order)
+);
+
+create table travel_lists (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles on delete cascade,
+  country_code char(2) not null,
+  city_id text,
+  kind text not null check (kind in ('buy', 'eat', 'see', 'do')),
+  title text not null,
+  source text not null check (source in ('user', 'curated')),
+  share_id text unique,                 -- long random ID; null = not shared
+  created_at timestamptz default now()
+);
+
+create table list_items (
+  id uuid primary key default gen_random_uuid(),
+  list_id uuid references travel_lists on delete cascade,
+  name text not null,
+  note text,
+  photo_key text,
+  place_id text,
+  done boolean not null default false,
+  item_order int not null
+);
+
+create table follows (
   follower_id uuid references profiles on delete cascade,
   following_id uuid references profiles on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'accepted')),
   created_at timestamptz default now(),
   primary key (follower_id, following_id)
 );
+
+create table comments (
+  id uuid primary key default gen_random_uuid(),
+  author_id uuid references profiles on delete cascade,
+  target_type text not null check (target_type in ('list', 'postcard')),
+  target_id uuid not null,
+  body text not null,
+  created_at timestamptz default now()
+);
+
+create table reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid references profiles on delete cascade,
+  target_type text not null,
+  target_id uuid not null,
+  reason text,
+  created_at timestamptz default now()
+);
+
+create table blocks (
+  blocker_id uuid references profiles on delete cascade,
+  blocked_id uuid references profiles on delete cascade,
+  primary key (blocker_id, blocked_id)
+);
+
+create table notification_settings (
+  user_id uuid references profiles on delete cascade,
+  kind text not null,                   -- e.g. 'compare_reply', 'countdown', 'friend_new_country'
+  channel text not null check (channel in ('push', 'email', 'in_app')),
+  enabled boolean not null default true,
+  primary key (user_id, kind, channel)
+);
 ```
 
-Row Level Security: users read and write only their own rows; public profiles, public trips and public postcards are readable by anyone.
+Row Level Security on every table: users read and write only their own rows. Followers see what a profile shares with followers; a public profile and public content are readable by anyone, except upcoming trip dates (§13). Every table has access tests.
 
-## 9. API
+## 12. API and notifications
 
 - Web and mobile read and write data through the Supabase client, protected by RLS.
 - Server-side work goes to Next.js route handlers or Supabase Edge Functions:
   - `GET /api/card` → share card image (PNG)
+  - `GET /api/og/compare` → link preview for a compare link (SPEC.md §5.12)
+  - `GET /l/[shareId]` → public page of a shared list, with link preview
   - `GET /api/og/[username]` → link preview for public profiles
-  - scheduled function → "on this day" reminders (v0.3)
+  - `POST /api/photos/upload-url` → short-lived signed upload URL for R2, after checking the user, entitlements, type and size
+  - `GET /api/photos/[id]` → short-lived signed read URL, only if the viewer may see the postcard
+  - `POST /api/ai/trip-plan` → AI trip plan (after launch); checks the entitlement and monthly limit; the AI key stays on the server
+  - scheduled functions → countdown reminders, email digests, database export (backup)
+- `.ics` calendar files are generated on the device; no server needed.
 - Endpoints are documented in `docs/api.md`.
 
-## 10. Security
+**Notifications.** Few and meaningful; the user can turn off each kind on each channel.
 
-- RLS on every table; no table without a policy.
-- Secrets only in environment variables (Vercel, Supabase), never in the repo.
-- Photo uploads: size and type limits, private bucket by default.
-- Input validation with shared schemas (e.g. Zod) in `packages/core`.
+| Channel | Where | What for |
+| --- | --- | --- |
+| Push | Mobile app | Location welcome, compare replies, countdown, a friend's new country |
+| Email | Web users; weekly or monthly digest | Curated routes and lists |
+| In-app message | Both | Shown when the app opens: "Your friend replied!" |
+
+No notification asks the user to keep a daily streak (ADR 0012).
+
+## 13. Security and privacy
+
+Travel history, future trip dates and photos can show when someone's home is empty. Security is a requirement, not a polish step.
+
+| Area | Rule |
+| --- | --- |
+| Data access | RLS on every table; access tests for every table. |
+| Upcoming trips | Upcoming trip dates never appear in a share link, a public page, a link preview or a public profile. |
+| Sign-in | Google and Apple only; no passwords stored. Session tokens in secure storage on mobile (iOS Keychain, Android Keystore). |
+| Share links | Server-stored shares (lists, profiles) use long random IDs, can be revoked at any time and carry no personal data. The Phase 1 compare link has no server: it carries only country codes and a nickname (SPEC.md §5.12). |
+| Secrets | Only in environment variables on the server; never in the app bundle or the repo. Secret scanning runs in CI. |
+| Input and server | Every input validated on the server with the shared validators in `packages/core`; rate limits, especially on upload and AI endpoints; security headers on the web (CSP, HSTS). |
+| Photos | EXIF removed on the device; signed, short-lived URLs; private by default; type and size checked (ADR 0013). |
+| Dependencies | Dependabot; GitHub code scanning (CodeQL); GitHub Actions pinned to commit SHAs. |
+| Accounts | Two-factor authentication on every service account; admin access limited to the owner. |
+| Logs | No personal data, locations or tokens in logs. |
+| Location | Used only with permission and only to detect the country or city; no location history stored. |
+| Mobile | OWASP MASVS checklist reviewed before launch. |
+| Reporting | `security.txt` with a contact for vulnerability reports. |
+| Privacy | Privacy policy and terms before launch (KVKK, GDPR); data export and in-app account deletion; report and block on shared content. |
+
+A separate security review (RLS, open endpoints, secrets, dependencies) is done before launch and kept as a checklist in `docs/security.md`.
 
 ---
 
-## 11. Build order
+## 14. Build order
 
-### Phase 0 – Foundation
-1. Create the monorepo: `apps/web` (Next.js), `packages/core`, `packages/data`, `packages/tokens`, `packages/i18n`.
-2. Lint, TypeScript strict mode, Jest, and a GitHub Actions workflow that runs them on every PR.
-3. Connect `apps/web` to Vercel.
-4. Country reference data (ISO codes, TR/EN names, continents, regions) and map geometry in `packages/core`.
+### Phase 0 – Foundation (done)
+1. Monorepo, lint, TypeScript strict, Jest, CI.
+2. Vercel.
+3. Country data (ISO codes, TR/EN names, continents, regions; Northern Cyprus as XN, Somaliland inside SO, Kosovo as XK) and map geometry (grey territories, dots for small countries).
 
-### Phase 1 – v0.1 Map & Passport
-1. Domain rules with unit tests: title, percentage, stats, stamps, collections.
-2. `LocalMarksRepository`.
-3. Map: tap to mark, choose visited / lived / want to go.
-4. Country detail: status, first visit year, note.
-5. Search and visited list.
-6. Travel Stats screen.
-7. Passport screen: stamps and collections.
-8. Share card.
-9. Design from the chosen reference applied through `packages/tokens`.
-10. Analytics events; release; README with the live link.
+### Phase 1 – Map & Passport (web)
+1. Domain rules; `LocalMarksRepository`. *(done)*
+2. Map: tap to mark (3a). *(done)* End-to-end tests with Playwright; zoom, pan and keyboard (3b).
+3. App identity config and language selection.
+4. Five-tab navigation skeleton with "coming soon" screens.
+5. Country list under the map with filters and search.
+6. Country card: status, first visit year, note.
+7. Stats.
+8. Passport: stamps, collections (Schengen included), rare stamps.
+9. Celebration and loading animations.
+10. Share card.
+11. Compare link.
+12. First visit, sample marks and the Instagram in-app browser.
+13. Design applied through `packages/tokens`; analytics; deploy for the test group.
 
-### Phase 2 – v0.2 Account, Trips & Postcards
-1. Supabase project, migrations, RLS.
-2. Google sign-in; upload local data on first sign-in.
-3. Supabase repositories.
-4. Trips (past and upcoming) with stops.
-5. Postcards with photo upload; trip album.
-6. Public profile page with link preview.
-7. Territories (Greenland, Puerto Rico, New Caledonia, …) as markable places that do not count as countries; grey and not markable in v0.1 (ADR 0005).
+### Phase 2 – Cities & places (web)
+1. City data source and licence (ADR); `CityMark` and city rules.
+2. Cities in the country list; pin view with clustering.
+3. Country progress and one-tap wishlist.
+4. 81 provinces collection (pins and x/81), capitals and city collections.
+5. Places (UNESCO sites, museums, national parks) and their collections.
 
-### Phase 3 – v0.3 Planning & Retention
-1. Day plans and places to visit.
-2. "On this day" reminders (email first).
-3. Curated country pages.
-4. Yearly recap.
-5. Gamification: traveler levels and badge titles (e.g. "Seviye 4: Kıtalararası Gezgin", "Tutkulu Kaşif") on top of the six v0.1 titles; computed from marks and trips like stamps (see `docs/decisions/0003-design-scope-v0.1.md`).
+### Phase 3 – Trips (web, on the device)
+1. Airport data (ADR 0015); `Trip`, `TripStop`, `Flight` and their rules.
+2. Timeline by year and month with upcoming trips and countdown.
+3. Flights: airport search, arcs on the map, flight stats.
+4. Routes; "add to calendar" (.ics).
+5. Yearly recap cards.
 
-### Phase 4 – v0.4 Mobile
-1. `apps/mobile` with Expo, reusing the shared packages.
+### Phase 4 – Account, lists & sharing (web)
+1. Supabase project, migrations, RLS and access tests.
+2. Google and Apple sign-in; sign-in invitation; local data uploaded once; account deletion and data export.
+3. Supabase repositories; plan and entitlements.
+4. Postcards with photo upload to R2.
+5. Explore and country pages; lists and curated lists; list share links.
+6. Following, comments, report and block; privacy pages.
+
+### Phase 5 – Mobile app
+1. `apps/mobile` with Expo, reusing the shared packages; adaptive layouts for small, foldable and large screens.
 2. Map with react-native-svg.
-3. Push notifications.
-4. Store releases.
+3. Push, location welcome, haptics, offline lists.
+4. Widget; finding past trips from photo locations, on the device.
 
-### Phase 5 – v0.5 Community
-1. Follow, feed of public postcards and routes.
-2. Discover destinations from other travelers.
+### Phase 6 – Content & polish
+1. Curated routes and lists; email digests.
+2. Analytics; design and celebration polish; English copy.
+3. Store pages and screenshots.
+
+### Closed beta and launch
+1. Closed beta with 10–20 people.
+2. Launch when the criteria in ADR 0010 are met.
 
 Each step is one spec section, one branch and one PR.
