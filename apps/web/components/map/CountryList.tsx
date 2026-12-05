@@ -38,6 +38,7 @@ export function CountryList({ marks, byCode, query, selected, onSelect }: Countr
   const locale = useLocale();
   const [filter, setFilter] = useState<ListFilter>('all');
   const [open, setOpen] = useState(false);
+  const [openContinents, setOpenContinents] = useState<ReadonlySet<string>>(new Set());
   const bodyId = useId();
 
   const stats = useMemo(() => getTravelStats(marks), [marks]);
@@ -121,18 +122,46 @@ export function CountryList({ marks, byCode, query, selected, onSelect }: Countr
             const countries = getMarkableByContinent(continent).filter(matches).sort(byName);
             if (!countries.length) return null;
             const p = progress.find((x) => x.continent === continent);
+            // A status filter shows its countries at once; "Tümü" starts with continents closed.
+            const expanded = filter !== 'all' || openContinents.has(continent);
+            const panelId = `${bodyId}-${continent}`;
             return (
-              <section key={continent} aria-labelledby={`${bodyId}-${continent}`}>
-                <h3 id={`${bodyId}-${continent}`} className={styles.continent}>
-                  <span>{messages.continents[continent]}</span>
-                  <span className={styles.progress}>
-                    {format(messages.list.progress, {
-                      visited: p?.visited ?? 0,
-                      total: p?.total ?? 0,
-                    })}
-                  </span>
+              <section key={continent} className={styles.group}>
+                <h3 className={styles.continent}>
+                  <button
+                    type="button"
+                    className={styles.continentButton}
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    onClick={() => {
+                      const next = new Set(openContinents);
+                      if (next.has(continent)) next.delete(continent);
+                      else next.add(continent);
+                      setOpenContinents(next);
+                    }}
+                  >
+                    <span className={styles.continentName}>{messages.continents[continent]}</span>
+                    <span className={styles.progress}>
+                      {format(messages.list.progress, {
+                        visited: p?.visited ?? 0,
+                        total: p?.total ?? 0,
+                      })}
+                    </span>
+                    <span className={styles.chevron} aria-hidden="true" />
+                  </button>
                 </h3>
-                <ul className={styles.rows}>{countries.map(row)}</ul>
+                <div
+                  className={styles.bar}
+                  aria-hidden="true"
+                  style={{
+                    ['--progress' as string]: `${p && p.total ? (p.visited / p.total) * 100 : 0}%`,
+                  }}
+                />
+                {expanded && (
+                  <ul id={panelId} className={styles.rows}>
+                    {countries.map(row)}
+                  </ul>
+                )}
               </section>
             );
           })

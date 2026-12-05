@@ -42,11 +42,18 @@ describe('country list (SPEC.md §5.3)', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('groups by continent with progress', async () => {
+  it('groups by continent with progress; continents open and close', async () => {
     await renderMap([mark('FR', 'visited'), mark('DE', 'lived')]);
-    const europe = within(list()).getByRole('region', { name: /Avrupa/ });
-    expect(within(europe).getByRole('heading')).toHaveTextContent(/Avrupa\s*2\/\d+/);
-    expect(within(europe).getByRole('button', { name: /Fransa\s*Gittim/ })).toBeInTheDocument();
+    const europe = within(list()).getByRole('button', { name: /Avrupa\s*2\/\d+/ });
+    expect(europe).toHaveAttribute('aria-expanded', 'false');
+    expect(within(list()).queryByRole('button', { name: /Fransa/ })).not.toBeInTheDocument();
+
+    fireEvent.click(europe);
+    expect(europe).toHaveAttribute('aria-expanded', 'true');
+    expect(within(list()).getByRole('button', { name: /Fransa\s*Gittim/ })).toBeInTheDocument();
+
+    fireEvent.click(europe);
+    expect(within(list()).queryByRole('button', { name: /Fransa/ })).not.toBeInTheDocument();
   });
 
   it('filters by status, with counts', async () => {
