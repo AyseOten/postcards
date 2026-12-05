@@ -7,7 +7,7 @@ import { switchLocalePath } from '../lib/locale';
 import { useLocale, useMessages } from './I18nProvider';
 import styles from './LanguageSwitcher.module.css';
 
-/** Links to the same page in each language (SPEC.md §5.14). Names are in their own language. */
+/** Links to the same page in each language, for Pasaport → Ayarlar (SPEC.md §5.14). Names are in their own language. */
 export function LanguageSwitcher() {
   const messages = useMessages();
   const locale = useLocale();

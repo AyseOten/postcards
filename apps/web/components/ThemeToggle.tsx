@@ -5,6 +5,7 @@ import { THEME_PREFERENCES, type ThemePreference } from '@postcards/core';
 import type { PreferencesRepository } from '@postcards/data';
 import { THEME_ATTRIBUTE } from '@postcards/tokens';
 import { preferencesRepository } from '../lib/repositories';
+import { ThemeIcon } from './ThemeIcon';
 import styles from './ThemeToggle.module.css';
 import { useMessages } from './I18nProvider';
 
@@ -18,7 +19,7 @@ interface ThemeToggleProps {
   repository?: PreferencesRepository;
 }
 
-/** System / light / dark switch. The choice is stored through the preferences repository. */
+/** Auto / light / dark switch, with icons, for Pasaport → Ayarlar. The choice is stored through the preferences repository. */
 export function ThemeToggle({ repository = preferencesRepository }: ThemeToggleProps) {
   const messages = useMessages();
   const name = useId();
@@ -53,6 +54,7 @@ export function ThemeToggle({ repository = preferencesRepository }: ThemeToggleP
             checked={theme === option}
             onChange={() => choose(option)}
           />
+          <ThemeIcon theme={option} />
           <span>{messages.theme[option]}</span>
         </label>
       ))}

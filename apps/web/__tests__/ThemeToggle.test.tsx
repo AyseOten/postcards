@@ -3,6 +3,7 @@ import type { ThemePreference } from '@postcards/core';
 import type { PreferencesRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { THEME_ATTRIBUTE } from '@postcards/tokens';
+import { ThemeButton } from '../components/ThemeButton';
 import { applyTheme, ThemeToggle } from '../components/ThemeToggle';
 
 const t = getMessages('tr').theme;
@@ -65,5 +66,30 @@ describe('ThemeToggle', () => {
 
     expect(document.documentElement).not.toHaveAttribute(THEME_ATTRIBUTE);
     expect(repository.setTheme).toHaveBeenCalledWith('system');
+  });
+});
+
+describe('ThemeButton', () => {
+  const m = getMessages('tr').theme;
+
+  it('switches between day and night with one tap and remembers it', async () => {
+    const repository = fakeRepository('light');
+    render(<ThemeButton repository={repository} />);
+    await act(async () => {});
+
+    const button = screen.getByRole('button', { name: m.toDark });
+    fireEvent.click(button);
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('dark');
+    expect(repository.setTheme).toHaveBeenLastCalledWith('dark');
+
+    fireEvent.click(screen.getByRole('button', { name: m.toLight }));
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('light');
+    expect(repository.setTheme).toHaveBeenLastCalledWith('light');
+  });
+
+  it('starts from the stored dark choice', async () => {
+    render(<ThemeButton repository={fakeRepository('dark')} />);
+    await act(async () => {});
+    expect(screen.getByRole('button', { name: m.toLight })).toBeInTheDocument();
   });
 });
