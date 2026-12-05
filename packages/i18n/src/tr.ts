@@ -50,9 +50,11 @@ export const tr = {
   },
   theme: {
     label: 'Tema',
-    system: 'Sistem',
-    light: 'Açık',
-    dark: 'Koyu',
+    system: 'Otomatik',
+    light: 'Gündüz',
+    dark: 'Gece',
+    toDark: 'Gece moduna geç',
+    toLight: 'Gündüz moduna geç',
   },
   /** Traveler titles; keys are TravelerTitleId in @postcards/core (SPEC.md §5.4). */
   titles: {

@@ -24,6 +24,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-xs);
   min-height: var(--min-tap-size);
   padding: 0 var(--space-md);
   border-radius: var(--radius-full);
@@ -51,16 +52,4 @@
 .option:has(.input:focus-visible) {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
-}
-
-/* Header version: icon buttons, still 44×44 px tap targets (SPEC.md §5.16). */
-.compact {
-  gap: 0;
-  padding: 2px;
-  border-color: var(--color-border);
-}
-
-.compact .option {
-  min-width: var(--min-tap-size);
-  padding: 0;
 }

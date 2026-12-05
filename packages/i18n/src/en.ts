@@ -48,9 +48,11 @@ export const en: Messages = {
   },
   theme: {
     label: 'Theme',
-    system: 'System',
+    system: 'Auto',
     light: 'Light',
     dark: 'Dark',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
   },
   titles: {
     ready: 'Ready to Go',

@@ -24,8 +24,14 @@
   text-decoration: none;
 }
 
-/* Narrow screens: language and theme live in Pasaport → Ayarlar. */
 .controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Narrow screens: the language switch lives in Pasaport → Ayarlar. */
+.wideOnly {
   display: none;
 }
 
@@ -39,9 +45,7 @@
     padding-block-end: var(--space-xl);
   }
 
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
+  .wideOnly {
+    display: block;
   }
 }
