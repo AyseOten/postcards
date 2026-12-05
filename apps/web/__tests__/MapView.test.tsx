@@ -86,7 +86,7 @@ describe('MapView (SPEC.md §5.1)', () => {
         'false',
       );
     }
-    expect(within(panel).queryByRole('button', { name: m.map.remove })).not.toBeInTheDocument();
+    expect(within(panel).getAllByRole('button', { pressed: false })).toHaveLength(3);
   });
 
   it('marks a country: saves it, colors it and updates the legend', async () => {
@@ -101,10 +101,9 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
     );
-    expect(screen.getByRole('button', { name: m.status.visited })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // One tap is enough: the card closes and an undo toast says what happened.
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim');
     expect(styles(container)).toContain(
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
     );
@@ -130,7 +129,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(legendCount(m.status.lived)).toBe('1');
   });
 
-  it('removes a mark', async () => {
+  it('removes a mark by tapping its status again', async () => {
     const stored: CountryMark = {
       countryCode: 'TR',
       status: 'visited',
@@ -140,13 +139,73 @@ describe('MapView (SPEC.md §5.1)', () => {
     const { container } = await renderMap(repository);
 
     fireEvent.click(shape(container, 'TR'));
+    const selected = screen.getByRole('button', { name: m.status.visited });
+    expect(selected).toHaveAttribute('aria-pressed', 'true');
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.map.remove }));
+      fireEvent.click(selected);
     });
 
     expect(repository.remove).toHaveBeenCalledWith('TR');
     expect(styles(container)).not.toContain('--status-visited-map-fill');
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Türkiye kaldırıldı');
+  });
+
+  it('undoes a change, keeping the earlier mark with its note', async () => {
+    const stored: CountryMark = {
+      countryCode: 'TR',
+      status: 'visited',
+      note: 'İstanbul',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
+    const { repository } = fakeRepository([stored]);
+    const { container } = await renderMap(repository);
+
+    fireEvent.click(shape(container, 'TR'));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.status.lived }));
+    });
+    expect(styles(container)).toContain('--status-lived-map-fill');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(stored);
+    expect(styles(container)).toContain('--status-visited-map-fill');
+    expect(screen.queryByRole('button', { name: m.map.undo })).not.toBeInTheDocument();
+  });
+
+  it('undo after adding removes the new mark', async () => {
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
+
+    fireEvent.click(shape(container, 'JP'));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.status.wishlistShort }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(repository.remove).toHaveBeenCalledWith('JP');
+    expect(styles(container)).not.toContain('--status-wishlist-map-fill');
+  });
+
+  it('hides the undo toast after 5 seconds', async () => {
+    jest.useFakeTimers();
+    try {
+      const { container } = await renderMap(fakeRepository().repository);
+      fireEvent.click(shape(container, 'JP'));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: m.status.visited }));
+      });
+      expect(screen.getByRole('button', { name: m.map.undo })).toBeInTheDocument();
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(screen.queryByRole('button', { name: m.map.undo })).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('closes the panel with Escape and with the close button', async () => {

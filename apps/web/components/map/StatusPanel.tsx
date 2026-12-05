@@ -9,16 +9,17 @@ import styles from './StatusPanel.module.css';
 interface StatusPanelProps {
   placeName: string;
   status: MarkStatus | undefined;
+  /** Called with the tapped status; tapping the current status again removes the mark. */
   onChoose: (status: MarkStatus) => void;
-  onRemove: () => void;
   onClose: () => void;
 }
 
 /**
- * Choose Gittim / Yaşadım / İstiyorum, or remove (SPEC.md §5.1). A card below the map on
- * phones, so the map stays visible; a side panel from 768px (ADR 0009).
+ * Choose Gittim / Yaşadım / İstiyorum (SPEC.md §5.1). Tapping the selected status again removes
+ * the mark, so there is no separate remove button; every change can be undone (ADR 0009).
+ * A card below the map on phones, so the map stays visible; a side panel from 768px.
  */
-export function StatusPanel({ placeName, status, onChoose, onRemove, onClose }: StatusPanelProps) {
+export function StatusPanel({ placeName, status, onChoose, onClose }: StatusPanelProps) {
   const messages = getMessages();
   // Three buttons side by side need the short wishlist label (ADR 0003).
   const label = {
@@ -70,11 +71,6 @@ export function StatusPanel({ placeName, status, onChoose, onRemove, onClose }: 
           </button>
         ))}
       </div>
-      {status && (
-        <button type="button" className={styles.remove} onClick={onRemove}>
-          {messages.map.remove}
-        </button>
-      )}
     </section>
   );
 }

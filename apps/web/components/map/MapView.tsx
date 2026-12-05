@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type MouseEvent, type ReactNode } from 'react';
-import type { CountryCode } from '@postcards/core';
+import { useCallback, useState, type MouseEvent, type ReactNode } from 'react';
+import type { CountryCode, CountryMark, MarkStatus } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { format, getMessages } from '@postcards/i18n';
 import { marksRepository } from '../../lib/repositories';
@@ -9,6 +9,7 @@ import { MapLegend } from './MapLegend';
 import styles from './MapView.module.css';
 import type { PlaceInfo } from './places';
 import { StatusPanel } from './StatusPanel';
+import { UndoToast } from './UndoToast';
 import { statusStyles } from './statusStyles';
 import { useMarks } from './useMarks';
 
@@ -26,9 +27,29 @@ interface MapViewProps {
  */
 export function MapView({ children, places, repository = marksRepository }: MapViewProps) {
   const messages = getMessages();
-  const { marks, byCode, saveFailed, setStatus, remove } = useMarks(repository);
+  const { marks, byCode, saveFailed, setStatus, remove, restore } = useMarks(repository);
   const [selected, setSelected] = useState<CountryCode>();
   const [note, setNote] = useState<string>();
+  const [undo, setUndo] = useState<{ text: string; code: CountryCode; previous?: CountryMark }>();
+  const dismissUndo = useCallback(() => setUndo(undefined), []);
+
+  /** One tap: set the status, or remove it if it is already set; then close and offer undo. */
+  function choose(code: CountryCode, status: MarkStatus) {
+    const previous = byCode.get(code);
+    const name = places[code]?.name ?? code;
+    if (previous?.status === status) {
+      void remove(code);
+      setUndo({ text: format(messages.map.removed, { place: name }), code, previous });
+    } else {
+      void setStatus(code, status);
+      setUndo({
+        text: format(messages.map.marked, { place: name, status: messages.status[status] }),
+        code,
+        previous,
+      });
+    }
+    setSelected(undefined);
+  }
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     const target = (event.target as Element).closest<SVGElement>('[data-code]');
@@ -67,11 +88,7 @@ export function MapView({ children, places, repository = marksRepository }: MapV
           <StatusPanel
             placeName={selectedPlace.name}
             status={byCode.get(selected)?.status}
-            onChoose={(status) => void setStatus(selected, status)}
-            onRemove={() => {
-              void remove(selected);
-              setSelected(undefined);
-            }}
+            onChoose={(status) => choose(selected, status)}
             onClose={() => setSelected(undefined)}
           />
         )}
@@ -80,6 +97,16 @@ export function MapView({ children, places, repository = marksRepository }: MapV
       <div className={styles.messages} role="status">
         {note && <p className={styles.note}>{note}</p>}
         {saveFailed && <p className={styles.error}>{messages.map.saveError}</p>}
+        {undo && (
+          <UndoToast
+            text={undo.text}
+            onDismiss={dismissUndo}
+            onUndo={() => {
+              void restore(undo.code, undo.previous);
+              setUndo(undefined);
+            }}
+          />
+        )}
       </div>
     </div>
   );
