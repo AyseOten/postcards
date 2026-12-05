@@ -1,0 +1,82 @@
+'use client';
+
+import { useMemo } from 'react';
+import { getTravelStats, type CountryMark } from '@postcards/core';
+import { format } from '@postcards/i18n';
+import { useLocale, useMessages } from '../I18nProvider';
+import styles from './TravelStats.module.css';
+
+/**
+ * The travel summary above the map (SPEC.md §5.4): big numbers for countries, share of the
+ * world and continents, and the traveler title as a stamp. Numbers "bump" when they change.
+ */
+export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const stats = useMemo(() => getTravelStats(marks), [marks]);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const percent = Math.min(100, stats.worldPercent);
+
+  const items = [
+    {
+      key: 'countries',
+      value: number.format(stats.countriesVisited),
+      label: messages.stats.countries,
+    },
+    {
+      key: 'world',
+      value: format(messages.stats.worldValue, { percent: number.format(percent) }),
+      label: messages.stats.world,
+      ring: percent,
+    },
+    {
+      key: 'continents',
+      value: format(messages.stats.continentsValue, {
+        count: stats.continentsVisited.length,
+        total: stats.continentTotal,
+      }),
+      label: messages.stats.continents,
+    },
+  ];
+
+  return (
+    <section className={styles.stats} aria-label={messages.stats.label}>
+      <dl className={styles.numbers}>
+        {items.map((item) => (
+          <div key={item.key} className={styles.item}>
+            <dt className={styles.label}>{item.label}</dt>
+            <dd className={styles.value}>
+              {item.ring !== undefined && (
+                <svg
+                  className={styles.ring}
+                  viewBox="0 0 36 36"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle className={styles.ringTrack} cx="18" cy="18" r="15" pathLength="100" />
+                  {item.ring > 0 && (
+                    <circle
+                      className={styles.ringValue}
+                      cx="18"
+                      cy="18"
+                      r="15"
+                      pathLength="100"
+                      strokeDasharray={`${Math.max(item.ring, 2)} 100`}
+                    />
+                  )}
+                </svg>
+              )}
+              {/* A new key restarts the bump animation whenever the value changes. */}
+              <span key={item.value} className={styles.number}>
+                {item.value}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className={styles.title}>
+        <span className={styles.titleText}>{messages.titles[stats.title]}</span>
+      </p>
+    </section>
+  );
+}

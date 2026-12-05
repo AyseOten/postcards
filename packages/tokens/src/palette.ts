@@ -31,6 +31,10 @@ export const palette = {
   creamMuted: '#F5F1EB',
   stoneBorder: '#ECE7DF',
   stoneLand: '#E8E2D9',
+  seaMist: '#DCEAEE', // added: ocean, so the map reads as a map (2026-12-05 design pass)
+  seaLine: '#C5DCE3', // added: 10° grid lines on the ocean
+  parchmentLand: '#F5F0E8', // added: unmarked land on the sea-mist ocean
+  stoneLine: '#CFC5B8', // added: borders between unmarked countries
   stoneUnavailable: '#CFC8BE', // added: territories and disputed areas on the map (grey)
   stoneControl: '#8E8378', // added: form control outline, 3:1
   warmCharcoal: '#2D2621',
@@ -43,6 +47,8 @@ export const palette = {
   sepiaMuted: '#2B2723',
   weatheredBorder: '#342F2A',
   weatheredLand: '#3A342D',
+  deepSea: '#14222A', // added: ocean in dark mode
+  deepSeaLine: '#1E313B', // added: grid lines in dark mode
   weatheredUnavailable: '#2A2622', // added: territories and disputed areas on the map (grey)
   weatheredControl: '#857A70', // added: form control outline, 3:1
   creamIvory: '#F3EEE8',

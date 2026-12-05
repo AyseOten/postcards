@@ -1,0 +1,132 @@
+/* "Bu yıl" card under the map. All values from tokens. */
+.card {
+  margin-block-start: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-title-md-font-size);
+  line-height: var(--text-title-md-line-height);
+  font-weight: 700;
+}
+
+/* The year as a small date stamp. */
+.year {
+  padding: 2px var(--space-sm);
+  border: 1.5px dashed var(--color-accent-text);
+  border-radius: var(--radius-base);
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.subtitle {
+  margin: 2px 0 var(--space-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.numbers {
+  display: flex;
+  gap: var(--space-lg);
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  line-height: var(--text-label-sm-line-height);
+  font-weight: var(--text-label-sm-font-weight);
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.value {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-headline-sm-font-size);
+  line-height: var(--text-headline-sm-line-height);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.item:first-child .value {
+  color: var(--color-accent-text);
+}
+
+/* Flags as a row of small tiles that overlap a little, like a stack of stickers. */
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flag,
+.more {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.more {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+}
+
+.none {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+  line-height: var(--text-body-md-line-height);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: var(--space-md);
+  }
+
+  .flag,
+  .more {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.1rem;
+  }
+}

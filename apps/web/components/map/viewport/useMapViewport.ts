@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   centre,
-  clampView,
-  coverView,
   fullView,
+  homeView,
+  MAX_ZOOM,
+  MIN_ZOOM,
   panBy,
   reshape,
+  sameView,
   toViewBox,
   zoomAt,
   zoomOf,
@@ -20,10 +22,39 @@ const TAP_SLOP = 8;
 const LONG_PRESS_MS = 500;
 const BUTTON_ZOOM = 1.6;
 
-/** Where the first view is centred when the map fills a taller box: Türkiye (SPEC.md §3). */
+/** Where the start view is centred when the map fills a taller box: Türkiye (SPEC.md §3). */
 const FOCUS_CODE = 'TR';
-/** The first view shows at least this share of the world's width. */
-const MIN_VISIBLE_WORLD = 0.7;
+
+/**
+ * Writes a view straight to the map SVG (no React render) and returns the zoom, or undefined
+ * when the map is not in the page yet.
+ */
+function paint(
+  canvas: RefObject<HTMLDivElement | null>,
+  view: View,
+  world: Size,
+  box: number,
+): number | undefined {
+  const element = canvas.current;
+  const svg = element?.querySelector('svg[role="group"]');
+  if (!element || !svg) return undefined;
+  const zoom = zoomOf(view, world, box);
+  svg.setAttribute('viewBox', toViewBox(view));
+  // The box's shape is set by CSS; the viewBox already has the same shape.
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  element.style.setProperty('--zoom', String(zoom));
+  // A grab cursor only when part of the world is out of view, so dragging does something.
+  const pannable = view.width < world.width - 0.5 || view.height < world.height - 0.5;
+  element.setAttribute('data-pannable', String(pannable));
+  return zoom;
+}
+
+interface ControlState {
+  canZoomIn: boolean;
+  canZoomOut: boolean;
+  /** True while the start view is shown. */
+  atHome: boolean;
+}
 
 interface Options {
   /** Called on a long press (touch or pen) on the map, with the element under the finger. */
@@ -41,37 +72,57 @@ export function useMapViewport(
   { onLongPress }: Options,
 ) {
   const worldRatio = world.width / world.height;
-  const [view, setView] = useState<View>(() => fullView(world, worldRatio));
-  const viewRef = useRef(view);
+  /**
+   * The current view lives in a ref and is written straight to the SVG, so wheel, drag and
+   * pinch never re-render React. Only the button states below are React state, and they
+   * change rarely (React skips the render when they stay the same).
+   */
+  const viewRef = useRef<View>(fullView(world, worldRatio));
   /** Width / height of the map box on screen. */
   const boxRef = useRef(worldRatio);
-  const [box, setBox] = useState(worldRatio);
+  /** The start view for the current box; the reset button is disabled while it is shown. */
+  const homeRef = useRef<View>(fullView(world, worldRatio));
+  const [controls, setControls] = useState<ControlState>({
+    canZoomIn: true,
+    canZoomOut: false,
+    atHome: true,
+  });
   const longPress = useRef(onLongPress);
   useEffect(() => {
     longPress.current = onLongPress;
   });
+  /** Centre of the start view on tall boxes; replaced by Türkiye's centre once measured. */
+  const focus = useRef({ x: world.width * 0.58, y: world.height * 0.35 });
   /** True after a drag, pinch or long press, so the click that follows is ignored. */
   const suppressClick = useRef(false);
 
-  const update = useCallback((next: View) => {
-    viewRef.current = next;
-    setView(next);
-  }, []);
+  const update = useCallback(
+    (next: View) => {
+      viewRef.current = next;
+      const zoom = paint(canvas, next, world, boxRef.current);
+      if (zoom === undefined) return;
+      const state: ControlState = {
+        canZoomIn: zoom < MAX_ZOOM - 0.001,
+        canZoomOut: zoom > MIN_ZOOM + 0.001,
+        atHome: sameView(next, homeRef.current),
+      };
+      setControls((prev) =>
+        prev.canZoomIn === state.canZoomIn &&
+        prev.canZoomOut === state.canZoomOut &&
+        prev.atHome === state.atHome
+          ? prev
+          : state,
+      );
+    },
+    [canvas, world],
+  );
 
+  // Draw the first view once the SVG is in the page.
   useEffect(() => {
-    const element = canvas.current;
-    const svg = element?.querySelector('svg');
-    if (!element || !svg) return;
-    const zoom = zoomOf(view, world, boxRef.current);
-    svg.setAttribute('viewBox', toViewBox(view));
-    // The box's shape is set by CSS; the viewBox already has the same shape.
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    element.style.setProperty('--zoom', String(zoom));
-    element.setAttribute('data-zoomed', String(zoom > 1.01));
-  }, [canvas, view, world]);
+    update(viewRef.current);
+  }, [update]);
 
-  // Follow the box's shape. On a box taller than the world (phones), start filled and
-  // centred on Türkiye; otherwise start with the whole world.
+  // Follow the box's shape and start at the home view (see homeView).
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -83,42 +134,22 @@ export function useMapViewport(
       if (first) {
         first = false;
         boxRef.current = next;
-        setBox(next);
-        if (next < worldRatio * 0.9) {
-          let focus = { x: world.width * 0.58, y: world.height * 0.35 };
-          const tr = element.querySelector<SVGGraphicsElement>(`[data-code="${FOCUS_CODE}"]`);
-          try {
-            const b = tr?.getBBox();
-            if (b && b.width) focus = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-          } catch {
-            // getBBox is not available everywhere (e.g. tests); keep the default focus.
-          }
-          // Fill the box, but always show at least 70% of the world's width.
-          const cover = coverView(world, next, focus);
-          const minWidth = world.width * MIN_VISIBLE_WORLD;
-          update(
-            cover.width >= minWidth
-              ? cover
-              : clampView(
-                  {
-                    x: focus.x - minWidth / 2,
-                    y: focus.y - minWidth / next / 2,
-                    width: minWidth,
-                    height: minWidth / next,
-                  },
-                  world,
-                  next,
-                ),
-          );
-        } else {
-          update(fullView(world, next));
+        const tr = element.querySelector<SVGGraphicsElement>(`[data-code="${FOCUS_CODE}"]`);
+        try {
+          const b = tr?.getBBox();
+          if (b && b.width) focus.current = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        } catch {
+          // getBBox is not available everywhere (e.g. tests); keep the default focus.
         }
+        const start = homeView(world, next, focus.current);
+        homeRef.current = start;
+        update(start);
         return;
       }
       if (Math.abs(next - boxRef.current) > 0.001) {
         const from = boxRef.current;
         boxRef.current = next;
-        setBox(next);
+        homeRef.current = homeView(world, next, focus.current);
         update(reshape(viewRef.current, world, from, next));
       }
     };
@@ -132,7 +163,7 @@ export function useMapViewport(
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    const svg = () => element.querySelector('svg');
+    const svg = () => element.querySelector<SVGSVGElement>('svg[role="group"]');
     const pointers = new Map<number, { x: number; y: number }>();
     let start: { x: number; y: number } | undefined;
     let moved = false;
@@ -223,7 +254,12 @@ export function useMapViewport(
 
     function wheel(event: WheelEvent) {
       event.preventDefault();
-      const factor = Math.exp(-event.deltaY * 0.0015);
+      // Lines (Firefox) and pages become pixels; a trackpad pinch arrives as ctrl + wheel with
+      // small steps, so it gets a stronger factor. Each step is capped so a fast flick stays smooth.
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const speed = event.ctrlKey ? 0.012 : 0.004;
+      const delta = Math.max(-120, Math.min(120, event.deltaY * unit));
+      const factor = Math.exp(-delta * speed);
       update(
         zoomAt(
           viewRef.current,
@@ -252,7 +288,7 @@ export function useMapViewport(
     };
   }, [canvas, world, update]);
 
-  const controls = useMemo(
+  const actions = useMemo(
     () => ({
       zoomIn: () =>
         update(
@@ -262,7 +298,8 @@ export function useMapViewport(
         update(
           zoomAt(viewRef.current, world, boxRef.current, 1 / BUTTON_ZOOM, centre(viewRef.current)),
         ),
-      reset: () => update(fullView(world, boxRef.current)),
+      /** Back to the start view (the whole world on desktop, Türkiye in the middle on phones). */
+      reset: () => update(homeView(world, boxRef.current, focus.current)),
       /** True once after a drag, pinch or long press: the click that follows is not a tap. */
       takeSuppressedClick: () => {
         const suppressed = suppressClick.current;
@@ -273,5 +310,5 @@ export function useMapViewport(
     [update, world],
   );
 
-  return { zoom: zoomOf(view, world, box), ...controls };
+  return { ...controls, ...actions };
 }

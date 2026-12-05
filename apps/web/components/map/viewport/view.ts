@@ -17,6 +17,8 @@ export interface Size {
 
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 8;
+/** The start view shows at least this share of the world's width. */
+export const MIN_VISIBLE_WORLD = 0.7;
 
 /** The whole world, fitted inside the box (ocean around it if the box has another shape). */
 export function fullView(world: Size, box: number): View {
@@ -37,6 +39,35 @@ export function coverView(world: Size, box: number, focus: { x: number; y: numbe
     { x: focus.x - width / 2, y: focus.y - width / box / 2, width, height: width / box },
     world,
     box,
+  );
+}
+
+/**
+ * The start view, also used by the "back to start" button (SPEC.md §5.1).
+ * - A box about as wide as the world (desktop): the whole world.
+ * - A taller box (phones): filled, centred on `focus` (Türkiye), but always showing at least
+ *   70% of the world's width, so the map can be dragged sideways from the start.
+ */
+export function homeView(world: Size, box: number, focus: { x: number; y: number }): View {
+  if (box >= (world.width / world.height) * 0.9) return fullView(world, box);
+  const cover = coverView(world, box, focus);
+  const minWidth = world.width * MIN_VISIBLE_WORLD;
+  if (cover.width >= minWidth) return cover;
+  const height = minWidth / box;
+  return clampView(
+    { x: focus.x - minWidth / 2, y: focus.y - height / 2, width: minWidth, height },
+    world,
+    box,
+  );
+}
+
+/** True when two views show the same area (within a fraction of a unit). */
+export function sameView(a: View, b: View): boolean {
+  return (
+    Math.abs(a.x - b.x) < 0.5 &&
+    Math.abs(a.y - b.y) < 0.5 &&
+    Math.abs(a.width - b.width) < 0.5 &&
+    Math.abs(a.height - b.height) < 0.5
   );
 }
 

@@ -21,7 +21,7 @@ export const tr = {
     hintTouch: 'Dokun: Gittim · Basılı tut: diğer seçenekler',
     zoomIn: 'Yakınlaştır',
     zoomOut: 'Uzaklaştır',
-    zoomReset: 'Bütün dünya',
+    zoomReset: 'Başa dön',
     undo: 'Geri al',
     marked: '{place} · {status}',
     removed: '{place} kaldırıldı',
@@ -30,6 +30,10 @@ export const tr = {
     disputed: '{place} · tartışmalı bölge · işaretlenemez',
     saveError: 'Kaydedilemedi. Tekrar dene.',
     legend: 'Lejant',
+    /** Empty map (SPEC.md §5.16): a friendly first step instead of a bare map. */
+    emptyTitle: 'İlk ülkeni ekle',
+    emptyMouse: 'Gittiğin bir ülkeye tıkla',
+    emptyTouch: 'Gittiğin bir ülkeye dokun',
   },
   nav: {
     label: 'Ana menü',
@@ -51,17 +55,30 @@ export const tr = {
   settings: {
     title: 'Ayarlar',
   },
+  /** Travel summary above the map (SPEC.md §5.4). Labels sit under big numbers. */
+  stats: {
+    label: 'Seyahat özetin',
+    countries: 'Ülke',
+    world: 'Dünya',
+    worldValue: '%{percent}',
+    continents: 'Kıta',
+    continentsValue: '{count}/{total}',
+  },
+  /** "Bu yıl" card under the map: what was added to the map this calendar year. */
+  year: {
+    title: 'Bu yıl',
+    subtitle: '{year} yılında haritana eklediklerin',
+    newCountries: 'Yeni ülke',
+    wishlist: 'Hayal listesine',
+    none: 'Bu yıl henüz yeni bir ülke yok. Haritadan ekleyebilirsin.',
+  },
   /** Country list under the map (SPEC.md §5.3). */
   list: {
     title: 'Ülkeler',
-    summary: '{count} ülke · Dünya %{percent}',
     expand: 'Listeyi aç',
     collapse: 'Listeyi kapat',
     filter: 'Filtre',
     all: 'Tümü',
-    visited: 'Gittiklerim',
-    lived: 'Yaşadıklarım',
-    wishlist: 'Gitmek istediklerim',
     search: 'Ülke ara',
     searchPlaceholder: 'Ülke ara…',
     noResults: 'Sonuç yok',

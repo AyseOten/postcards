@@ -2,6 +2,7 @@ import { isCountry, isMarkable, MARKABLE_CODES } from '../countries';
 import {
   DISPUTED,
   getMapDots,
+  getMapFrame,
   getMapShapes,
   getMapViewBox,
   SHAPES_WITHOUT_ID,
@@ -134,5 +135,23 @@ describe('geometry', () => {
   it('keeps the generated data small enough for the web bundle', () => {
     const size = shapes.reduce((sum, s) => sum + s.d.length, 0);
     expect(size).toBeLessThan(140_000);
+  });
+
+  it('draws the globe outline and grid inside the viewBox', () => {
+    const { sphere, graticule } = getMapFrame();
+    for (const d of [sphere, graticule]) {
+      const coords = points(d);
+      expect(coords.length).toBeGreaterThan(10);
+      for (const [x, y] of coords) {
+        expect(x).toBeGreaterThanOrEqual(-0.5);
+        expect(x).toBeLessThanOrEqual(width + 0.5);
+        expect(y).toBeGreaterThanOrEqual(-0.5);
+        expect(y).toBeLessThanOrEqual(height + 0.5);
+      }
+    }
+    // The outline touches the top and bottom edges (the map starts at y = 0).
+    const ys = points(sphere).map(([, y]) => y);
+    expect(Math.min(...ys)).toBeCloseTo(0, 0);
+    expect(Math.max(...ys)).toBeGreaterThan(height - 2);
   });
 });

@@ -10,7 +10,12 @@ const target = (code: CountryCode) =>
  * CSS that colors marked places and outlines the selected one (ADR 0009).
  * The map SVG itself never re-renders; only this small style block changes.
  */
-export function statusStyles(marks: readonly CountryMark[], selected?: CountryCode): string {
+export function statusStyles(
+  marks: readonly CountryMark[],
+  selected?: CountryCode,
+  /** The place just marked: it "stamps" onto the map with a short pop (reduced motion: none). */
+  fresh?: CountryCode,
+): string {
   const rules = marks.map(
     (mark) =>
       `${target(mark.countryCode)}{fill:var(--status-${mark.status}-map-fill);stroke:var(--status-${mark.status}-map-stroke);stroke-width:1.5px;vector-effect:non-scaling-stroke}`,
@@ -18,6 +23,12 @@ export function statusStyles(marks: readonly CountryMark[], selected?: CountryCo
   if (selected) {
     rules.push(
       `${target(selected)}{stroke:var(--color-focus-ring);stroke-width:3px;vector-effect:non-scaling-stroke}`,
+    );
+  }
+  if (fresh && marks.some((mark) => mark.countryCode === fresh)) {
+    rules.push(
+      `@media (prefers-reduced-motion:no-preference){${target(fresh)}{transform-box:fill-box;transform-origin:center;animation:postcards-stamp 420ms cubic-bezier(.3,1.6,.5,1)}}`,
+      '@keyframes postcards-stamp{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}',
     );
   }
   return rules.join('\n');

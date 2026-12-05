@@ -39,13 +39,13 @@ WCAG 2.2 SC 1.4.11, AA: at least 3:1 against adjacent colors. Map status is carr
 | controlBorder / background | `#8E8378` / `#FAF8F5` | 3.50 | ✅ | `#857A70` / `#181614` | 4.31 | ✅ |
 | focusRing / background | `#9A442D` / `#FAF8F5` | 6.12 | ✅ | `#FFB4A1` / `#181614` | 10.57 | ✅ |
 | focusRing / surface | `#9A442D` / `#FFFFFF` | 6.48 | ✅ | `#FFB4A1` / `#221F1C` | 9.60 | ✅ |
-| focusRing / mapLand | `#9A442D` / `#E8E2D9` | 5.04 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
-| visited: mapStroke / mapLand | `#9A442D` / `#E8E2D9` | 5.04 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
-| visited: mapStroke / mapOcean | `#9A442D` / `#FAF8F5` | 6.12 | ✅ | `#FFB4A1` / `#181614` | 10.57 | ✅ |
-| lived: mapStroke / mapLand | `#116588` / `#E8E2D9` | 5.03 | ✅ | `#8BCFF6` / `#3A342D` | 7.23 | ✅ |
-| lived: mapStroke / mapOcean | `#116588` / `#FAF8F5` | 6.11 | ✅ | `#8BCFF6` / `#181614` | 10.62 | ✅ |
-| wishlist: mapStroke / mapLand | `#8E4E14` / `#E8E2D9` | 5.02 | ✅ | `#FFB780` / `#3A342D` | 7.22 | ✅ |
-| wishlist: mapStroke / mapOcean | `#8E4E14` / `#FAF8F5` | 6.10 | ✅ | `#FFB780` / `#181614` | 10.60 | ✅ |
+| focusRing / mapLand | `#9A442D` / `#F5F0E8` | 5.72 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
+| visited: mapStroke / mapLand | `#9A442D` / `#F5F0E8` | 5.72 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
+| visited: mapStroke / mapOcean | `#9A442D` / `#DCEAEE` | 5.26 | ✅ | `#FFB4A1` / `#14222A` | 9.52 | ✅ |
+| lived: mapStroke / mapLand | `#116588` / `#F5F0E8` | 5.71 | ✅ | `#8BCFF6` / `#3A342D` | 7.23 | ✅ |
+| lived: mapStroke / mapOcean | `#116588` / `#DCEAEE` | 5.26 | ✅ | `#8BCFF6` / `#14222A` | 9.56 | ✅ |
+| wishlist: mapStroke / mapLand | `#8E4E14` / `#F5F0E8` | 5.70 | ✅ | `#FFB780` / `#3A342D` | 7.22 | ✅ |
+| wishlist: mapStroke / mapOcean | `#8E4E14` / `#DCEAEE` | 5.25 | ✅ | `#FFB780` / `#14222A` | 9.55 | ✅ |
 
 ## Informative (not required)
 
@@ -53,9 +53,9 @@ Shown for design decisions only. Status is also shown as text (legend, panel, li
 
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
-| visited: mapFill / mapLand | `#E07A5F` / `#E8E2D9` | 2.29 | – | `#E07A5F` / `#3A342D` | 4.17 | – |
-| lived: mapFill / mapLand | `#3D84A8` / `#E8E2D9` | 3.22 | – | `#3D84A8` / `#3A342D` | 2.96 | – |
-| wishlist: mapFill / mapLand | `#F4A261` / `#E8E2D9` | 1.60 | – | `#F4A261` / `#3A342D` | 5.96 | – |
-| mapUnavailable / mapLand | `#CFC8BE` / `#E8E2D9` | 1.29 | – | `#2A2622` / `#3A342D` | 1.22 | – |
-| mapLand / mapOcean | `#E8E2D9` / `#FAF8F5` | 1.21 | – | `#3A342D` / `#181614` | 1.47 | – |
+| visited: mapFill / mapLand | `#E07A5F` / `#F5F0E8` | 2.60 | – | `#E07A5F` / `#3A342D` | 4.17 | – |
+| lived: mapFill / mapLand | `#3D84A8` / `#F5F0E8` | 3.66 | – | `#3D84A8` / `#3A342D` | 2.96 | – |
+| wishlist: mapFill / mapLand | `#F4A261` / `#F5F0E8` | 1.82 | – | `#F4A261` / `#3A342D` | 5.96 | – |
+| mapUnavailable / mapLand | `#CFC8BE` / `#F5F0E8` | 1.46 | – | `#2A2622` / `#3A342D` | 1.22 | – |
+| mapLand / mapOcean | `#F5F0E8` / `#DCEAEE` | 1.09 | – | `#3A342D` / `#14222A` | 1.32 | – |
 

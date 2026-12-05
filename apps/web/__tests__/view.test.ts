@@ -1,8 +1,10 @@
 import {
   coverView,
   fullView,
+  homeView,
   panBy,
   reshape,
+  sameView,
   toViewBox,
   zoomAt,
   zoomOf,
@@ -55,5 +57,24 @@ describe('map viewport math (SPEC.md §5.1)', () => {
     const turned = reshape(zoomed, world, ratio, 1);
     expect(zoomOf(turned, world, 1)).toBeCloseTo(2);
     expect(turned.x + turned.width / 2).toBeCloseTo(500);
+  });
+
+  it('starts with the whole world on a box shaped like the world (desktop)', () => {
+    expect(homeView(world, ratio, { x: 580, y: 160 })).toEqual(fullView(world, ratio));
+  });
+
+  it('starts centred on Türkiye on a phone, showing at least 70% of the world and able to pan', () => {
+    const home = homeView(world, 0.6, { x: 580, y: 160 });
+    expect(home.width).toBeCloseTo(700);
+    expect(home.x + home.width / 2).toBeCloseTo(580);
+    // Part of the world is out of view, so dragging sideways moves the map.
+    expect(panBy(home, world, 0.6, -100, 0).x).toBeCloseTo(home.x - 100);
+  });
+
+  it('knows when the start view is shown again', () => {
+    const home = homeView(world, 1, { x: 580, y: 160 });
+    const moved = panBy(home, world, 1, 50, 0);
+    expect(sameView(home, moved)).toBe(false);
+    expect(sameView(home, homeView(world, 1, { x: 580, y: 160 }))).toBe(true);
   });
 });

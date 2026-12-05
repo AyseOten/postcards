@@ -67,17 +67,65 @@ describe('WorldMap', () => {
 });
 
 describe('MapView (SPEC.md §5.1)', () => {
-  it('shows the legend above the map, a hint and zoom buttons', async () => {
-    const { container } = await renderMap(fakeRepository().repository);
-    const legend = screen.getByRole('list', { name: m.map.legend });
-    const map = container.querySelector('svg');
-    expect(map).not.toBeNull();
-    if (map) {
-      expect(legend.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-    expect(screen.getByText(m.map.hintMouse)).toBeInTheDocument();
+  it('on an empty map: the summary, a first-step card and zoom buttons', async () => {
+    await renderMap(fakeRepository().repository);
+    const summary = screen.getByRole('region', { name: m.stats.label });
+    expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('0');
+    expect(within(summary).getByText(m.titles.ready)).toBeInTheDocument();
+    expect(screen.getByText(m.map.emptyTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: m.map.legend })).not.toBeInTheDocument();
+    expect(screen.queryByText(m.map.hintMouse)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: m.map.zoomIn })).toBeEnabled();
     expect(screen.getByRole('button', { name: m.map.zoomOut })).toBeDisabled();
+    expect(screen.getByRole('button', { name: m.map.zoomReset })).toBeDisabled();
+  });
+
+  it('with marks: the legend on the map, the hint below it and updated numbers', async () => {
+    const { container } = await renderMap(
+      fakeRepository([
+        { countryCode: 'FR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },
+        { countryCode: 'JP', status: 'lived', createdAt: '2026-01-02T00:00:00.000Z' },
+      ]).repository,
+    );
+    expect(screen.queryByText(m.map.emptyTitle)).not.toBeInTheDocument();
+    const legend = screen.getByRole('list', { name: m.map.legend });
+    expect(container.querySelector('svg[role="group"]')?.parentElement).toContainElement(legend);
+    expect(screen.getByText(m.map.hintMouse)).toBeInTheDocument();
+    const summary = screen.getByRole('region', { name: m.stats.label });
+    expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('2');
+    expect(within(summary).getByText(m.stats.continents).nextSibling).toHaveTextContent('2/7');
+    expect(within(summary).getByText(m.titles['weekend-explorer'])).toBeInTheDocument();
+  });
+
+  it("shows this year's new countries as flags under the map", async () => {
+    const year = new Date().getFullYear();
+    await renderMap(
+      fakeRepository([
+        { countryCode: 'FR', status: 'visited', createdAt: `${year}-01-02T00:00:00.000Z` },
+        { countryCode: 'JP', status: 'lived', createdAt: `${year - 1}-05-01T00:00:00.000Z` },
+        { countryCode: 'IS', status: 'wishlist', createdAt: `${year}-02-01T00:00:00.000Z` },
+      ]).repository,
+    );
+    const card = screen.getByRole('region', { name: m.year.title });
+    expect(within(card).getByText(m.year.newCountries).nextSibling).toHaveTextContent('+1');
+    expect(within(card).getByText(m.year.wishlist).nextSibling).toHaveTextContent('+1');
+    expect(within(card).getByText('Fransa')).toBeInTheDocument();
+    expect(within(card).queryByText('Japonya')).not.toBeInTheDocument();
+  });
+
+  it('presses a postmark where the map was tapped', async () => {
+    const { container } = await renderMap(fakeRepository().repository);
+    await act(async () => {
+      fireEvent.click(shape(container, 'BR'), { clientX: 120, clientY: 80 });
+    });
+    expect(container.querySelector('[data-status="visited"][aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('draws the globe outline and grid behind the countries', async () => {
+    const { container } = await renderMap(fakeRepository().repository);
+    const svg = container.querySelector('svg[role="group"]') as SVGSVGElement;
+    expect(svg.firstElementChild).toHaveAttribute('data-sphere');
+    expect(svg.querySelector('[data-graticule]')).not.toBeNull();
   });
 
   it('marks an unmarked country as Gittim with one tap and offers undo', async () => {
@@ -97,6 +145,8 @@ describe('MapView (SPEC.md §5.1)', () => {
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
     );
     expect(legendCount(m.status.visited)).toBe('1');
+    // The new mark pops onto the map.
+    expect(styles(container)).toContain('animation:postcards-stamp');
   });
 
   it('marks a small country through its dot', async () => {
@@ -205,12 +255,14 @@ describe('MapView (SPEC.md §5.1)', () => {
 
   it('zooms only the map with the buttons', async () => {
     const { container } = await renderMap(fakeRepository().repository);
-    const svg = container.querySelector('svg') as SVGSVGElement;
+    const svg = container.querySelector('svg[role="group"]') as SVGSVGElement;
     expect(svg.getAttribute('viewBox')).toBe('0 0 1000 520');
     fireEvent.click(screen.getByRole('button', { name: m.map.zoomIn }));
     expect(svg.getAttribute('viewBox')).not.toBe('0 0 1000 520');
+    expect(screen.getByRole('button', { name: m.map.zoomReset })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: m.map.zoomReset }));
     expect(svg.getAttribute('viewBox')).toBe('0 0 1000 520');
+    expect(screen.getByRole('button', { name: m.map.zoomReset })).toBeDisabled();
   });
 
   it('shows stored marks on load', async () => {

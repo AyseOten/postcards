@@ -1,56 +1,54 @@
+/* Status colors with counts, floating in the map's bottom corner. All values from tokens. */
 .legend {
+  position: absolute;
+  inset-block-end: var(--space-sm);
+  inset-inline-start: var(--space-sm);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin: 0 0 var(--space-md);
-  padding: 0;
+  gap: var(--space-xs) var(--space-sm);
+  max-width: calc(100% - var(--min-tap-size) - 3 * var(--space-sm));
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: var(--elevation-level1);
+  backdrop-filter: blur(6px);
   list-style: none;
+  pointer-events: none;
 }
 
 .item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-full);
+  gap: var(--space-xs);
+  color: var(--color-text);
   font-size: var(--text-label-md-font-size);
   line-height: var(--text-label-md-line-height);
   font-weight: var(--text-label-md-font-weight);
 }
 
 .swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-full);
-  border: 2px solid;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid;
 }
 
 .count {
-  font-weight: var(--text-label-sm-font-weight);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.item[data-status='visited'] {
-  background: var(--status-visited-chip-background);
-  color: var(--status-visited-chip-text);
-}
 .item[data-status='visited'] .swatch {
   background: var(--status-visited-map-fill);
   border-color: var(--status-visited-map-stroke);
 }
 
-.item[data-status='lived'] {
-  background: var(--status-lived-chip-background);
-  color: var(--status-lived-chip-text);
-}
 .item[data-status='lived'] .swatch {
   background: var(--status-lived-map-fill);
   border-color: var(--status-lived-map-stroke);
 }
 
-.item[data-status='wishlist'] {
-  background: var(--status-wishlist-chip-background);
-  color: var(--status-wishlist-chip-text);
-}
 .item[data-status='wishlist'] .swatch {
   background: var(--status-wishlist-map-fill);
   border-color: var(--status-wishlist-map-stroke);

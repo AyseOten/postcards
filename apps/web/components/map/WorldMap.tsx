@@ -1,4 +1,10 @@
-import { getMapDots, getMapShapes, getMapViewBox, getPlaceName } from '@postcards/core';
+import {
+  getMapDots,
+  getMapFrame,
+  getMapShapes,
+  getMapViewBox,
+  getPlaceName,
+} from '@postcards/core';
 import { DEFAULT_LOCALE, getMessages, type Locale } from '@postcards/i18n';
 import styles from './WorldMap.module.css';
 
@@ -9,6 +15,7 @@ import styles from './WorldMap.module.css';
 export function WorldMap({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const { width, height } = getMapViewBox();
   const name = (code: string) => getPlaceName(code)?.[locale] ?? code;
+  const frame = getMapFrame();
 
   return (
     <svg
@@ -17,6 +24,9 @@ export function WorldMap({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
       aria-label={getMessages(locale).map.label}
       role="group"
     >
+      {/* The globe's outline (the ocean) and a 10° grid: the map reads as an atlas. */}
+      <path data-sphere d={frame.sphere} />
+      <path data-graticule d={frame.graticule} />
       {getMapShapes().map((shape) => (
         <path key={shape.code} d={shape.d} data-code={shape.code} data-kind={shape.kind}>
           <title>{name(shape.code)}</title>
