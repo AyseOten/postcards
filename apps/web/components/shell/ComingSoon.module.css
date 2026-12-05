@@ -5,8 +5,8 @@
   align-items: center;
   gap: var(--space-sm);
   max-width: 28rem;
-  margin: var(--space-xl) auto;
-  padding: var(--space-lg) var(--space-md);
+  margin: var(--space-lg) auto;
+  padding: var(--space-md);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--elevation-level1);
@@ -16,8 +16,8 @@
 .stamp {
   display: grid;
   place-items: center;
-  width: 7rem;
-  height: 7rem;
+  width: 5rem;
+  height: 5rem;
   border: 2px dashed var(--color-accent-text);
   border-radius: var(--radius-full);
   color: var(--color-accent-text);
