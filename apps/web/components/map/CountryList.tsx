@@ -6,7 +6,6 @@ import {
   CONTINENTS,
   getContinentProgress,
   getMarkableByContinent,
-  getTravelStats,
   searchMarkable,
   type Country,
   type CountryCode,
@@ -24,6 +23,17 @@ function flagEmoji(code: string): string {
     ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
     : '';
 }
+
+/** A small picture for each continent heading; decorative. */
+const CONTINENT_EMOJI: Record<string, string> = {
+  AF: '🦒',
+  AN: '🐧',
+  AS: '🏯',
+  EU: '🏰',
+  NA: '🗽',
+  OC: '🐨',
+  SA: '🦜',
+};
 
 export type ListFilter = 'all' | MarkStatus;
 const FILTERS: readonly ListFilter[] = ['all', 'visited', 'lived', 'wishlist'];
@@ -59,13 +69,8 @@ export function CountryList({
   const [openContinents, setOpenContinents] = useState<ReadonlySet<string>>(new Set());
   const bodyId = useId();
 
-  const stats = useMemo(() => getTravelStats(marks), [marks]);
   const progress = useMemo(() => getContinentProgress(marks), [marks]);
   const collator = useMemo(() => new Intl.Collator(locale), [locale]);
-  const percent = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(
-    stats.worldPercent,
-  );
-
   const matches = (country: Country) =>
     filter === 'all' || byCode.get(country.code)?.status === filter;
   const byName = (a: Country, b: Country) => collator.compare(a.name[locale], b.name[locale]);
@@ -133,7 +138,7 @@ export function CountryList({
         aria-controls={bodyId}
         onClick={() => setOpen(!open)}
       >
-        <span>{format(messages.list.summary, { count: stats.countriesVisited, percent })}</span>
+        <span>{messages.list.title}</span>
         <span className={styles.toggleAction}>
           {open || searching ? messages.list.collapse : messages.list.expand}
         </span>
@@ -150,7 +155,13 @@ export function CountryList({
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
             >
-              {messages.list[f]} <span className={styles.count}>{count(f)}</span>
+              {f !== 'all' && <span className={styles.dot} aria-hidden="true" />}
+              {f === 'all'
+                ? messages.list.all
+                : f === 'wishlist'
+                  ? messages.status.wishlistShort
+                  : messages.status[f]}{' '}
+              <span className={styles.count}>{count(f)}</span>
             </button>
           ))}
         </div>
@@ -184,23 +195,32 @@ export function CountryList({
                       setOpenContinents(next);
                     }}
                   >
-                    <span className={styles.continentName}>{messages.continents[continent]}</span>
-                    <span className={styles.progress}>
-                      {format(messages.list.progress, {
-                        visited: p?.visited ?? 0,
-                        total: p?.total ?? 0,
-                      })}
+                    <span className={styles.emoji} aria-hidden="true">
+                      {CONTINENT_EMOJI[continent]}
+                    </span>
+                    <span className={styles.continentText}>
+                      <span className={styles.continentLine}>
+                        <span className={styles.continentName}>
+                          {messages.continents[continent]}
+                        </span>
+                        <span className={styles.progress} data-started={(p?.visited ?? 0) > 0}>
+                          {format(messages.list.progress, {
+                            visited: p?.visited ?? 0,
+                            total: p?.total ?? 0,
+                          })}
+                        </span>
+                      </span>
+                      <span
+                        className={styles.bar}
+                        aria-hidden="true"
+                        style={{
+                          ['--progress' as string]: `${p && p.total ? (p.visited / p.total) * 100 : 0}%`,
+                        }}
+                      />
                     </span>
                     <span className={styles.chevron} aria-hidden="true" />
                   </button>
                 </h3>
-                <div
-                  className={styles.bar}
-                  aria-hidden="true"
-                  style={{
-                    ['--progress' as string]: `${p && p.total ? (p.visited / p.total) * 100 : 0}%`,
-                  }}
-                />
                 {expanded && (
                   <ul id={panelId} className={styles.rows}>
                     {countries.map(row)}

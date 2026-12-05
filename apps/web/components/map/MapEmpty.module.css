@@ -1,0 +1,86 @@
+/* A floating card at the bottom of the map until the first mark. All values from tokens. */
+.empty {
+  position: absolute;
+  inset-block-end: var(--space-md);
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: calc(100% - 2 * var(--space-md));
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level2);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+[dir='rtl'] .empty {
+  transform: translateX(50%);
+}
+
+.pin {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--status-visited-chip-background);
+  fill: var(--status-visited-map-fill);
+  stroke: var(--status-visited-map-stroke);
+  stroke-width: 1.5;
+}
+
+.pin circle {
+  fill: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin {
+    animation: hop 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  line-height: var(--text-body-md-line-height);
+  font-weight: 700;
+}
+
+.mouse,
+.touch {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
+.touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .mouse {
+    display: none;
+  }
+
+  .touch {
+    display: inline;
+  }
+}

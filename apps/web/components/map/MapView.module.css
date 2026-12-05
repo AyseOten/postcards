@@ -37,7 +37,7 @@
 /* Wide screens: map on the left, card and list on the right (SPEC.md §5.16). */
 @media (min-width: 1024px) {
   .view {
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) 372px;
     grid-template-areas:
       'map search'
       'map side';
@@ -64,23 +64,34 @@
 
 .canvas {
   position: relative;
-  /* Phones: about half the screen (SPEC.md §5.1). */
-  height: min(55dvh, 100vw);
-  min-height: 16rem;
+  /*
+   * Phones: a box shaped like 70% of the world, so the start view (Türkiye in the middle) fills
+   * it with no empty bands and the map can be dragged sideways (SPEC.md §5.1).
+   */
+  aspect-ratio: 1.35;
+  max-height: 55dvh;
+  min-height: 15rem;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-map-ocean);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  /* Paper behind the globe: a soft light in the middle, like an atlas page. */
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    var(--color-surface) 0%,
+    var(--color-surface) 45%,
+    var(--color-surface-muted) 100%
+  );
   box-shadow: var(--elevation-level1);
   /* Pinch and drag move the map, not the page. */
   touch-action: none;
   overscroll-behavior: contain;
 }
 
-.canvas[data-zoomed='true'] {
+.canvas[data-pannable='true'] {
   cursor: grab;
 }
 
-.canvas[data-zoomed='true']:active {
+.canvas[data-pannable='true']:active {
   cursor: grabbing;
 }
 
@@ -104,17 +115,10 @@
 }
 
 .hint {
-  position: absolute;
-  inset-block-end: var(--space-sm);
-  inset-inline-start: var(--space-sm);
-  margin: 0;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
+  margin: var(--space-sm) 0 0;
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
   line-height: var(--text-label-md-line-height);
-  pointer-events: none;
 }
 
 .messages {
@@ -136,10 +140,14 @@
   color: var(--color-accent-text);
 }
 
-/* Wide screens: the map fills the height below the header (after the base .canvas rule). */
-@media (min-width: 1024px) {
+/*
+ * Wider screens: the box takes the world's shape (1000 × 520 plus a margin), so the whole world
+ * fits with no empty bands and nothing cut off (SPEC.md §5.1). After the base .canvas rule.
+ */
+@media (min-width: 768px) {
   .canvas {
-    height: calc(100dvh - 9rem);
-    min-height: 26rem;
+    aspect-ratio: 1000 / 540;
+    max-height: calc(100dvh - 14rem);
+    min-height: 20rem;
   }
 }

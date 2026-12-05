@@ -16,9 +16,11 @@ import { marksRepository } from '../../lib/repositories';
 import { useMessages } from '../I18nProvider';
 import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
+import { MapEmpty } from './MapEmpty';
 import styles from './MapView.module.css';
 import type { PlaceInfo } from './places';
 import { StatusMenu, type MenuAnchor } from './StatusMenu';
+import { TravelStats } from './TravelStats';
 import { statusStyles } from './statusStyles';
 import { UndoToast } from './UndoToast';
 import { useMarks } from './useMarks';
@@ -49,10 +51,12 @@ interface Undo {
  */
 export function MapView({ children, places, world, repository = marksRepository }: MapViewProps) {
   const messages = useMessages();
-  const { marks, byCode, saveFailed, setStatus, remove, restore } = useMarks(repository);
+  const { marks, byCode, loaded, saveFailed, setStatus, remove, restore } = useMarks(repository);
   const [menu, setMenu] = useState<{ code: CountryCode; anchor: MenuAnchor }>();
   const [note, setNote] = useState<string>();
   const [undo, setUndo] = useState<Undo>();
+  /** The place just marked, so it pops onto the map. */
+  const [fresh, setFresh] = useState<CountryCode>();
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -107,6 +111,7 @@ export function MapView({ children, places, world, repository = marksRepository 
       setUndo({ text: format(messages.map.removed, { place: nameOf(code) }), code, previous });
     } else {
       void setStatus(code, status);
+      setFresh(code);
       setUndo({
         text: format(messages.map.marked, { place: nameOf(code), status: messages.status[status] }),
         code,
@@ -137,7 +142,10 @@ export function MapView({ children, places, world, repository = marksRepository 
     openFor(event.target as Element, event.clientX, event.clientY);
   }
 
-  const styleBlock = useMemo(() => statusStyles(marks, menu?.code), [marks, menu?.code]);
+  const styleBlock = useMemo(
+    () => statusStyles(marks, menu?.code, fresh),
+    [marks, menu?.code, fresh],
+  );
 
   return (
     <div className={styles.view}>
@@ -157,7 +165,7 @@ export function MapView({ children, places, world, repository = marksRepository 
         }}
       />
       <div className={styles.mapColumn}>
-        <MapLegend marks={marks} />
+        <TravelStats marks={marks} />
 
         {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
         <div
@@ -169,15 +177,19 @@ export function MapView({ children, places, world, repository = marksRepository 
           {children}
           <ZoomControls
             zoom={viewport.zoom}
+            atHome={viewport.atHome}
             onZoomIn={viewport.zoomIn}
             onZoomOut={viewport.zoomOut}
             onReset={viewport.reset}
           />
+          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend marks={marks} />}
+        </div>
+        {marks.length > 0 && (
           <p className={styles.hint}>
             <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
             <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
           </p>
-        </div>
+        )}
 
         <div className={styles.messages} role="status">
           {note && <p className={styles.note}>{note}</p>}

@@ -28,3 +28,11 @@ export interface MapViewBox {
   width: number;
   height: number;
 }
+
+/** Drawn behind the countries: the globe's outline (ocean) and a 10° grid of lines. */
+export interface MapFrame {
+  /** SVG path of the globe's outline in the Natural Earth projection. */
+  sphere: string;
+  /** SVG path of the parallels and meridians every 10°. */
+  graticule: string;
+}

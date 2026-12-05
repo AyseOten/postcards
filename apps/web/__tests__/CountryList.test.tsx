@@ -34,9 +34,9 @@ async function renderMap(initial: CountryMark[] = []) {
 const list = () => screen.getByRole('region', { name: m.list.title });
 
 describe('country list (SPEC.md §5.3)', () => {
-  it('summarises the marks and opens', async () => {
+  it('opens and closes on phones', async () => {
     await renderMap([mark('FR', 'visited'), mark('JP', 'lived'), mark('IS', 'wishlist')]);
-    const toggle = within(list()).getByRole('button', { name: /2 ülke · Dünya %1/ });
+    const toggle = within(list()).getByRole('button', { name: new RegExp(m.list.title) });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -60,7 +60,7 @@ describe('country list (SPEC.md §5.3)', () => {
 
   it('filters by status, with counts', async () => {
     await renderMap([mark('FR', 'visited'), mark('IS', 'wishlist')]);
-    fireEvent.click(within(list()).getByRole('button', { name: `${m.list.wishlist} 1` }));
+    fireEvent.click(within(list()).getByRole('button', { name: `${m.status.wishlistShort} 1` }));
     const places = within(list()).getAllByRole('button', {
       name: /^(.. )?(İzlanda|Fransa|Japonya)$/,
     });

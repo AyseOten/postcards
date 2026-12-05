@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   centre,
-  clampView,
-  coverView,
   fullView,
+  homeView,
   panBy,
   reshape,
+  sameView,
   toViewBox,
   zoomAt,
   zoomOf,
@@ -20,10 +20,8 @@ const TAP_SLOP = 8;
 const LONG_PRESS_MS = 500;
 const BUTTON_ZOOM = 1.6;
 
-/** Where the first view is centred when the map fills a taller box: Türkiye (SPEC.md §3). */
+/** Where the start view is centred when the map fills a taller box: Türkiye (SPEC.md §3). */
 const FOCUS_CODE = 'TR';
-/** The first view shows at least this share of the world's width. */
-const MIN_VISIBLE_WORLD = 0.7;
 
 interface Options {
   /** Called on a long press (touch or pen) on the map, with the element under the finger. */
@@ -46,10 +44,14 @@ export function useMapViewport(
   /** Width / height of the map box on screen. */
   const boxRef = useRef(worldRatio);
   const [box, setBox] = useState(worldRatio);
+  /** The start view for the current box; the reset button is disabled while it is shown. */
+  const [home, setHome] = useState<View>(() => fullView(world, worldRatio));
   const longPress = useRef(onLongPress);
   useEffect(() => {
     longPress.current = onLongPress;
   });
+  /** Centre of the start view on tall boxes; replaced by Türkiye's centre once measured. */
+  const focus = useRef({ x: world.width * 0.58, y: world.height * 0.35 });
   /** True after a drag, pinch or long press, so the click that follows is ignored. */
   const suppressClick = useRef(false);
 
@@ -67,11 +69,12 @@ export function useMapViewport(
     // The box's shape is set by CSS; the viewBox already has the same shape.
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     element.style.setProperty('--zoom', String(zoom));
-    element.setAttribute('data-zoomed', String(zoom > 1.01));
+    // A grab cursor only when part of the world is out of view, so dragging does something.
+    const pannable = view.width < world.width - 0.5 || view.height < world.height - 0.5;
+    element.setAttribute('data-pannable', String(pannable));
   }, [canvas, view, world]);
 
-  // Follow the box's shape. On a box taller than the world (phones), start filled and
-  // centred on Türkiye; otherwise start with the whole world.
+  // Follow the box's shape and start at the home view (see homeView).
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -84,41 +87,23 @@ export function useMapViewport(
         first = false;
         boxRef.current = next;
         setBox(next);
-        if (next < worldRatio * 0.9) {
-          let focus = { x: world.width * 0.58, y: world.height * 0.35 };
-          const tr = element.querySelector<SVGGraphicsElement>(`[data-code="${FOCUS_CODE}"]`);
-          try {
-            const b = tr?.getBBox();
-            if (b && b.width) focus = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-          } catch {
-            // getBBox is not available everywhere (e.g. tests); keep the default focus.
-          }
-          // Fill the box, but always show at least 70% of the world's width.
-          const cover = coverView(world, next, focus);
-          const minWidth = world.width * MIN_VISIBLE_WORLD;
-          update(
-            cover.width >= minWidth
-              ? cover
-              : clampView(
-                  {
-                    x: focus.x - minWidth / 2,
-                    y: focus.y - minWidth / next / 2,
-                    width: minWidth,
-                    height: minWidth / next,
-                  },
-                  world,
-                  next,
-                ),
-          );
-        } else {
-          update(fullView(world, next));
+        const tr = element.querySelector<SVGGraphicsElement>(`[data-code="${FOCUS_CODE}"]`);
+        try {
+          const b = tr?.getBBox();
+          if (b && b.width) focus.current = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        } catch {
+          // getBBox is not available everywhere (e.g. tests); keep the default focus.
         }
+        const start = homeView(world, next, focus.current);
+        setHome(start);
+        update(start);
         return;
       }
       if (Math.abs(next - boxRef.current) > 0.001) {
         const from = boxRef.current;
         boxRef.current = next;
         setBox(next);
+        setHome(homeView(world, next, focus.current));
         update(reshape(viewRef.current, world, from, next));
       }
     };
@@ -262,7 +247,8 @@ export function useMapViewport(
         update(
           zoomAt(viewRef.current, world, boxRef.current, 1 / BUTTON_ZOOM, centre(viewRef.current)),
         ),
-      reset: () => update(fullView(world, boxRef.current)),
+      /** Back to the start view (the whole world on desktop, Türkiye in the middle on phones). */
+      reset: () => update(homeView(world, boxRef.current, focus.current)),
       /** True once after a drag, pinch or long press: the click that follows is not a tap. */
       takeSuppressedClick: () => {
         const suppressed = suppressClick.current;
@@ -273,5 +259,9 @@ export function useMapViewport(
     [update, world],
   );
 
-  return { zoom: zoomOf(view, world, box), ...controls };
+  return {
+    zoom: zoomOf(view, world, box),
+    atHome: sameView(view, home),
+    ...controls,
+  };
 }

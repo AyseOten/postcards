@@ -37,6 +37,8 @@ export interface ThemeColors {
   mapOcean: Hex;
   mapLand: Hex;
   mapLandBorder: Hex;
+  /** 10° grid lines on the ocean. Decorative. */
+  mapGraticule: Hex;
   /** Territories and disputed areas: drawn, but not markable (ADR 0005). */
   mapUnavailable: Hex;
 }
@@ -65,9 +67,10 @@ const light: Theme = {
     secondary: p.aegeanDeep,
     onSecondary: p.white,
     focusRing: p.terracottaDeep,
-    mapOcean: p.creamPaper,
-    mapLand: p.stoneLand,
-    mapLandBorder: p.white,
+    mapOcean: p.seaMist,
+    mapLand: p.parchmentLand,
+    mapLandBorder: p.stoneLine,
+    mapGraticule: p.seaLine,
     mapUnavailable: p.stoneUnavailable,
   },
   status: {
@@ -114,9 +117,10 @@ const dark: Theme = {
     secondary: p.aegeanDeep,
     onSecondary: p.white,
     focusRing: p.terracottaLight,
-    mapOcean: p.midnightKraft,
+    mapOcean: p.deepSea,
     mapLand: p.weatheredLand,
     mapLandBorder: p.midnightKraft,
+    mapGraticule: p.deepSeaLine,
     mapUnavailable: p.weatheredUnavailable,
   },
   status: {

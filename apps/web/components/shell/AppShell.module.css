@@ -17,11 +17,31 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
   color: var(--color-accent-text);
-  font-size: var(--text-headline-md-font-size);
-  line-height: var(--text-headline-md-line-height);
-  font-weight: var(--text-headline-md-font-weight);
+  font-size: var(--text-headline-sm-font-size);
+  line-height: var(--text-headline-sm-line-height);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   text-decoration: none;
+}
+
+.mark {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transition: transform 300ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand:hover .mark {
+    transform: rotate(-12deg);
+  }
 }
 
 .controls {
