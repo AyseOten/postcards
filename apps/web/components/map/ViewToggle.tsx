@@ -1,9 +1,11 @@
 'use client';
 
+import { MAP_VIEWS, type MapView } from '@postcards/core';
 import { useMessages } from '../I18nProvider';
 import styles from './ViewToggle.module.css';
 
-export type MapMode = 'flat' | 'globe';
+/** Kept as an alias so callers read naturally; the values live in core (MAP_VIEWS). */
+export type MapMode = MapView;
 
 const ICONS: Record<MapMode, string> = {
   // A folded map.
@@ -30,7 +32,7 @@ export function ViewToggle({
       aria-label={messages.map.view}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      {(['flat', 'globe'] as const).map((option) => (
+      {MAP_VIEWS.map((option) => (
         <button
           key={option}
           type="button"

@@ -28,6 +28,15 @@ export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const;
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
+/** How the world map is drawn (SPEC.md §5.1, ADR 0017). */
+export const MAP_VIEWS = ['flat', 'globe'] as const;
+
+export type MapView = (typeof MAP_VIEWS)[number];
+
+export function isMapView(value: unknown): value is MapView {
+  return typeof value === 'string' && (MAP_VIEWS as readonly string[]).includes(value);
+}
+
 export function isThemePreference(value: unknown): value is ThemePreference {
   return typeof value === 'string' && (THEME_PREFERENCES as readonly string[]).includes(value);
 }
