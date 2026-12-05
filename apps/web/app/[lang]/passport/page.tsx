@@ -15,8 +15,19 @@ export default async function Page(props: LocaleParams) {
         <h2 id="settings-title" className={styles.title}>
           {messages.settings.title}
         </h2>
-        <LanguageSwitcher />
-        <ThemeToggle />
+        {/* Visible row labels; the controls carry the same names for screen readers. */}
+        <div className={styles.row}>
+          <span className={styles.label} aria-hidden="true">
+            {messages.language.label}
+          </span>
+          <LanguageSwitcher />
+        </div>
+        <div className={styles.row}>
+          <span className={styles.label} aria-hidden="true">
+            {messages.theme.label}
+          </span>
+          <ThemeToggle />
+        </div>
       </section>
     </>
   );

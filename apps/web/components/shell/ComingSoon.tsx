@@ -11,7 +11,7 @@ export function ComingSoon({ tab, messages }: { tab: SoonTab; messages: Messages
     <section className={styles.soon} aria-labelledby={`soon-${tab}`}>
       {/* A postmark-style circle around the tab icon: decorative. */}
       <div className={styles.stamp} aria-hidden="true">
-        <TabIcon tab={tab} size="3rem" />
+        <TabIcon tab={tab} size="2.25rem" />
       </div>
       <h1 id={`soon-${tab}`} className={styles.title}>
         {messages.nav[tab]}
