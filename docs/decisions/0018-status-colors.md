@@ -1,4 +1,4 @@
-# 0018 – Status colors: coral, teal and striped sand
+# 0018 – Status colors: coral, teal and sand
 
 - **Status:** accepted
 - **Date:** 2026-12-05
@@ -16,7 +16,7 @@ A first try with one terracotta family (visited, darker lived, light wishlist) l
    - visited: coral `#E07A5F`, the brand color and the strongest;
    - lived: deep teal `#2E9A8E` (home, calm);
    - wishlist: sand `#F6D57E` in light mode and `#8C7334` in dark mode.
-2. **Wishlist has a 45° hatch** (`mapHatch`), shared by the flat map and the globe as one SVG pattern. The legend and filter dots use the same stripes, so the wishlist never relies on color alone.
+2. **No pattern.** A hatch on the wishlist was tried and dropped at the user's request (2026-12-05): the three hues are far enough apart on their own (below), and status is always written as text in the legend, lists and menu (WCAG SC 1.4.1).
 3. **Outlines carry the contrast.** Each status has its own outline, at least 3:1 against land and sea (4.3:1 or more in practice). Selected tiles use the page background on the outline color, at least 6:1.
 4. **Color blindness is tested.**
    - `packages/tokens/src/vision.ts` simulates protanopia, deuteranopia and tritanopia (Machado et al. 2009) and measures CIE76 ΔE.

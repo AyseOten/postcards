@@ -45,10 +45,6 @@
 }
 
 .item[data-status='wishlist'] .swatch {
-  background: repeating-linear-gradient(
-    45deg,
-    var(--status-wishlist-map-fill) 0 2px,
-    var(--status-wishlist-map-hatch) 2px 3.5px
-  );
+  background: var(--status-wishlist-map-fill);
   border-color: var(--status-wishlist-map-stroke);
 }

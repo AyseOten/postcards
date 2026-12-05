@@ -20,15 +20,13 @@ export const palette = {
   mediterraneanSky: '#3D84A8', // lived
   warmOchre: '#F4A261', // was wishlist; kept for accents
 
-  // Status colors (ADR 0018): coral visited, deep teal lived, sand wishlist with stripes.
+  // Status colors (ADR 0018): coral visited, deep teal lived, sand wishlist.
   seaTeal: '#2E9A8E', // lived fill
   tealInk: '#0F5F57', // lived outline and chip text (light)
   tealLight: '#8FE0D5', // lived outline and chip text (dark)
   sand: '#F6D57E', // wishlist fill (light)
-  sandLine: '#D9A93A', // wishlist hatch (light)
   sandInk: '#8A6414', // wishlist outline and chip text (light)
   sandDark: '#8C7334', // wishlist fill (dark)
-  sandLineDark: '#C9A44E', // wishlist hatch (dark)
   sandLight: '#F2CF7A', // wishlist outline and chip text (dark)
 
   // Light tints for dark mode (DESIGN.md front matter: inverse / fixed-dim).

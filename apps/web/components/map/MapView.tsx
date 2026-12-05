@@ -25,7 +25,7 @@ import type { PlaceInfo } from './places';
 import { StatusMenu, type MenuAnchor } from './StatusMenu';
 import { ThisYear } from './ThisYear';
 import { TravelStats } from './TravelStats';
-import { statusStyles, WISHLIST_HATCH_ID } from './statusStyles';
+import { statusStyles } from './statusStyles';
 import { UndoToast } from './UndoToast';
 import { useMarks } from './useMarks';
 import { useMapViewport } from './viewport/useMapViewport';
@@ -198,29 +198,20 @@ export function MapView({
     openFor(event.target as Element, event.clientX, event.clientY);
   }
 
+  /** "Sadece gezdiklerim": the map paints only visited and lived places (SPEC.md §5.1). */
+  const [beenOnly, setBeenOnly] = useState(false);
+  const painted = useMemo(
+    () => (beenOnly ? marks.filter((mark) => mark.status !== 'wishlist') : marks),
+    [marks, beenOnly],
+  );
   const styleBlock = useMemo(
-    () => statusStyles(marks, menu?.code, fresh),
-    [marks, menu?.code, fresh],
+    () => statusStyles(painted, menu?.code, fresh),
+    [painted, menu?.code, fresh],
   );
 
   return (
     <div className={styles.view}>
       <style>{styleBlock}</style>
-      {/* The wishlist's hatch pattern, shared by the flat map and the globe (ADR 0018). */}
-      <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <defs>
-          <pattern
-            id={WISHLIST_HATCH_ID}
-            width="5"
-            height="5"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <rect className={styles.hatchFill} width="5" height="5" />
-            <line className={styles.hatchLine} x1="0" y1="0" x2="0" y2="5" />
-          </pattern>
-        </defs>
-      </svg>
       {/* Top on narrow screens; above the list in the side column on wide ones. */}
       <input
         ref={search}
@@ -260,7 +251,7 @@ export function MapView({
             />
           )}
           <ViewToggle mode={mode} onChange={changeMode} />
-          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend />}
+          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend beenOnly={beenOnly} />}
           {stamp && (
             <MarkStamp
               key={stamp.key}
@@ -272,10 +263,23 @@ export function MapView({
           )}
         </div>
         {marks.length > 0 && (
-          <p className={styles.hint}>
-            <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
-            <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
-          </p>
+          <div className={styles.below}>
+            <label className={styles.switch}>
+              <input
+                type="checkbox"
+                role="switch"
+                className={styles.switchInput}
+                checked={beenOnly}
+                onChange={(event) => setBeenOnly(event.target.checked)}
+              />
+              <span className={styles.switchTrack} aria-hidden="true" />
+              {messages.map.beenOnly}
+            </label>
+            <p className={styles.hint}>
+              <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
+              <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
+            </p>
+          </div>
         )}
 
         <div className={styles.messages} role="status">

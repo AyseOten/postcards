@@ -36,12 +36,11 @@ describe('themes', () => {
     expect(new Set(strokes).size).toBe(STATUS_KEYS.length);
   });
 
-  it('gives each status its own hue; wishlist is the lightest and hatched (ADR 0018)', () => {
+  it('gives each status its own hue; wishlist is the lightest (ADR 0018)', () => {
     for (const name of THEMES) {
-      const { visited, lived, wishlist } = themes[name].status;
+      const { visited, lived } = themes[name].status;
       expect(visited.mapFill).toBe(palette.terracotta);
       expect(lived.mapFill).toBe(palette.seaTeal);
-      expect(wishlist.mapHatch).not.toBe(wishlist.mapFill);
     }
     expect(relativeLuminance(themes.light.status.wishlist.mapFill)).toBeGreaterThan(
       relativeLuminance(themes.light.status.visited.mapFill),

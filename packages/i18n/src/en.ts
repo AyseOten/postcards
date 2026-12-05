@@ -30,6 +30,7 @@ export const en: Messages = {
     saveError: 'Could not save. Try again.',
     legend: 'Legend',
     view: 'Map view',
+    beenOnly: "Only where I've been",
     viewFlat: 'Flat',
     viewGlobe: 'Globe',
     globeLabel: 'Globe',

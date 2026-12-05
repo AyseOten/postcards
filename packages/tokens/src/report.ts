@@ -57,7 +57,7 @@ export function renderContrastReport(): string {
   lines.push(
     '## Status fills and color blindness',
     '',
-    'CIE76 ΔE between map fills as seen with each vision type (Machado et al. 2009, `src/vision.ts`). Above 10 reads as clearly different; a test requires more than 12 between statuses and more than 10 against land. Wishlist also has a hatch pattern, so it never relies on color alone (ADR 0018).',
+    'CIE76 ΔE between map fills as seen with each vision type (Machado et al. 2009, `src/vision.ts`). Above 10 reads as clearly different; a test requires more than 12 between statuses and more than 10 against land. Status is also always written as text in the legend, lists and menu, so it never relies on color alone (ADR 0018).',
     '',
     '| Theme | Vision | visited / lived | visited / wishlist | lived / wishlist | lowest status / land |',
     '| --- | --- | --- | --- | --- | --- |',

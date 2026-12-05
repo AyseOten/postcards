@@ -31,6 +31,7 @@ export const tr = {
     saveError: 'Kaydedilemedi. Tekrar dene.',
     legend: 'Lejant',
     view: 'Harita görünümü',
+    beenOnly: 'Sadece gezdiklerim',
     viewFlat: 'Düz',
     viewGlobe: 'Küre',
     globeLabel: 'Dünya küresi',
