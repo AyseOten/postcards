@@ -48,10 +48,10 @@
 }
 
 .filter {
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-md);
+  min-height: calc(var(--min-tap-size) - var(--space-md));
+  padding: 0 var(--space-sm);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -149,8 +149,18 @@
   }
 
   .body {
+    padding-block-start: var(--space-md);
+  }
+
+  .body {
     display: block;
     max-height: 60dvh;
     overflow-y: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .filter {
+    min-height: var(--min-tap-size);
   }
 }
