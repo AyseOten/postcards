@@ -1,0 +1,91 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import type { CountryCode, CountryMark } from '@postcards/core';
+import type { MarksRepository } from '@postcards/data';
+import { getMessages } from '@postcards/i18n';
+import { MapView } from '../components/map/MapView';
+import { buildPlaces } from '../components/map/places';
+import { WorldMap } from '../components/map/WorldMap';
+
+const m = getMessages('tr');
+const mark = (countryCode: string, status: CountryMark['status']): CountryMark => ({
+  countryCode,
+  status,
+  createdAt: '2026-01-01T00:00:00.000Z',
+});
+
+function repo(initial: CountryMark[] = []): MarksRepository {
+  const stored = new Map(initial.map((x) => [x.countryCode, x]));
+  return {
+    list: jest.fn(async () => [...stored.values()]),
+    upsert: jest.fn(async (x: CountryMark) => void stored.set(x.countryCode, x)),
+    remove: jest.fn(async (code: CountryCode) => void stored.delete(code)),
+  };
+}
+
+async function renderMap(initial: CountryMark[] = []) {
+  render(
+    <MapView places={buildPlaces('tr')} repository={repo(initial)}>
+      <WorldMap />
+    </MapView>,
+  );
+  await act(async () => {});
+}
+
+const list = () => screen.getByRole('region', { name: m.list.title });
+
+describe('country list (SPEC.md §5.3)', () => {
+  it('summarises the marks and opens', async () => {
+    await renderMap([mark('FR', 'visited'), mark('JP', 'lived'), mark('IS', 'wishlist')]);
+    const toggle = within(list()).getByRole('button', { name: /2 ülke · Dünya %1/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('groups by continent with progress', async () => {
+    await renderMap([mark('FR', 'visited'), mark('DE', 'lived')]);
+    const europe = within(list()).getByRole('region', { name: /Avrupa/ });
+    expect(within(europe).getByRole('heading')).toHaveTextContent(/Avrupa\s*2\/\d+/);
+    expect(within(europe).getByRole('button', { name: /Fransa\s*Gittim/ })).toBeInTheDocument();
+  });
+
+  it('filters by status, with counts', async () => {
+    await renderMap([mark('FR', 'visited'), mark('IS', 'wishlist')]);
+    fireEvent.click(within(list()).getByRole('button', { name: `${m.list.wishlist} 1` }));
+    const rows = within(list()).getAllByRole('button', { name: /İzlanda|Fransa|Japonya/ });
+    expect(rows.map((r) => r.textContent)).toEqual(['İzlandaGitmek istiyorum']);
+  });
+
+  it('searches in Turkish and English, ignoring case', async () => {
+    await renderMap();
+    fireEvent.change(screen.getByRole('searchbox', { name: m.list.search }), {
+      target: { value: 'JAPAN' },
+    });
+    expect(within(list()).getByRole('button', { name: /Japonya/ })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
+    expect(within(list()).getByText(m.list.noResults)).toBeInTheDocument();
+  });
+
+  it('opens the card from the list and marks without touching the map', async () => {
+    await renderMap();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'malta' } });
+    fireEvent.click(within(list()).getByRole('button', { name: /Malta/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.status.visited }));
+    });
+    expect(within(list()).getByRole('button', { name: /Malta\s*Gittim/ })).toBeInTheDocument();
+  });
+
+  it('"/" focuses the search and Escape closes the card', async () => {
+    await renderMap();
+    fireEvent.keyDown(document.body, { key: '/' });
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'peru' } });
+    fireEvent.click(within(list()).getByRole('button', { name: /Peru/ }));
+    expect(screen.getByRole('region', { name: 'Peru' })).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('region', { name: 'Peru' })).not.toBeInTheDocument();
+  });
+});

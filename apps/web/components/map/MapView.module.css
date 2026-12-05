@@ -1,9 +1,43 @@
 .view {
-  position: relative;
+  display: grid;
+  gap: var(--space-md);
 }
 
-.stage {
-  position: relative;
+.mapColumn {
+  min-width: 0;
+}
+
+.sideColumn {
+  min-width: 0;
+}
+
+.search {
+  width: 100%;
+  min-height: var(--min-tap-size);
+  margin-block-end: var(--space-sm);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.search::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+/* Wide screens: map on the left, card and list on the right (SPEC.md §5.16). */
+@media (min-width: 1024px) {
+  .view {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+
+  .sideColumn {
+    position: sticky;
+    inset-block-start: var(--space-md);
+  }
 }
 
 .canvas {
@@ -14,7 +48,8 @@
 
 .hint {
   position: absolute;
-  inset: auto auto var(--space-sm) var(--space-sm);
+  inset-block-end: var(--space-sm);
+  inset-inline-start: var(--space-sm);
   margin: 0;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-full);

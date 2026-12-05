@@ -43,6 +43,31 @@ export const en: Messages = {
   settings: {
     title: 'Settings',
   },
+  /** Continent names; keys are the continent codes in @postcards/core. */
+  list: {
+    title: 'Countries',
+    summary: '{count} countries · {percent}% of the world',
+    expand: 'Open the list',
+    collapse: 'Close the list',
+    filter: 'Filter',
+    all: 'All',
+    visited: 'Visited',
+    lived: 'Lived',
+    wishlist: 'Want to go',
+    search: 'Search countries',
+    searchPlaceholder: 'Search countries…',
+    noResults: 'No results',
+    progress: '{visited}/{total}',
+  },
+  continents: {
+    AF: 'Africa',
+    AN: 'Antarctica',
+    AS: 'Asia',
+    EU: 'Europe',
+    NA: 'North America',
+    OC: 'Oceania',
+    SA: 'South America',
+  },
   language: {
     label: 'Language',
   },

@@ -1,0 +1,156 @@
+/* All values from tokens. */
+.list {
+  margin-block-start: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  overflow: hidden;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--min-tap-size);
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--text-title-md-font-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+.toggleAction {
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  white-space: nowrap;
+}
+
+.body {
+  display: none;
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.body[data-open='true'] {
+  display: block;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-sm);
+}
+
+.filter {
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.count {
+  font-weight: var(--text-label-md-font-weight);
+}
+
+.continent {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-md) 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+}
+
+.progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.row[aria-current='true'] {
+  background: var(--color-surface-muted);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.row[data-status='visited'] .status {
+  color: var(--status-visited-chip-text);
+}
+
+.row[data-status='lived'] .status {
+  color: var(--status-lived-chip-text);
+}
+
+.row[data-status='wishlist'] .status {
+  color: var(--status-wishlist-chip-text);
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+/* Wide screens: the list is always open in the side column. */
+@media (min-width: 1024px) {
+  .list {
+    margin-block-start: 0;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .body {
+    display: block;
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}

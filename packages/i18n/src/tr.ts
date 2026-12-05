@@ -39,11 +39,38 @@ export const tr = {
     badge: 'Yakında',
     trips: 'Seyahatlerin yıl yıl bir zaman çizelgesinde: uçuşlar, rotalar ve geri sayım.',
     explore: 'Her ülke için kısa bir rehber ve "neler alınır" listeleri.',
-    friends: 'Haritanı bir arkadaşınla karşılaştır: ortak ülkeler ve birlikte gidebileceğiniz yerler.',
+    friends:
+      'Haritanı bir arkadaşınla karşılaştır: ortak ülkeler ve birlikte gidebileceğiniz yerler.',
     passport: 'İstatistiklerin, damgaların ve koleksiyonların burada olacak.',
   },
   settings: {
     title: 'Ayarlar',
+  },
+  /** Country list under the map (SPEC.md §5.3). */
+  list: {
+    title: 'Ülkeler',
+    summary: '{count} ülke · Dünya %{percent}',
+    expand: 'Listeyi aç',
+    collapse: 'Listeyi kapat',
+    filter: 'Filtre',
+    all: 'Tümü',
+    visited: 'Gittiklerim',
+    lived: 'Yaşadıklarım',
+    wishlist: 'Gitmek istediklerim',
+    search: 'Ülke ara',
+    searchPlaceholder: 'Ülke ara…',
+    noResults: 'Sonuç yok',
+    progress: '{visited}/{total}',
+  },
+  /** Continent names; keys are the continent codes in @postcards/core. */
+  continents: {
+    AF: 'Afrika',
+    AN: 'Antarktika',
+    AS: 'Asya',
+    EU: 'Avrupa',
+    NA: 'Kuzey Amerika',
+    OC: 'Okyanusya',
+    SA: 'Güney Amerika',
   },
   language: {
     label: 'Dil',
