@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import { BRAND } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
 import Home from '../app/[lang]/page';
 
@@ -17,7 +16,7 @@ describe('Home', () => {
     const messages = getMessages('tr');
     render(await Home({ params: params('tr') }));
 
-    expect(screen.getByRole('heading', { level: 1, name: BRAND.name })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: messages.nav.map })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: messages.map.label })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: messages.map.legend })).toBeInTheDocument();
   });

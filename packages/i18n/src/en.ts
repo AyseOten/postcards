@@ -22,6 +22,24 @@ export const en: Messages = {
     saveError: 'Could not save. Try again.',
     legend: 'Legend',
   },
+  nav: {
+    label: 'Main',
+    map: 'Map',
+    trips: 'Trips',
+    explore: 'Explore',
+    friends: 'Friends',
+    passport: 'Passport',
+  },
+  comingSoon: {
+    badge: 'Coming soon',
+    trips: 'Your trips on a timeline, year by year: flights, routes and countdowns.',
+    explore: 'A quick guide and "what to buy" lists for every country.',
+    friends: 'Compare maps with a friend: shared countries and places to go together.',
+    passport: 'Your stats, stamps and collections will live here.',
+  },
+  settings: {
+    title: 'Settings',
+  },
   language: {
     label: 'Language',
   },

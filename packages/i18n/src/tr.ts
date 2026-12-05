@@ -23,6 +23,25 @@ export const tr = {
     saveError: 'Kaydedilemedi. Tekrar dene.',
     legend: 'Lejant',
   },
+  nav: {
+    label: 'Ana menü',
+    map: 'Harita',
+    trips: 'Seyahatler',
+    explore: 'Keşfet',
+    friends: 'Arkadaşlar',
+    passport: 'Pasaport',
+  },
+  /** "Coming soon" screens for tabs that are not built yet (SPEC.md §5.13). */
+  comingSoon: {
+    badge: 'Yakında',
+    trips: 'Seyahatlerin yıl yıl bir zaman çizelgesinde: uçuşlar, rotalar ve geri sayım.',
+    explore: 'Her ülke için kısa bir rehber ve "neler alınır" listeleri.',
+    friends: 'Haritanı bir arkadaşınla karşılaştır: ortak ülkeler ve birlikte gidebileceğiniz yerler.',
+    passport: 'İstatistiklerin, damgaların ve koleksiyonların burada olacak.',
+  },
+  settings: {
+    title: 'Ayarlar',
+  },
   language: {
     label: 'Dil',
   },

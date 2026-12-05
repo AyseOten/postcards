@@ -1,30 +1,18 @@
-import { notFound } from 'next/navigation';
-import { BRAND } from '@postcards/core';
-import { isLocale } from '@postcards/i18n';
-import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { getMessages } from '@postcards/i18n';
 import { MapView } from '../../components/map/MapView';
 import { buildPlaces } from '../../components/map/places';
 import { WorldMap } from '../../components/map/WorldMap';
-import { ThemeToggle } from '../../components/ThemeToggle';
-import styles from './page.module.css';
+import { pageLocale, type LocaleParams } from '../../lib/page-locale';
 
-/** The app opens on the map (SPEC.md §2, ADR 0003). */
-export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  if (!isLocale(lang)) notFound();
-
+/** The Map tab; the app opens here (SPEC.md §2, §5.1). */
+export default async function Home(props: LocaleParams) {
+  const locale = await pageLocale(props);
   return (
-    <main className={styles.main}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{BRAND.name}</h1>
-        <div className={styles.controls}>
-          <LanguageSwitcher />
-          <ThemeToggle />
-        </div>
-      </header>
-      <MapView places={buildPlaces(lang)}>
-        <WorldMap locale={lang} />
+    <>
+      <h1 className="visually-hidden">{getMessages(locale).nav.map}</h1>
+      <MapView places={buildPlaces(locale)}>
+        <WorldMap locale={locale} />
       </MapView>
-    </main>
+    </>
   );
 }

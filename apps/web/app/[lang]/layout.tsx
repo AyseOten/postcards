@@ -6,6 +6,7 @@ import { themeBootstrapScript } from '@postcards/data';
 import { LOCALES, getDirection, getMessages, isLocale } from '@postcards/i18n';
 import { THEME_ATTRIBUTE, themes, toCssVariables } from '@postcards/tokens';
 import { I18nProvider } from '../../components/I18nProvider';
+import { AppShell } from '../../components/shell/AppShell';
 import { brandFont } from '../fonts';
 import '../globals.css';
 
@@ -18,7 +19,11 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
   const { lang } = await params;
   const messages = getMessages(isLocale(lang) ? lang : undefined);
   return {
@@ -29,6 +34,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export const viewport: Viewport = {
+  // Lets the bottom tab bar use env(safe-area-inset-bottom) on phones with a home indicator.
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: themes.light.colors.background },
     { media: '(prefers-color-scheme: dark)', color: themes.dark.colors.background },
@@ -61,7 +68,7 @@ export default async function RootLayout({
       </head>
       <body>
         <I18nProvider locale={lang} messages={getMessages(lang)}>
-          {children}
+          <AppShell locale={lang}>{children}</AppShell>
         </I18nProvider>
       </body>
     </html>

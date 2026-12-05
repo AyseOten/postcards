@@ -66,4 +66,11 @@ describe('ThemeToggle', () => {
     expect(document.documentElement).not.toHaveAttribute(THEME_ATTRIBUTE);
     expect(repository.setTheme).toHaveBeenCalledWith('system');
   });
+
+  it('compact: icons only, names still announced', async () => {
+    render(<ThemeToggle repository={fakeRepository('dark')} compact />);
+    await act(async () => {});
+    expect(screen.getByRole('radio', { name: t.dark })).toBeChecked();
+    expect(screen.getByText(t.light)).toHaveClass('visually-hidden');
+  });
 });

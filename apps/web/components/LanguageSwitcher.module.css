@@ -31,3 +31,16 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+/* Header version: language codes, 44×44 px tap targets. */
+.compact {
+  gap: 0;
+  padding: 2px;
+  border-color: var(--color-border);
+}
+
+.compact .link {
+  justify-content: center;
+  min-width: var(--min-tap-size);
+  padding: 0;
+}

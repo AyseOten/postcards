@@ -25,3 +25,16 @@ describe('LanguageSwitcher (SPEC.md §5.14)', () => {
     expect(english).toHaveAttribute('aria-current', 'true');
   });
 });
+
+describe('LanguageSwitcher compact', () => {
+  it('shows codes but keeps the full name for screen readers', () => {
+    render(
+      <I18nProvider locale="tr" messages={getMessages('tr')}>
+        <LanguageSwitcher compact />
+      </I18nProvider>,
+    );
+    const english = screen.getByRole('link', { name: 'English (EN)' });
+    expect(english).toHaveTextContent('EN');
+    expect(english).toHaveAttribute('href', '/en/passport');
+  });
+});
