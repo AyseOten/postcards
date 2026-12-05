@@ -25,8 +25,11 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 | onPrimary / primary | `#FFFFFF` / `#9A442D` | 6.48 | ✅ | `#FFFFFF` / `#9A442D` | 6.48 | ✅ |
 | onSecondary / secondary | `#FFFFFF` / `#116588` | 6.48 | ✅ | `#FFFFFF` / `#116588` | 6.48 | ✅ |
 | visited: chipText / chipBackground | `#9A442D` / `#FBECE9` | 5.64 | ✅ | `#FFB4A1` / `#4C332B` | 6.77 | ✅ |
+| visited: background / mapStroke (selected tile) | `#FAF8F5` / `#9A442D` | 6.12 | ✅ | `#181614` / `#FFB4A1` | 10.57 | ✅ |
 | lived: chipText / chipBackground | `#116588` / `#E4EEF3` | 5.50 | ✅ | `#8BCFF6` / `#28353B` | 7.43 | ✅ |
+| lived: background / mapStroke (selected tile) | `#FAF8F5` / `#116588` | 6.11 | ✅ | `#181614` / `#8BCFF6` | 10.62 | ✅ |
 | wishlist: chipText / chipBackground | `#8E4E14` / `#FDF2E9` | 5.86 | ✅ | `#FFB780` / `#503C2B` | 6.10 | ✅ |
+| wishlist: background / mapStroke (selected tile) | `#FAF8F5` / `#8E4E14` | 6.10 | ✅ | `#181614` / `#FFB780` | 10.60 | ✅ |
 
 ## Non-text: controls, focus and map outlines
 
