@@ -2,7 +2,6 @@ import type { Messages } from './types';
 
 export const en: Messages = {
   app: {
-    name: 'Postcards',
     tagline: 'Your travel world in one place',
   },
   status: {
@@ -22,6 +21,9 @@ export const en: Messages = {
     disputed: '{place} · disputed area · cannot be marked',
     saveError: 'Could not save. Try again.',
     legend: 'Legend',
+  },
+  language: {
+    label: 'Language',
   },
   theme: {
     label: 'Theme',

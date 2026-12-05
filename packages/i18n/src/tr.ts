@@ -1,7 +1,6 @@
 /** Turkish strings. This is the default locale and the source of truth for message keys. */
 export const tr = {
   app: {
-    name: 'Postcards',
     tagline: 'Seyahat dünyan tek bir yerde',
   },
   /** Mark statuses (SPEC.md §5.1, ADR 0003). `wishlistShort` is for chips and the legend. */
@@ -23,6 +22,9 @@ export const tr = {
     disputed: '{place} · tartışmalı bölge · işaretlenemez',
     saveError: 'Kaydedilemedi. Tekrar dene.',
     legend: 'Lejant',
+  },
+  language: {
+    label: 'Dil',
   },
   theme: {
     label: 'Tema',

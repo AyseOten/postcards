@@ -1,20 +1,20 @@
 import { getMapDots, getMapShapes, getMapViewBox, getPlaceName } from '@postcards/core';
-import { DEFAULT_LOCALE, getMessages } from '@postcards/i18n';
+import { DEFAULT_LOCALE, getMessages, type Locale } from '@postcards/i18n';
 import styles from './WorldMap.module.css';
 
 /**
  * The world map as static SVG (ADR 0009). Rendered on the server: the 127 KB of path data goes
  * out as HTML, not as JavaScript. MapView adds clicks and colors on top via data-code.
  */
-export function WorldMap() {
+export function WorldMap({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const { width, height } = getMapViewBox();
-  const name = (code: string) => getPlaceName(code)?.[DEFAULT_LOCALE] ?? code;
+  const name = (code: string) => getPlaceName(code)?.[locale] ?? code;
 
   return (
     <svg
       className={styles.map}
       viewBox={`0 0 ${width} ${height}`}
-      aria-label={getMessages().map.label}
+      aria-label={getMessages(locale).map.label}
       role="group"
     >
       {getMapShapes().map((shape) => (

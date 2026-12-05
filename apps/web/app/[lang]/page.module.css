@@ -1,6 +1,6 @@
 .main {
   max-width: 1200px;
-  margin: 0 auto;
+  margin-inline: auto;
   padding: var(--space-md) var(--space-margin-mobile) var(--space-xl);
 }
 
@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  margin-bottom: var(--space-md);
+  margin-block-end: var(--space-md);
 }
 
 .title {
@@ -26,4 +26,10 @@
   .main {
     padding: var(--space-lg) var(--space-margin);
   }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }

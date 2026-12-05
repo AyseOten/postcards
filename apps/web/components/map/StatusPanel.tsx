@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { MARK_STATUSES, type MarkStatus } from '@postcards/core';
-import { getMessages } from '@postcards/i18n';
 import styles from './StatusPanel.module.css';
+import { useMessages } from '../I18nProvider';
 
 interface StatusPanelProps {
   placeName: string;
@@ -15,7 +15,7 @@ interface StatusPanelProps {
 
 /** Choose Gittim / Yaşadım / Gitmek istiyorum, or remove (SPEC.md §5.1). */
 export function StatusPanel({ placeName, status, onChoose, onRemove, onClose }: StatusPanelProps) {
-  const messages = getMessages();
+  const messages = useMessages();
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
 
