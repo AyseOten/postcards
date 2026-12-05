@@ -18,11 +18,7 @@ const I18nContext = createContext<I18nValue>({
  * Gives client components the current locale and its messages. The layout passes only the
  * current locale's messages, so the other languages are not sent to the browser.
  */
-export function I18nProvider({
-  locale,
-  messages,
-  children,
-}: I18nValue & { children: ReactNode }) {
+export function I18nProvider({ locale, messages, children }: I18nValue & { children: ReactNode }) {
   return <I18nContext.Provider value={{ locale, messages }}>{children}</I18nContext.Provider>;
 }
 
