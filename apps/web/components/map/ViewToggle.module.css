@@ -1,0 +1,49 @@
+/* A small two-option switch in the map's top-start corner. All values from tokens. */
+.toggle {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--space-sm);
+  inset-inline-start: var(--space-sm);
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  box-shadow: var(--elevation-level1);
+  backdrop-filter: blur(6px);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--min-tap-size) - var(--space-md));
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-base);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.option:hover {
+  color: var(--color-text);
+}
+
+.option[aria-pressed='true'] {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+@media (pointer: coarse) {
+  .option {
+    min-height: calc(var(--min-tap-size) - var(--space-sm));
+  }
+}

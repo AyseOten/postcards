@@ -16,6 +16,7 @@ import { marksRepository } from '../../lib/repositories';
 import { useMessages } from '../I18nProvider';
 import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
+import dynamic from 'next/dynamic';
 import { MapEmpty } from './MapEmpty';
 import { MarkStamp } from './MarkStamp';
 import styles from './MapView.module.css';
@@ -28,7 +29,14 @@ import { UndoToast } from './UndoToast';
 import { useMarks } from './useMarks';
 import { useMapViewport } from './viewport/useMapViewport';
 import type { Size } from './viewport/view';
+import { ViewToggle, type MapMode } from './ViewToggle';
 import { ZoomControls } from './ZoomControls';
+
+/** The globe and its ~140 KB of data load only when it is opened (ADR 0017). */
+const GlobeMap = dynamic(() => import('./GlobeMap').then((m) => m.GlobeMap), {
+  ssr: false,
+  loading: () => <span className={styles.globeLoading} aria-hidden="true" />,
+});
 
 interface MapViewProps {
   /** The server-rendered WorldMap SVG. */
@@ -59,6 +67,7 @@ export function MapView({ children, places, world, repository = marksRepository 
   const [undo, setUndo] = useState<Undo>();
   /** The place just marked, so it pops onto the map. */
   const [fresh, setFresh] = useState<CountryCode>();
+  const [mode, setMode] = useState<MapMode>('flat');
   /** The postmark shown where the map was tapped; `key` restarts it on every tap. */
   const [stamp, setStamp] = useState<{ x: number; y: number; status: MarkStatus; key: number }>();
   const [query, setQuery] = useState('');
@@ -90,7 +99,10 @@ export function MapView({ children, places, world, repository = marksRepository 
     [places, messages],
   );
 
-  const viewport = useMapViewport(canvas, world, { onLongPress: openFor });
+  const viewport = useMapViewport(canvas, world, {
+    onLongPress: openFor,
+    enabled: mode === 'flat',
+  });
 
   // Web keyboard: "/" focuses the search (SPEC.md §5.3). The menu handles Escape itself.
   useEffect(() => {
@@ -184,18 +196,24 @@ export function MapView({ children, places, world, repository = marksRepository 
         <div
           ref={canvas}
           className={styles.canvas}
+          data-mode={mode}
           onClick={handleClick}
           onContextMenu={handleContextMenu}
         >
           {children}
-          <ZoomControls
-            canZoomIn={viewport.canZoomIn}
-            canZoomOut={viewport.canZoomOut}
-            atHome={viewport.atHome}
-            onZoomIn={viewport.zoomIn}
-            onZoomOut={viewport.zoomOut}
-            onReset={viewport.reset}
-          />
+          {mode === 'globe' ? (
+            <GlobeMap places={places} onLongPress={openFor} />
+          ) : (
+            <ZoomControls
+              canZoomIn={viewport.canZoomIn}
+              canZoomOut={viewport.canZoomOut}
+              atHome={viewport.atHome}
+              onZoomIn={viewport.zoomIn}
+              onZoomOut={viewport.zoomOut}
+              onReset={viewport.reset}
+            />
+          )}
+          <ViewToggle mode={mode} onChange={setMode} />
           {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend marks={marks} />}
           {stamp && (
             <MarkStamp

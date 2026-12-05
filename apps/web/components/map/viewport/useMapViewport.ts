@@ -36,7 +36,7 @@ function paint(
   box: number,
 ): number | undefined {
   const element = canvas.current;
-  const svg = element?.querySelector('svg[role="group"]');
+  const svg = element?.querySelector('svg[data-map="flat"]');
   if (!element || !svg) return undefined;
   const zoom = zoomOf(view, world, box);
   svg.setAttribute('viewBox', toViewBox(view));
@@ -59,6 +59,8 @@ interface ControlState {
 interface Options {
   /** Called on a long press (touch or pen) on the map, with the element under the finger. */
   onLongPress: (target: Element, clientX: number, clientY: number) => void;
+  /** False while another view (the globe) handles the gestures. */
+  enabled?: boolean;
 }
 
 /**
@@ -69,7 +71,7 @@ interface Options {
 export function useMapViewport(
   canvas: RefObject<HTMLDivElement | null>,
   world: Size,
-  { onLongPress }: Options,
+  { onLongPress, enabled = true }: Options,
 ) {
   const worldRatio = world.width / world.height;
   /**
@@ -88,8 +90,10 @@ export function useMapViewport(
     atHome: true,
   });
   const longPress = useRef(onLongPress);
+  const active = useRef(enabled);
   useEffect(() => {
     longPress.current = onLongPress;
+    active.current = enabled;
   });
   /** Centre of the start view on tall boxes; replaced by Türkiye's centre once measured. */
   const focus = useRef({ x: world.width * 0.58, y: world.height * 0.35 });
@@ -163,7 +167,7 @@ export function useMapViewport(
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    const svg = () => element.querySelector<SVGSVGElement>('svg[role="group"]');
+    const svg = () => element.querySelector<SVGSVGElement>('svg[data-map="flat"]');
     const pointers = new Map<number, { x: number; y: number }>();
     let start: { x: number; y: number } | undefined;
     let moved = false;
@@ -190,6 +194,7 @@ export function useMapViewport(
     };
 
     function down(event: PointerEvent) {
+      if (!active.current) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pointers.size === 1) {
         start = { x: event.clientX, y: event.clientY };
@@ -253,6 +258,7 @@ export function useMapViewport(
     }
 
     function wheel(event: WheelEvent) {
+      if (!active.current) return;
       event.preventDefault();
       // Lines (Firefox) and pages become pixels; a trackpad pinch arrives as ctrl + wheel with
       // small steps, so it gets a stronger factor. Each step is capped so a fast flick stays smooth.

@@ -5,3 +5,5 @@ coverage
 *.md
 # Stitch exports, kept as generated
 docs/design
+# One-line generated globe data (scripts/generate-map.mjs)
+packages/core/src/globe/globe.generated.ts

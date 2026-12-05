@@ -151,3 +151,32 @@
     min-height: 20rem;
   }
 }
+
+/* Globe mode: the flat map stays in the page (keeping its zoom) but is hidden. */
+.canvas[data-mode='globe'] > svg[data-map='flat'] {
+  display: none;
+}
+
+/* While the globe's code loads: a dashed circle that turns. */
+.globeLoading {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem 0 0 -2rem;
+  border: 2px dashed var(--color-control-border);
+  border-radius: var(--radius-full);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .globeLoading {
+    animation: turn 1.2s linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

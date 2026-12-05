@@ -23,6 +23,7 @@ export function WorldMap({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
       viewBox={`0 0 ${width} ${height}`}
       aria-label={getMessages(locale).map.label}
       role="group"
+      data-map="flat"
     >
       {/* The globe's outline (the ocean) and a 10° grid: the map reads as an atlas. */}
       <path data-sphere d={frame.sphere} />
