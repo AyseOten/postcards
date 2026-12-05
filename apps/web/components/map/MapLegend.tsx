@@ -1,9 +1,9 @@
-import { MARK_STATUSES, type CountryMark } from '@postcards/core';
+import { MARK_STATUSES } from '@postcards/core';
 import styles from './MapLegend.module.css';
 import { useMessages } from '../I18nProvider';
 
-/** Status colors with counts (SPEC.md §5.1). Uses the short wishlist label (ADR 0003). */
-export function MapLegend({ marks }: { marks: readonly CountryMark[] }) {
+/** Status colors (SPEC.md §5.1). Counts live in the list filters. Short wishlist label (ADR 0003). */
+export function MapLegend() {
   const messages = useMessages();
   const label = {
     visited: messages.status.visited,
@@ -17,7 +17,6 @@ export function MapLegend({ marks }: { marks: readonly CountryMark[] }) {
         <li key={status} className={styles.item} data-status={status}>
           <span className={styles.swatch} aria-hidden="true" />
           <span>{label[status]}</span>
-          <span className={styles.count}>{marks.filter((m) => m.status === status).length}</span>
         </li>
       ))}
     </ul>

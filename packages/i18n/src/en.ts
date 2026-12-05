@@ -57,6 +57,7 @@ export const en: Messages = {
   },
   stats: {
     label: 'Your travel summary',
+    title: 'Your title',
     countries: 'Countries',
     world: 'World',
     worldValue: '{percent}%',
@@ -80,10 +81,10 @@ export const en: Messages = {
   },
   year: {
     title: 'This year',
-    subtitle: 'Added to your map in {year}',
+    subtitle: 'Countries you first visited in {year}',
     newCountries: 'New countries',
-    wishlist: 'On the wishlist',
-    none: 'No new countries yet this year. Add some from the map.',
+    none: 'No first visits this year.',
+    missingYear: '{count} countries have no first-visit year. Tap one and add it under "Details".',
   },
   /** Continent names; keys are the continent codes in @postcards/core. */
   list: {

@@ -180,3 +180,20 @@
     transform: rotate(360deg);
   }
 }
+
+/* Holds shared SVG patterns; takes no space. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.hatchFill {
+  fill: var(--status-wishlist-map-fill);
+}
+
+.hatchLine {
+  stroke: var(--status-wishlist-map-hatch);
+  stroke-width: 2.2;
+}

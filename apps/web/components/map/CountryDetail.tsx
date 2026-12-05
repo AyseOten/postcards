@@ -14,9 +14,9 @@ import {
   type MarkStatus,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
+import { Flag } from '../Flag';
 import { useMessages } from '../I18nProvider';
 import styles from './CountryDetail.module.css';
-import { flagEmoji } from './flag';
 import { StatusIcon } from './StatusIcon';
 
 /** Typing pauses this long before the note is saved. */
@@ -137,7 +137,7 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
       >
         <header className={styles.header}>
           <span className={styles.flag} aria-hidden="true">
-            {flagEmoji(code)}
+            <Flag code={code} />
           </span>
           <div className={styles.heading}>
             <h2 id={titleId} className={styles.title}>
@@ -191,14 +191,16 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
           {beenThere ? (
             <div className={styles.stamp} data-status={mark?.status}>
               <span className={styles.stampFlag} aria-hidden="true">
-                {flagEmoji(code)}
+                <Flag code={code} />
               </span>
               <span className={styles.stampName}>{name}</span>
               <span className={styles.stampYear}>{year || mark?.createdAt.slice(0, 4)}</span>
             </div>
           ) : (
             <div className={styles.stampEmpty}>
-              <span aria-hidden="true">{flagEmoji(code)}</span>
+              <span aria-hidden="true">
+                <Flag code={code} />
+              </span>
               <span>{messages.detail.noStamp}</span>
             </div>
           )}

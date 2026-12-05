@@ -74,9 +74,12 @@ export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
           </div>
         ))}
       </dl>
-      <p className={styles.title}>
-        <span className={styles.titleText}>{messages.titles[stats.title]}</span>
-      </p>
+      <div className={styles.titleBox}>
+        <p className={styles.titleLabel}>{messages.stats.title}</p>
+        <p className={styles.title}>
+          <span className={styles.titleText}>{messages.titles[stats.title]}</span>
+        </p>
+      </div>
     </section>
   );
 }

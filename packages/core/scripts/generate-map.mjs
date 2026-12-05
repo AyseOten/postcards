@@ -19,6 +19,7 @@ import {
   DOT_COORDINATES,
   GLOBE_PRECISION,
   MAP_PRECISION,
+  SMALL_SHAPE_AREA,
   MAP_WIDTH,
   SHAPES_WITHOUT_ID,
   TERRITORIES,
@@ -65,6 +66,12 @@ const [[, top], [, bottom]] = path.bounds(sphere);
 const height = Math.ceil(bottom - top);
 const round = (n) => Number(n.toFixed(MAP_PRECISION));
 
+/** True when the projected bounding box is smaller than SMALL_SHAPE_AREA. */
+const isSmall = (geometry) => {
+  const [[x0, y0], [x1, y1]] = path.bounds(geometry);
+  return (x1 - x0) * (y1 - y0) < SMALL_SHAPE_AREA;
+};
+
 // Group 110m geometries by code (Somaliland joins Somalia), then merge each group into one shape.
 const groups = new Map();
 for (const geometry of topo110.objects.countries.geometries) {
@@ -80,6 +87,7 @@ const shapes = [...groups.values()]
     kind: info.kind,
     ...(info.belongsTo ? { belongsTo: info.belongsTo } : {}),
     d: path(merge(topo110, geometries)),
+    ...(isSmall(merge(topo110, geometries)) ? { small: true } : {}),
   }))
   .sort((a, b) => a.code.localeCompare(b.code));
 
@@ -110,7 +118,12 @@ const globeShapes = [...groups.values()]
     const polygons = (merged.type === 'Polygon' ? [merged.coordinates] : merged.coordinates)
       .map(roundPolygon)
       .filter(Boolean);
-    return { code: info.code, kind: info.kind, polygons };
+    return {
+      code: info.code,
+      kind: info.kind,
+      ...(isSmall(merged) ? { small: true } : {}),
+      polygons,
+    };
   })
   .sort((a, b) => a.code.localeCompare(b.code));
 

@@ -23,3 +23,4 @@ next-env.d.ts
 # personal, never commit
 private/
 CLAUDE.local.md
+apps/web/public/flags/

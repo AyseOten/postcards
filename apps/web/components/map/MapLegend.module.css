@@ -34,11 +34,6 @@
   border: 1.5px solid;
 }
 
-.count {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .item[data-status='visited'] .swatch {
   background: var(--status-visited-map-fill);
   border-color: var(--status-visited-map-stroke);
@@ -50,6 +45,10 @@
 }
 
 .item[data-status='wishlist'] .swatch {
-  background: var(--status-wishlist-map-fill);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--status-wishlist-map-fill) 0 2px,
+    var(--status-wishlist-map-hatch) 2px 3.5px
+  );
   border-color: var(--status-wishlist-map-stroke);
 }

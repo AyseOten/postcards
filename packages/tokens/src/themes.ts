@@ -16,6 +16,8 @@ export interface StatusColors {
   chipBackground: Hex;
   /** Text and icon on the status chip. */
   chipText: Hex;
+  /** Lines of the hatch pattern drawn over the fill (wishlist); the fill itself for the others. */
+  mapHatch: Hex;
 }
 
 export interface ThemeColors {
@@ -79,18 +81,21 @@ const light: Theme = {
       mapStroke: p.terracottaDeep,
       chipBackground: mix(p.terracotta, p.white, 0.14),
       chipText: p.terracottaDeep,
+      mapHatch: p.terracotta,
     },
     lived: {
-      mapFill: p.mediterraneanSky,
-      mapStroke: p.aegeanDeep,
-      chipBackground: mix(p.mediterraneanSky, p.white, 0.14),
-      chipText: p.aegeanDeep,
+      mapFill: p.seaTeal,
+      mapStroke: p.tealInk,
+      chipBackground: mix(p.seaTeal, p.white, 0.14),
+      chipText: p.tealInk,
+      mapHatch: p.seaTeal,
     },
     wishlist: {
-      mapFill: p.warmOchre,
-      mapStroke: p.ochreDeep,
-      chipBackground: mix(p.warmOchre, p.white, 0.14),
-      chipText: p.ochreDeep,
+      mapFill: p.sand,
+      mapStroke: p.sandInk,
+      chipBackground: mix(p.sand, p.white, 0.3),
+      chipText: p.sandInk,
+      mapHatch: p.sandLine,
     },
   },
   elevation: {
@@ -129,18 +134,21 @@ const dark: Theme = {
       mapStroke: p.terracottaLight,
       chipBackground: mix(p.terracotta, p.sepiaCard, 0.22),
       chipText: p.terracottaLight,
+      mapHatch: p.terracotta,
     },
     lived: {
-      mapFill: p.mediterraneanSky,
-      mapStroke: p.aegeanLight,
-      chipBackground: mix(p.mediterraneanSky, p.sepiaCard, 0.22),
-      chipText: p.aegeanLight,
+      mapFill: p.seaTeal,
+      mapStroke: p.tealLight,
+      chipBackground: mix(p.seaTeal, p.sepiaCard, 0.25),
+      chipText: p.tealLight,
+      mapHatch: p.seaTeal,
     },
     wishlist: {
-      mapFill: p.warmOchre,
-      mapStroke: p.ochreLight,
-      chipBackground: mix(p.warmOchre, p.sepiaCard, 0.22),
-      chipText: p.ochreLight,
+      mapFill: p.sandDark,
+      mapStroke: p.sandLight,
+      chipBackground: mix(p.sandDark, p.sepiaCard, 0.4),
+      chipText: p.sandLight,
+      mapHatch: p.sandLineDark,
     },
   },
   elevation: {

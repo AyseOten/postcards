@@ -1,30 +1,26 @@
 import type { CountryCode, CountryMark } from '../types';
-import { beenThereCountries, byCreatedAt, normalizeMarks } from './marks';
+import { beenThereCountries, byCreatedAt } from './marks';
 
 export interface YearSummary {
   year: number;
-  /** Countries marked visited or lived during the year, oldest first. */
-  added: readonly CountryCode[];
-  /** Wishlist marks added during the year. */
-  wishlistAdded: number;
-}
-
-/** The calendar year of an ISO 8601 timestamp (UTC), e.g. "2026-03-01T…" → 2026. */
-function yearOf(timestamp: string): number {
-  return Number(timestamp.slice(0, 4));
+  /** Countries visited or lived in whose first-visit year is `year`, in the order marked. */
+  firstVisits: readonly CountryCode[];
+  /** Countries visited or lived in with no first-visit year yet (left out of the count). */
+  missingYear: number;
 }
 
 /**
- * What was added to the map in a given year ("Bu yıl" card). Uses the date a mark was added,
- * not the trip date: trips and their dates come later (ARCHITECTURE.md §2).
+ * The "Bu yıl" card (SPEC.md §5.1): countries first visited in a given year, by the first-visit
+ * year the user entered, not the date the country was added to the map. Countries without a
+ * year are left out and counted separately, so the card can ask for them. A return trip to a
+ * country first visited earlier does not count; trips (Phase 2) will cover that.
  */
 export function getYearSummary(marks: readonly CountryMark[], year: number): YearSummary {
-  const added = beenThereCountries(marks)
-    .filter((mark) => yearOf(mark.createdAt) === year)
+  const been = beenThereCountries(marks);
+  const firstVisits = been
+    .filter((mark) => mark.firstVisitYear === year)
     .sort(byCreatedAt)
     .map((mark) => mark.countryCode);
-  const wishlistAdded = normalizeMarks(marks).filter(
-    (mark) => mark.status === 'wishlist' && yearOf(mark.createdAt) === year,
-  ).length;
-  return { year, added, wishlistAdded };
+  const missingYear = been.filter((mark) => mark.firstVisitYear === undefined).length;
+  return { year, firstVisits, missingYear };
 }

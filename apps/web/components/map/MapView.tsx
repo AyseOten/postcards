@@ -25,7 +25,7 @@ import type { PlaceInfo } from './places';
 import { StatusMenu, type MenuAnchor } from './StatusMenu';
 import { ThisYear } from './ThisYear';
 import { TravelStats } from './TravelStats';
-import { statusStyles } from './statusStyles';
+import { statusStyles, WISHLIST_HATCH_ID } from './statusStyles';
 import { UndoToast } from './UndoToast';
 import { useMarks } from './useMarks';
 import { useMapViewport } from './viewport/useMapViewport';
@@ -206,6 +206,21 @@ export function MapView({
   return (
     <div className={styles.view}>
       <style>{styleBlock}</style>
+      {/* The wishlist's hatch pattern, shared by the flat map and the globe (ADR 0018). */}
+      <svg className={styles.defs} aria-hidden="true" focusable="false">
+        <defs>
+          <pattern
+            id={WISHLIST_HATCH_ID}
+            width="5"
+            height="5"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect className={styles.hatchFill} width="5" height="5" />
+            <line className={styles.hatchLine} x1="0" y1="0" x2="0" y2="5" />
+          </pattern>
+        </defs>
+      </svg>
       {/* Top on narrow screens; above the list in the side column on wide ones. */}
       <input
         ref={search}
@@ -245,7 +260,7 @@ export function MapView({
             />
           )}
           <ViewToggle mode={mode} onChange={changeMode} />
-          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend marks={marks} />}
+          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend />}
           {stamp && (
             <MarkStamp
               key={stamp.key}

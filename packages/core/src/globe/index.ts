@@ -24,7 +24,7 @@ export interface GlobeFrame {
   sphere: string;
   graticule: string;
   /** Places on the visible side; hidden ones are left out. */
-  shapes: { code: CountryCode; kind: MapShapeKind; d: string }[];
+  shapes: { code: CountryCode; kind: MapShapeKind; small?: true; d: string }[];
   dots: { code: CountryCode; x: number; y: number }[];
 }
 
@@ -57,7 +57,13 @@ export function projectGlobe(view: GlobeView): GlobeFrame {
       type: 'MultiPolygon',
       coordinates: shape.polygons as unknown as number[][][][],
     });
-    if (d) shapes.push({ code: shape.code, kind: shape.kind, d });
+    if (d)
+      shapes.push({
+        code: shape.code,
+        kind: shape.kind,
+        ...(shape.small ? { small: true } : {}),
+        d,
+      });
   }
   const dots: GlobeFrame['dots'] = [];
   for (const dot of GLOBE_DOTS) {

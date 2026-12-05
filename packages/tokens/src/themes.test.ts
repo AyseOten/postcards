@@ -1,4 +1,6 @@
+import { relativeLuminance } from './color';
 import { palette } from './palette';
+import { colorDifference, VISION_TYPES } from './vision';
 import { STATUS_KEYS, THEMES, themes } from './themes';
 
 const HEX = /^#[0-9A-F]{6}$/;
@@ -34,13 +36,36 @@ describe('themes', () => {
     expect(new Set(strokes).size).toBe(STATUS_KEYS.length);
   });
 
-  it('keeps the pastel map fills from DESIGN.md in both themes (ADR 0003)', () => {
+  it('gives each status its own hue; wishlist is the lightest and hatched (ADR 0018)', () => {
     for (const name of THEMES) {
-      expect(themes[name].status.visited.mapFill).toBe(palette.terracotta);
-      expect(themes[name].status.lived.mapFill).toBe(palette.mediterraneanSky);
-      expect(themes[name].status.wishlist.mapFill).toBe(palette.warmOchre);
+      const { visited, lived, wishlist } = themes[name].status;
+      expect(visited.mapFill).toBe(palette.terracotta);
+      expect(lived.mapFill).toBe(palette.seaTeal);
+      expect(wishlist.mapHatch).not.toBe(wishlist.mapFill);
     }
+    expect(relativeLuminance(themes.light.status.wishlist.mapFill)).toBeGreaterThan(
+      relativeLuminance(themes.light.status.visited.mapFill),
+    );
   });
+
+  it.each(THEMES)(
+    '%s keeps the three status fills apart for common color blindness (ADR 0018)',
+    (name) => {
+      const { status, colors } = themes[name];
+      for (const vision of VISION_TYPES) {
+        for (const [a, b] of [
+          ['visited', 'lived'],
+          ['visited', 'wishlist'],
+          ['lived', 'wishlist'],
+        ] as const) {
+          expect(colorDifference(status[a].mapFill, status[b].mapFill, vision)).toBeGreaterThan(12);
+        }
+        for (const key of STATUS_KEYS) {
+          expect(colorDifference(status[key].mapFill, colors.mapLand, vision)).toBeGreaterThan(10);
+        }
+      }
+    },
+  );
 
   it('uses the dark tones for buttons (ADR 0003)', () => {
     for (const name of THEMES) {

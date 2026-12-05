@@ -29,7 +29,13 @@ export function WorldMap({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
       <path data-sphere d={frame.sphere} />
       <path data-graticule d={frame.graticule} />
       {getMapShapes().map((shape) => (
-        <path key={shape.code} d={shape.d} data-code={shape.code} data-kind={shape.kind}>
+        <path
+          key={shape.code}
+          d={shape.d}
+          data-code={shape.code}
+          data-kind={shape.kind}
+          data-small={shape.small}
+        >
           <title>{name(shape.code)}</title>
         </path>
       ))}

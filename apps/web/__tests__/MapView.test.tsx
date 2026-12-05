@@ -44,10 +44,6 @@ const styles = (container: HTMLElement) =>
 /** The floating status menu, named after the place. */
 const menu = (name: string) => screen.queryByRole('dialog', { name });
 
-const legendCount = (label: string) =>
-  within(screen.getByRole('list', { name: m.map.legend })).getByText(label).nextSibling
-    ?.textContent;
-
 describe('WorldMap', () => {
   it('draws 170 markable shapes, 29 dots and 6 grey areas', async () => {
     const { container } = await renderMap(fakeRepository().repository);
@@ -97,20 +93,26 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(within(summary).getByText(m.titles['weekend-explorer'])).toBeInTheDocument();
   });
 
-  it("shows this year's new countries as flags under the map", async () => {
+  it('shows countries first visited this year as flags, by first-visit year', async () => {
     const year = new Date().getFullYear();
     await renderMap(
       fakeRepository([
-        { countryCode: 'FR', status: 'visited', createdAt: `${year}-01-02T00:00:00.000Z` },
-        { countryCode: 'JP', status: 'lived', createdAt: `${year - 1}-05-01T00:00:00.000Z` },
+        {
+          countryCode: 'FR',
+          status: 'visited',
+          firstVisitYear: year,
+          createdAt: `${year - 2}-01-02T00:00:00.000Z`,
+        },
+        { countryCode: 'JP', status: 'lived', createdAt: `${year}-05-01T00:00:00.000Z` },
         { countryCode: 'IS', status: 'wishlist', createdAt: `${year}-02-01T00:00:00.000Z` },
       ]).repository,
     );
     const card = screen.getByRole('region', { name: m.year.title });
     expect(within(card).getByText(m.year.newCountries).nextSibling).toHaveTextContent('+1');
-    expect(within(card).getByText(m.year.wishlist).nextSibling).toHaveTextContent('+1');
     expect(within(card).getByText('Fransa')).toBeInTheDocument();
+    // Japan was added this year but has no first-visit year: left out, and the card asks for it.
     expect(within(card).queryByText('Japonya')).not.toBeInTheDocument();
+    expect(within(card).getByText(/1 ülkenin ilk ziyaret yılı eksik/)).toBeInTheDocument();
   });
 
   it('presses a postmark where the map was tapped', async () => {
@@ -210,7 +212,8 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(styles(container)).toContain(
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
     );
-    expect(legendCount(m.status.visited)).toBe('1');
+    // The count is in the list filter; the legend shows only colors.
+    expect(screen.getByRole('button', { name: `${m.status.visited} 1` })).toBeInTheDocument();
     // The new mark pops onto the map.
     expect(styles(container)).toContain('animation:postcards-stamp');
   });
@@ -339,7 +342,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     };
     const { container } = await renderMap(fakeRepository([stored]).repository);
     expect(styles(container)).toContain('fill:var(--status-lived-map-fill)');
-    expect(legendCount(m.status.lived)).toBe('1');
+    expect(screen.getByRole('button', { name: `${m.status.lived} 1` })).toBeInTheDocument();
   });
 
   it('undoes a change, keeping the earlier mark with its note', async () => {
