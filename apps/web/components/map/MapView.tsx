@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { CountryCode, CountryMark, MarkStatus } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { marksRepository } from '../../lib/repositories';
+import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
 import styles from './MapView.module.css';
 import type { PlaceInfo } from './places';
@@ -33,6 +34,25 @@ export function MapView({ children, places, repository = marksRepository }: MapV
   const [note, setNote] = useState<string>();
   const [undo, setUndo] = useState<{ text: string; code: CountryCode; previous?: CountryMark }>();
   const dismissUndo = useCallback(() => setUndo(undefined), []);
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+
+  // Web keyboard: "/" focuses the search, Escape closes the card (SPEC.md §5.3).
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const typing =
+        event.target instanceof HTMLElement &&
+        event.target.closest('input, textarea, select, [contenteditable]');
+      if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        search.current?.focus();
+      } else if (event.key === 'Escape' && !typing) {
+        setSelected(undefined);
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   /** One tap: set the status, or remove it if it is already set; then close and offer undo. */
   function choose(code: CountryCode, status: MarkStatus) {
@@ -76,15 +96,47 @@ export function MapView({ children, places, repository = marksRepository }: MapV
   return (
     <div className={styles.view}>
       <style>{statusStyles(marks, selected)}</style>
-      <MapLegend marks={marks} />
+      {/* Top on narrow screens; above the list in the side column on wide ones. */}
+      <input
+        ref={search}
+        type="search"
+        className={styles.search}
+        aria-label={messages.list.search}
+        aria-keyshortcuts="/"
+        placeholder={messages.list.searchPlaceholder}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setQuery('');
+        }}
+      />
+      <div className={styles.mapColumn}>
+        <MapLegend marks={marks} />
 
-      <div className={styles.stage}>
-        {/* Clicks are handled once for the whole map; keyboard access comes with zoom (3b). */}
+        {/* Clicks are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
         <div className={styles.canvas} onClick={handleClick}>
           {children}
           <p className={styles.hint}>{messages.map.tapHint}</p>
         </div>
 
+        <div className={styles.messages} role="status">
+          {note && <p className={styles.note}>{note}</p>}
+          {saveFailed && <p className={styles.error}>{messages.map.saveError}</p>}
+          {undo && (
+            <UndoToast
+              text={undo.text}
+              onDismiss={dismissUndo}
+              onUndo={() => {
+                void restore(undo.code, undo.previous);
+                setUndo(undefined);
+              }}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Below the map on narrow screens; a side column on wide screens. */}
+      <div className={styles.sideColumn}>
         {selected && selectedPlace && (
           <StatusPanel
             placeName={selectedPlace.name}
@@ -93,21 +145,17 @@ export function MapView({ children, places, repository = marksRepository }: MapV
             onClose={() => setSelected(undefined)}
           />
         )}
-      </div>
-
-      <div className={styles.messages} role="status">
-        {note && <p className={styles.note}>{note}</p>}
-        {saveFailed && <p className={styles.error}>{messages.map.saveError}</p>}
-        {undo && (
-          <UndoToast
-            text={undo.text}
-            onDismiss={dismissUndo}
-            onUndo={() => {
-              void restore(undo.code, undo.previous);
-              setUndo(undefined);
-            }}
-          />
-        )}
+        <CountryList
+          marks={marks}
+          byCode={byCode}
+          query={query}
+          selected={selected}
+          onSelect={(code) => {
+            setNote(undefined);
+            setSelected(code);
+          }}
+          onChoose={choose}
+        />
       </div>
     </div>
   );

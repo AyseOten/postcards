@@ -41,6 +41,10 @@ const styles = (container: HTMLElement) =>
     .map((s) => s.textContent)
     .join('\n');
 
+/** The status card: a region named after a place (the country list is a region too). */
+const card = () =>
+  screen.queryByRole('region', { name: /^(Japonya|Türkiye|Grönland|Batı Sahara)$/ });
+
 const legendCount = (label: string) =>
   within(screen.getByRole('list', { name: m.map.legend })).getByText(label).nextSibling
     ?.textContent;
@@ -102,7 +106,7 @@ describe('MapView (SPEC.md §5.1)', () => {
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
     );
     // One tap is enough: the card closes and an undo toast says what happened.
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(card()).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim');
     expect(styles(container)).toContain(
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
@@ -147,7 +151,7 @@ describe('MapView (SPEC.md §5.1)', () => {
 
     expect(repository.remove).toHaveBeenCalledWith('TR');
     expect(styles(container)).not.toContain('--status-visited-map-fill');
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(card()).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Türkiye kaldırıldı');
   });
 
@@ -212,19 +216,19 @@ describe('MapView (SPEC.md §5.1)', () => {
     const { container } = await renderMap(fakeRepository().repository);
 
     fireEvent.click(shape(container, 'JP'));
-    fireEvent.keyDown(screen.getByRole('region'), { key: 'Escape' });
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('region', { name: 'Japonya' }), { key: 'Escape' });
+    expect(card()).not.toBeInTheDocument();
 
     fireEvent.click(shape(container, 'JP'));
     fireEvent.click(screen.getByRole('button', { name: m.map.close }));
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(card()).not.toBeInTheDocument();
   });
 
   it('explains that a territory cannot be marked (ADR 0005)', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     fireEvent.click(shape(container, 'GL'));
 
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(card()).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Grönland · Danimarka toprağı · işaretlenemez',
     );

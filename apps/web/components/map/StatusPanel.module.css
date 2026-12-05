@@ -1,22 +1,11 @@
-/* Card below the map on phones, side panel over the map from 768px (ADR 0009). All values from tokens. */
+/* Card below the map on narrow screens, in the side column on wide ones (ADR 0009). Tokens only. */
 .panel {
-  margin-top: var(--space-md);
+  margin-block-end: var(--space-md);
   padding: var(--space-md);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--elevation-level1);
-}
-
-@media (min-width: 768px) {
-  .panel {
-    position: absolute;
-    inset: var(--space-md) var(--space-md) auto auto;
-    z-index: 1;
-    width: 320px;
-    margin-top: 0;
-    box-shadow: var(--elevation-level3);
-  }
 }
 
 .header {

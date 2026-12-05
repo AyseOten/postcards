@@ -1,0 +1,331 @@
+/* All values from tokens. */
+.list {
+  margin-block-start: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  overflow: hidden;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--min-tap-size);
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--text-title-md-font-weight);
+  text-align: start;
+  cursor: pointer;
+}
+
+.toggleAction {
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  white-space: nowrap;
+}
+
+.body {
+  display: none;
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.body[data-open='true'] {
+  display: block;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-sm);
+}
+
+.filter {
+  min-height: calc(var(--min-tap-size) - var(--space-md));
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.count {
+  font-weight: var(--text-label-md-font-weight);
+}
+
+.group {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.continent {
+  margin: 0;
+}
+
+.continentButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--min-tap-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.continentName {
+  flex: 1;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.progress {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A small chevron that turns when the continent is open. */
+.chevron {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-inline-end: 2px solid var(--color-text-muted);
+  border-block-end: 2px solid var(--color-text-muted);
+  transform: rotate(-45deg);
+}
+
+.continentButton[aria-expanded='true'] .chevron {
+  transform: rotate(45deg);
+}
+
+[dir='rtl'] .chevron {
+  transform: rotate(135deg);
+}
+
+/* Thin progress bar under each continent: visited / total. */
+.bar {
+  height: 3px;
+  margin-block-end: var(--space-sm);
+  border-radius: var(--radius-full);
+  background:
+    linear-gradient(
+      to right,
+      var(--status-visited-map-stroke) var(--progress),
+      transparent var(--progress)
+    ),
+    var(--color-surface-muted);
+}
+
+[dir='rtl'] .bar {
+  transform: scaleX(-1);
+}
+
+.rows {
+  margin: 0 0 var(--space-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-inline: var(--space-sm) 0;
+  border-radius: var(--radius-md);
+  transition: background-color 150ms ease;
+}
+
+.row + .row {
+  margin-block-start: 2px;
+}
+
+.row:hover,
+.row[data-selected] {
+  background: var(--color-surface-muted);
+}
+
+/* A colored edge for marked rows, like a ribbon on a postcard. */
+.row[data-status]::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-xs);
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: var(--radius-full);
+}
+
+.row[data-status='visited']::before {
+  background: var(--status-visited-map-stroke);
+}
+
+.row[data-status='lived']::before {
+  background: var(--status-lived-map-stroke);
+}
+
+.row[data-status='wishlist']::before {
+  background: var(--status-wishlist-map-stroke);
+}
+
+.place {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: calc(var(--min-tap-size) - var(--space-xs));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  text-align: start;
+  cursor: pointer;
+}
+
+.flag {
+  flex-shrink: 0;
+  width: 1.5em;
+  font-size: 1.15em;
+  line-height: 1;
+  text-align: center;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-status] .name {
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.stamps {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--space-xs);
+}
+
+/* Stamp-shaped toggles: a rounded square with a dashed edge, filled when chosen. */
+.stamp {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.stamp:hover {
+  transform: rotate(-6deg);
+}
+
+.stamp[aria-pressed='true'] {
+  border-style: solid;
+  color: var(--color-on-primary);
+}
+
+.stamp[data-status='visited'][aria-pressed='true'] {
+  border-color: var(--status-visited-map-stroke);
+  background: var(--status-visited-map-stroke);
+}
+
+.stamp[data-status='lived'][aria-pressed='true'] {
+  border-color: var(--status-lived-map-stroke);
+  background: var(--status-lived-map-stroke);
+}
+
+.stamp[data-status='wishlist'][aria-pressed='true'] {
+  border-color: var(--status-wishlist-map-stroke);
+  background: var(--status-wishlist-map-stroke);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp[aria-pressed='true'] {
+    animation: press 260ms ease-out;
+  }
+}
+
+@keyframes press {
+  0% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+  70% {
+    transform: scale(0.92) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+/* Wide screens: the list is always open in the side column. */
+@media (min-width: 1024px) {
+  .list {
+    margin-block-start: 0;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .body {
+    padding-block-start: var(--space-md);
+  }
+
+  .body {
+    display: block;
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .filter {
+    min-height: var(--min-tap-size);
+  }
+}
+
+@media (pointer: coarse) {
+  .place {
+    min-height: var(--min-tap-size);
+    font-size: var(--text-body-md-font-size);
+  }
+
+  .stamp {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
