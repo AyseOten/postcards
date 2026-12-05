@@ -306,11 +306,15 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(styles(container)).toContain('--status-visited-map-fill');
   });
 
-  it('"Değiştir" in the toast opens the menu for that country', async () => {
+  it('"Değiştir" in the toast opens the menu once the menu is closed', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     await act(async () => {
       fireEvent.click(shape(container, 'JP'));
     });
+    // The menu is open, so the toast does not offer "Değiştir".
+    expect(screen.queryByRole('button', { name: m.map.change })).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(menu('Japonya')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: m.map.change }));
     expect(menu('Japonya')).toBeInTheDocument();
   });
