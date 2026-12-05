@@ -16,8 +16,11 @@ export const tr = {
     unmarked: 'İşaretlenmedi',
     /** Accessible name of a place on the map, e.g. "Japonya, Gittim". */
     placeLabel: '{place}, {status}',
-    panelHint: 'Durumunu seç',
-    remove: 'Kaldır',
+    panelHint: 'Bir durum seç; seçili olana tekrar dokunursan kaldırılır.',
+    tapHint: 'Ülkelere dokunarak durumu değiştir',
+    undo: 'Geri al',
+    marked: '{place} · {status}',
+    removed: '{place} kaldırıldı',
     close: 'Kapat',
     territory: '{place} · {owner} toprağı · işaretlenemez',
     disputed: '{place} · tartışmalı bölge · işaretlenemez',

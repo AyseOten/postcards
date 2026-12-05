@@ -15,7 +15,9 @@ SPEC.md §5.1: an SVG world map where the user taps a country and picks Gittim, 
    - The client gets only a code → name/kind table, not the geometry. The path data is in the HTML (106 KB gzip for the whole page) and not in the JavaScript bundle (verified on the build output).
 2. **Default map styles use `:where()`.** This keeps their specificity at zero, so the per-country status rules always win.
    - A browser check found that the defaults had overridden the status colors. jsdom does not apply CSS modules, so unit tests could not catch this.
-3. **Status panel.** A bottom sheet on phones and a side panel from 768px. It has three status buttons (`aria-pressed`), "Kaldır" when the place is marked, and close (also Escape).
+3. **Status panel.** A card below the map on phones, so the map stays visible while choosing (the design in `docs/design/mobile/map`; most visitors come from Instagram on a phone). A side panel over the map from 768px. It has three status buttons side by side with icons (`aria-pressed`, short label "İstiyorum" per ADR 0003), "Kaldır" when the place is marked, and close (also Escape).
+   - **One tap, no remove button:** choosing a status closes the card. Tapping the selected status again removes the mark. Every change shows "Japonya · Gittim  [Geri al]" for 5 seconds; undo puts back the earlier mark with its year and note. The timer pauses while the toast is hovered or focused.
+   - The legend chips with counts sit above the map, and a hint on the map says "Ülkelere dokunarak durumu değiştir".
 4. **Optimistic saving.** The color changes at once, the mark is saved through `MarksRepository`, and if saving fails the change is rolled back with a message.
 5. **Mark dates when the status changes** (`nextMark` in core):
    - Switching between visited and lived keeps `createdAt`, so the stamp keeps its date.

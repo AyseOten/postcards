@@ -1,21 +1,21 @@
-/* Bottom sheet on phones, side panel from 768px (ADR 0009). All values from tokens. */
+/* Card below the map on phones, side panel over the map from 768px (ADR 0009). All values from tokens. */
 .panel {
-  position: fixed;
-  inset: auto 0 0 0;
-  z-index: 10;
-  padding: var(--space-md) var(--space-md) var(--space-lg);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--elevation-level3);
+  box-shadow: var(--elevation-level1);
 }
 
 @media (min-width: 768px) {
   .panel {
     position: absolute;
     inset: var(--space-md) var(--space-md) auto auto;
+    z-index: 1;
     width: 320px;
-    border-radius: var(--radius-lg);
+    margin-top: 0;
+    box-shadow: var(--elevation-level3);
   }
 }
 
@@ -57,19 +57,28 @@
 
 .options {
   display: grid;
-  gap: var(--space-sm);
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
 }
 
 .option {
   min-height: var(--min-tap-size);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-control-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-xs);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
+  font-size: var(--text-label-md-font-size);
   font-weight: var(--text-title-md-font-weight);
-  text-align: start;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -88,17 +97,7 @@
   color: var(--status-wishlist-chip-text);
 }
 
-.option[aria-pressed='true']::after {
-  content: ' ✓';
-}
-
-.remove {
-  margin-top: var(--space-md);
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-md);
-  border: 0;
-  background: transparent;
-  color: var(--color-accent-text);
-  font: inherit;
-  cursor: pointer;
+/* Selected: pastel chip plus a status-colored ring, so it does not rely on color alone. */
+.option[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px currentColor;
 }

@@ -66,7 +66,24 @@ export function useMarks(repository: MarksRepository) {
     [repository, update],
   );
 
+  /** Undo: puts back the mark as it was before the last change (or no mark). */
+  const restore = useCallback(
+    async (code: CountryCode, previous: CountryMark | undefined) => {
+      if (!previous) return remove(code);
+      const before = current.current;
+      update([...before.filter((m) => m.countryCode !== code), previous]);
+      setSaveFailed(false);
+      try {
+        await repository.upsert(previous);
+      } catch {
+        update(before);
+        setSaveFailed(true);
+      }
+    },
+    [repository, update, remove],
+  );
+
   const byCode = useMemo(() => new Map(marks.map((m) => [m.countryCode, m])), [marks]);
 
-  return { marks, byCode, loaded, saveFailed, setStatus, remove };
+  return { marks, byCode, loaded, saveFailed, setStatus, remove, restore };
 }
