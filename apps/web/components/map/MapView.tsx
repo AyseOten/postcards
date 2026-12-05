@@ -55,7 +55,7 @@ interface Undo {
 
 /**
  * Makes the static map interactive (SPEC.md §5.1, ADR 0009):
- * - a tap on an unmarked country marks it Gittim, with undo;
+ * - a tap on an unmarked country marks it Gittim and opens the menu with Gittim selected;
  * - a tap on a marked country, a long press or a right click opens the status menu;
  * - pinch, wheel, drag and the zoom buttons move only the map.
  */
@@ -147,6 +147,8 @@ export function MapView({ children, places, world, repository = marksRepository 
     if (place.kind === 'markable' && !byCode.has(code)) {
       setNote(undefined);
       choose(code, 'visited');
+      // The menu opens at once with Gittim selected, so another status is one tap away.
+      setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
       const box = canvas.current?.getBoundingClientRect();
       if (box) {
         setStamp({

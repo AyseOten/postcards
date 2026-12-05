@@ -172,7 +172,13 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
     );
-    expect(menu('Japonya')).not.toBeInTheDocument();
+    // The menu opens with Gittim selected, so another status is one tap away.
+    expect(
+      within(menu('Japonya') as HTMLElement).getByRole('button', {
+        name: m.status.visited,
+        pressed: true,
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim');
     expect(styles(container)).toContain(
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
