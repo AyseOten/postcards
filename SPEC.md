@@ -27,19 +27,50 @@ Until launch, Phase 1 is shared only with a small test group, not announced on I
 ## 5. Phase 1 – Features
 
 ### 5.1 World map
-- The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** only (countries filled with their status color); the pin view comes with cities in Phase 2 (`ARCHITECTURE.md` §3).
-- SVG world map. Tap a country → a small panel to choose **Gittim** (visited), **Yaşadım** (lived) or **Gitmek istiyorum** (wishlist), or remove.
-- Each status has its own color; a legend shows them.
-- Keyboard accessible: regions focusable, Enter opens the panel.
-- Zoom in/out and reset.
+The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** only (countries filled with their status color); the pin view comes with cities in Phase 2 (`ARCHITECTURE.md` §3).
+
+**Size.**
+- Wide screens (1024px+): the map fills the height below the header, on the left; search, card and country list are in a column on the right.
+- Narrow screens: the map takes about half of the screen height; the country list follows below it (§5.3).
+- The map keeps its proportions and is never stretched; extra space shows ocean.
+
+**Zoom and pan (only the map, never the page).**
+- \+ / − and reset buttons in a corner of the map.
+- Phone: two-finger pinch zooms the map; one finger drags it when zoomed in. The page itself does not zoom.
+- Mouse: the wheel zooms around the pointer; dragging pans.
+- Zoom range 1× (whole world) to 8×; panning stops at the edges of the world.
+- Small countries' dots and outlines stay the same size on screen while zooming.
+
+**Marking.**
+| Action | Result |
+| --- | --- |
+| Tap or click an **unmarked** country | It becomes **Gittim** at once. A toast shows "Japonya · Gittim · Değiştir · Geri al" for 5 seconds. |
+| Tap or click a **marked** country | A small menu opens next to the pointer or finger: ✓ Gittim · ⌂ Yaşadım · ☆ İstiyorum, with the current status selected. Tapping another status changes it; tapping the selected one removes the mark. |
+| **Long-press** (touch) or **right-click** (mouse) on any country | The same menu opens directly, e.g. to add a country to the wishlist without marking it visited first. |
+| "Değiştir" in the toast | Opens the same menu for that country. |
+| Drag or pinch | Never marks. A tap counts only if the pointer moved less than about 8 px. |
+| Escape, or a tap outside the menu | Closes the menu without changing anything. |
+
+- Every change shows the undo toast; undo restores the earlier mark with its year and note. The timer pauses while the toast is hovered or focused.
+- The menu stays fully on screen (it flips to the other side near an edge) and never covers the tapped country's centre.
+- The status card under the map (from #22) is removed; the country detail (§5.2) opens from a "Detay" link in the menu.
+- Territories and disputed areas: a tap shows the short note ("Grönland · Danimarka toprağı · işaretlenemez"); no menu.
+
+**Colors, legend and accessibility.**
+- Each status has its own color; the legend chips above the map show the counts.
+- Keyboard and screen readers mark countries from the search and the list (§5.3), which offer everything the map does. "/" focuses the search; Escape closes the menu or card.
+- The menu is announced with the country name; its buttons have `aria-pressed`; focus moves into the menu when it opens and back when it closes.
 
 ### 5.2 Country detail
 - Opens from the map or the list: country name, status, optional first visit year, optional short note (max 280 characters).
 - Shows the earned stamp for visited/lived countries, and a "Schengen ülkesi" label for Schengen members.
 
 ### 5.3 Search and country list
-- **Search** above the map with suggestions (names in the current language and in English, case- and accent-insensitive) to add countries that are hard to tap. Choosing a result opens the country card.
-- **Country list under the map:** a panel that can be expanded. Filters: Tümü · Gittiklerim · Yaşadıklarım · Gitmek istediklerim, with counts. Grouped by continent, sorted with the current language's collation. Each row shows the status and opens the country card; a marked country can be removed from the list.
+- **Search** with suggestions (names in the current language and in English, plus aliases; case- and accent-insensitive) to add countries that are hard to tap. On wide screens it sits above the list in the right column; on narrow screens at the top.
+- **Country list:** on narrow screens a one-line summary under the map ("23 ülke · Dünya %12 · Listeyi aç") that opens the list; on wide screens always open in the right column.
+  - Filters: Tümü · Gittiklerim · Yaşadıklarım · Gitmek istediklerim, with counts.
+  - Continents are collapsible headings with progress ("Avrupa 14/44" and a thin bar); "Tümü" starts with continents closed, a status filter opens the matching ones.
+  - Each row: flag, name and three stamp-shaped toggles (✓ ⌂ ☆). One tap marks, a second tap on the same toggle removes; the undo toast covers mistakes. Tapping the name opens the country (§5.2).
 - The list and the map always show the same marks. In Phase 2 a country row expands to show its cities.
 
 ### 5.4 Travel stats
@@ -167,6 +198,10 @@ See `ARCHITECTURE.md` §2.
 - [ ] The first visit picks Turkish or English from the browser; switching language changes every string and is remembered.
 - [ ] The app name appears only in the brand module and i18n.
 - [ ] Country list filters and the map always agree.
+- [ ] Tapping an unmarked country marks it Gittim with one tap and shows the undo toast; tapping a marked country opens the status menu next to the pointer.
+- [ ] Long-press and right-click open the status menu on any country; dragging or pinching never marks.
+- [ ] Pinch and wheel zoom only the map (1×–8×), never the page; + / − / reset buttons work; the map fills the height on wide screens and about half the screen on phones.
+- [ ] Every country can be marked, changed and removed from the list with the keyboard and a screen reader alone.
 - [ ] In Instagram's in-app browser on Android the page reopens in Chrome; on iPhone the "Tarayıcıda aç" strip shows and can be dismissed; in a normal browser nothing shows.
 - [ ] The downloaded card is 1080×1350 and shows current numbers.
 - [ ] Works at 360px width with no horizontal scroll; light and dark mode.
