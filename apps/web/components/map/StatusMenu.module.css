@@ -1,0 +1,92 @@
+/* A small floating card next to the finger or pointer. All values from tokens. */
+.menu {
+  position: fixed;
+  z-index: 40;
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level3);
+}
+
+.title {
+  margin: 0 var(--space-xs) var(--space-xs);
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.options {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 4.5rem;
+  padding: var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--color-surface-muted);
+}
+
+/* Stamp-shaped icon, like the list toggles: dashed when off, filled when chosen. */
+.stamp {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  transition: transform 150ms ease;
+}
+
+.option:hover .stamp {
+  transform: rotate(-6deg);
+}
+
+.option[aria-pressed='true'] .stamp {
+  border-style: solid;
+  color: var(--color-on-primary);
+}
+
+.option[data-status='visited'][aria-pressed='true'] .stamp {
+  border-color: var(--status-visited-map-stroke);
+  background: var(--status-visited-map-stroke);
+}
+
+.option[data-status='lived'][aria-pressed='true'] .stamp {
+  border-color: var(--status-lived-map-stroke);
+  background: var(--status-lived-map-stroke);
+}
+
+.option[data-status='wishlist'][aria-pressed='true'] .stamp {
+  border-color: var(--status-wishlist-map-stroke);
+  background: var(--status-wishlist-map-stroke);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu {
+    animation: pop 160ms ease-out;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}

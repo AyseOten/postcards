@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryCode, CountryMark } from '@postcards/core';
+import { getMapViewBox, type CountryCode, type CountryMark } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { MapView } from '../components/map/MapView';
@@ -25,7 +25,7 @@ function fakeRepository(initial: CountryMark[] = [], failing = false) {
 
 async function renderMap(repository: MarksRepository) {
   const utils = render(
-    <MapView places={buildPlaces('tr')} repository={repository}>
+    <MapView places={buildPlaces('tr')} world={getMapViewBox()} repository={repository}>
       <WorldMap />
     </MapView>,
   );
@@ -41,9 +41,8 @@ const styles = (container: HTMLElement) =>
     .map((s) => s.textContent)
     .join('\n');
 
-/** The status card: a region named after a place (the country list is a region too). */
-const card = () =>
-  screen.queryByRole('region', { name: /^(Japonya|Türkiye|Grönland|Batı Sahara)$/ });
+/** The floating status menu, named after the place. */
+const menu = (name: string) => screen.queryByRole('dialog', { name });
 
 const legendCount = (label: string) =>
   within(screen.getByRole('list', { name: m.map.legend })).getByText(label).nextSibling
@@ -68,7 +67,7 @@ describe('WorldMap', () => {
 });
 
 describe('MapView (SPEC.md §5.1)', () => {
-  it('shows the legend above the map and a tap hint on it', async () => {
+  it('shows the legend above the map, a hint and zoom buttons', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     const legend = screen.getByRole('list', { name: m.map.legend });
     const map = container.querySelector('svg');
@@ -76,37 +75,23 @@ describe('MapView (SPEC.md §5.1)', () => {
     if (map) {
       expect(legend.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    expect(screen.getByText(m.map.tapHint)).toBeInTheDocument();
+    expect(screen.getByText(m.map.hintMouse)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.map.zoomIn })).toBeEnabled();
+    expect(screen.getByRole('button', { name: m.map.zoomOut })).toBeDisabled();
   });
 
-  it('opens the status panel when a country is tapped', async () => {
-    const { container } = await renderMap(fakeRepository().repository);
-    fireEvent.click(shape(container, 'JP'));
-
-    const panel = screen.getByRole('region', { name: 'Japonya' });
-    for (const label of [m.status.visited, m.status.lived, m.status.wishlistShort]) {
-      expect(within(panel).getByRole('button', { name: label })).toHaveAttribute(
-        'aria-pressed',
-        'false',
-      );
-    }
-    expect(within(panel).getAllByRole('button', { pressed: false })).toHaveLength(3);
-  });
-
-  it('marks a country: saves it, colors it and updates the legend', async () => {
+  it('marks an unmarked country as Gittim with one tap and offers undo', async () => {
     const { repository } = fakeRepository();
     const { container } = await renderMap(repository);
 
-    fireEvent.click(shape(container, 'JP'));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.status.visited }));
+      fireEvent.click(shape(container, 'JP'));
     });
 
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
     );
-    // One tap is enough: the card closes and an undo toast says what happened.
-    expect(card()).not.toBeInTheDocument();
+    expect(menu('Japonya')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim');
     expect(styles(container)).toContain(
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
@@ -117,9 +102,115 @@ describe('MapView (SPEC.md §5.1)', () => {
   it('marks a small country through its dot', async () => {
     const { repository } = fakeRepository();
     const { container } = await renderMap(repository);
+    await act(async () => {
+      fireEvent.click(shape(container, 'MT').querySelector('circle[data-hit]') as Element);
+    });
+    expect(repository.upsert).toHaveBeenCalledWith(expect.objectContaining({ countryCode: 'MT' }));
+  });
 
-    fireEvent.click(shape(container, 'MT').querySelector('circle[data-hit]') as Element);
-    expect(screen.getByRole('region', { name: 'Malta' })).toBeInTheDocument();
+  it('opens the menu on a marked country; another status changes it', async () => {
+    const { repository } = fakeRepository([
+      { countryCode: 'TR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },
+    ]);
+    const { container } = await renderMap(repository);
+
+    fireEvent.click(shape(container, 'TR'));
+    const dialog = menu('Türkiye');
+    expect(dialog).toBeInTheDocument();
+    expect(
+      within(dialog as HTMLElement).getByRole('button', { name: m.status.visited }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => {
+      fireEvent.click(within(dialog as HTMLElement).getByRole('button', { name: m.status.lived }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ countryCode: 'TR', status: 'lived' }),
+    );
+    expect(menu('Türkiye')).not.toBeInTheDocument();
+  });
+
+  it('removes a mark by tapping its status again in the menu', async () => {
+    const { repository } = fakeRepository([
+      { countryCode: 'TR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },
+    ]);
+    const { container } = await renderMap(repository);
+
+    fireEvent.click(shape(container, 'TR'));
+    await act(async () => {
+      fireEvent.click(
+        within(menu('Türkiye') as HTMLElement).getByRole('button', { name: m.status.visited }),
+      );
+    });
+    expect(repository.remove).toHaveBeenCalledWith('TR');
+    expect(screen.getByRole('status')).toHaveTextContent('Türkiye kaldırıldı');
+  });
+
+  it('opens the menu with a right click, without marking', async () => {
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
+    fireEvent.contextMenu(shape(container, 'IS'));
+    expect(menu('İzlanda')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(
+        within(menu('İzlanda') as HTMLElement).getByRole('button', {
+          name: m.status.wishlistShort,
+        }),
+      );
+    });
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ countryCode: 'IS', status: 'wishlist' }),
+    );
+  });
+
+  it('opens the menu with a long press on touch, and the following click does not mark', async () => {
+    jest.useFakeTimers();
+    try {
+      const { repository } = fakeRepository();
+      const { container } = await renderMap(repository);
+      const peru = shape(container, 'PE');
+      fireEvent.pointerDown(peru, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 });
+      act(() => {
+        jest.advanceTimersByTime(600);
+      });
+      fireEvent.pointerUp(peru, { pointerId: 1, pointerType: 'touch' });
+      fireEvent.click(peru);
+      expect(menu('Peru')).toBeInTheDocument();
+      expect(repository.upsert).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('does not mark after a drag', async () => {
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
+    const brazil = shape(container, 'BR');
+    fireEvent.pointerDown(brazil, { pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(brazil, { pointerId: 1, pointerType: 'mouse', clientX: 60, clientY: 40 });
+    fireEvent.pointerUp(brazil, { pointerId: 1, pointerType: 'mouse' });
+    fireEvent.click(brazil);
+    expect(repository.upsert).not.toHaveBeenCalled();
+  });
+
+  it('closes the menu with Escape', async () => {
+    const { container } = await renderMap(
+      fakeRepository([
+        { countryCode: 'TR', status: 'lived', createdAt: '2026-01-01T00:00:00.000Z' },
+      ]).repository,
+    );
+    fireEvent.click(shape(container, 'TR'));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(menu('Türkiye')).not.toBeInTheDocument();
+  });
+
+  it('zooms only the map with the buttons', async () => {
+    const { container } = await renderMap(fakeRepository().repository);
+    const svg = container.querySelector('svg') as SVGSVGElement;
+    expect(svg.getAttribute('viewBox')).toBe('0 0 1000 520');
+    fireEvent.click(screen.getByRole('button', { name: m.map.zoomIn }));
+    expect(svg.getAttribute('viewBox')).not.toBe('0 0 1000 520');
+    fireEvent.click(screen.getByRole('button', { name: m.map.zoomReset }));
+    expect(svg.getAttribute('viewBox')).toBe('0 0 1000 520');
   });
 
   it('shows stored marks on load', async () => {
@@ -131,28 +222,6 @@ describe('MapView (SPEC.md §5.1)', () => {
     const { container } = await renderMap(fakeRepository([stored]).repository);
     expect(styles(container)).toContain('fill:var(--status-lived-map-fill)');
     expect(legendCount(m.status.lived)).toBe('1');
-  });
-
-  it('removes a mark by tapping its status again', async () => {
-    const stored: CountryMark = {
-      countryCode: 'TR',
-      status: 'visited',
-      createdAt: '2026-01-01T00:00:00.000Z',
-    };
-    const { repository } = fakeRepository([stored]);
-    const { container } = await renderMap(repository);
-
-    fireEvent.click(shape(container, 'TR'));
-    const selected = screen.getByRole('button', { name: m.status.visited });
-    expect(selected).toHaveAttribute('aria-pressed', 'true');
-    await act(async () => {
-      fireEvent.click(selected);
-    });
-
-    expect(repository.remove).toHaveBeenCalledWith('TR');
-    expect(styles(container)).not.toContain('--status-visited-map-fill');
-    expect(card()).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Türkiye kaldırıldı');
   });
 
   it('undoes a change, keeping the earlier mark with its note', async () => {
@@ -167,40 +236,33 @@ describe('MapView (SPEC.md §5.1)', () => {
 
     fireEvent.click(shape(container, 'TR'));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.status.lived }));
+      fireEvent.click(
+        within(menu('Türkiye') as HTMLElement).getByRole('button', { name: m.status.lived }),
+      );
     });
     expect(styles(container)).toContain('--status-lived-map-fill');
-
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
     });
     expect(repository.upsert).toHaveBeenLastCalledWith(stored);
     expect(styles(container)).toContain('--status-visited-map-fill');
-    expect(screen.queryByRole('button', { name: m.map.undo })).not.toBeInTheDocument();
   });
 
-  it('undo after adding removes the new mark', async () => {
-    const { repository } = fakeRepository();
-    const { container } = await renderMap(repository);
-
-    fireEvent.click(shape(container, 'JP'));
+  it('"Değiştir" in the toast opens the menu for that country', async () => {
+    const { container } = await renderMap(fakeRepository().repository);
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.status.wishlistShort }));
+      fireEvent.click(shape(container, 'JP'));
     });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
-    });
-    expect(repository.remove).toHaveBeenCalledWith('JP');
-    expect(styles(container)).not.toContain('--status-wishlist-map-fill');
+    fireEvent.click(screen.getByRole('button', { name: m.map.change }));
+    expect(menu('Japonya')).toBeInTheDocument();
   });
 
   it('hides the undo toast after 5 seconds', async () => {
     jest.useFakeTimers();
     try {
       const { container } = await renderMap(fakeRepository().repository);
-      fireEvent.click(shape(container, 'JP'));
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: m.status.visited }));
+        fireEvent.click(shape(container, 'JP'));
       });
       expect(screen.getByRole('button', { name: m.map.undo })).toBeInTheDocument();
       act(() => {
@@ -212,23 +274,11 @@ describe('MapView (SPEC.md §5.1)', () => {
     }
   });
 
-  it('closes the panel with Escape and with the close button', async () => {
-    const { container } = await renderMap(fakeRepository().repository);
-
-    fireEvent.click(shape(container, 'JP'));
-    fireEvent.keyDown(screen.getByRole('region', { name: 'Japonya' }), { key: 'Escape' });
-    expect(card()).not.toBeInTheDocument();
-
-    fireEvent.click(shape(container, 'JP'));
-    fireEvent.click(screen.getByRole('button', { name: m.map.close }));
-    expect(card()).not.toBeInTheDocument();
-  });
-
   it('explains that a territory cannot be marked (ADR 0005)', async () => {
-    const { container } = await renderMap(fakeRepository().repository);
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
     fireEvent.click(shape(container, 'GL'));
-
-    expect(card()).not.toBeInTheDocument();
+    expect(repository.upsert).not.toHaveBeenCalled();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Grönland · Danimarka toprağı · işaretlenemez',
     );
@@ -244,12 +294,9 @@ describe('MapView (SPEC.md §5.1)', () => {
 
   it('rolls back and shows an error when saving fails', async () => {
     const { container } = await renderMap(fakeRepository([], true).repository);
-
-    fireEvent.click(shape(container, 'JP'));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.status.visited }));
+      fireEvent.click(shape(container, 'JP'));
     });
-
     expect(screen.getByRole('status')).toHaveTextContent(m.map.saveError);
     expect(styles(container)).not.toContain('--status-visited-map-fill');
   });

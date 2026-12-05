@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryCode, CountryMark } from '@postcards/core';
+import { getMapViewBox, type CountryCode, type CountryMark } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { MapView } from '../components/map/MapView';
@@ -24,7 +24,7 @@ function repo(initial: CountryMark[] = []): MarksRepository {
 
 async function renderMap(initial: CountryMark[] = []) {
   render(
-    <MapView places={buildPlaces('tr')} repository={repo(initial)}>
+    <MapView places={buildPlaces('tr')} world={getMapViewBox()} repository={repo(initial)}>
       <WorldMap />
     </MapView>,
   );
@@ -83,10 +83,10 @@ describe('country list (SPEC.md §5.3)', () => {
     await renderMap();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'malta' } });
     fireEvent.click(within(list()).getByRole('button', { name: /^(.. )?Malta$/ }));
-    expect(screen.getByRole('region', { name: 'Malta' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Malta' })).toBeInTheDocument();
     await act(async () => {
       fireEvent.click(
-        within(screen.getByRole('region', { name: 'Malta' })).getByRole('button', {
+        within(screen.getByRole('dialog', { name: 'Malta' })).getByRole('button', {
           name: m.status.visited,
         }),
       );
@@ -96,16 +96,16 @@ describe('country list (SPEC.md §5.3)', () => {
     ).toBeInTheDocument();
   });
 
-  it('"/" focuses the search and Escape closes the card', async () => {
+  it('"/" focuses the search and Escape closes the menu', async () => {
     await renderMap();
     fireEvent.keyDown(document.body, { key: '/' });
     expect(screen.getByRole('searchbox')).toHaveFocus();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'peru' } });
     fireEvent.click(within(list()).getByRole('button', { name: /^(.. )?Peru$/ }));
-    expect(screen.getByRole('region', { name: 'Peru' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Peru' })).toBeInTheDocument();
     fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(screen.queryByRole('region', { name: 'Peru' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Peru' })).not.toBeInTheDocument();
   });
 
   it('marks with one tap on a stamp in the list and removes with a second tap', async () => {

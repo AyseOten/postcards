@@ -1,43 +1,90 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import type { CountryCode, CountryMark, MarkStatus } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { marksRepository } from '../../lib/repositories';
+import { useMessages } from '../I18nProvider';
 import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
 import styles from './MapView.module.css';
 import type { PlaceInfo } from './places';
-import { StatusPanel } from './StatusPanel';
-import { UndoToast } from './UndoToast';
+import { StatusMenu, type MenuAnchor } from './StatusMenu';
 import { statusStyles } from './statusStyles';
+import { UndoToast } from './UndoToast';
 import { useMarks } from './useMarks';
-import { useMessages } from '../I18nProvider';
+import { useMapViewport } from './viewport/useMapViewport';
+import type { Size } from './viewport/view';
+import { ZoomControls } from './ZoomControls';
 
 interface MapViewProps {
   /** The server-rendered WorldMap SVG. */
   children: ReactNode;
   places: Record<CountryCode, PlaceInfo>;
+  /** Size of the map's viewBox (from getMapViewBox). */
+  world: Size;
   repository?: MarksRepository;
 }
 
+interface Undo {
+  text: string;
+  code: CountryCode;
+  previous?: CountryMark;
+}
+
 /**
- * Makes the static map interactive (ADR 0009): one click handler for the whole SVG
- * (event delegation on data-code), status colors as a small style block, the status panel
- * for markable places and a short note for territories.
+ * Makes the static map interactive (SPEC.md §5.1, ADR 0009):
+ * - a tap on an unmarked country marks it Gittim, with undo;
+ * - a tap on a marked country, a long press or a right click opens the status menu;
+ * - pinch, wheel, drag and the zoom buttons move only the map.
  */
-export function MapView({ children, places, repository = marksRepository }: MapViewProps) {
+export function MapView({ children, places, world, repository = marksRepository }: MapViewProps) {
   const messages = useMessages();
   const { marks, byCode, saveFailed, setStatus, remove, restore } = useMarks(repository);
-  const [selected, setSelected] = useState<CountryCode>();
+  const [menu, setMenu] = useState<{ code: CountryCode; anchor: MenuAnchor }>();
   const [note, setNote] = useState<string>();
-  const [undo, setUndo] = useState<{ text: string; code: CountryCode; previous?: CountryMark }>();
-  const dismissUndo = useCallback(() => setUndo(undefined), []);
+  const [undo, setUndo] = useState<Undo>();
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const dismissUndo = useCallback(() => setUndo(undefined), []);
+  const closeMenu = useCallback(() => setMenu(undefined), []);
 
-  // Web keyboard: "/" focuses the search, Escape closes the card (SPEC.md §5.3).
+  const nameOf = (code: CountryCode) => places[code]?.name ?? code;
+
+  /** Opens the menu for a markable place, or explains why a place cannot be marked. */
+  const openFor = useCallback(
+    (target: Element, x: number, y: number) => {
+      const code = target.closest<SVGElement>('[data-code]')?.dataset.code;
+      const place = code ? places[code] : undefined;
+      if (!code || !place) return;
+      if (place.kind !== 'markable') {
+        setMenu(undefined);
+        setNote(
+          place.kind === 'territory'
+            ? format(messages.map.territory, { place: place.name, owner: place.owner ?? '' })
+            : format(messages.map.disputed, { place: place.name }),
+        );
+        return;
+      }
+      setNote(undefined);
+      setMenu({ code, anchor: { x, y } });
+    },
+    [places, messages],
+  );
+
+  const viewport = useMapViewport(canvas, world, { onLongPress: openFor });
+
+  // Web keyboard: "/" focuses the search (SPEC.md §5.3). The menu handles Escape itself.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const typing =
@@ -46,56 +93,55 @@ export function MapView({ children, places, repository = marksRepository }: MapV
       if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
         search.current?.focus();
-      } else if (event.key === 'Escape' && !typing) {
-        setSelected(undefined);
       }
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  /** One tap: set the status, or remove it if it is already set; then close and offer undo. */
+  /** Sets a status, or removes it if it is already set; closes the menu and offers undo. */
   function choose(code: CountryCode, status: MarkStatus) {
     const previous = byCode.get(code);
-    const name = places[code]?.name ?? code;
     if (previous?.status === status) {
       void remove(code);
-      setUndo({ text: format(messages.map.removed, { place: name }), code, previous });
+      setUndo({ text: format(messages.map.removed, { place: nameOf(code) }), code, previous });
     } else {
       void setStatus(code, status);
       setUndo({
-        text: format(messages.map.marked, { place: name, status: messages.status[status] }),
+        text: format(messages.map.marked, { place: nameOf(code), status: messages.status[status] }),
         code,
         previous,
       });
     }
-    setSelected(undefined);
+    setMenu(undefined);
   }
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
-    const target = (event.target as Element).closest<SVGElement>('[data-code]');
-    const code = target?.dataset.code;
+    if (viewport.takeSuppressedClick()) return;
+    const target = event.target as Element;
+    const code = target.closest<SVGElement>('[data-code]')?.dataset.code;
     const place = code ? places[code] : undefined;
     if (!code || !place) return;
-
-    if (place.kind === 'markable') {
+    // One tap marks an unmarked country as Gittim; a marked one opens the menu.
+    if (place.kind === 'markable' && !byCode.has(code)) {
       setNote(undefined);
-      setSelected(code);
+      choose(code, 'visited');
     } else {
-      setSelected(undefined);
-      setNote(
-        place.kind === 'territory'
-          ? format(messages.map.territory, { place: place.name, owner: place.owner ?? '' })
-          : format(messages.map.disputed, { place: place.name }),
-      );
+      openFor(target, event.clientX, event.clientY);
     }
   }
 
-  const selectedPlace = selected ? places[selected] : undefined;
+  function handleContextMenu(event: MouseEvent<HTMLDivElement>) {
+    if (!(event.target as Element).closest('[data-code]')) return;
+    event.preventDefault();
+    openFor(event.target as Element, event.clientX, event.clientY);
+  }
+
+  const styleBlock = useMemo(() => statusStyles(marks, menu?.code), [marks, menu?.code]);
 
   return (
     <div className={styles.view}>
-      <style>{statusStyles(marks, selected)}</style>
+      <style>{styleBlock}</style>
       {/* Top on narrow screens; above the list in the side column on wide ones. */}
       <input
         ref={search}
@@ -113,10 +159,24 @@ export function MapView({ children, places, repository = marksRepository }: MapV
       <div className={styles.mapColumn}>
         <MapLegend marks={marks} />
 
-        {/* Clicks are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
-        <div className={styles.canvas} onClick={handleClick}>
+        {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
+        <div
+          ref={canvas}
+          className={styles.canvas}
+          onClick={handleClick}
+          onContextMenu={handleContextMenu}
+        >
           {children}
-          <p className={styles.hint}>{messages.map.tapHint}</p>
+          <ZoomControls
+            zoom={viewport.zoom}
+            onZoomIn={viewport.zoomIn}
+            onZoomOut={viewport.zoomOut}
+            onReset={viewport.reset}
+          />
+          <p className={styles.hint}>
+            <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
+            <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
+          </p>
         </div>
 
         <div className={styles.messages} role="status">
@@ -126,6 +186,10 @@ export function MapView({ children, places, repository = marksRepository }: MapV
             <UndoToast
               text={undo.text}
               onDismiss={dismissUndo}
+              onChange={(anchor) => {
+                setMenu({ code: undo.code, anchor });
+                setUndo(undefined);
+              }}
               onUndo={() => {
                 void restore(undo.code, undo.previous);
                 setUndo(undefined);
@@ -135,28 +199,29 @@ export function MapView({ children, places, repository = marksRepository }: MapV
         </div>
       </div>
 
-      {/* Below the map on narrow screens; a side column on wide screens. */}
       <div className={styles.sideColumn}>
-        {selected && selectedPlace && (
-          <StatusPanel
-            placeName={selectedPlace.name}
-            status={byCode.get(selected)?.status}
-            onChoose={(status) => choose(selected, status)}
-            onClose={() => setSelected(undefined)}
-          />
-        )}
         <CountryList
           marks={marks}
           byCode={byCode}
           query={query}
-          selected={selected}
-          onSelect={(code) => {
+          selected={menu?.code}
+          onSelect={(code, anchor) => {
             setNote(undefined);
-            setSelected(code);
+            setMenu({ code, anchor });
           }}
           onChoose={choose}
         />
       </div>
+
+      {menu && (
+        <StatusMenu
+          placeName={nameOf(menu.code)}
+          status={byCode.get(menu.code)?.status}
+          anchor={menu.anchor}
+          onChoose={(status) => choose(menu.code, status)}
+          onClose={closeMenu}
+        />
+      )}
     </div>
   );
 }

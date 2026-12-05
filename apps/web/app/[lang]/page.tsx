@@ -1,3 +1,4 @@
+import { getMapViewBox } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
 import { MapView } from '../../components/map/MapView';
 import { buildPlaces } from '../../components/map/places';
@@ -10,7 +11,7 @@ export default async function Home(props: LocaleParams) {
   return (
     <>
       <h1 className="visually-hidden">{getMessages(locale).nav.map}</h1>
-      <MapView places={buildPlaces(locale)}>
+      <MapView places={buildPlaces(locale)} world={getMapViewBox()}>
         <WorldMap locale={locale} />
       </MapView>
     </>
