@@ -12,7 +12,7 @@ Postcards is a personal travel world: visited countries, a wishlist and travel m
 - `packages/data`: repository interfaces and implementations
 - `packages/tokens`: design tokens; `packages/i18n`: TR and EN strings
 - Tests: Jest (+ React Testing Library in apps)
-- Backend from Phase 3: Supabase (Postgres, Auth, Edge Functions); photos in Cloudflare R2 (ADR 0013)
+- Backend from Phase 4: Supabase (Postgres, Auth, Edge Functions); photos in Cloudflare R2 (ADR 0013)
 - Phases and launch: `ARCHITECTURE.md` §2 and ADR 0010 (older "v0.x" labels are mapped there)
 
 ## Commands
@@ -27,7 +27,11 @@ Postcards is a personal travel world: visited countries, a wishlist and travel m
 - Country identity is always the ISO 3166-1 alpha-2 code. Never match countries by name.
 - The UI uses only `getMarkable` / `listMarkable` (and `getMarkableByContinent`) for markable places, never `getCountry` directly; country-only functions leave out Antarctica (ADR 0005). Enforced by `eslint.ui-rules.mjs`.
 - Colors, spacing and fonts come from `packages/tokens`; no hard-coded values in components.
-- All user-facing text comes from `packages/i18n` (Turkish default, English second).
+- All user-facing text comes from `packages/i18n` (Turkish default, English second). Use logical CSS properties (`inline-start`/`inline-end`) so right-to-left languages work later.
+- The app name, domain, social handle and logo come only from `packages/core/src/brand` and i18n; never hard-code them (the name is not final).
+- No fixed device sizes: every screen adapts to the window width (phones, foldables, tablets, desktop).
+- Upcoming trip dates never go into a share link, a public page or a link preview (`ARCHITECTURE.md` §13).
+- Paid features are checked through entitlements, never by plan name (ADR 0014).
 - Every Supabase table has Row Level Security policies. Secrets only in environment variables.
 - A new dependency needs a one-line reason in the PR description.
 - Significant decisions get a short record in `docs/decisions/`.

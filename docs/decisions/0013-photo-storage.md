@@ -5,7 +5,7 @@
 
 ## Context
 
-Postcards (Phase 3) carry photos. Photos are the largest data in the app and are viewed far more often than they are uploaded, especially on public postcards shared from Instagram. They are also personal: a photo can reveal where someone lives.
+Postcards (Phase 4) carry photos. Photos are the largest data in the app and are viewed far more often than they are uploaded, especially on public postcards shared from Instagram. They are also personal: a photo can reveal where someone lives.
 
 ## Decision
 
@@ -22,7 +22,7 @@ Postcards (Phase 3) carry photos. Photos are the largest data in the app and are
 4. **Signed URLs only.**
    - The server (`POST /api/photos/upload-url`) checks the user, file type and size, then issues a short-lived upload URL.
    - Photos are private by default. R2 has no Row Level Security, so the server checks whether the viewer may see the postcard before it issues a short-lived read URL (`GET /api/photos/[id]`).
-5. **A small number of photos per postcard** keeps storage predictable. The exact limit is set in the Phase 3 spec.
+5. **Quotas through entitlements** (ADR 0014). Free users get a reasonable number of photos per postcard and in total; unlimited and high-resolution photos are a paid entitlement. The upload URL endpoint checks the quota on the server.
 
 ## Consequences
 

@@ -1,7 +1,7 @@
 # 0011 – City model
 
 - **Status:** accepted (data source still to be chosen)
-- **Date:** 2026-12-04
+- **Date:** 2026-12-05
 
 ## Context
 
@@ -19,10 +19,10 @@ Phase 2 adds cities as a second level under countries. Türkiye's 81 provinces a
    - Marking a city visited or lived makes its country visited, if the country is unmarked or on the wishlist. A lived country stays lived.
    - A wishlist city does not change its country. Removing a city does not change its country.
    - A country can be marked without any cities.
-5. **Map.**
-   - Cities are small dots on marked countries and show their names when zoomed in.
-   - Türkiye has its own province map with all 81 provinces drawn.
-   - Other countries may get regional maps later (US states, Italian regions).
+5. **Map: cities are pins, never painted.**
+   - Cities (and places) appear in the pin view: names when zoomed in, clusters when zoomed out ("6 pins in Italy"). Countries stay painted in the painted view (`ARCHITECTURE.md` §3).
+   - The 81 provinces collection shows pins and progress (x/81).
+   - Painting cities or provinces by their borders (a Türkiye province map, US states, Italian regions) is after launch. The model is ready for it: a mark is keyed by a stable ID, so a border shape with the same ID can be painted later without changing stored data.
 6. **Which cities.**
    - Capitals, large cities (roughly population above 100,000) and important small places added by hand (Kapadokya, Santorini, Hallstatt).
    - Search can also find places that are not on the list.
@@ -32,5 +32,6 @@ Phase 2 adds cities as a second level under countries. Türkiye's 81 provinces a
 
 - Country rules and stats keep working without city data, so Phase 1 is unaffected.
 - City data is large, so it is loaded only when needed (for example per country or on search), not in the first page load.
-- The challenge link (SPEC.md §5.12) gets city codes in a new format version.
+- The compare link (SPEC.md §5.12) gets city codes in a new format version.
+- Cities appear in the country list under the map: a country row expands to show its cities, and they can be marked there.
 - Places (museums, UNESCO sites, `PlaceMark`) follow the same identity rule.
