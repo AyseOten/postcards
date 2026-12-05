@@ -2,9 +2,27 @@
   position: relative;
 }
 
+.stage {
+  position: relative;
+}
+
 .canvas {
+  position: relative;
   border-radius: var(--radius-lg);
   box-shadow: var(--elevation-level1);
+}
+
+.hint {
+  position: absolute;
+  inset: auto auto var(--space-sm) var(--space-sm);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+  pointer-events: none;
 }
 
 .messages {
