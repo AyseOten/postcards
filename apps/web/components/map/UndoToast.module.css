@@ -24,6 +24,20 @@
   font-size: var(--text-body-md-font-size);
 }
 
+.change {
+  flex-shrink: 0;
+  min-height: var(--min-tap-size);
+  margin-inline-start: auto;
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-background);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .undo {
   flex-shrink: 0;
   min-height: var(--min-tap-size);

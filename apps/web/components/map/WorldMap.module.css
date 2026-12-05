@@ -6,7 +6,7 @@
 .map {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   background: var(--color-map-ocean);
   border-radius: var(--radius-lg);
   user-select: none;
@@ -17,6 +17,7 @@
   fill: var(--color-map-land);
   stroke: var(--color-map-land-border);
   stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
   cursor: pointer;
 }
 
@@ -24,10 +25,13 @@
   fill: var(--color-map-unavailable);
   stroke: var(--color-map-land-border);
   stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
   cursor: help;
 }
 
 .map :where(circle[data-hit]) {
+  /* Same size on screen at every zoom (SPEC.md §5.1). */
+  r: calc(10px / var(--zoom, 1));
   fill: transparent;
   cursor: pointer;
 }
@@ -36,4 +40,8 @@
   .map :where([data-kind='markable']:hover, [data-kind='markable']:hover circle[data-dot]) {
     opacity: 0.8;
   }
+}
+
+.map :where(circle[data-dot]) {
+  r: calc(3.5px / var(--zoom, 1));
 }

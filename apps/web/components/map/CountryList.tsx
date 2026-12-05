@@ -33,7 +33,8 @@ interface CountryListProps {
   byCode: ReadonlyMap<CountryCode, CountryMark>;
   query: string;
   selected?: CountryCode;
-  onSelect: (code: CountryCode) => void;
+  /** Opens the status menu next to the row. */
+  onSelect: (code: CountryCode, anchor: { x: number; y: number }) => void;
   /** One tap on a status stamp; tapping the selected one removes the mark. */
   onChoose: (code: CountryCode, status: MarkStatus) => void;
 }
@@ -83,7 +84,14 @@ export function CountryList({
         data-status={status}
         data-selected={country.code === selected || undefined}
       >
-        <button type="button" className={styles.place} onClick={() => onSelect(country.code)}>
+        <button
+          type="button"
+          className={styles.place}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            onSelect(country.code, { x: rect.left + rect.width / 2, y: rect.top });
+          }}
+        >
           <span className={styles.flag} aria-hidden="true">
             {flagEmoji(country.code)}
           </span>

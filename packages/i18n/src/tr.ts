@@ -16,7 +16,12 @@ export const tr = {
     /** Accessible name of a place on the map, e.g. "Japonya, Gittim". */
     placeLabel: '{place}, {status}',
     panelHint: 'Bir durum seç; seçili olana tekrar dokunursan kaldırılır.',
-    tapHint: 'Ülkelere dokunarak durumu değiştir',
+    change: 'Değiştir',
+    hintMouse: 'Tıkla: Gittim · Sağ tık: diğer seçenekler',
+    hintTouch: 'Dokun: Gittim · Basılı tut: diğer seçenekler',
+    zoomIn: 'Yakınlaştır',
+    zoomOut: 'Uzaklaştır',
+    zoomReset: 'Bütün dünya',
     undo: 'Geri al',
     marked: '{place} · {status}',
     removed: '{place} kaldırıldı',
