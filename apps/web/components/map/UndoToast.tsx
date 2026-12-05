@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getMessages } from '@postcards/i18n';
+import { useMessages } from '../I18nProvider';
 import styles from './UndoToast.module.css';
 
 export const UNDO_DURATION_MS = 5000;
@@ -18,7 +18,7 @@ interface UndoToastProps {
  * while the pointer or keyboard focus is on the toast, so nobody is rushed (WCAG 2.2.1).
  */
 export function UndoToast({ text, onUndo, onDismiss }: UndoToastProps) {
-  const messages = getMessages();
+  const messages = useMessages();
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {

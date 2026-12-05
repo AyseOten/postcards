@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { MARK_STATUSES, type MarkStatus } from '@postcards/core';
-import { getMessages } from '@postcards/i18n';
 import { StatusIcon } from './StatusIcon';
 import styles from './StatusPanel.module.css';
+import { useMessages } from '../I18nProvider';
 
 interface StatusPanelProps {
   placeName: string;
@@ -20,7 +20,7 @@ interface StatusPanelProps {
  * A card below the map on phones, so the map stays visible; a side panel from 768px.
  */
 export function StatusPanel({ placeName, status, onChoose, onClose }: StatusPanelProps) {
-  const messages = getMessages();
+  const messages = useMessages();
   // Three buttons side by side need the short wishlist label (ADR 0003).
   const label = {
     visited: messages.status.visited,

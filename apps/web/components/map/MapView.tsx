@@ -3,7 +3,7 @@
 import { useCallback, useState, type MouseEvent, type ReactNode } from 'react';
 import type { CountryCode, CountryMark, MarkStatus } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
-import { format, getMessages } from '@postcards/i18n';
+import { format } from '@postcards/i18n';
 import { marksRepository } from '../../lib/repositories';
 import { MapLegend } from './MapLegend';
 import styles from './MapView.module.css';
@@ -12,6 +12,7 @@ import { StatusPanel } from './StatusPanel';
 import { UndoToast } from './UndoToast';
 import { statusStyles } from './statusStyles';
 import { useMarks } from './useMarks';
+import { useMessages } from '../I18nProvider';
 
 interface MapViewProps {
   /** The server-rendered WorldMap SVG. */
@@ -26,7 +27,7 @@ interface MapViewProps {
  * for markable places and a short note for territories.
  */
 export function MapView({ children, places, repository = marksRepository }: MapViewProps) {
-  const messages = getMessages();
+  const messages = useMessages();
   const { marks, byCode, saveFailed, setStatus, remove, restore } = useMarks(repository);
   const [selected, setSelected] = useState<CountryCode>();
   const [note, setNote] = useState<string>();
