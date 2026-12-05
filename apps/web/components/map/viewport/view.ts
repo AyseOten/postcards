@@ -1,0 +1,120 @@
+/**
+ * Map zoom and pan as pure math on the SVG viewBox (SPEC.md §5.1).
+ * `box` is the width / height ratio of the map's box on screen; the viewBox always has the same
+ * ratio, so the map fills the box with no empty bands. Zoom 1× shows the whole world.
+ */
+export interface View {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+export const MIN_ZOOM = 1;
+export const MAX_ZOOM = 8;
+
+/** The whole world, fitted inside the box (ocean around it if the box has another shape). */
+export function fullView(world: Size, box: number): View {
+  const worldRatio = world.width / world.height;
+  if (box < worldRatio) {
+    const height = world.width / box;
+    return { x: 0, y: (world.height - height) / 2, width: world.width, height };
+  }
+  const width = world.height * box;
+  return { x: (world.width - width) / 2, y: 0, width, height: world.height };
+}
+
+/** The world filling the whole box, centred on `focus` as far as the edges allow. */
+export function coverView(world: Size, box: number, focus: { x: number; y: number }): View {
+  const worldRatio = world.width / world.height;
+  const width = box < worldRatio ? world.height * box : world.width;
+  return clampView(
+    { x: focus.x - width / 2, y: focus.y - width / box / 2, width, height: width / box },
+    world,
+    box,
+  );
+}
+
+export function zoomOf(view: View, world: Size, box: number): number {
+  return fullView(world, box).width / view.width;
+}
+
+function clampAxis(start: number, size: number, extent: number): number {
+  return size >= extent ? (extent - size) / 2 : Math.min(extent - size, Math.max(0, start));
+}
+
+/** Keeps the zoom within 1×–8× and the box over the world (centred when larger). */
+export function clampView(view: View, world: Size, box: number): View {
+  const full = fullView(world, box);
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, full.width / view.width));
+  const width = full.width / zoom;
+  const height = width / box;
+  // Keep the centre when the size changes because of the clamp.
+  const cx = view.x + view.width / 2;
+  const cy = view.y + view.height / 2;
+  return {
+    x: clampAxis(cx - width / 2, width, world.width),
+    y: clampAxis(cy - height / 2, height, world.height),
+    width,
+    height,
+  };
+}
+
+/** Zooms by `factor` keeping the world point `at` under the same spot on screen. */
+export function zoomAt(
+  view: View,
+  world: Size,
+  box: number,
+  factor: number,
+  at: { x: number; y: number },
+): View {
+  const full = fullView(world, box);
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, (full.width / view.width) * factor));
+  const width = full.width / zoom;
+  const height = width / box;
+  return clampView(
+    {
+      x: at.x - (at.x - view.x) * (width / view.width),
+      y: at.y - (at.y - view.y) * (height / view.height),
+      width,
+      height,
+    },
+    world,
+    box,
+  );
+}
+
+/** Moves the box by a distance in world units. */
+export function panBy(view: View, world: Size, box: number, dx: number, dy: number): View {
+  return clampView({ ...view, x: view.x + dx, y: view.y + dy }, world, box);
+}
+
+/** Keeps zoom and centre when the box changes shape (window resize, rotation). */
+export function reshape(view: View, world: Size, from: number, to: number): View {
+  const zoom = zoomOf(view, world, from);
+  const width = fullView(world, to).width / zoom;
+  return clampView(
+    {
+      x: view.x + view.width / 2 - width / 2,
+      y: view.y + view.height / 2 - width / to / 2,
+      width,
+      height: width / to,
+    },
+    world,
+    to,
+  );
+}
+
+export function centre(view: View): { x: number; y: number } {
+  return { x: view.x + view.width / 2, y: view.y + view.height / 2 };
+}
+
+export function toViewBox(view: View): string {
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return `${r(view.x)} ${r(view.y)} ${r(view.width)} ${r(view.height)}`;
+}

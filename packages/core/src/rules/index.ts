@@ -8,3 +8,4 @@ export { beenThereCountries, isBeenThere, normalizeMarks } from './marks';
 export { getStamps, type Stamp } from './stamps';
 export { getTravelStats, type TravelStats } from './stats';
 export { getTravelerTitle, TRAVELER_TITLES, type TravelerTitleId } from './titles';
+export * from './continents';

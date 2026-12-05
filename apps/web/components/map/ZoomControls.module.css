@@ -1,0 +1,35 @@
+/* Stacked rounded-square buttons in the map's top corner. All values from tokens. */
+.controls {
+  position: absolute;
+  inset-block-start: var(--space-sm);
+  inset-inline-end: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: calc(var(--min-tap-size) - var(--space-sm));
+  height: calc(var(--min-tap-size) - var(--space-sm));
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level1);
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--color-text-placeholder);
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .button {
+    width: var(--min-tap-size);
+    height: var(--min-tap-size);
+  }
+}

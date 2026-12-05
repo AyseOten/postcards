@@ -1,0 +1,42 @@
+/* All values from tokens. */
+.shell {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-margin-mobile);
+  /* Room for the bottom tab bar on narrow screens. */
+  padding-block-end: calc(var(--min-tap-size) * 2 + env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+}
+
+.brand {
+  color: var(--color-accent-text);
+  font-size: var(--text-headline-md-font-size);
+  line-height: var(--text-headline-md-line-height);
+  font-weight: var(--text-headline-md-font-weight);
+  text-decoration: none;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.main {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .shell {
+    padding-inline: var(--space-margin);
+    padding-block-end: var(--space-xl);
+  }
+}

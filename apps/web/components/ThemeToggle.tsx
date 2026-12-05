@@ -3,10 +3,11 @@
 import { useEffect, useId, useState } from 'react';
 import { THEME_PREFERENCES, type ThemePreference } from '@postcards/core';
 import type { PreferencesRepository } from '@postcards/data';
-import { getMessages } from '@postcards/i18n';
 import { THEME_ATTRIBUTE } from '@postcards/tokens';
 import { preferencesRepository } from '../lib/repositories';
+import { ThemeIcon } from './ThemeIcon';
 import styles from './ThemeToggle.module.css';
+import { useMessages } from './I18nProvider';
 
 /** Sets or clears the forced theme on <html>; "system" lets CSS follow prefers-color-scheme. */
 export function applyTheme(theme: ThemePreference, root: HTMLElement = document.documentElement) {
@@ -18,9 +19,9 @@ interface ThemeToggleProps {
   repository?: PreferencesRepository;
 }
 
-/** System / light / dark switch. The choice is stored through the preferences repository. */
+/** Auto / light / dark switch, with icons, for Pasaport → Ayarlar. The choice is stored through the preferences repository. */
 export function ThemeToggle({ repository = preferencesRepository }: ThemeToggleProps) {
-  const messages = getMessages();
+  const messages = useMessages();
   const name = useId();
   const [theme, setTheme] = useState<ThemePreference>('system');
 
@@ -53,6 +54,7 @@ export function ThemeToggle({ repository = preferencesRepository }: ThemeToggleP
             checked={theme === option}
             onChange={() => choose(option)}
           />
+          <ThemeIcon theme={option} />
           <span>{messages.theme[option]}</span>
         </label>
       ))}

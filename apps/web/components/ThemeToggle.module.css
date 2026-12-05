@@ -1,11 +1,11 @@
 /* Segmented pill control (DESIGN.md "Segmented Tabs"). All values from @postcards/tokens. */
 .toggle {
   display: inline-flex;
-  gap: var(--space-xs);
+  gap: 2px;
   margin: 0;
-  padding: var(--space-xs);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-full);
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 
@@ -24,9 +24,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-full);
+  gap: var(--space-xs);
+  min-height: calc(var(--min-tap-size) - var(--space-md));
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
   line-height: var(--text-label-md-line-height);
@@ -51,4 +52,10 @@
 .option:has(.input:focus-visible) {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .option {
+    min-height: var(--min-tap-size);
+  }
 }

@@ -1,4 +1,4 @@
-import { getCollections, REGIONS, TRAVELER_TITLES } from '@postcards/core';
+import { CONTINENTS, getCollections, REGIONS, TRAVELER_TITLES } from '@postcards/core';
 import { getMessages, LOCALES } from '@postcards/i18n';
 
 // Domain ids live in @postcards/core and their names in @postcards/i18n.
@@ -25,6 +25,12 @@ describe.each(LOCALES)('%s names for domain ids', (locale) => {
   it('names every region', () => {
     for (const region of REGIONS) {
       expect(messages.regions[region.id]).toBeTruthy();
+    }
+  });
+
+  it('names every continent', () => {
+    for (const continent of CONTINENTS) {
+      expect(messages.continents[continent]).toBeTruthy();
     }
   });
 });

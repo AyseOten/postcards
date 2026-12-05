@@ -1,5 +1,5 @@
 /**
- * Rules for UI apps (apps/web now, apps/mobile in v0.4). Import into the app's eslint.config.mjs.
+ * Rules for UI apps (apps/web now, apps/mobile in Phase 5). Import into the app's eslint.config.mjs.
  *
  * Markable places: the UI uses only getMarkable / listMarkable / getMarkableByContinent.
  * getCountry, listCountries and getCountriesByContinent return countries only and would leave
@@ -7,6 +7,12 @@
  */
 const MARKABLE_ONLY =
   'UI uses getMarkable / listMarkable / getMarkableByContinent for markable places (CLAUDE.md, ADR 0005).';
+
+const BRAND_ONLY =
+  'The app name, domain and handle come from BRAND in @postcards/core (SPEC.md §5.15); the name is not final.';
+// "Postcards" with a capital P, the domain and the Instagram handle. Package imports
+// ("@postcards/core") are lowercase and do not match.
+const BRAND_PATTERN = '/Postcards|postcardsfrom\\.world|postcards\\.fromworld/';
 
 export default [
   {
@@ -24,6 +30,17 @@ export default [
           ],
         },
       ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: `Literal[value=${BRAND_PATTERN}]`, message: BRAND_ONLY },
+        { selector: `TemplateElement[value.raw=${BRAND_PATTERN}]`, message: BRAND_ONLY },
+        { selector: `JSXText[value=${BRAND_PATTERN}]`, message: BRAND_ONLY },
+      ],
     },
+  },
+  {
+    // Tests may name the brand to check it.
+    files: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 ];
