@@ -30,11 +30,6 @@
   gap: var(--space-sm);
 }
 
-/* Narrow screens: the language switch lives in Pasaport → Ayarlar. */
-.wideOnly {
-  display: none;
-}
-
 .main {
   display: block;
 }
@@ -43,9 +38,5 @@
   .shell {
     padding-inline: var(--space-margin);
     padding-block-end: var(--space-xl);
-  }
-
-  .wideOnly {
-    display: block;
   }
 }

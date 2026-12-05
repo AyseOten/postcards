@@ -1,17 +1,31 @@
-/* Small rounded rectangle, 44×44 px tap target. All values from tokens. */
+/* Small rounded rectangle; 36px with a mouse, 44px on touch screens. All values from tokens. */
 .button {
   display: inline-grid;
   place-items: center;
-  min-width: var(--min-tap-size);
-  min-height: var(--min-tap-size);
+  min-width: calc(var(--min-tap-size) - var(--space-sm));
+  min-height: calc(var(--min-tap-size) - var(--space-sm));
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  text-decoration: none;
   cursor: pointer;
 }
 
 .button:hover {
   border-color: var(--color-control-border);
+}
+
+.code {
+  letter-spacing: 0.02em;
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-width: var(--min-tap-size);
+    min-height: var(--min-tap-size);
+  }
 }

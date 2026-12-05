@@ -74,6 +74,7 @@ export const tr = {
   },
   language: {
     label: 'Dil',
+    switchTo: 'Dili değiştir: {language}',
   },
   theme: {
     label: 'Tema',

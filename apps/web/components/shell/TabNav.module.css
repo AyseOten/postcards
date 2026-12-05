@@ -57,9 +57,9 @@
   .link {
     flex-direction: row;
     gap: var(--space-sm);
-    min-height: var(--min-tap-size);
+    min-height: calc(var(--min-tap-size) - var(--space-sm));
     padding: 0 var(--space-md);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     font-size: var(--text-label-md-font-size);
     font-weight: var(--text-label-md-font-weight);
   }
