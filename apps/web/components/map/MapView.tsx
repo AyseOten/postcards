@@ -154,6 +154,7 @@ export function MapView({ children, places, repository = marksRepository }: MapV
             setNote(undefined);
             setSelected(code);
           }}
+          onChoose={choose}
         />
       </div>
     </div>

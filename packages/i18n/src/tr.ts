@@ -61,6 +61,7 @@ export const tr = {
     searchPlaceholder: 'Ülke ara…',
     noResults: 'Sonuç yok',
     progress: '{visited}/{total}',
+    toggle: '{place}: {status}',
   },
   /** Continent names; keys are the continent codes in @postcards/core. */
   continents: {

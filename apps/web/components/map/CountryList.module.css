@@ -146,15 +146,55 @@
 }
 
 .row {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-sm);
-  width: 100%;
-  min-height: calc(var(--min-tap-size) - var(--space-sm));
-  padding: 0 var(--space-sm);
+  padding-inline: var(--space-sm) 0;
+  border-radius: var(--radius-md);
+  transition: background-color 150ms ease;
+}
+
+.row + .row {
+  margin-block-start: 2px;
+}
+
+.row:hover,
+.row[data-selected] {
+  background: var(--color-surface-muted);
+}
+
+/* A colored edge for marked rows, like a ribbon on a postcard. */
+.row[data-status]::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-xs);
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: var(--radius-full);
+}
+
+.row[data-status='visited']::before {
+  background: var(--status-visited-map-stroke);
+}
+
+.row[data-status='lived']::before {
+  background: var(--status-lived-map-stroke);
+}
+
+.row[data-status='wishlist']::before {
+  background: var(--status-wishlist-map-stroke);
+}
+
+.place {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: calc(var(--min-tap-size) - var(--space-xs));
+  padding: 0;
   border: 0;
-  border-block-start: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text);
   font: inherit;
@@ -163,33 +203,88 @@
   cursor: pointer;
 }
 
-.row[aria-current='true'] {
-  background: var(--color-surface-muted);
+.flag {
+  flex-shrink: 0;
+  width: 1.5em;
+  font-size: 1.15em;
+  line-height: 1;
+  text-align: center;
 }
 
 .name {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.status {
+.row[data-status] .name {
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.stamps {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
   flex-shrink: 0;
+  gap: var(--space-xs);
+}
+
+/* Stamp-shaped toggles: a rounded square with a dashed edge, filled when chosen. */
+.stamp {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
 }
 
-.row[data-status='visited'] .status {
-  color: var(--status-visited-chip-text);
+.stamp:hover {
+  transform: rotate(-6deg);
 }
 
-.row[data-status='lived'] .status {
-  color: var(--status-lived-chip-text);
+.stamp[aria-pressed='true'] {
+  border-style: solid;
+  color: var(--color-on-primary);
 }
 
-.row[data-status='wishlist'] .status {
-  color: var(--status-wishlist-chip-text);
+.stamp[data-status='visited'][aria-pressed='true'] {
+  border-color: var(--status-visited-map-stroke);
+  background: var(--status-visited-map-stroke);
+}
+
+.stamp[data-status='lived'][aria-pressed='true'] {
+  border-color: var(--status-lived-map-stroke);
+  background: var(--status-lived-map-stroke);
+}
+
+.stamp[data-status='wishlist'][aria-pressed='true'] {
+  border-color: var(--status-wishlist-map-stroke);
+  background: var(--status-wishlist-map-stroke);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp[aria-pressed='true'] {
+    animation: press 260ms ease-out;
+  }
+}
+
+@keyframes press {
+  0% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+  70% {
+    transform: scale(0.92) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
 }
 
 .empty {
@@ -224,7 +319,12 @@
 }
 
 @media (pointer: coarse) {
-  .row {
+  .place {
     min-height: var(--min-tap-size);
+  }
+
+  .stamp {
+    width: 2.5rem;
+    height: 2.5rem;
   }
 }

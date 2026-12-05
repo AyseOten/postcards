@@ -50,7 +50,9 @@ describe('country list (SPEC.md §5.3)', () => {
 
     fireEvent.click(europe);
     expect(europe).toHaveAttribute('aria-expanded', 'true');
-    expect(within(list()).getByRole('button', { name: /Fransa\s*Gittim/ })).toBeInTheDocument();
+    expect(
+      within(list()).getByRole('button', { name: 'Fransa: Gittim', pressed: true }),
+    ).toBeInTheDocument();
 
     fireEvent.click(europe);
     expect(within(list()).queryByRole('button', { name: /Fransa/ })).not.toBeInTheDocument();
@@ -59,8 +61,11 @@ describe('country list (SPEC.md §5.3)', () => {
   it('filters by status, with counts', async () => {
     await renderMap([mark('FR', 'visited'), mark('IS', 'wishlist')]);
     fireEvent.click(within(list()).getByRole('button', { name: `${m.list.wishlist} 1` }));
-    const rows = within(list()).getAllByRole('button', { name: /İzlanda|Fransa|Japonya/ });
-    expect(rows.map((r) => r.textContent)).toEqual(['İzlandaGitmek istiyorum']);
+    const places = within(list()).getAllByRole('button', {
+      name: /^(.. )?(İzlanda|Fransa|Japonya)$/,
+    });
+    expect(places).toHaveLength(1);
+    expect(places[0]).toHaveTextContent('İzlanda');
   });
 
   it('searches in Turkish and English, ignoring case', async () => {
@@ -68,7 +73,7 @@ describe('country list (SPEC.md §5.3)', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: m.list.search }), {
       target: { value: 'JAPAN' },
     });
-    expect(within(list()).getByRole('button', { name: /Japonya/ })).toBeInTheDocument();
+    expect(within(list()).getByRole('button', { name: /^(.. )?Japonya$/ })).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
     expect(within(list()).getByText(m.list.noResults)).toBeInTheDocument();
@@ -77,11 +82,18 @@ describe('country list (SPEC.md §5.3)', () => {
   it('opens the card from the list and marks without touching the map', async () => {
     await renderMap();
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'malta' } });
-    fireEvent.click(within(list()).getByRole('button', { name: /Malta/ }));
+    fireEvent.click(within(list()).getByRole('button', { name: /^(.. )?Malta$/ }));
+    expect(screen.getByRole('region', { name: 'Malta' })).toBeInTheDocument();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: m.status.visited }));
+      fireEvent.click(
+        within(screen.getByRole('region', { name: 'Malta' })).getByRole('button', {
+          name: m.status.visited,
+        }),
+      );
     });
-    expect(within(list()).getByRole('button', { name: /Malta\s*Gittim/ })).toBeInTheDocument();
+    expect(
+      within(list()).getByRole('button', { name: 'Malta: Gittim', pressed: true }),
+    ).toBeInTheDocument();
   });
 
   it('"/" focuses the search and Escape closes the card', async () => {
@@ -90,9 +102,25 @@ describe('country list (SPEC.md §5.3)', () => {
     expect(screen.getByRole('searchbox')).toHaveFocus();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'peru' } });
-    fireEvent.click(within(list()).getByRole('button', { name: /Peru/ }));
+    fireEvent.click(within(list()).getByRole('button', { name: /^(.. )?Peru$/ }));
     expect(screen.getByRole('region', { name: 'Peru' })).toBeInTheDocument();
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Peru' })).not.toBeInTheDocument();
+  });
+
+  it('marks with one tap on a stamp in the list and removes with a second tap', async () => {
+    await renderMap();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'japonya' } });
+    const wishlist = within(list()).getByRole('button', { name: 'Japonya: Gitmek istiyorum' });
+    expect(wishlist).toHaveAttribute('aria-pressed', 'false');
+    await act(async () => {
+      fireEvent.click(wishlist);
+    });
+    expect(wishlist).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gitmek istiyorum');
+    await act(async () => {
+      fireEvent.click(wishlist);
+    });
+    expect(wishlist).toHaveAttribute('aria-pressed', 'false');
   });
 });

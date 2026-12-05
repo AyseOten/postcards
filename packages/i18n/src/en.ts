@@ -58,6 +58,7 @@ export const en: Messages = {
     searchPlaceholder: 'Search countries…',
     noResults: 'No results',
     progress: '{visited}/{total}',
+    toggle: '{place}: {status}',
   },
   continents: {
     AF: 'Africa',

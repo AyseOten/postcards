@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from 'react';
 import {
+  MARK_STATUSES,
   CONTINENTS,
   getContinentProgress,
   getMarkableByContinent,
@@ -17,6 +18,13 @@ import { useLocale, useMessages } from '../I18nProvider';
 import styles from './CountryList.module.css';
 import { StatusIcon } from './StatusIcon';
 
+/** Regional-indicator flag; systems without flag emoji show the two letters instead. */
+function flagEmoji(code: string): string {
+  return /^[A-Z]{2}$/.test(code)
+    ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
+    : '';
+}
+
 export type ListFilter = 'all' | MarkStatus;
 const FILTERS: readonly ListFilter[] = ['all', 'visited', 'lived', 'wishlist'];
 
@@ -26,6 +34,8 @@ interface CountryListProps {
   query: string;
   selected?: CountryCode;
   onSelect: (code: CountryCode) => void;
+  /** One tap on a status stamp; tapping the selected one removes the mark. */
+  onChoose: (code: CountryCode, status: MarkStatus) => void;
 }
 
 /**
@@ -33,7 +43,14 @@ interface CountryListProps {
  * with progress ("Avrupa 14/44"), and search results. Everything on the map can be done from
  * here, which is also the main path for screen readers and keyboards.
  */
-export function CountryList({ marks, byCode, query, selected, onSelect }: CountryListProps) {
+export function CountryList({
+  marks,
+  byCode,
+  query,
+  selected,
+  onSelect,
+  onChoose,
+}: CountryListProps) {
   const messages = useMessages();
   const locale = useLocale();
   const [filter, setFilter] = useState<ListFilter>('all');
@@ -58,21 +75,40 @@ export function CountryList({ marks, byCode, query, selected, onSelect }: Countr
 
   const row = (country: Country) => {
     const status = byCode.get(country.code)?.status;
+    const name = country.name[locale];
     return (
-      <li key={country.code}>
-        <button
-          type="button"
-          className={styles.row}
-          data-status={status}
-          aria-current={country.code === selected ? 'true' : undefined}
-          onClick={() => onSelect(country.code)}
-        >
-          <span className={styles.name}>{country.name[locale]}</span>
-          <span className={styles.status}>
-            {status && <StatusIcon status={status} />}
-            {status ? messages.status[status] : messages.map.unmarked}
+      <li
+        key={country.code}
+        className={styles.row}
+        data-status={status}
+        data-selected={country.code === selected || undefined}
+      >
+        <button type="button" className={styles.place} onClick={() => onSelect(country.code)}>
+          <span className={styles.flag} aria-hidden="true">
+            {flagEmoji(country.code)}
           </span>
+          <span className={styles.name}>{name}</span>
         </button>
+        {/* Three small stamps: one tap marks, a second tap on the same one removes. */}
+        <span className={styles.stamps}>
+          {MARK_STATUSES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={styles.stamp}
+              data-status={option}
+              aria-pressed={status === option}
+              aria-label={format(messages.list.toggle, {
+                place: name,
+                status: messages.status[option],
+              })}
+              title={messages.status[option]}
+              onClick={() => onChoose(country.code, option)}
+            >
+              <StatusIcon status={option} />
+            </button>
+          ))}
+        </span>
       </li>
     );
   };
