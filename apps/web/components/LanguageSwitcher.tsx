@@ -7,18 +7,15 @@ import { switchLocalePath } from '../lib/locale';
 import { useLocale, useMessages } from './I18nProvider';
 import styles from './LanguageSwitcher.module.css';
 
-/**
- * Links to the same page in each language (SPEC.md §5.14). Names are in their own language.
- * `compact` shows the code (TR, EN) for the header; the accessible name still has the full name.
- */
-export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+/** Links to the same page in each language, for Pasaport → Ayarlar (SPEC.md §5.14). Names are in their own language. */
+export function LanguageSwitcher() {
   const messages = useMessages();
   const locale = useLocale();
   const pathname = usePathname() ?? `/${locale}`;
 
   return (
     <nav aria-label={messages.language.label}>
-      <ul className={compact ? `${styles.list} ${styles.compact}` : styles.list}>
+      <ul className={styles.list}>
         {LOCALES.map((option) => (
           <li key={option}>
             <Link
@@ -27,10 +24,8 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               lang={option}
               hrefLang={option}
               aria-current={option === locale ? 'true' : undefined}
-              aria-label={compact ? `${LOCALE_NAMES[option]} (${option.toUpperCase()})` : undefined}
-              title={compact ? LOCALE_NAMES[option] : undefined}
             >
-              {compact ? option.toUpperCase() : LOCALE_NAMES[option]}
+              {LOCALE_NAMES[option]}
             </Link>
           </li>
         ))}

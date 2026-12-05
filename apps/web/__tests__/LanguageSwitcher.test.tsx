@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { getMessages } from '@postcards/i18n';
 import { I18nProvider } from '../components/I18nProvider';
+import { LanguageButton } from '../components/LanguageButton';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/passport' }));
@@ -26,15 +27,16 @@ describe('LanguageSwitcher (SPEC.md §5.14)', () => {
   });
 });
 
-describe('LanguageSwitcher compact', () => {
-  it('shows codes but keeps the full name for screen readers', () => {
+describe('LanguageButton', () => {
+  it('shows the current language and links to the next one', () => {
     render(
-      <I18nProvider locale="tr" messages={getMessages('tr')}>
-        <LanguageSwitcher compact />
+      <I18nProvider locale="en" messages={getMessages('en')}>
+        <LanguageButton />
       </I18nProvider>,
     );
-    const english = screen.getByRole('link', { name: 'English (EN)' });
-    expect(english).toHaveTextContent('EN');
-    expect(english).toHaveAttribute('href', '/en/passport');
+    const link = screen.getByRole('link', { name: 'EN · Change language: Türkçe' });
+    expect(link).toHaveTextContent('EN');
+    expect(link).toHaveAttribute('href', '/tr/passport');
+    expect(link).toHaveAttribute('hreflang', 'tr');
   });
 });

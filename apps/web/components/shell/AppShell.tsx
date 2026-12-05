@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BRAND } from '@postcards/core';
 import type { Locale } from '@postcards/i18n';
-import { LanguageSwitcher } from '../LanguageSwitcher';
+import { LanguageButton } from '../LanguageButton';
 import { ThemeButton } from '../ThemeButton';
 import styles from './AppShell.module.css';
 import { TabNav } from './TabNav';
@@ -20,10 +20,7 @@ export function AppShell({ locale, children }: { locale: Locale; children: React
         </Link>
         <TabNav />
         <div className={styles.controls}>
-          {/* The language switch is in Pasaport → Ayarlar on narrow screens. */}
-          <div className={styles.wideOnly}>
-            <LanguageSwitcher compact />
-          </div>
+          <LanguageButton />
           <ThemeButton />
         </div>
       </header>

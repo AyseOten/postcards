@@ -5,7 +5,7 @@
   margin: 0;
   padding: var(--space-xs);
   border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   list-style: none;
 }
@@ -13,9 +13,9 @@
 .link {
   display: inline-flex;
   align-items: center;
-  min-height: var(--min-tap-size);
+  min-height: calc(var(--min-tap-size) - var(--space-sm));
   padding: 0 var(--space-md);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
   font-weight: var(--text-label-md-font-weight);
@@ -32,15 +32,8 @@
   outline-offset: 2px;
 }
 
-/* Header version: language codes, 44×44 px tap targets. */
-.compact {
-  gap: 0;
-  padding: 2px;
-  border-color: var(--color-border);
-}
-
-.compact .link {
-  justify-content: center;
-  min-width: var(--min-tap-size);
-  padding: 0;
+@media (pointer: coarse) {
+  .link {
+    min-height: var(--min-tap-size);
+  }
 }

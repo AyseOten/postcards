@@ -45,6 +45,7 @@ export const en: Messages = {
   },
   language: {
     label: 'Language',
+    switchTo: 'Change language: {language}',
   },
   theme: {
     label: 'Theme',
