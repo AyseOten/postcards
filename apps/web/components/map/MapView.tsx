@@ -96,20 +96,21 @@ export function MapView({ children, places, repository = marksRepository }: MapV
   return (
     <div className={styles.view}>
       <style>{statusStyles(marks, selected)}</style>
+      {/* Top on narrow screens; above the list in the side column on wide ones. */}
+      <input
+        ref={search}
+        type="search"
+        className={styles.search}
+        aria-label={messages.list.search}
+        aria-keyshortcuts="/"
+        placeholder={messages.list.searchPlaceholder}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setQuery('');
+        }}
+      />
       <div className={styles.mapColumn}>
-        <input
-          ref={search}
-          type="search"
-          className={styles.search}
-          aria-label={messages.list.search}
-          aria-keyshortcuts="/"
-          placeholder={messages.list.searchPlaceholder}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setQuery('');
-          }}
-        />
         <MapLegend marks={marks} />
 
         {/* Clicks are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}

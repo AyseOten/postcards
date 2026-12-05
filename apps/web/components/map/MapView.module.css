@@ -31,10 +31,25 @@
 @media (min-width: 1024px) {
   .view {
     grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      'map search'
+      'map side';
+    grid-template-rows: auto 1fr;
     align-items: start;
+    column-gap: var(--space-md);
+    row-gap: 0;
+  }
+
+  .search {
+    grid-area: search;
+  }
+
+  .mapColumn {
+    grid-area: map;
   }
 
   .sideColumn {
+    grid-area: side;
     position: sticky;
     inset-block-start: var(--space-md);
   }
