@@ -198,7 +198,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--text-body-md-font-size);
+  font-size: var(--text-label-md-font-size);
   text-align: start;
   cursor: pointer;
 }
@@ -321,6 +321,7 @@
 @media (pointer: coarse) {
   .place {
     min-height: var(--min-tap-size);
+    font-size: var(--text-body-md-font-size);
   }
 
   .stamp {
