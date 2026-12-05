@@ -15,25 +15,27 @@ import {
 import { format } from '@postcards/i18n';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './CountryList.module.css';
+import { flagEmoji } from './flag';
 import { StatusIcon } from './StatusIcon';
 
-/** Regional-indicator flag; systems without flag emoji show the two letters instead. */
-function flagEmoji(code: string): string {
-  return /^[A-Z]{2}$/.test(code)
-    ? String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
-    : '';
+/** A small progress ring for a continent heading: visited / total. Decorative. */
+function ContinentRing({ share }: { share: number }) {
+  return (
+    <svg className={styles.ring} viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+      <circle className={styles.ringTrack} cx="18" cy="18" r="14" pathLength="100" />
+      {share > 0 && (
+        <circle
+          className={styles.ringValue}
+          cx="18"
+          cy="18"
+          r="14"
+          pathLength="100"
+          strokeDasharray={`${Math.max(share, 3)} 100`}
+        />
+      )}
+    </svg>
+  );
 }
-
-/** A small picture for each continent heading; decorative. */
-const CONTINENT_EMOJI: Record<string, string> = {
-  AF: '🦒',
-  AN: '🐧',
-  AS: '🏯',
-  EU: '🏰',
-  NA: '🗽',
-  OC: '🐨',
-  SA: '🦜',
-};
 
 export type ListFilter = 'all' | MarkStatus;
 const FILTERS: readonly ListFilter[] = ['all', 'visited', 'lived', 'wishlist'];
@@ -195,28 +197,18 @@ export function CountryList({
                       setOpenContinents(next);
                     }}
                   >
-                    <span className={styles.emoji} aria-hidden="true">
-                      {CONTINENT_EMOJI[continent]}
-                    </span>
-                    <span className={styles.continentText}>
-                      <span className={styles.continentLine}>
-                        <span className={styles.continentName}>
-                          {messages.continents[continent]}
-                        </span>
-                        <span className={styles.progress} data-started={(p?.visited ?? 0) > 0}>
-                          {format(messages.list.progress, {
-                            visited: p?.visited ?? 0,
-                            total: p?.total ?? 0,
-                          })}
-                        </span>
+                    <span className={styles.ringBox}>
+                      <ContinentRing share={p && p.total ? (p.visited / p.total) * 100 : 0} />
+                      <span className={styles.ringText} aria-hidden="true">
+                        {p?.visited ?? 0}
                       </span>
-                      <span
-                        className={styles.bar}
-                        aria-hidden="true"
-                        style={{
-                          ['--progress' as string]: `${p && p.total ? (p.visited / p.total) * 100 : 0}%`,
-                        }}
-                      />
+                    </span>
+                    <span className={styles.continentName}>{messages.continents[continent]}</span>
+                    <span className={styles.progress} data-started={(p?.visited ?? 0) > 0}>
+                      {format(messages.list.progress, {
+                        visited: p?.visited ?? 0,
+                        total: p?.total ?? 0,
+                      })}
                     </span>
                     <span className={styles.chevron} aria-hidden="true" />
                   </button>

@@ -6,6 +6,11 @@
   justify-content: space-between;
   gap: var(--space-sm) var(--space-md);
   margin-block-end: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
 }
 
 .numbers {
@@ -18,6 +23,12 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 2px;
+}
+
+/* Thin dividers between the numbers. */
+.item + .item {
+  padding-inline-start: var(--space-lg);
+  border-inline-start: 1px solid var(--color-border);
 }
 
 .label {
@@ -81,7 +92,7 @@
 }
 
 .ringTrack {
-  stroke: var(--color-border);
+  stroke: color-mix(in srgb, var(--color-text) 12%, transparent);
 }
 
 .ringValue {
@@ -114,10 +125,18 @@
 }
 
 @media (max-width: 479px) {
+  .stats {
+    padding: var(--space-md);
+  }
+
   .numbers {
     flex: 1;
     justify-content: space-between;
     gap: var(--space-sm);
+  }
+
+  .item + .item {
+    padding-inline-start: var(--space-sm);
   }
 
   .value {

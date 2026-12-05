@@ -64,6 +64,14 @@ export const tr = {
     continents: 'Kıta',
     continentsValue: '{count}/{total}',
   },
+  /** "Bu yıl" card under the map: what was added to the map this calendar year. */
+  year: {
+    title: 'Bu yıl',
+    subtitle: '{year} yılında haritana eklediklerin',
+    newCountries: 'Yeni ülke',
+    wishlist: 'Hayal listesine',
+    none: 'Bu yıl henüz yeni bir ülke yok. Haritadan ekleyebilirsin.',
+  },
   /** Country list under the map (SPEC.md §5.3). */
   list: {
     title: 'Ülkeler',

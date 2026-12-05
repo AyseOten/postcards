@@ -17,9 +17,11 @@ import { useMessages } from '../I18nProvider';
 import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
 import { MapEmpty } from './MapEmpty';
+import { MarkStamp } from './MarkStamp';
 import styles from './MapView.module.css';
 import type { PlaceInfo } from './places';
 import { StatusMenu, type MenuAnchor } from './StatusMenu';
+import { ThisYear } from './ThisYear';
 import { TravelStats } from './TravelStats';
 import { statusStyles } from './statusStyles';
 import { UndoToast } from './UndoToast';
@@ -57,6 +59,8 @@ export function MapView({ children, places, world, repository = marksRepository 
   const [undo, setUndo] = useState<Undo>();
   /** The place just marked, so it pops onto the map. */
   const [fresh, setFresh] = useState<CountryCode>();
+  /** The postmark shown where the map was tapped; `key` restarts it on every tap. */
+  const [stamp, setStamp] = useState<{ x: number; y: number; status: MarkStatus; key: number }>();
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -131,6 +135,15 @@ export function MapView({ children, places, world, repository = marksRepository 
     if (place.kind === 'markable' && !byCode.has(code)) {
       setNote(undefined);
       choose(code, 'visited');
+      const box = canvas.current?.getBoundingClientRect();
+      if (box) {
+        setStamp({
+          x: event.clientX - box.left,
+          y: event.clientY - box.top,
+          status: 'visited',
+          key: Date.now(),
+        });
+      }
     } else {
       openFor(target, event.clientX, event.clientY);
     }
@@ -176,13 +189,23 @@ export function MapView({ children, places, world, repository = marksRepository 
         >
           {children}
           <ZoomControls
-            zoom={viewport.zoom}
+            canZoomIn={viewport.canZoomIn}
+            canZoomOut={viewport.canZoomOut}
             atHome={viewport.atHome}
             onZoomIn={viewport.zoomIn}
             onZoomOut={viewport.zoomOut}
             onReset={viewport.reset}
           />
           {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend marks={marks} />}
+          {stamp && (
+            <MarkStamp
+              key={stamp.key}
+              x={stamp.x}
+              y={stamp.y}
+              status={stamp.status}
+              onDone={() => setStamp(undefined)}
+            />
+          )}
         </div>
         {marks.length > 0 && (
           <p className={styles.hint}>
@@ -209,6 +232,7 @@ export function MapView({ children, places, world, repository = marksRepository 
             />
           )}
         </div>
+        <ThisYear marks={marks} nameOf={nameOf} />
       </div>
 
       <div className={styles.sideColumn}>

@@ -60,8 +60,10 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 
 **Colors, legend and accessibility.**
 - Each status has its own color; a compact legend in the map's bottom corner shows the counts.
-- Above the map, a travel summary shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp (§5.4). The numbers bump when they change.
-- A newly marked country pops onto the map like a stamp (no animation with reduced motion).
+- Under the map, a **"Bu yıl"** card shows what was added to the map this calendar year: new countries (visited or lived) as flags and a count, and new wishlist marks. It uses the date a mark was added; trip dates come with trips.
+- Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp (§5.4). The numbers bump when they change.
+- A newly marked country pops onto the map, and a round postmark is pressed where the map was tapped, then fades (no animation with reduced motion).
+- Zoom feels quick: one wheel notch or a trackpad pinch zooms noticeably, and zooming never re-renders the page.
 - **Empty map:** until the first mark, a card on the map says "İlk ülkeni ekle · Gittiğin bir ülkeye tıkla/dokun" with a hopping pin; the legend and the tap hint appear after the first mark.
 - Keyboard and screen readers mark countries from the search and the list (§5.3), which offer everything the map does. "/" focuses the search; Escape closes the menu or card.
 - The menu is announced with the country name; its buttons have `aria-pressed`; focus moves into the menu when it opens and back when it closes.
@@ -74,7 +76,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - **Search** with suggestions (names in the current language and in English, plus aliases; case- and accent-insensitive) to add countries that are hard to tap. On wide screens it sits above the list in the right column; on narrow screens at the top.
 - **Country list:** on narrow screens a "Ülkeler · Listeyi aç" row under the map that opens the list (the numbers are already in the summary above the map); on wide screens always open in the right column.
 - Filters in one row: Tümü · Gittim · Yaşadım · İstiyorum, each with its color dot and count.
-- Each continent heading has a small picture (🦒 🐧 🏯 🏰 🗽 🐨 🦜), its progress ("Avrupa 1/47") and a bar.
+- Each continent heading has a small progress ring with the number of countries been to, and its progress ("Avrupa 1/47").
   - Filters: Tümü · Gittiklerim · Yaşadıklarım · Gitmek istediklerim, with counts.
   - Continents are collapsible headings with progress ("Avrupa 14/44" and a thin bar); "Tümü" starts with continents closed, a status filter opens the matching ones.
   - Each row: flag, name and three stamp-shaped toggles (✓ ⌂ ☆). One tap marks, a second tap on the same toggle removes; the undo toast covers mistakes. Tapping the name opens the country (§5.2).
@@ -154,7 +156,7 @@ Rules:
 - Opening a compare link never changes the friend's own marks until they mark something themselves.
 
 ### 5.13 Navigation: five tabs
-- Five tabs: **Harita · Seyahatler · Keşfet · Arkadaşlar · Pasaport** (`ARCHITECTURE.md` §3). Bottom navigation on narrow screens, top navigation on wide screens; one component, no device-specific code.
+- Five tabs: **Harita · Seyahatler · Keşfet · Arkadaşlar · Pasaport** (`ARCHITECTURE.md` §3). Bottom navigation below 1024px (phones and tablets in portrait), top navigation from 1024px; one component, no device-specific code.
 - Tabs not built yet (Seyahatler, Keşfet, and parts of Arkadaşlar and Pasaport) show a friendly "coming soon" screen with a small illustration and one sentence about what is coming.
 - Each tab has its own URL, so the browser back button and shared links work. The current tab is marked for screen readers (`aria-current="page"`).
 

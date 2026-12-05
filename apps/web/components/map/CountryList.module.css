@@ -133,42 +133,54 @@
   background: var(--color-surface-muted);
 }
 
-/* The continent's picture on a soft tile that tilts a little on hover. */
-.emoji {
+/* A progress ring with the number of countries been to on this continent. */
+.ringBox {
+  position: relative;
   display: grid;
   flex-shrink: 0;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-  font-size: 1.2rem;
-  line-height: 1;
-  transition: transform 200ms ease;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .continentButton:hover .emoji {
-    transform: rotate(-8deg) scale(1.08);
-  }
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
 }
 
-.continentText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+[dir='rtl'] .ring {
+  transform: rotate(-90deg) scaleY(-1);
 }
 
-.continentLine {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-sm);
+.ringTrack,
+.ringValue {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ringTrack {
+  stroke: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
+.ringValue {
+  stroke: var(--status-visited-map-stroke);
+  stroke-linecap: round;
+  transition: stroke-dasharray 400ms ease;
+}
+
+.ringText {
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .continentName {
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-body-md-font-size);
   line-height: var(--text-body-md-line-height);
   font-weight: 700;
@@ -203,21 +215,6 @@
 
 [dir='rtl'] .chevron {
   transform: rotate(135deg);
-}
-
-/* Progress bar under the name: visited / total, with a rounded end. */
-.bar {
-  display: block;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background:
-    linear-gradient(to right, var(--status-visited-map-fill), var(--status-visited-map-stroke)) 0
-      0 / var(--progress) 100% no-repeat,
-    var(--color-surface-muted);
-}
-
-[dir='rtl'] .bar {
-  transform: scaleX(-1);
 }
 
 .rows {

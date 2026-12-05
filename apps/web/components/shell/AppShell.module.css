@@ -57,6 +57,12 @@
 @media (min-width: 768px) {
   .shell {
     padding-inline: var(--space-margin);
+  }
+}
+
+/* From 1024px the tabs are in the header, so no room is kept for the bottom bar. */
+@media (min-width: 1024px) {
+  .shell {
     padding-block-end: var(--space-xl);
   }
 }

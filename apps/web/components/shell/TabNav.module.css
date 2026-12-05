@@ -1,4 +1,4 @@
-/* Narrow: fixed bottom bar. Wide (768px+): a row in the header. All values from tokens. */
+/* Narrow: fixed bottom bar. Wide (1024px+): a row in the header; tablets in portrait keep the bottom bar. All values from tokens. */
 .nav {
   position: fixed;
   inset-inline: 0;
@@ -39,7 +39,7 @@
   color: var(--color-accent-text);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .nav {
     position: static;
     padding: 0;

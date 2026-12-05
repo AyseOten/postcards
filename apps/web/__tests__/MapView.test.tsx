@@ -97,6 +97,30 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(within(summary).getByText(m.titles['weekend-explorer'])).toBeInTheDocument();
   });
 
+  it("shows this year's new countries as flags under the map", async () => {
+    const year = new Date().getFullYear();
+    await renderMap(
+      fakeRepository([
+        { countryCode: 'FR', status: 'visited', createdAt: `${year}-01-02T00:00:00.000Z` },
+        { countryCode: 'JP', status: 'lived', createdAt: `${year - 1}-05-01T00:00:00.000Z` },
+        { countryCode: 'IS', status: 'wishlist', createdAt: `${year}-02-01T00:00:00.000Z` },
+      ]).repository,
+    );
+    const card = screen.getByRole('region', { name: m.year.title });
+    expect(within(card).getByText(m.year.newCountries).nextSibling).toHaveTextContent('+1');
+    expect(within(card).getByText(m.year.wishlist).nextSibling).toHaveTextContent('+1');
+    expect(within(card).getByText('Fransa')).toBeInTheDocument();
+    expect(within(card).queryByText('Japonya')).not.toBeInTheDocument();
+  });
+
+  it('presses a postmark where the map was tapped', async () => {
+    const { container } = await renderMap(fakeRepository().repository);
+    await act(async () => {
+      fireEvent.click(shape(container, 'BR'), { clientX: 120, clientY: 80 });
+    });
+    expect(container.querySelector('[data-status="visited"][aria-hidden="true"]')).not.toBeNull();
+  });
+
   it('draws the globe outline and grid behind the countries', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     const svg = container.querySelector('svg[role="group"]') as SVGSVGElement;

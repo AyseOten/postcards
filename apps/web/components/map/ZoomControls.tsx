@@ -11,7 +11,8 @@ const ICONS = {
 };
 
 interface ZoomControlsProps {
-  zoom: number;
+  canZoomIn: boolean;
+  canZoomOut: boolean;
   /** True while the start view is shown; the reset button is then disabled. */
   atHome: boolean;
   onZoomIn: () => void;
@@ -20,7 +21,14 @@ interface ZoomControlsProps {
 }
 
 /** + / − / back to start, in the corner of the map (SPEC.md §5.1). */
-export function ZoomControls({ zoom, atHome, onZoomIn, onZoomOut, onReset }: ZoomControlsProps) {
+export function ZoomControls({
+  canZoomIn,
+  canZoomOut,
+  atHome,
+  onZoomIn,
+  onZoomOut,
+  onReset,
+}: ZoomControlsProps) {
   const messages = useMessages();
   const button = (
     key: keyof typeof ICONS,
@@ -57,8 +65,8 @@ export function ZoomControls({ zoom, atHome, onZoomIn, onZoomOut, onReset }: Zoo
   );
   return (
     <div className={styles.controls} onPointerDown={(event) => event.stopPropagation()}>
-      {button('in', messages.map.zoomIn, onZoomIn, zoom >= 8)}
-      {button('out', messages.map.zoomOut, onZoomOut, zoom <= 1)}
+      {button('in', messages.map.zoomIn, onZoomIn, !canZoomIn)}
+      {button('out', messages.map.zoomOut, onZoomOut, !canZoomOut)}
       {button('reset', messages.map.zoomReset, onReset, atHome)}
     </div>
   );

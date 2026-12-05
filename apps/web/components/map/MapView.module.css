@@ -121,8 +121,8 @@
   line-height: var(--text-label-md-line-height);
 }
 
-.messages {
-  min-height: var(--space-lg);
+.messages:empty {
+  display: none;
 }
 
 .note,

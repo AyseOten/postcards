@@ -59,6 +59,13 @@ export const en: Messages = {
     continents: 'Continents',
     continentsValue: '{count}/{total}',
   },
+  year: {
+    title: 'This year',
+    subtitle: 'Added to your map in {year}',
+    newCountries: 'New countries',
+    wishlist: 'On the wishlist',
+    none: 'No new countries yet this year. Add some from the map.',
+  },
   /** Continent names; keys are the continent codes in @postcards/core. */
   list: {
     title: 'Countries',
