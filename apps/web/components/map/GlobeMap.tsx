@@ -250,7 +250,13 @@ export function GlobeMap({ places, onLongPress }: GlobeMapProps) {
           <path data-sphere d={drawn.sphere} />
           <path data-graticule d={drawn.graticule} />
           {drawn.shapes.map((shape) => (
-            <path key={shape.code} d={shape.d} data-code={shape.code} data-kind={shape.kind}>
+            <path
+              key={shape.code}
+              d={shape.d}
+              data-code={shape.code}
+              data-kind={shape.kind}
+              data-small={shape.small}
+            >
               <title>{places[shape.code]?.name ?? shape.code}</title>
             </path>
           ))}

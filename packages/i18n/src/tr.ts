@@ -31,6 +31,7 @@ export const tr = {
     saveError: 'Kaydedilemedi. Tekrar dene.',
     legend: 'Lejant',
     view: 'Harita görünümü',
+    beenOnly: 'Sadece gezdiklerim',
     viewFlat: 'Düz',
     viewGlobe: 'Küre',
     globeLabel: 'Dünya küresi',
@@ -62,6 +63,7 @@ export const tr = {
   /** Travel summary above the map (SPEC.md §5.4). Labels sit under big numbers. */
   stats: {
     label: 'Seyahat özetin',
+    title: 'Unvanın',
     countries: 'Ülke',
     world: 'Dünya',
     worldValue: '%{percent}',
@@ -87,10 +89,11 @@ export const tr = {
   /** "Bu yıl" card under the map: what was added to the map this calendar year. */
   year: {
     title: 'Bu yıl',
-    subtitle: '{year} yılında haritana eklediklerin',
+    subtitle: '{year} yılında ilk kez gittiğin ülkeler',
     newCountries: 'Yeni ülke',
-    wishlist: 'Hayal listesine',
-    none: 'Bu yıl henüz yeni bir ülke yok. Haritadan ekleyebilirsin.',
+    none: 'Bu yıl ilk kez gittiğin bir ülke yok.',
+    missingYear:
+      '{count} ülkenin ilk ziyaret yılı eksik. Ülkeye dokunup "Detay"dan ekleyebilirsin.',
   },
   /** Country list under the map (SPEC.md §5.3). */
   list: {

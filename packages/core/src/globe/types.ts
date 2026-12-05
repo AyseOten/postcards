@@ -5,6 +5,8 @@ import type { MapShapeKind } from '../map/types';
 export interface GlobeShape {
   code: CountryCode;
   kind: MapShapeKind;
+  /** Same as MapShape.small. */
+  small?: true;
   polygons: readonly (readonly (readonly [number, number])[])[][];
 }
 

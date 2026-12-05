@@ -198,9 +198,15 @@ export function MapView({
     openFor(event.target as Element, event.clientX, event.clientY);
   }
 
+  /** "Sadece gezdiklerim": the map paints only visited and lived places (SPEC.md §5.1). */
+  const [beenOnly, setBeenOnly] = useState(false);
+  const painted = useMemo(
+    () => (beenOnly ? marks.filter((mark) => mark.status !== 'wishlist') : marks),
+    [marks, beenOnly],
+  );
   const styleBlock = useMemo(
-    () => statusStyles(marks, menu?.code, fresh),
-    [marks, menu?.code, fresh],
+    () => statusStyles(painted, menu?.code, fresh),
+    [painted, menu?.code, fresh],
   );
 
   return (
@@ -245,7 +251,7 @@ export function MapView({
             />
           )}
           <ViewToggle mode={mode} onChange={changeMode} />
-          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend marks={marks} />}
+          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend beenOnly={beenOnly} />}
           {stamp && (
             <MarkStamp
               key={stamp.key}
@@ -257,10 +263,23 @@ export function MapView({
           )}
         </div>
         {marks.length > 0 && (
-          <p className={styles.hint}>
-            <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
-            <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
-          </p>
+          <div className={styles.below}>
+            <label className={styles.switch}>
+              <input
+                type="checkbox"
+                role="switch"
+                className={styles.switchInput}
+                checked={beenOnly}
+                onChange={(event) => setBeenOnly(event.target.checked)}
+              />
+              <span className={styles.switchTrack} aria-hidden="true" />
+              {messages.map.beenOnly}
+            </label>
+            <p className={styles.hint}>
+              <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
+              <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
+            </p>
+          </div>
         )}
 
         <div className={styles.messages} role="status">

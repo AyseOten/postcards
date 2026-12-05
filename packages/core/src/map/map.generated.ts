@@ -20,6 +20,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'AL',
     kind: 'markable',
     d: 'M553.7,128.3L553.7,129.1L552.9,129.6L552.8,130.6L551.7,132.2L551.3,132L551.2,131.3L549.7,130.2L549.3,128.7L549.4,126.5L549.7,125.5L549.2,125L549,124L550,122.4L550.2,123L550.8,122.7L551.4,123.6L552.1,123.9L552.3,125.1L552.1,126.1L552.5,127.5Z',
+    small: true,
   },
   {
     code: 'AM',
@@ -85,6 +86,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'BI',
     kind: 'markable',
     d: 'M584.6,267.8L584.8,269L585.4,269.7L585.4,270.8L584.7,271.5L583.6,273.1L582.6,274.3L581.4,274.5L581.3,270.6L580.6,269.1L582.3,269.4L583.1,267.5Z',
+    small: true,
   },
   {
     code: 'BJ',
@@ -95,6 +97,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'BN',
     kind: 'markable',
     d: 'M820.3,242.5L820.2,244.1L820.1,246.1L818.8,246L818.3,247.1L816.9,245.5L818,244.2Z',
+    small: true,
   },
   {
     code: 'BO',
@@ -115,6 +118,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'BT',
     kind: 'markable',
     d: 'M745.4,170.5L746.7,171.5L747,173.5L744.8,173.6L742.5,173.4L740.9,173.9L738.2,172.7L738,172L739.3,169.6L740.6,168.8L742.6,169.5L744.1,169.6Z',
+    small: true,
   },
   {
     code: 'BW',
@@ -130,6 +134,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'BZ',
     kind: 'markable',
     d: 'M256,202.7L256.1,202.2L256.4,202.1L256.9,202.5L258.1,200.5L258.6,200.5L258.6,200.9L259.1,201L258.9,201.8L258.3,203.2L258.5,203.7L258.1,204.9L258.2,205.2L257.7,206.8L257.1,207.7L256.5,207.8L255.9,208.9L255.1,208.9L255.7,205.2Z',
+    small: true,
   },
   {
     code: 'CA',
@@ -195,6 +200,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'CY',
     kind: 'markable',
     d: 'M585.5,146.7L586,146.8L586.7,146.5L587.2,146.6L587.4,146.8L587.5,147.1L587.6,147L588,147L588.5,146.8L588.8,146.9L588.9,147.2L586.4,148.5L585,148.1L584.3,146.8Z',
+    small: true,
   },
   {
     code: 'CZ',
@@ -210,6 +216,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'DJ',
     kind: 'markable',
     d: 'M616.8,219.7L618,219.9L618.8,219.2L619.5,220.2L619.4,221.5L617.9,222.3L619.1,223.1L618.2,224.9L617.5,224.3L616.9,224.5L615.3,224.5L615.3,223.5L615,222.6L615.9,221.1Z',
+    small: true,
   },
   {
     code: 'DK',
@@ -276,6 +283,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     kind: 'territory',
     belongsTo: 'GB',
     d: 'M352.7,426.4L355.1,424.5L357.3,425.3L358.4,424.1L360.8,425.5L360.3,426.6L357.4,427.5L356,426.4L354.3,427.8Z',
+    small: true,
   },
   {
     code: 'FR',
@@ -312,6 +320,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'GM',
     kind: 'markable',
     d: 'M454,216.3L457,216.2L457.6,215.4L458.5,215.4L459.6,216.2L460.4,216.2L461.3,215.6L461.9,216.6L460.7,217.3L459.5,217.2L458.3,216.6L457.3,217.3L456.8,217.3L456.1,217.8L453.6,217.7Z',
+    small: true,
   },
   {
     code: 'GN',
@@ -322,6 +331,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'GQ',
     kind: 'markable',
     d: 'M526.8,252.7L531.3,252.7L531.3,256.6L527.3,256.6L526.4,256.8L525.8,256.3Z',
+    small: true,
   },
   {
     code: 'GR',
@@ -337,6 +347,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'GW',
     kind: 'markable',
     d: 'M454,220.2L455.5,219.7L456.4,219.8L457.1,219.4L462.2,219.5L462.2,220.6L461.8,221L462.1,222L461.6,222.4L461,222.5L460.3,223L459.5,222.9L458.2,224.5L456.7,223.2L455.6,222.9L455,222L455,221.5L454.2,220.9Z',
+    small: true,
   },
   {
     code: 'GY',
@@ -357,6 +368,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'HT',
     kind: 'markable',
     d: 'M304.4,196.5L304.5,198.3L304.1,199.5L303.4,200.1L304,201.1L303.8,201.9L302.1,201.4L300.8,201.6L299.1,201.4L297.8,202L296.4,201L296.8,199.9L299.2,200.4L301.3,200.6L302.3,199.9L301.2,198.5L301.4,197.3L299.7,196.8L300.5,195.9L302.1,196Z',
+    small: true,
   },
   {
     code: 'HU',
@@ -377,6 +389,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'IL',
     kind: 'markable',
     d: 'M594.2,154.5L593.8,155.5L592.8,155.1L592.5,157.2L593.1,157.6L592.5,158L592.5,158.9L593.7,158.5L593.9,159.7L593,164.9L592.7,164L590.8,159.3L591.4,158.3L591.2,158.1L591.8,156.6L592.1,154.1L592.4,153.3L592.5,153.3L593.4,153.3L593.5,152.7L594.2,152.7L594.4,154L594.1,154.5Z',
+    small: true,
   },
   {
     code: 'IN',
@@ -407,6 +420,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'JM',
     kind: 'markable',
     d: 'M288,200.5L289.8,200.8L291.1,201.6L291.5,202.4L289.6,202.5L288.7,203L287.2,202.5L285.8,201.3L286.2,200.6L287.4,200.4Z',
+    small: true,
   },
   {
     code: 'JO',
@@ -447,6 +461,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'KW',
     kind: 'markable',
     d: 'M627.6,163.4L628.3,164.8L628.2,165.5L629.3,168L627.4,168L626.6,166.5L624.2,166.2L625.8,163.1Z',
+    small: true,
   },
   {
     code: 'KZ',
@@ -462,6 +477,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'LB',
     kind: 'markable',
     d: 'M594.2,152.7L593.5,152.7L593.4,153.3L592.5,153.3L593.1,150.6L594.2,148.4L594.2,148.2L595.4,148.4L596,149.7L594.7,150.9Z',
+    small: true,
   },
   {
     code: 'LK',
@@ -477,6 +493,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'LS',
     kind: 'markable',
     d: 'M577.3,353.3L578.1,354.3L577.2,355.9L576.7,356.9L575.2,357.5L574.6,358.5L573.6,358.8L571.8,356.3L573.4,354.3L574.9,353L576.2,352.3Z',
+    small: true,
   },
   {
     code: 'LT',
@@ -487,6 +504,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'LU',
     kind: 'markable',
     d: 'M514.7,98.9L515.2,99.6L515.1,101L514.4,101.1L513.9,100.8L514.1,99Z',
+    small: true,
   },
   {
     code: 'LV',
@@ -512,6 +530,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'ME',
     kind: 'markable',
     d: 'M550.8,122.7L550.2,123L550,122.4L549,124L549.2,125L548.7,124.7L547.9,123.7L546.7,123.1L547,122.5L547.2,120.8L548,120L548.4,119.7L549.2,120.3L549.6,120.7L550.4,121.1L551.4,121.7L551.2,122Z',
+    small: true,
   },
   {
     code: 'MG',
@@ -522,6 +541,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'MK',
     kind: 'markable',
     d: 'M556.7,123.6L558.1,124.6L558.5,126.7L558,126.8L557.6,127.4L556.2,127.3L555.3,128L553.7,128.3L552.5,127.5L552.1,126.1L552.3,125.1L552.6,125.1L552.7,124.4L554.2,123.9L554.7,123.8L555.6,123.6Z',
+    small: true,
   },
   {
     code: 'ML',
@@ -573,6 +593,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     kind: 'territory',
     belongsTo: 'FR',
     d: 'M950.9,327.9L952.6,329.9L953.5,331.4L952.3,332.1L951,331.3L949.5,329.8L948.3,328.1L947.1,325.8L947,324.7L948.2,324.8L949.4,325.9L950.3,327Z',
+    small: true,
   },
   {
     code: 'NE',
@@ -649,11 +670,13 @@ export const MAP_SHAPES: readonly MapShape[] = [
     kind: 'territory',
     belongsTo: 'US',
     d: 'M318.8,200.4L320.2,200.7L320.6,201.3L319.9,202.2L317.8,202.1L316.2,202.2L316.2,200.9L316.6,200.4Z',
+    small: true,
   },
   {
     code: 'PS',
     kind: 'markable',
     d: 'M593.7,158.5L592.5,158.9L592.5,158L593.1,157.6L592.5,157.2L592.8,155.1L593.8,155.5L594,157.5Z',
+    small: true,
   },
   {
     code: 'PT',
@@ -669,6 +692,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'QA',
     kind: 'markable',
     d: 'M637.1,180.3L636.6,177.9L637.2,176.2L637.9,175.8L638.8,176.9L639.1,178.8L638.7,180.7L637.9,180.9Z',
+    small: true,
   },
   {
     code: 'RO',
@@ -689,6 +713,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'RW',
     kind: 'markable',
     d: 'M584.5,263.6L585.6,265.5L585.4,267.3L584.6,267.8L583.1,267.5L582.3,269.4L580.6,269.1L580.9,267.4L581.2,267.1L581.4,265.2L582.2,264.3L582.8,264.6Z',
+    small: true,
   },
   {
     code: 'SA',
@@ -714,6 +739,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'SI',
     kind: 'markable',
     d: 'M534.3,110.3L536.3,110.5L537.5,109.8L539.7,109.7L540.1,109.2L540.6,109.2L541.1,110.3L539.2,111.1L539,112.4L538.2,112.7L538.3,113.6L537.3,113.5L536.4,113L536,113.6L534.2,113.5L534.8,113.2L534.1,111.8Z',
+    small: true,
   },
   {
     code: 'SK',
@@ -749,6 +775,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'SV',
     kind: 'markable',
     d: 'M254.2,213.6L255,213.9L255.5,214.5L256.3,215L256.3,215.5L257.6,215.1L258.1,215.3L258.5,215.7L258.2,217L257.8,217.7L256.2,217.7L255.2,217.4L254.1,216.7L252.6,216.5L251.9,215.8L252.1,215.4L253.1,214.5L253.6,214.2L253.5,213.8Z',
+    small: true,
   },
   {
     code: 'SY',
@@ -759,6 +786,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'SZ',
     kind: 'markable',
     d: 'M586.1,346.1L585.4,347.6L583.8,347.9L582.4,346.2L582.4,345.1L583.2,343.8L583.5,342.9L584.3,342.7L585.7,343.3L585.9,344.7Z',
+    small: true,
   },
   {
     code: 'TD',
@@ -770,6 +798,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     kind: 'territory',
     belongsTo: 'FR',
     d: 'M669.1,416.4L670.4,417.4L672.6,417.8L672.5,418.3L671.4,419.8L667.5,420L668,418.3L668.8,417Z',
+    small: true,
   },
   {
     code: 'TG',
@@ -790,6 +819,7 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'TL',
     kind: 'markable',
     d: 'M845.9,288.6L846.3,287.8L848.7,287.1L850.6,287L851.5,286.6L852.6,287L851.5,287.9L848.5,289.3L846,290.2L846.1,289.2Z',
+    small: true,
   },
   {
     code: 'TM',
@@ -810,11 +840,13 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'TT',
     kind: 'markable',
     d: 'M329.6,225.4L331.2,225L331.8,225.1L331.5,227.5L329.2,227.8L328.7,227.6L329.6,226.7Z',
+    small: true,
   },
   {
     code: 'TW',
     kind: 'markable',
     d: 'M828.8,181.4L828.4,186.6L827.8,189.3L825.8,186.5L824.9,184.1L825.8,180.9L827.3,178.5L828.8,179.5Z',
+    small: true,
   },
   {
     code: 'TZ',
@@ -860,16 +892,19 @@ export const MAP_SHAPES: readonly MapShape[] = [
     code: 'VU',
     kind: 'markable',
     d: 'M959,311.1L960.4,313L959.3,313.4L958.7,312ZM958,310.4L957.8,309.5L958.3,307L959.4,308L959.3,310.6L958.6,310.2Z',
+    small: true,
   },
   {
     code: 'XK',
     kind: 'markable',
     d: 'M552.3,125.1L552.1,123.9L551.4,123.6L550.8,122.7L551.2,122L551.8,121.8L552.1,120.7L552.5,120.5L552.9,121L553.4,121.2L553.8,121.7L554.2,121.8L554.8,122.4L555.1,122.4L554.9,123.2L554.6,123.6L554.7,123.8L554.2,123.9L552.7,124.4L552.6,125.1Z',
+    small: true,
   },
   {
     code: 'XN',
     kind: 'markable',
     d: 'M585.5,146.7L585.7,146.6L586,145.9L587.9,145.9L590.2,144.9L588.6,146.3L588.8,146.9L588.5,146.8L588,147L587.6,147L587.5,147.1L587.4,146.8L587.2,146.6L586.7,146.5L586,146.8Z',
+    small: true,
   },
   {
     code: 'YE',
