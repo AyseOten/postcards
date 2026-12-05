@@ -121,6 +121,39 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(container.querySelector('[data-status="visited"][aria-hidden="true"]')).not.toBeNull();
   });
 
+  it('switches to the globe and marks a country on it with one tap', async () => {
+    // Reduced motion: the globe opens over Türkiye at once instead of spinning in.
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as never;
+    const size = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 400, height: 300 } as DOMRect);
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
+    expect(screen.getByRole('button', { name: m.map.viewFlat })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: m.map.viewGlobe }));
+    const globe = await screen.findByRole('group', { name: m.map.globeLabel });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    const turkey = globe.querySelector('[data-code="TR"]');
+    expect(turkey).not.toBeNull();
+    expect(globe.querySelector('[data-code="AR"]')).toBeNull(); // the far side is not drawn
+    await act(async () => {
+      fireEvent.click(turkey as Element);
+    });
+    expect(repository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ countryCode: 'TR', status: 'visited' }),
+    );
+    // The flat map stays in the page, hidden, and comes back.
+    fireEvent.click(screen.getByRole('button', { name: m.map.viewFlat }));
+    expect(container.querySelector('svg[data-map="flat"]')).not.toBeNull();
+    expect(screen.queryByRole('group', { name: m.map.globeLabel })).not.toBeInTheDocument();
+    size.mockRestore();
+  });
+
   it('draws the globe outline and grid behind the countries', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     const svg = container.querySelector('svg[role="group"]') as SVGSVGElement;

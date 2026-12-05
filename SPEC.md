@@ -35,6 +35,11 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - The map keeps its proportions and is never stretched.
 - The map looks like an atlas: the globe's outline is filled with a sea color and crossed by a faint 10° grid; outside the globe is paper.
 
+**Flat map and globe.**
+- A "Düz | Küre" switch in the map's top corner. The globe shows the same places, colors and legend, and works the same way: one tap marks Gittim, a tap on a marked country, a long press or a right click opens the menu, and every change can be undone (ADR 0017).
+- Globe: drag turns it, the wheel, a pinch or + / − zoom (1×–6×), and "Başa dön" turns it back to Türkiye. Only the side facing the viewer is drawn; small countries are dots.
+- The globe spins in from the west to Türkiye when opened (no spin with reduced motion). Its code and data load only when it is opened.
+
 **Zoom and pan (only the map, never the page).**
 - \+ / − and a "Başa dön" (⌂) button in a corner of the map. "Başa dön" returns to the start view (the whole world on wide screens, Türkiye in the middle on phones) and is disabled while that view is shown.
 - The cursor shows "grab" only when part of the world is out of view, i.e. when dragging does something.
@@ -214,6 +219,7 @@ See `ARCHITECTURE.md` §2.
 - [ ] In Instagram's in-app browser on Android the page reopens in Chrome; on iPhone the "Tarayıcıda aç" strip shows and can be dismissed; in a normal browser nothing shows.
 - [ ] The downloaded card is 1080×1350 and shows current numbers.
 - [ ] Works at 360px width with no horizontal scroll; light and dark mode.
+- [ ] The globe opens over Türkiye; tapping a country on it marks it, and the flat map shows the same mark.
 - [ ] Lighthouse (mobile): Performance ≥ 90, Accessibility ≥ 90.
 - [ ] Unit tests cover every function in `packages/core` and `LocalMarksRepository`.
 - [ ] CI passes on the pull request.

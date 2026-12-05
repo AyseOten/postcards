@@ -30,6 +30,10 @@ export const tr = {
     disputed: '{place} · tartışmalı bölge · işaretlenemez',
     saveError: 'Kaydedilemedi. Tekrar dene.',
     legend: 'Lejant',
+    view: 'Harita görünümü',
+    viewFlat: 'Düz',
+    viewGlobe: 'Küre',
+    globeLabel: 'Dünya küresi',
     /** Empty map (SPEC.md §5.16): a friendly first step instead of a bare map. */
     emptyTitle: 'İlk ülkeni ekle',
     emptyMouse: 'Gittiğin bir ülkeye tıkla',

@@ -1,0 +1,32 @@
+/* The globe fills the map box; the paper behind it is the box's own background. */
+.globe {
+  position: absolute;
+  inset: 0;
+  /* Dots and hit areas keep their size: the globe is drawn in screen pixels. */
+  --zoom: 1;
+  cursor: grab;
+}
+
+.globe:active {
+  cursor: grabbing;
+}
+
+/* Light from the upper left and a darker rim, so the globe reads as a ball, not a disc. */
+.light {
+  stop-color: var(--color-surface);
+  stop-opacity: 0.35;
+}
+
+.middle {
+  stop-color: var(--color-surface);
+  stop-opacity: 0;
+}
+
+.rim {
+  stop-color: var(--color-text);
+  stop-opacity: 0.22;
+}
+
+.shade {
+  pointer-events: none;
+}

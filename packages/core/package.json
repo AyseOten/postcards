@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./globe": "./src/globe/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -12,11 +13,14 @@
     "generate:countries": "node scripts/generate-countries.mjs && prettier --write src/countries/data.generated.ts",
     "generate:map": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs && prettier --write src/map/map.generated.ts"
   },
+  "dependencies": {
+    "d3-geo": "3.1.2"
+  },
   "devDependencies": {
     "countries-list": "3.4.1",
-    "d3-geo": "3.1.2",
     "i18n-iso-countries": "7.14.0",
     "topojson-client": "3.1.0",
-    "world-atlas": "2.0.2"
+    "world-atlas": "2.0.2",
+    "@types/d3-geo": "3.1.0"
   }
 }

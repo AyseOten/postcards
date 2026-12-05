@@ -12,6 +12,9 @@ export const MAP_WIDTH = 1000;
 /** Decimal places kept in path coordinates (smaller file, invisible at screen size). */
 export const MAP_PRECISION = 1;
 
+/** Decimals kept for longitude/latitude in the globe data (0.1° ≈ 11 km; ADR 0017). */
+export const GLOBE_PRECISION = 1;
+
 /**
  * world-atlas (countries-110m) shapes that have no numeric id. This is a fixed mapping for
  * one dataset, keyed by the dataset's own feature name, not name matching of user input.
