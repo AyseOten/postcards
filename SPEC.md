@@ -51,7 +51,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 **Marking.**
 | Action | Result |
 | --- | --- |
-| Tap or click an **unmarked** country | It becomes **Gittim** at once, and the menu opens next to the pointer with Gittim selected, so Yaşadım or İstiyorum is one more tap. A tap outside closes the menu. A toast shows "Japonya · Gittim · Değiştir · Geri al" for 5 seconds. |
+| Tap or click an **unmarked** country | It becomes **Gittim** at once, and the menu opens next to the pointer with Gittim selected, so Yaşadım or İstiyorum is one more tap. A tap outside closes the menu. A toast shows "Japonya · Gittim · Geri al" for 5 seconds; "Değiştir" appears in it once the menu is closed. |
 | Tap or click a **marked** country | A small menu opens next to the pointer or finger: ✓ Gittim · ⌂ Yaşadım · ☆ İstiyorum, with the current status selected. Tapping another status changes it; tapping the selected one removes the mark. |
 | **Long-press** (touch) or **right-click** (mouse) on any country | The same menu opens directly, e.g. to add a country to the wishlist without marking it visited first. |
 | "Değiştir" in the toast | Opens the same menu for that country. |

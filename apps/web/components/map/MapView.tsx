@@ -241,10 +241,15 @@ export function MapView({ children, places, world, repository = marksRepository 
             <UndoToast
               text={undo.text}
               onDismiss={dismissUndo}
-              onChange={(anchor) => {
-                setMenu({ code: undo.code, anchor });
-                setUndo(undefined);
-              }}
+              // "Değiştir" is hidden while the menu for that country is already open.
+              onChange={
+                menu?.code === undo.code
+                  ? undefined
+                  : (anchor) => {
+                      setMenu({ code: undo.code, anchor });
+                      setUndo(undefined);
+                    }
+              }
               onUndo={() => {
                 void restore(undo.code, undo.previous);
                 setUndo(undefined);
