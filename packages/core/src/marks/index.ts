@@ -8,3 +8,4 @@ export {
   type MarkError,
 } from './validate';
 export { nextMark } from './next-mark';
+export { withDetails, type MarkDetails } from './details';

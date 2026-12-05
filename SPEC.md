@@ -74,8 +74,14 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - The menu is announced with the country name; its buttons have `aria-pressed`; focus moves into the menu when it opens and back when it closes.
 
 ### 5.2 Country detail
-- Opens from the map or the list: country name, status, optional first visit year, optional short note (max 280 characters).
-- Shows the earned stamp for visited/lived countries, and a "Schengen ülkesi" label for Schengen members.
+- Opens from **"Detay ›"** at the bottom of the status menu (map, globe or list) for a marked country. Unmarked countries have no detail yet; the first tap marks them.
+- A sheet from the bottom on phones and a centred card from 640px. Escape, ×, or a tap on the dimmed page closes it; focus stays inside while it is open and returns afterwards.
+- Shows the flag, name, continent and a "Schengen ülkesi" label for Schengen members (`SCHENGEN_MEMBERS` in core, §5.5).
+- The three statuses as tiles; tapping the selected one removes the mark and closes the detail.
+- **Passport stamp** for visited/lived countries: a tilted frame in the status color with the flag, the name and the first-visit year (or the year it was marked). Wishlist: an empty dashed frame "Gittiğinde damgan burada olacak".
+- **First visit year** (visited/lived only): a list from this year back to 1900, or "Seçilmedi". Saved as soon as it is picked.
+- **Note** (max 280 characters, an emoji counts as one): a counter "12/280"; saved after a short pause in typing and when the detail closes. Over the limit, the counter turns red, a message explains why and nothing is saved.
+- No save button: "Kaydedildi" appears briefly after each save.
 
 ### 5.3 Search and country list
 - **Search** with suggestions (names in the current language and in English, plus aliases; case- and accent-insensitive) to add countries that are hard to tap. On wide screens it sits above the list in the right column; on narrow screens at the top.

@@ -11,6 +11,7 @@ export { CONTINENTS, isContinent, type Continent } from './continents';
 export { CONTINENT_DECISIONS } from './continent-overrides';
 export { DISPLAY_NAME_OVERRIDES, type NameLocale } from './names';
 export { REGION_IDS, REGIONS, type Region, type RegionId } from './regions';
+export { isSchengen, SCHENGEN_MEMBERS } from './schengen';
 export {
   COUNTRY_CODES,
   countsTowardWorldTotal,

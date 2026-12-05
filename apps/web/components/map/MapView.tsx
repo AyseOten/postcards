@@ -14,6 +14,7 @@ import type { MarksRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { marksRepository } from '../../lib/repositories';
 import { useMessages } from '../I18nProvider';
+import { CountryDetail } from './CountryDetail';
 import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
 import dynamic from 'next/dynamic';
@@ -61,13 +62,17 @@ interface Undo {
  */
 export function MapView({ children, places, world, repository = marksRepository }: MapViewProps) {
   const messages = useMessages();
-  const { marks, byCode, loaded, saveFailed, setStatus, remove, restore } = useMarks(repository);
+  const { marks, byCode, loaded, saveFailed, setStatus, remove, restore, saveDetails } =
+    useMarks(repository);
   const [menu, setMenu] = useState<{ code: CountryCode; anchor: MenuAnchor }>();
   const [note, setNote] = useState<string>();
   const [undo, setUndo] = useState<Undo>();
   /** The place just marked, so it pops onto the map. */
   const [fresh, setFresh] = useState<CountryCode>();
   const [mode, setMode] = useState<MapMode>('flat');
+  /** The country whose detail is open (SPEC.md §5.2). */
+  const [detail, setDetail] = useState<CountryCode>();
+  const closeDetail = useCallback(() => setDetail(undefined), []);
   /** The postmark shown where the map was tapped; `key` restarts it on every tap. */
   const [stamp, setStamp] = useState<{ x: number; y: number; status: MarkStatus; key: number }>();
   const [query, setQuery] = useState('');
@@ -281,6 +286,26 @@ export function MapView({ children, places, world, repository = marksRepository 
           anchor={menu.anchor}
           onChoose={(status) => choose(menu.code, status)}
           onClose={closeMenu}
+          onDetail={() => {
+            setDetail(menu.code);
+            setMenu(undefined);
+          }}
+        />
+      )}
+      {detail && (
+        <CountryDetail
+          key={detail}
+          code={detail}
+          name={nameOf(detail)}
+          mark={byCode.get(detail)}
+          onChoose={(status) => {
+            const removing = byCode.get(detail)?.status === status;
+            choose(detail, status);
+            // Removing the mark leaves nothing to detail: close.
+            if (removing) setDetail(undefined);
+          }}
+          onSave={(details) => saveDetails(detail, details)}
+          onClose={closeDetail}
         />
       )}
     </div>

@@ -19,6 +19,8 @@ interface StatusMenuProps {
   /** Tapping the selected status removes the mark (SPEC.md §5.1). */
   onChoose: (status: MarkStatus) => void;
   onClose: () => void;
+  /** Opens the country detail; shown only for marked places (SPEC.md §5.2). */
+  onDetail?: () => void;
 }
 
 const GAP = 14;
@@ -29,7 +31,14 @@ const EDGE = 8;
  * ☆ İstiyorum. Opens above the point, flips below near the top edge, stays on screen.
  * Escape or a tap outside closes it.
  */
-export function StatusMenu({ placeName, status, anchor, onChoose, onClose }: StatusMenuProps) {
+export function StatusMenu({
+  placeName,
+  status,
+  anchor,
+  onChoose,
+  onClose,
+  onDetail,
+}: StatusMenuProps) {
   const messages = useMessages();
   const menu = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{ left: number; top: number; below: boolean }>();
@@ -106,6 +115,12 @@ export function StatusMenu({ placeName, status, anchor, onChoose, onClose }: Sta
           </button>
         ))}
       </div>
+      {onDetail && status && (
+        <button type="button" className={styles.detail} onClick={onDetail}>
+          {messages.detail.open}
+          <span className={styles.arrow} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
