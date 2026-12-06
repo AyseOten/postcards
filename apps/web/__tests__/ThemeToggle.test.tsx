@@ -15,6 +15,8 @@ function fakeRepository(initial: ThemePreference = 'system') {
     setTheme: jest.fn(async (theme: ThemePreference) => {
       stored = theme;
     }),
+    getMapView: jest.fn(async () => 'flat' as const),
+    setMapView: jest.fn(async () => {}),
   };
   return repository;
 }

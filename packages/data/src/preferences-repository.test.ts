@@ -67,4 +67,27 @@ describe('LocalPreferencesRepository', () => {
     const repository = new LocalPreferencesRepository(() => undefined);
     await expect(repository.setTheme('blue' as ThemePreference)).rejects.toThrow();
   });
+
+  it('remembers the map view and keeps the theme next to it', async () => {
+    const { storage, items } = memoryStorage();
+    const repository = new LocalPreferencesRepository(() => storage);
+    await expect(repository.getMapView()).resolves.toBe('flat');
+    await repository.setTheme('dark');
+    await repository.setMapView('globe');
+    expect(JSON.parse(items.get(PREFERENCES_STORAGE_KEY) ?? '')).toEqual({
+      theme: 'dark',
+      mapView: 'globe',
+    });
+    const reloaded = new LocalPreferencesRepository(() => storage);
+    await expect(reloaded.getMapView()).resolves.toBe('globe');
+    await expect(reloaded.getTheme()).resolves.toBe('dark');
+  });
+
+  it('falls back to the flat map for unknown or blocked data', async () => {
+    const { storage } = memoryStorage({ [PREFERENCES_STORAGE_KEY]: '{"mapView":"cube"}' });
+    await expect(new LocalPreferencesRepository(() => storage).getMapView()).resolves.toBe('flat');
+    const blocked = new LocalPreferencesRepository(() => throwingStorage);
+    await blocked.setMapView('globe');
+    await expect(blocked.getMapView()).resolves.toBe('globe');
+  });
 });

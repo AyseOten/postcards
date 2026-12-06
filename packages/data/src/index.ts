@@ -6,6 +6,7 @@ export {
 } from './local-marks-repository';
 export type { MarksRepository } from './marks-repository';
 export {
+  DEFAULT_MAP_VIEW,
   DEFAULT_THEME,
   LocalPreferencesRepository,
   parseStoredTheme,

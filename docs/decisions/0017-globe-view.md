@@ -32,4 +32,4 @@ The user asked for a 3D globe next to the flat map. Seeing your marks on a turni
 
 - One more view to keep in sync, but it shares every interaction with the flat map through `data-code`.
 - The mobile app can use the same `projectGlobe` with react-native-svg.
-- The choice of view is kept for the session only; remembering it is a small follow-up through `PreferencesRepository`.
+- The choice of view is remembered through `PreferencesRepository` (`mapView` in `postcards.preferences.v1`).
