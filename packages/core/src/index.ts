@@ -5,3 +5,4 @@ export * from './rules';
 export * from './marks';
 export * from './brand';
 export * from './search';
+export * from './compare';
