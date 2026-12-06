@@ -26,6 +26,17 @@ export interface MapDot {
   y: number;
 }
 
+/**
+ * Where a place's name goes when the map is zoomed in (SPEC.md §5.1): the centre of its largest
+ * part, and that part's width in map units (2 for dots), which decides when the name fits.
+ */
+export interface MapLabel {
+  code: CountryCode;
+  x: number;
+  y: number;
+  width: number;
+}
+
 export interface MapViewBox {
   width: number;
   height: number;
