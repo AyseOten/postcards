@@ -31,3 +31,18 @@ title, then continent) and the others are listed under "Ayrıca".
 - The map zooming to a new continent.
 - Rare stamps (§5.11).
 - Shaped loading animations: separate PR.
+
+## Loading (SPEC.md §5.10)
+
+No plain spinner. One component, `apps/web/components/loading/LoadingMark.tsx`, CSS and SVG only:
+
+| Where | Animation | Appears after |
+| --- | --- | --- |
+| Between pages (`app/[lang]/loading.tsx`) | A plane flying a dashed route between two pins, "Yükleniyor…" | 300 ms |
+| Globe data loading (~140 KB, first open) | A turning globe: meridians sweep across | 150 ms |
+| Share card being drawn | A stamp being pressed, "Kartın hazırlanıyor…" | at once |
+
+- Fast loads show nothing: the delay keeps the animation invisible, so it never flashes.
+- With reduced motion nothing moves: the plane waits half way along its route.
+- Every animation is a `role="status"` with words, so screen readers hear what is happening.
+- Before stored marks are read, the summary numbers keep their place but stay hidden, so the page never flashes "0 ülke"; "Bu yıl" waits too.

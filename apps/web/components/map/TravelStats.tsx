@@ -12,9 +12,12 @@ import styles from './TravelStats.module.css';
  */
 export function TravelStats({
   marks,
+  loaded = true,
   onShare,
 }: {
   marks: readonly CountryMark[];
+  /** False until the stored marks are read: the numbers wait instead of flashing "0". */
+  loaded?: boolean;
   /** Opens the share card (SPEC.md §5.6); shown once there is a country to share. */
   onShare?: () => void;
 }) {
@@ -47,7 +50,12 @@ export function TravelStats({
   ];
 
   return (
-    <section className={styles.stats} aria-label={messages.stats.label}>
+    <section
+      className={styles.stats}
+      aria-label={messages.stats.label}
+      aria-busy={!loaded || undefined}
+      data-pending={!loaded || undefined}
+    >
       <dl className={styles.numbers}>
         {items.map((item) => (
           <div key={item.key} className={styles.item}>
@@ -86,7 +94,7 @@ export function TravelStats({
         <p className={styles.title}>
           <span className={styles.titleText}>{messages.titles[stats.title]}</span>
         </p>
-        {onShare && stats.countriesVisited > 0 && (
+        {onShare && loaded && stats.countriesVisited > 0 && (
           <button type="button" className={styles.share} onClick={onShare}>
             <svg
               viewBox="0 0 24 24"

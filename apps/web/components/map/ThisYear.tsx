@@ -12,6 +12,8 @@ const MAX_FLAGS = 12;
 
 interface ThisYearProps {
   marks: readonly CountryMark[];
+  /** False until the stored marks are read: no "none this year" flash. */
+  loaded?: boolean;
   nameOf: (code: CountryCode) => string;
 }
 
@@ -19,7 +21,7 @@ interface ThisYearProps {
  * "Bu yıl" card under the map: countries first visited this year, as flags. The year is the
  * first-visit year, or the year the country was marked when no year was entered (visitYear).
  */
-export function ThisYear({ marks, nameOf }: ThisYearProps) {
+export function ThisYear({ marks, nameOf, loaded = true }: ThisYearProps) {
   const messages = useMessages();
   // The year is read once on the client, so a card left open over New Year keeps its year.
   const [year] = useState(() => new Date().getFullYear());
@@ -37,7 +39,7 @@ export function ThisYear({ marks, nameOf }: ThisYearProps) {
       </div>
       <p className={styles.subtitle}>{format(messages.year.subtitle, { year })}</p>
 
-      {summary.firstVisits.length ? (
+      {!loaded ? null : summary.firstVisits.length ? (
         <div className={styles.body}>
           <dl className={styles.numbers}>
             <div className={styles.item}>
@@ -58,7 +60,7 @@ export function ThisYear({ marks, nameOf }: ThisYearProps) {
       ) : (
         <p className={styles.none}>{messages.year.none}</p>
       )}
-      {summary.byMarkedYear > 0 && (
+      {loaded && summary.byMarkedYear > 0 && (
         <p className={styles.missing}>
           {format(messages.year.byMarkedYear, { count: summary.byMarkedYear })}
         </p>
