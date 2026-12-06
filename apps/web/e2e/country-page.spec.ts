@@ -90,3 +90,16 @@ test.describe('Routes (Phase 2 spec §5.3a)', () => {
     await expectNoSidewaysScroll(page);
   });
 });
+
+test.describe('Narrow phones', () => {
+  test('a country page with lists, routes and picks never scrolls sideways at 340 px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 340, height: 800 });
+    for (const code of ['jp', 'es']) {
+      await page.goto(`/tr/explore/${code}`);
+      await page.getByRole('button', { name: /Rotalar/ }).click();
+      await expectNoSidewaysScroll(page);
+    }
+  });
+});
