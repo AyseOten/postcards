@@ -14,11 +14,26 @@ export interface PreferencesRepository {
   /** Flat map or globe, remembered between visits. */
   getMapView(): Promise<MapView>;
   setMapView(view: MapView): Promise<void>;
+  /** Keys of celebrations already shown (SPEC.md §5.10), so each is shown once. */
+  getCelebrated(): Promise<ReadonlySet<string>>;
+  /** Adds keys to the celebrated set; the ones already there are kept. */
+  addCelebrated(keys: readonly string[]): Promise<void>;
 }
+
+/** At most this many celebrated keys are kept (there are far fewer possible moments). */
+export const CELEBRATED_MAX = 200;
 
 interface StoredPreferences {
   theme?: unknown;
   mapView?: unknown;
+  celebrated?: unknown;
+}
+
+/** The stored celebrated keys; anything that is not a list of strings is ignored. */
+function parseCelebrated(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((key): key is string => typeof key === 'string').slice(-CELEBRATED_MAX)
+    : [];
 }
 
 /** The stored object, or an empty one if it is missing or broken. */
@@ -48,7 +63,11 @@ export function parseStoredTheme(raw: string | null | undefined): ThemePreferenc
  * if storage is missing or blocked, the choice is kept in memory for the session.
  */
 export class LocalPreferencesRepository implements PreferencesRepository {
-  private readonly session: { theme?: ThemePreference; mapView?: MapView } = {};
+  private readonly session: {
+    theme?: ThemePreference;
+    mapView?: MapView;
+    celebrated?: string[];
+  } = {};
 
   constructor(
     private readonly getStorage: () => KeyValueStorage | undefined = browserLocalStorage,
@@ -83,6 +102,25 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     if (!isMapView(view)) throw new Error(`Unknown map view: ${String(view)}`);
     this.session.mapView = view;
     this.write({ mapView: view });
+  }
+
+  async getCelebrated(): Promise<ReadonlySet<string>> {
+    if (this.session.celebrated) return new Set(this.session.celebrated);
+    try {
+      const { celebrated } = parseStored(this.getStorage()?.getItem(PREFERENCES_STORAGE_KEY));
+      return new Set(parseCelebrated(celebrated));
+    } catch {
+      return new Set();
+    }
+  }
+
+  async addCelebrated(keys: readonly string[]): Promise<void> {
+    const current = [...(await this.getCelebrated())];
+    const next = [...current, ...keys.filter((key) => !current.includes(key))].slice(
+      -CELEBRATED_MAX,
+    );
+    this.session.celebrated = next;
+    this.write({ celebrated: next });
   }
 
   /** Merges a change into the stored object, keeping the other preferences. */

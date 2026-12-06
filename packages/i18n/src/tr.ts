@@ -61,6 +61,17 @@ export const tr = {
     title: 'Ayarlar',
   },
   /** Pasaport tab (SPEC.md §5.5). */
+  /** Celebrations after a mark (SPEC.md §5.10). */
+  celebrate: {
+    /** Added to the toast after a new country, e.g. "Japonya · Gittim · 24. ülke!". */
+    newCountry: '{text} · {count}. ülke!',
+    continent: '{count}. kıta açıldı',
+    collection: 'Koleksiyon tamamlandı',
+    title: 'Yeni unvan',
+    titleName: '{title} oldun!',
+    also: 'Ayrıca',
+    continue: 'Devam',
+  },
   passport: {
     title: 'Pasaportum',
     firstTrip: 'İlk yolculuk',
