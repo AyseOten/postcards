@@ -56,6 +56,17 @@ export const en: Messages = {
   settings: {
     title: 'Settings',
   },
+  /** Celebrations after a mark (SPEC.md §5.10). */
+  celebrate: {
+    /** Added to the toast after a new country, e.g. "Japan · Visited · Country #24!". */
+    newCountry: '{text} · Country #{count}!',
+    continent: 'Continent #{count} unlocked',
+    collection: 'Collection complete',
+    title: 'New title',
+    titleName: "You're now a {title}!",
+    also: 'Also',
+    continue: 'Continue',
+  },
   passport: {
     title: 'My passport',
     firstTrip: 'First trip',

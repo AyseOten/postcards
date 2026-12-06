@@ -1,0 +1,255 @@
+/* Full-screen celebration (SPEC.md §5.10). All colors and sizes from tokens. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-text) 48%, transparent);
+  animation: fade 220ms ease-out both;
+}
+
+.card {
+  /* The emblem color follows the moment. */
+  --tone: var(--status-visited-map-stroke);
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  width: min(100%, 22rem);
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level3);
+  text-align: center;
+  animation: fade 220ms ease-out both;
+}
+
+.card[data-kind='continent'] {
+  --tone: var(--status-lived-map-stroke);
+}
+
+.card[data-kind='title'] {
+  --tone: var(--color-primary);
+}
+
+/* A soft glow behind the postmark. */
+.burst {
+  position: absolute;
+  inset-block-start: calc(var(--space-lg) - 1.25rem);
+  inset-inline-start: 50%;
+  width: 8.5rem;
+  height: 8.5rem;
+  margin-inline-start: -4.25rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--tone) 28%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* The postmark: double ring and a dashed inner edge, like the stamp on the map. */
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  margin-block-end: var(--space-xs);
+  border: 3px solid var(--tone);
+  border-radius: var(--radius-full);
+  outline: 2px dashed var(--tone);
+  outline-offset: -10px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--color-surface));
+  color: var(--tone);
+  transform: rotate(-10deg);
+}
+
+.count {
+  font-size: var(--text-headline-lg-font-size);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--text-headline-sm-font-size);
+  line-height: var(--text-headline-sm-line-height);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.alsoLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.chip {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+}
+
+.continue {
+  min-width: 9rem;
+  min-height: var(--min-tap-size);
+  margin-block-start: var(--space-sm);
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.continue:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Confetti: hidden unless motion is welcome. */
+.confetti {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  inset-block-start: -1rem;
+  inset-inline-start: var(--x);
+  width: 0.5rem;
+  height: 0.85rem;
+  border-radius: 2px;
+  background: var(--status-visited-map-stroke);
+  opacity: 0;
+}
+
+.piece[data-round] {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: var(--radius-full);
+}
+
+.piece[data-tone='1'] {
+  background: var(--status-lived-map-stroke);
+}
+
+.piece[data-tone='2'] {
+  background: var(--status-wishlist-map-fill);
+}
+
+.piece[data-tone='3'] {
+  background: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: rise 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  }
+
+  .mark {
+    animation: land 700ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .burst {
+    animation: glow 1400ms 300ms ease-out both;
+  }
+
+  .confetti {
+    display: block;
+  }
+
+  .piece {
+    animation: fall 1700ms var(--delay) cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.94);
+  }
+}
+
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-34deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-8deg);
+  }
+  70% {
+    transform: scale(1.04) rotate(-11deg);
+  }
+  100% {
+    transform: scale(1) rotate(-10deg);
+  }
+}
+
+@keyframes glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 100vh) rotate(var(--spin));
+  }
+}

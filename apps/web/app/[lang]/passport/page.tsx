@@ -11,25 +11,26 @@ export default async function Page(props: LocaleParams) {
   return (
     <>
       <h1 className="visually-hidden">{messages.nav.passport}</h1>
-      <PassportView />
-      <section className={styles.settings} aria-labelledby="settings-title">
-        <h2 id="settings-title" className={styles.title}>
-          {messages.settings.title}
-        </h2>
-        {/* Visible row labels; the controls carry the same names for screen readers. */}
-        <div className={styles.row}>
-          <span className={styles.label} aria-hidden="true">
-            {messages.language.label}
-          </span>
-          <LanguageSwitcher />
-        </div>
-        <div className={styles.row}>
-          <span className={styles.label} aria-hidden="true">
-            {messages.theme.label}
-          </span>
-          <ThemeToggle />
-        </div>
-      </section>
+      <PassportView>
+        <section className={styles.settings} aria-labelledby="settings-title">
+          <h2 id="settings-title" className={styles.title}>
+            {messages.settings.title}
+          </h2>
+          {/* Visible row labels; the controls carry the same names for screen readers. */}
+          <div className={styles.row}>
+            <span className={styles.label} aria-hidden="true">
+              {messages.language.label}
+            </span>
+            <LanguageSwitcher />
+          </div>
+          <div className={styles.row}>
+            <span className={styles.label} aria-hidden="true">
+              {messages.theme.label}
+            </span>
+            <ThemeToggle />
+          </div>
+        </section>
+      </PassportView>
     </>
   );
 }
