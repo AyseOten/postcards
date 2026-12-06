@@ -1,11 +1,13 @@
-import type { MarkStatus } from '@postcards/core';
+import type { MarkStatus, RatingCategory } from '@postcards/core';
 
 /**
  * Product events (SPEC.md §5.9). Counts and kinds only: never country codes, nicknames, notes,
  * dates or anything else that identifies a person or their travels.
  */
 export type AnalyticsEvent =
-  | { name: 'country_marked'; status: MarkStatus; source: 'map' | 'compare' }
+  | { name: 'country_marked'; status: MarkStatus; source: 'map' | 'compare' | 'country-page' }
+  /** A score was set on a country (Phase 2 spec §5.9). The category only, never the score. */
+  | { name: 'country_rated'; category: RatingCategory }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }
