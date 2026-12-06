@@ -29,15 +29,15 @@ Travelers want a fun way to see where they have been and where they want to go, 
 
 Phase 1 tests one question: **do people enjoy building their map, come back to complete collections and compare with their friends?** The rest comes in later phases.
 
-| Postponed | Phase | Reason |
-| --- | --- | --- |
-| Country pages, ratings and "what to buy" lists | Phase 2 | The content people save most on Instagram; works on the device |
-| Trips, flights, timeline, yearly recap | Phase 3 | Works on the device before accounts exist |
-| Sign-in, postcards with photos, synced lists, community ratings, following | Phase 4 | Ask for an account only after the user has something to lose |
-| Cities and pins, museums and UNESCO sites | Phase 5 | Countries first; cities add a second level on the same model (ADR 0021) |
-| Mobile app | Phase 6 | The shared packages are ready for it |
-| Curated content, email, store pages | Phase 7 | Needs the product to be complete first |
-| Paid features, province painting, groups | After launch | Features with a running cost come last; everything without one stays free |
+| Postponed                                                                  | Phase        | Reason                                                                    |
+| -------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| Country pages, ratings and "what to buy" lists                             | Phase 2      | The content people save most on Instagram; works on the device            |
+| Trips, flights, timeline, yearly recap                                     | Phase 3      | Works on the device before accounts exist                                 |
+| Sign-in, postcards with photos, synced lists, community ratings, following | Phase 4      | Ask for an account only after the user has something to lose              |
+| Cities and pins, museums and UNESCO sites                                  | Phase 5      | Countries first; cities add a second level on the same model (ADR 0021)   |
+| Mobile app                                                                 | Phase 6      | The shared packages are ready for it                                      |
+| Curated content, email, store pages                                        | Phase 7      | Needs the product to be complete first                                    |
+| Paid features, province painting, groups                                   | After launch | Features with a running cost come last; everything without one stays free |
 
 The full plan is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
@@ -90,6 +90,12 @@ The web app is deployed on [Vercel](https://vercel.com) from this repository.
 6. No environment variables are needed yet. From Phase 4 the Supabase and R2 keys are added here, never committed.
 
 Every push to `main` deploys to production; every pull request gets a preview URL.
+
+## Data and photo credits
+
+- Country facts (capital, population, currency, driving side, calling code): [Wikidata](https://www.wikidata.org), CC0.
+- Country photos: [Wikimedia Commons](https://commons.wikimedia.org) and Wikivoyage banners. Each photo's author and licence are shown on the country page (ADR 0022).
+- Country data and map sources: see `packages/core/README.md`.
 
 ## License
 

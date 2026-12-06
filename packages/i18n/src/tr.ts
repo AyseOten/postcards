@@ -297,6 +297,19 @@ export const tr = {
     hint: 'Gittiğin ülkelere 4 ya da 5 verdiğin başlıklar.',
     score: '{score}/5',
   },
+  /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */
+  facts: {
+    title: 'Kısaca',
+    capital: 'Başkent',
+    population: 'Nüfus',
+    currency: 'Para birimi',
+    drives: 'Trafik',
+    left: 'Soldan akar',
+    right: 'Sağdan akar',
+    calling: 'Telefon kodu',
+    photo: 'Fotoğraf: {author} · {licence}',
+    source: 'Bilgiler: Wikidata',
+  },
   detail: {
     open: 'Detay',
     close: 'Kapat',

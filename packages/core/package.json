@@ -5,13 +5,15 @@
   "license": "UNLICENSED",
   "exports": {
     ".": "./src/index.ts",
-    "./globe": "./src/globe/index.ts"
+    "./globe": "./src/globe/index.ts",
+    "./facts": "./src/countries/facts.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest && node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs --check",
     "generate:countries": "node scripts/generate-countries.mjs && prettier --write src/countries/data.generated.ts",
+    "generate:facts": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-facts.mjs && prettier --write src/countries/facts.generated.ts",
     "generate:map": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs && prettier --write src/map/map.generated.ts"
   },
   "dependencies": {
