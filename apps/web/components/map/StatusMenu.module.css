@@ -93,18 +93,25 @@
 }
 
 /* "Detay ›" under the stamps: a full-width row link. */
+/* "Detay" and "Ülke sayfası" side by side under the statuses. */
+.links {
+  display: flex;
+  margin-block-start: var(--space-xs);
+  border-block-start: 1px solid var(--color-border);
+}
+
 .detail {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 100%;
   min-height: calc(var(--min-tap-size) - var(--space-md));
-  margin-block-start: var(--space-xs);
   padding: 0 var(--space-sm);
   border: 0;
-  border-block-start: 1px solid var(--color-border);
   border-radius: 0 0 var(--radius-md) var(--radius-md);
+  text-decoration: none;
+  white-space: nowrap;
   background: transparent;
   color: var(--color-accent-text);
   font: inherit;
@@ -133,4 +140,8 @@
   .detail {
     min-height: var(--min-tap-size);
   }
+}
+
+.links > .detail + .detail {
+  border-inline-start: 1px solid var(--color-border);
 }

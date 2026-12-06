@@ -1,8 +1,8 @@
-import { getMessages } from '@postcards/i18n';
-import { ComingSoon } from '../../../components/shell/ComingSoon';
+import { ExploreView } from '../../../components/explore/ExploreView';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
 
+/** The Explore tab: search a country, and the user's own lists (Phase 2 spec §5.6). */
 export default async function Page(props: LocaleParams) {
-  const messages = getMessages(await pageLocale(props));
-  return <ComingSoon tab="explore" messages={messages} />;
+  await pageLocale(props);
+  return <ExploreView />;
 }

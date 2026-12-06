@@ -50,7 +50,6 @@ export const en: Messages = {
   comingSoon: {
     badge: 'Coming soon',
     trips: 'Your trips on a timeline, year by year: flights, routes and countdowns.',
-    explore: 'A quick guide and "what to buy" lists for every country.',
   },
   settings: {
     title: 'Settings',
@@ -247,6 +246,20 @@ export const en: Messages = {
       skipped: '{count} were already there',
       overLimit: "{count} didn't fit",
     },
+  },
+  /** The Explore tab (Phase 2 spec §5.6). */
+  explore: {
+    title: 'Explore',
+    intro: 'Every country has its own page: your ratings, your shopping list and your routes.',
+    search: 'Search for a country',
+    searchPlaceholder: 'e.g. Japan',
+    noResults: 'We found no country with that name.',
+    mine: 'My lists',
+    mineEmpty: 'No lists or ratings yet. Pick a country to start:',
+    lists: '{count} lists',
+    items: '{count} items',
+    rated: 'Rated',
+    suggestions: 'To get started',
   },
   detail: {
     open: 'Details',
