@@ -99,12 +99,45 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - Most visited continent, first trip (earliest first visit year), latest country added, countries lived in, wishlist size.
 - Traveler title: 0 "Yola çıkmaya hazır", 1–4 "Hafta Sonu Kâşifi", 5–14 "Pasaport Koleksiyoncusu", 15–29 "Sınır Avcısı", 30–49 "Dünya Gezgini", 50+ "Efsane Göçebe".
 
-### 5.5 Digital passport
-- A stamp for every visited or lived country.
-- Collections with progress: first 5, 10, 25, 50 countries; every continent; regions (Mediterranean, Balkans, Scandinavia & Nordics, Southeast Asia, South America); **Schengen** (e.g. "Schengen'in %62'sini gezdin (18/29)").
-- The Schengen list is fixed in `packages/core` with its source (European Commission) and the date it was checked: the 29 members as of 2026-12-04 (25 EU countries plus Iceland, Liechtenstein, Norway and Switzerland). Monaco, San Marino and Vatican have open borders but are not members and are not in the collection.
-- Rare stamps: see §5.11. Completing a collection is celebrated (§5.10).
-- Stamps and collections are computed from marks (`getStamps`, `getCollections`); nothing extra is stored.
+### 5.5 Digital passport (Pasaport tab)
+The Pasaport tab is where marks turn into a collection: who you are as a traveler, what you have earned and what is next. Everything is computed from marks (`getTravelStats`, `getStamps`, `getCollections`); nothing extra is stored.
+
+**Layout, top to bottom** (phones one column; from 768px two columns: cover and numbers on the start side, stamps and collections on the other; no fixed sizes):
+1. **Passport cover.** A card styled like a passport cover:
+   - the traveler title as a stamp (§5.4);
+   - big numbers for countries, world % and continents;
+   - "{year}'den beri yolda" when a first-visit year exists (the earliest one).
+2. **Numbers** (§5.4), as small tiles:
+   - most visited continent;
+   - first trip (year);
+   - latest country (with its flag);
+   - countries lived in;
+   - wishlist size.
+
+   A tile with no data is hidden, not shown empty.
+3. **Stamps.**
+   - One postage stamp per visited or lived country, in the same style as the country detail (§5.2): tilted frame in the status color, flag, name, and the year (first-visit year, or the year it was marked).
+   - Newest first. A continent filter sits above the grid (Tümü · Afrika · …) with counts.
+   - Tapping a stamp opens the country detail.
+   - The grid fills the width (`auto-fill`, stamps about 7rem wide). Each stamp tilts slightly at random but always the same way for the same country, so the page looks hand-stamped.
+   - Empty state: a dashed stamp outline with "İlk damganı haritadan kazan" and a button to the map.
+4. **Special stamps.**
+   - **Antarctica** earns a **"Kutup Damgası"**: a round, shiny stamp shown on its own row above the country stamps. It does not count as a country (§5.4, ADR 0005), so the country count and world % do not change.
+   - Rare country stamps (§5.11) use the same shiny style; until their data ADR exists, only Antarctica is special.
+5. **Collections**, as cards with a progress bar and "x/y":
+   - first 5, 10, 25 and 50 countries;
+   - every continent (7/7, which needs Antarctica);
+   - regions: Mediterranean, Balkans, Scandinavia & Nordics, Southeast Asia, South America;
+   - **Schengen** (e.g. "Schengen'in %62'sini gezdin (18/29)"), using `SCHENGEN_MEMBERS` (§5.2). The list and its source date live in `packages/core`. Monaco, San Marino and Vatican have open borders but are not members.
+
+   Completed collections come first, with a badge and the completion date. Unfinished ones show what is missing: up to five flags of countries still needed, so the next trip is obvious. Locked ones are not hidden, because they are the reason to come back.
+6. **Settings** (language, theme) at the bottom, as today.
+
+**Rules**
+- Completing a collection is celebrated once (§5.10). The Pasaport tab only shows the result.
+- Screen readers: stamps are a list ("Japonya, 2019"), collections say their progress in text ("Balkanlar, 3/11"), and decorative tilts and shine are hidden from them.
+- With reduced motion, the shine and tilt animations are off; tilts stay as static angles.
+- Light and dark mode, 360px to desktop, no horizontal scroll.
 
 ### 5.6 Share card
 - 1080×1350 PNG (Instagram post) and 1080×1920 PNG (story): title, country count, world percentage, continents, top stamps, brand line "postcardsfrom.world".
@@ -227,6 +260,9 @@ See `ARCHITECTURE.md` §2.
 - [ ] The downloaded card is 1080×1350 and shows current numbers.
 - [ ] Works at 360px width with no horizontal scroll; light and dark mode.
 - [ ] The globe opens over Türkiye; tapping a country on it marks it, and the flat map shows the same mark.
+- [ ] The Pasaport tab shows one stamp per visited/lived country, newest first, and tapping one opens its detail.
+- [ ] Antarctica shows a "Kutup Damgası" but does not change the country count or world %.
+- [ ] Collections show progress in text and up to five missing flags; completed ones come first.
 - [ ] Lighthouse (mobile): Performance ≥ 90, Accessibility ≥ 90.
 - [ ] Unit tests cover every function in `packages/core` and `LocalMarksRepository`.
 - [ ] CI passes on the pull request.
