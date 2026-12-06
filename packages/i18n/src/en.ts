@@ -284,6 +284,12 @@ export const en: Messages = {
     full: 'This route is full: {max} stops at most.',
     titleTooLong: 'A route name can be {max} characters at most.',
   },
+  /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
+  favourites: {
+    title: 'Your favourites',
+    hint: 'Categories where you gave a country you visited a 4 or 5.',
+    score: '{score}/5',
+  },
   detail: {
     open: 'Details',
     close: 'Close',

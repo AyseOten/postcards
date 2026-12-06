@@ -545,3 +545,70 @@
 .collection[data-completed] .completed {
   color: var(--stamp-sage-ink);
 }
+
+/* Favourites (Phase 2 spec §5.2): one row per category, linked to the country's page. */
+.favouritesHint {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.favourites {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favourite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--min-tap-size);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.favouriteIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--stamp-blush-paper);
+  color: var(--stamp-blush-ink);
+}
+
+.favouriteText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.favouriteCategory {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.favouriteCountry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-weight-strong);
+}
+
+.favouriteScore {
+  flex-shrink: 0;
+  padding: 1px var(--space-sm);
+  border: 1.5px solid var(--stamp-blush-ink);
+  border-radius: var(--radius-full);
+  color: var(--stamp-blush-ink);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  transform: rotate(-6deg);
+}

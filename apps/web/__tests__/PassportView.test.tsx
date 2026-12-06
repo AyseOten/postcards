@@ -97,3 +97,34 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(Math.abs(stampTilt('FR'))).toBeLessThanOrEqual(5);
   });
 });
+
+describe('Favorilerin (Phase 2 spec §5.2)', () => {
+  const ratings = (list: { countryCode: string; scores: Record<string, number> }[]) => ({
+    list: async () => list.map((r) => ({ ...r, updatedAt: '2026-12-01T00:00:00.000Z' })),
+    upsert: async () => {},
+    remove: async () => {},
+  });
+
+  it('shows the best-rated country per category, linked to its page', async () => {
+    render(
+      <PassportView
+        repository={repo([mark('JP', 'visited', '2025-01-01T00:00:00.000Z')])}
+        ratingsRepo={ratings([{ countryCode: 'JP', scores: { shopping: 5, budget: 2 } }])}
+      />,
+    );
+    await act(async () => {});
+    const section = screen.getByRole('region', { name: m.favourites.title });
+    const link = within(section).getByRole('link', { name: /Alışveriş/ });
+    expect(link).toHaveTextContent('Japonya');
+    expect(link).toHaveTextContent('5/5');
+    expect(link).toHaveAttribute('href', '/tr/explore/jp');
+    // A 2 is not a favourite.
+    expect(within(section).queryByText(m.ratings.categories.budget)).not.toBeInTheDocument();
+  });
+
+  it('is hidden until there is a favourite', async () => {
+    render(<PassportView repository={repo([])} ratingsRepo={ratings([])} />);
+    await act(async () => {});
+    expect(screen.queryByRole('region', { name: m.favourites.title })).not.toBeInTheDocument();
+  });
+});
