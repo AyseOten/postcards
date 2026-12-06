@@ -1,5 +1,13 @@
 import { contrastRatio, type Hex } from './color';
-import { COMPARE_KEYS, STATUS_KEYS, THEMES, themes, type Theme, type ThemeName } from './themes';
+import {
+  COMPARE_KEYS,
+  STAMP_INKS,
+  STATUS_KEYS,
+  THEMES,
+  themes,
+  type Theme,
+  type ThemeName,
+} from './themes';
 
 /** WCAG 2.2 AA minimums. */
 export const AA = {
@@ -46,6 +54,15 @@ const comparePairs: ContrastPair[] = COMPARE_KEYS.flatMap((key) => [
     (t) => t.colors.mapOcean,
   ),
 ]);
+
+/** Passport stamps: the ink is text (country name, year) on its pastel paper. */
+const stampPairs: ContrastPair[] = STAMP_INKS.map((key) =>
+  text(
+    `stamp ${key}: ink / paper`,
+    (t) => t.stamp[key].ink,
+    (t) => t.stamp[key].paper,
+  ),
+);
 
 const statusPairs: ContrastPair[] = STATUS_KEYS.flatMap((status) => [
   text(
@@ -184,6 +201,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ),
   ...statusPairs,
   ...comparePairs,
+  ...stampPairs,
   {
     name: 'mapUnavailable / mapLand',
     kind: 'informative',

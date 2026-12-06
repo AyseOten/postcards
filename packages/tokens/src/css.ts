@@ -1,5 +1,5 @@
 import { fontFamily, fontWeights, minTapSize, radii, spacing, textStyles } from './scale';
-import { COMPARE_KEYS, STATUS_KEYS, themes, type Theme } from './themes';
+import { COMPARE_KEYS, STAMP_INKS, STATUS_KEYS, themes, type Theme } from './themes';
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -16,6 +16,7 @@ function themeDeclarations(theme: Theme): string[] {
       declarations(`status-${status}`, { ...theme.status[status] }),
     ),
     ...COMPARE_KEYS.flatMap((key) => declarations(`compare-${key}`, { ...theme.compare[key] })),
+    ...STAMP_INKS.flatMap((key) => declarations(`stamp-${key}`, { ...theme.stamp[key] })),
     ...declarations('elevation', theme.elevation),
   ];
 }
