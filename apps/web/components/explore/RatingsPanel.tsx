@@ -9,9 +9,23 @@ import {
   type RatingScore,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
+import type { StampInkKey } from '@postcards/tokens';
 import { useMessages } from '../I18nProvider';
 import { RatingIcon } from './RatingIcon';
 import styles from './RatingsPanel.module.css';
+
+/** A pastel ink per category, so the card is not one heavy color (2026-12-07). */
+const INK: Record<RatingCategory, StampInkKey> = {
+  shopping: 'blush',
+  nature: 'sage',
+  food: 'honey',
+  culture: 'lilac',
+  budget: 'sky',
+  transport: 'sky',
+  kids: 'honey',
+  cleanliness: 'sage',
+  safety: 'lilac',
+};
 
 /** Categories open on phones; the rest sit behind "5 başlık daha" (§5.2). */
 const FIRST_SHOWN = 4;
@@ -127,7 +141,7 @@ function CategoryRow({
   }
 
   return (
-    <div className={styles.row}>
+    <div className={styles.row} data-ink={INK[category]}>
       <span className={styles.label} aria-hidden="true">
         <span className={styles.icon}>
           <RatingIcon category={category} />

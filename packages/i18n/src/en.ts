@@ -204,7 +204,7 @@ export const en: Messages = {
     kinds: {
       buy: 'To buy',
       eat: 'To eat',
-      see: 'To see and do',
+      see: 'To see',
     },
     done: {
       buy: 'Bought',

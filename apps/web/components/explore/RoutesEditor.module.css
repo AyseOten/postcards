@@ -72,18 +72,17 @@
   width: 1.75rem;
   height: 1.75rem;
   margin-block-start: calc((var(--min-tap-size) - 1.75rem) / 2 + var(--space-xs));
-  border: 2px solid var(--color-primary);
+  border: 1.5px solid var(--stamp-blush-ink);
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  color: var(--color-accent-text);
+  color: var(--stamp-blush-ink);
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--font-weight-strong);
 }
 
 .stop:first-child .number,
 .stop:last-child .number {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--stamp-blush-paper);
 }
 
 .stopBody {

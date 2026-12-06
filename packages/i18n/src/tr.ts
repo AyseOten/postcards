@@ -211,7 +211,7 @@ export const tr = {
     kinds: {
       buy: 'Alınacaklar',
       eat: 'Yenecekler',
-      see: 'Görülecek ve yapılacaklar',
+      see: 'Gezilecekler',
     },
     done: {
       buy: 'Aldım',
