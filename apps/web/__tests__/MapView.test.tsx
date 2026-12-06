@@ -640,3 +640,36 @@ describe('Closing the menu with a tap on the map (bug from the first tester)', (
     expect(menu('Fransa')).toBeInTheDocument();
   });
 });
+
+describe('Country names on the globe (SPEC.md §5.1)', () => {
+  it('shows no names at first and the names that fit once zoomed in', async () => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as never;
+    const size = jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 400, height: 300 } as DOMRect);
+    try {
+      await renderMap(fakeRepository().repository);
+      fireEvent.click(screen.getByRole('button', { name: m.map.viewGlobe }));
+      const globe = await screen.findByRole('group', { name: m.map.globeLabel });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+      const names = () =>
+        [...globe.querySelectorAll('g[data-labels] text')].map((t) => t.textContent);
+      expect(names()).toEqual([]);
+
+      for (let i = 0; i < 3; i += 1) {
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: m.map.zoomIn }));
+          // The globe redraws on the next animation frame.
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+      }
+      expect(names()).toContain('Türkiye');
+      // Names are decorative: every place already has its name as an aria-label.
+      expect(globe.querySelector('g[data-labels]')).toHaveAttribute('aria-hidden', 'true');
+    } finally {
+      size.mockRestore();
+    }
+  });
+});

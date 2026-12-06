@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   GLOBE_HOME,
   GLOBE_MAX_ZOOM,
@@ -12,6 +20,7 @@ import {
 } from '@postcards/core/globe';
 import { useMessages } from '../I18nProvider';
 import styles from './GlobeMap.module.css';
+import { LABEL_MIN_ZOOM, labelTextPx } from './labels';
 import mapStyles from './WorldMap.module.css';
 import type { PlaceInfo } from './places';
 import { ZoomControls } from './ZoomControls';
@@ -239,6 +248,8 @@ export function GlobeMap({ places, onLongPress }: GlobeMapProps) {
           role="group"
           data-map="globe"
           aria-label={messages.map.globeLabel}
+          // The globe's units are screen pixels, so labels need no scaling.
+          style={{ '--map-unit': 1 } as CSSProperties}
         >
           <defs>
             <radialGradient id={shadeId} cx="35%" cy="30%" r="75%">
@@ -273,6 +284,18 @@ export function GlobeMap({ places, onLongPress }: GlobeMapProps) {
             </g>
           ))}
           <path className={styles.shade} d={drawn.sphere} fill={`url(#${shadeId})`} />
+          {/* Names that fit, above the shading so they stay readable (SPEC.md §5.1). */}
+          <g data-labels aria-hidden="true">
+            {drawn.labels.map((label) => {
+              const name = places[label.code]?.name ?? label.code;
+              const show = view.zoom >= LABEL_MIN_ZOOM && label.width >= labelTextPx(name);
+              return show ? (
+                <text key={label.code} x={label.x} y={label.y} data-show>
+                  {name}
+                </text>
+              ) : null;
+            })}
+          </g>
         </svg>
       )}
       <ZoomControls

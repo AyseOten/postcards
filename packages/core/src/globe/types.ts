@@ -16,3 +16,14 @@ export interface GlobeDot {
   lon: number;
   lat: number;
 }
+
+/**
+ * Where a place's name goes on the globe (SPEC.md §5.1): the centre of its largest part and
+ * that part's east–west width in degrees of arc (0.2 for dots).
+ */
+export interface GlobeLabel {
+  code: CountryCode;
+  lon: number;
+  lat: number;
+  width: number;
+}

@@ -60,3 +60,24 @@ describe('globe (ADR 0017)', () => {
     expect(codes(home).length).toBeLessThan(150);
   });
 });
+
+describe('globe name labels (SPEC.md §5.1)', () => {
+  const at = (frame: ReturnType<typeof projectGlobe>, code: string) =>
+    frame.labels.find((label) => label.code === code);
+
+  it('places names on the near side only, away from the edge', () => {
+    const frame = projectGlobe(home);
+    expect(at(frame, 'TR')).toBeDefined();
+    expect(at(frame, 'AR')).toBeUndefined(); // far side
+    const tr = at(frame, 'TR');
+    // Türkiye is at the centre of the start view.
+    expect(Math.abs((tr?.x ?? 0) - home.width / 2)).toBeLessThan(10);
+  });
+
+  it('gives each name its place’s width on screen, growing with zoom', () => {
+    const near = at(projectGlobe(home), 'TR')?.width ?? 0;
+    const zoomed = at(projectGlobe({ ...home, zoom: 3 }), 'TR')?.width ?? 0;
+    expect(near).toBeGreaterThan(0);
+    expect(zoomed).toBeCloseTo(near * 3, -1);
+  });
+});
