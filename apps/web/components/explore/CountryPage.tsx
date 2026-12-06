@@ -18,8 +18,10 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
 import styles from './CountryPage.module.css';
+import { CuratedPanel } from './CuratedPanel';
 import { ListsPanel } from './ListsPanel';
 import { RatingsPanel } from './RatingsPanel';
+import { TipsPanel } from './TipsPanel';
 import { useLists } from './useLists';
 import { useRatings } from './useRatings';
 
@@ -129,6 +131,11 @@ export function CountryPage({
         {listsLoaded && (
           <ListsPanel code={code} lists={lists} onSave={save} onRemove={removeList} />
         )}
+        {listsLoaded && <CuratedPanel code={code} lists={lists} onSave={save} />}
+      </div>
+
+      <div className={styles.tips}>
+        <TipsPanel code={code} />
       </div>
 
       <div className={styles.ratings}>

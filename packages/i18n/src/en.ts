@@ -247,6 +247,28 @@ export const en: Messages = {
       overLimit: "{count} didn't fit",
     },
   },
+  /** Postcards suggestions and tips on a country page (Phase 2 spec §5.7, §5.7a). */
+  curated: {
+    title: 'Postcards picks',
+    add: 'Add',
+    addItem: 'Add {item} to your list',
+    addAll: 'Add all',
+    inList: 'In your list',
+    added: '{count} picks added to your list',
+    checked: 'Last checked: {month}',
+    tipsTitle: 'Good to know',
+    source: 'Official source',
+    forPassport: 'For Turkish passports',
+    checkBeforeTravel: 'Check the official source before you travel.',
+    topics: {
+      visa: 'Visa',
+      dress: 'Dress',
+      tickets: 'Tickets',
+      money: 'Money and tipping',
+      transport: 'Getting around',
+      customs: 'Customs',
+    },
+  },
   /** The Explore tab (Phase 2 spec §5.6). */
   explore: {
     title: 'Explore',

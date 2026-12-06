@@ -8,3 +8,4 @@ export * from './search';
 export * from './compare';
 export * from './ratings';
 export * from './lists';
+export * from './curated';
