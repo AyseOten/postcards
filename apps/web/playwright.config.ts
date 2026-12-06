@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * End-to-end tests in a real browser (ADR 0009 asked for them before release; ADR 0020).
- * They run against the production build (`pnpm build` first), on a phone with touch and on a
- * desktop, so CSS, pointer and touch behaviour that jsdom cannot see is covered.
+ * They run against the production build (`pnpm build` first), on an Android phone (Chromium), an
+ * iPhone (WebKit, as Safari) and a desktop, so CSS, pointer and touch behaviour that jsdom cannot see is covered.
  */
 const PORT = 3200;
 const CI = Boolean(process.env.CI);
@@ -21,6 +21,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // Every browser on an iPhone uses WebKit, so this is what most Turkish iPhone users get.
+    { name: 'iphone', use: { ...devices['iPhone 14'] } },
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
