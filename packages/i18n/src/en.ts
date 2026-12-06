@@ -260,6 +260,7 @@ export const en: Messages = {
     items: '{count} items',
     rated: 'Rated',
     suggestions: 'To get started',
+  },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Routes',

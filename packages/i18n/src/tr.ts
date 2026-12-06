@@ -267,6 +267,7 @@ export const tr = {
     items: '{count} madde',
     rated: 'Puanladın',
     suggestions: 'Başlamak için',
+  },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Rotalar',
