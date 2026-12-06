@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CountryMark } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
-import { ShareCard, type CardRenderer } from '../components/passport/ShareCard';
+import { ShareCard, ShareCardDialog, type CardRenderer } from '../components/passport/ShareCard';
 import { setAnalyticsSink, type AnalyticsEvent } from '../lib/analytics';
 import { CARD_STAMPS, shareCardModel } from '../lib/share-card/model';
 
@@ -93,7 +93,9 @@ describe('ShareCard dialog', () => {
     const download = within(dialog).getByRole('link', { name: m.share.download });
     expect(download).toHaveAttribute('download', 'postcards-post.png');
     fireEvent.click(download);
-    expect(events).toEqual([{ name: 'card_downloaded', format: 'post', method: 'download' }]);
+    expect(events).toEqual([
+      { name: 'card_downloaded', format: 'post', method: 'download', source: 'passport' },
+    ]);
 
     await act(async () => {
       fireEvent.click(within(dialog).getByRole('button', { name: m.share.story }));
@@ -117,5 +119,33 @@ describe('ShareCard dialog', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
+  });
+});
+
+describe('ShareCardDialog from a celebration', () => {
+  it('puts the moment on the card instead of "Pasaportum" and counts the source', async () => {
+    URL.createObjectURL = jest.fn(() => 'blob:card');
+    URL.revokeObjectURL = jest.fn();
+    const events: AnalyticsEvent[] = [];
+    setAnalyticsSink((event) => events.push(event));
+    const renderer = jest.fn<Promise<Blob>, Parameters<CardRenderer>>(
+      async () => new Blob(['png']),
+    );
+    render(
+      <ShareCardDialog
+        marks={[mark('TR')]}
+        source="celebration"
+        heading="İlk 5 Ülke tamamlandı"
+        onClose={() => {}}
+        render={renderer}
+      />,
+    );
+    await act(async () => {});
+    expect(renderer.mock.calls[0]?.[0].heading).toBe('İlk 5 Ülke tamamlandı');
+    fireEvent.click(screen.getByRole('link', { name: m.share.download }));
+    expect(events).toEqual([
+      { name: 'card_downloaded', format: 'post', method: 'download', source: 'celebration' },
+    ]);
+    setAnalyticsSink(undefined);
   });
 });

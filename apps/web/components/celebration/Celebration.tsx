@@ -77,6 +77,25 @@ interface CelebrationProps {
   /** Most important first; the first one is the headline, the rest are listed as chips. */
   moments: readonly Moment[];
   onClose: () => void;
+  /**
+   * Opens the share card (SPEC.md §5.6) with a heading for this moment, e.g. "İlk 5 Ülke
+   * tamamlandı". Without it, there is no share button.
+   */
+  onShare?: (heading: string) => void;
+}
+
+/** The share card's heading for a moment. */
+function shareHeading(messages: Messages, moment: Moment): string {
+  switch (moment.kind) {
+    case 'collection':
+      return format(messages.celebrate.collectionDone, {
+        name: collectionName(messages, moment.id),
+      });
+    case 'title':
+      return messages.celebrate.title;
+    case 'continent':
+      return format(messages.celebrate.continent, { count: moment.count });
+  }
 }
 
 /**
@@ -84,11 +103,12 @@ interface CelebrationProps {
  * continent: a postmark lands, confetti falls, then a "Devam" button. A tap anywhere or Escape
  * closes it and focus goes back. With reduced motion it only fades in, with no confetti.
  */
-export function Celebration({ moments, onClose }: CelebrationProps) {
+export function Celebration({ moments, onClose, onShare }: CelebrationProps) {
   const messages = useMessages();
   const titleId = useId();
   const kickerId = useId();
   const button = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const [main, ...rest] = moments;
 
   useEffect(() => {
@@ -100,10 +120,13 @@ export function Celebration({ moments, onClose }: CelebrationProps) {
         event.stopPropagation();
         onClose();
       } else if (event.key === 'Tab') {
-        // One control: focus stays on it.
+        // Focus moves only between the card's buttons.
         event.preventDefault();
         event.stopPropagation();
-        button.current?.focus();
+        const buttons = [...(card.current?.querySelectorAll('button') ?? [])];
+        const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const next = (at + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+        buttons[next]?.focus();
       }
     }
     window.addEventListener('keydown', onKey, true);
@@ -142,6 +165,7 @@ export function Celebration({ moments, onClose }: CelebrationProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={kickerId}
+        ref={card}
         data-kind={main.kind}
         onPointerDown={(event) => event.stopPropagation()}
       >
@@ -165,9 +189,26 @@ export function Celebration({ moments, onClose }: CelebrationProps) {
             ))}
           </p>
         )}
-        <button ref={button} type="button" className={styles.continue} onClick={onClose}>
-          {messages.celebrate.continue}
-        </button>
+        <div className={styles.actions}>
+          {onShare && (
+            <button
+              ref={button}
+              type="button"
+              className={styles.continue}
+              onClick={() => onShare(shareHeading(messages, main))}
+            >
+              {messages.celebrate.share}
+            </button>
+          )}
+          <button
+            ref={onShare ? undefined : button}
+            type="button"
+            className={onShare ? styles.secondary : styles.continue}
+            onClick={onClose}
+          >
+            {messages.celebrate.continue}
+          </button>
+        </div>
       </div>
     </div>
   );
