@@ -138,10 +138,19 @@ describe('Compare page (SPEC.md §5.12)', () => {
     );
   });
 
-  it('marks the viewer’s own country with a tap and counts it', async () => {
+  it('marks the viewer’s own country from the menu and counts it', async () => {
     const { container, repository } = await renderCompare([]);
     await act(async () => {
       fireEvent.click(container.querySelector('[data-code="JP"]') as Element);
+    });
+    // A tap only opens the menu (SPEC.md §5.1).
+    expect(repository.upsert).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Japonya' })).getByRole('button', {
+          name: m.status.visited,
+        }),
+      );
     });
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
@@ -175,5 +184,40 @@ describe('Compare page (SPEC.md §5.12)', () => {
     );
     expect(screen.getByRole('heading', { name: m.compare.broken })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: m.compare.ownMap })).toHaveAttribute('href', '/tr');
+  });
+});
+
+describe('Compare page menu', () => {
+  it('closes the menu with a tap on the map without marking that country', async () => {
+    const repository = {
+      list: jest.fn(async () => []),
+      upsert: jest.fn(async () => {}),
+      remove: jest.fn(async () => {}),
+    };
+    const { container } = render(
+      <CompareView
+        them={{ nickname: 'Can', been: ['TR'], wishlist: [] }}
+        places={buildPlaces('tr')}
+        world={getMapViewBox()}
+        repository={repository}
+      >
+        <WorldMap />
+      </CompareView>,
+    );
+    await act(async () => {});
+    const at = (code: string) => container.querySelector(`[data-code="${code}"]`) as Element;
+    await act(async () => {
+      fireEvent.click(at('JP'));
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      fireEvent.pointerDown(at('FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.pointerUp(at('FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.click(at('FR'));
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(repository.upsert).not.toHaveBeenCalled();
   });
 });

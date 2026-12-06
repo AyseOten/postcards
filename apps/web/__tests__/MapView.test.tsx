@@ -49,6 +49,24 @@ const styles = (container: HTMLElement) =>
 /** The floating status menu, named after the place. */
 const menu = (name: string) => screen.queryByRole('dialog', { name });
 
+/**
+ * Taps a place, then a status in its menu. Since the first phone test, a tap only opens the
+ * menu; nothing is marked until a status is chosen (SPEC.md §5.1).
+ */
+async function tapAndChoose(
+  target: Element,
+  place: string,
+  status: string = m.status.visited,
+  point: { clientX?: number; clientY?: number } = {},
+) {
+  await act(async () => {
+    fireEvent.click(target, point);
+  });
+  await act(async () => {
+    fireEvent.click(within(menu(place) as HTMLElement).getByRole('button', { name: status }));
+  });
+}
+
 describe('WorldMap', () => {
   it('draws 170 markable shapes, 29 dots and 6 grey areas', async () => {
     const { container } = await renderMap(fakeRepository().repository);
@@ -146,15 +164,31 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(screen.getByRole('button', { name: `${m.status.wishlistShort} 1` })).toBeInTheDocument();
   });
 
-  it('presses a postmark where the map was tapped', async () => {
+  it('presses a postmark where the country was tapped, once a status is chosen', async () => {
+    const size = jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 400,
+      bottom: 300,
+      width: 400,
+      height: 300,
+    } as DOMRect);
     const { container } = await renderMap(fakeRepository().repository);
+    const postmark = () => container.querySelector('[data-status="visited"][aria-hidden="true"]');
     await act(async () => {
       fireEvent.click(shape(container, 'BR'), { clientX: 120, clientY: 80 });
     });
-    expect(container.querySelector('[data-status="visited"][aria-hidden="true"]')).not.toBeNull();
+    expect(postmark()).toBeNull();
+    await act(async () => {
+      fireEvent.click(
+        within(menu('Brezilya') as HTMLElement).getByRole('button', { name: m.status.visited }),
+      );
+    });
+    expect(postmark()).not.toBeNull();
+    size.mockRestore();
   });
 
-  it('switches to the globe and marks a country on it with one tap', async () => {
+  it('switches to the globe and marks a country on it from the menu', async () => {
     // Reduced motion: the globe opens over Türkiye at once instead of spinning in.
     window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as never;
     const size = jest
@@ -174,9 +208,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     const turkey = globe.querySelector('[data-code="TR"]');
     expect(turkey).not.toBeNull();
     expect(globe.querySelector('[data-code="AR"]')).toBeNull(); // the far side is not drawn
-    await act(async () => {
-      fireEvent.click(turkey as Element);
-    });
+    await tapAndChoose(turkey as Element, 'Türkiye');
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'TR', status: 'visited' }),
     );
@@ -223,24 +255,28 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(svg.querySelector('[data-graticule]')).not.toBeNull();
   });
 
-  it('marks an unmarked country as Gittim with one tap and offers undo', async () => {
+  it('opens the menu on an unmarked country with nothing selected; a status marks it', async () => {
     const { repository } = fakeRepository();
     const { container } = await renderMap(repository);
 
     await act(async () => {
       fireEvent.click(shape(container, 'JP'));
     });
+    // Nothing is marked yet, and no status is selected (the first phone test).
+    expect(repository.upsert).not.toHaveBeenCalled();
+    expect(
+      within(menu('Japonya') as HTMLElement).queryByRole('button', { pressed: true }),
+    ).not.toBeInTheDocument();
 
+    await act(async () => {
+      fireEvent.click(
+        within(menu('Japonya') as HTMLElement).getByRole('button', { name: m.status.visited }),
+      );
+    });
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
     );
-    // The menu opens with Gittim selected, so another status is one tap away.
-    expect(
-      within(menu('Japonya') as HTMLElement).getByRole('button', {
-        name: m.status.visited,
-        pressed: true,
-      }),
-    ).toBeInTheDocument();
+    expect(menu('Japonya')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim');
     expect(styles(container)).toContain(
       'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
@@ -254,9 +290,10 @@ describe('MapView (SPEC.md §5.1)', () => {
   it('marks a small country through its dot', async () => {
     const { repository } = fakeRepository();
     const { container } = await renderMap(repository);
-    await act(async () => {
-      fireEvent.click(shape(container, 'MT').querySelector('circle[data-hit]') as Element);
-    });
+    await tapAndChoose(
+      shape(container, 'MT').querySelector('circle[data-hit]') as Element,
+      'Malta',
+    );
     expect(repository.upsert).toHaveBeenCalledWith(expect.objectContaining({ countryCode: 'MT' }));
   });
 
@@ -402,14 +439,9 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(styles(container)).toContain('--status-visited-map-fill');
   });
 
-  it('"Değiştir" in the toast opens the menu once the menu is closed', async () => {
+  it('"Değiştir" in the toast opens the menu again', async () => {
     const { container } = await renderMap(fakeRepository().repository);
-    await act(async () => {
-      fireEvent.click(shape(container, 'JP'));
-    });
-    // The menu is open, so the toast does not offer "Değiştir".
-    expect(screen.queryByRole('button', { name: m.map.change })).not.toBeInTheDocument();
-    fireEvent.keyDown(document, { key: 'Escape' });
+    await tapAndChoose(shape(container, 'JP'), 'Japonya');
     expect(menu('Japonya')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: m.map.change }));
     expect(menu('Japonya')).toBeInTheDocument();
@@ -419,9 +451,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     jest.useFakeTimers();
     try {
       const { container } = await renderMap(fakeRepository().repository);
-      await act(async () => {
-        fireEvent.click(shape(container, 'JP'));
-      });
+      await tapAndChoose(shape(container, 'JP'), 'Japonya');
       expect(screen.getByRole('button', { name: m.map.undo })).toBeInTheDocument();
       act(() => {
         jest.advanceTimersByTime(5000);
@@ -452,9 +482,7 @@ describe('MapView (SPEC.md §5.1)', () => {
 
   it('rolls back and shows an error when saving fails', async () => {
     const { container } = await renderMap(fakeRepository([], true).repository);
-    await act(async () => {
-      fireEvent.click(shape(container, 'JP'));
-    });
+    await tapAndChoose(shape(container, 'JP'), 'Japonya');
     expect(screen.getByRole('status')).toHaveTextContent(m.map.saveError);
     expect(styles(container)).not.toContain('--status-visited-map-fill');
   });
@@ -476,18 +504,19 @@ describe('Celebrations (SPEC.md §5.10)', () => {
 
   const celebration = () => screen.queryByRole('dialog', { name: /oldun!|kıta|Ülke/ });
 
-  it('celebrates the first country once the menu closes, and adds the count to the toast', async () => {
+  it('celebrates the first country once a status is chosen, and adds the count to the toast', async () => {
     const { container } = await renderMap(fakeRepository().repository, freshPreferences());
     await act(async () => {
       fireEvent.click(shape(container, 'JP'));
     });
-    expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim · 1. ülke!');
-    // The menu is still open: nothing on top of it yet.
+    // Only the menu is open: nothing is marked or celebrated yet.
     expect(celebration()).not.toBeInTheDocument();
-
-    act(() => {
-      fireEvent.keyDown(document, { key: 'Escape' });
+    await act(async () => {
+      fireEvent.click(
+        within(menu('Japonya') as HTMLElement).getByRole('button', { name: m.status.visited }),
+      );
     });
+    expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim · 1. ülke!');
     const dialog = screen.getByRole('dialog', { name: 'Hafta Sonu Kâşifi oldun!' });
     expect(dialog).toHaveAccessibleDescription(m.celebrate.title);
     // The new continent is listed with it.
@@ -498,7 +527,7 @@ describe('Celebrations (SPEC.md §5.10)', () => {
     expect(celebration()).not.toBeInTheDocument();
   });
 
-  it('does not celebrate when the first tap is changed to İstiyorum', async () => {
+  it('does not celebrate a wish', async () => {
     const { container } = await renderMap(fakeRepository().repository, freshPreferences());
     await act(async () => {
       fireEvent.click(shape(container, 'JP'));
@@ -524,14 +553,7 @@ describe('Celebrations (SPEC.md §5.10)', () => {
     const { container } = await renderMap(fakeRepository(five).repository, freshPreferences());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    const markSpain = async () => {
-      await act(async () => {
-        fireEvent.click(shape(container, 'ES'));
-      });
-      act(() => {
-        fireEvent.keyDown(document, { key: 'Escape' });
-      });
-    };
+    const markSpain = () => tapAndChoose(shape(container, 'ES'), 'İspanya');
     await markSpain();
     const dialog = screen.getByRole('dialog', { name: m.collections['first-5'] });
     expect(within(dialog).getByText(m.titles['passport-collector'])).toBeInTheDocument();
@@ -579,5 +601,42 @@ describe('Country names on the map (SPEC.md §5.1)', () => {
     } finally {
       width.mockRestore();
     }
+  });
+});
+
+describe('Closing the menu with a tap on the map (bug from the first tester)', () => {
+  it('only closes the menu; the country under that tap is not marked', async () => {
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
+    await tapAndChoose(shape(container, 'JP'), 'Japonya');
+    // A marked country: the tap opens its menu.
+    await act(async () => {
+      fireEvent.click(shape(container, 'JP'));
+    });
+    expect(menu('Japonya')).toBeInTheDocument();
+    // The menu listens for outside taps after a tick, so the opening tap does not close it.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    await act(async () => {
+      fireEvent.pointerDown(shape(container, 'FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.pointerUp(shape(container, 'FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.click(shape(container, 'FR'));
+    });
+    expect(menu('Japonya')).not.toBeInTheDocument();
+    expect(menu('Fransa')).not.toBeInTheDocument();
+    expect(repository.upsert).toHaveBeenCalledTimes(1);
+    expect(repository.upsert).not.toHaveBeenCalledWith(
+      expect.objectContaining({ countryCode: 'FR' }),
+    );
+
+    // The next tap works as usual: it opens the menu for France.
+    await act(async () => {
+      fireEvent.pointerDown(shape(container, 'FR'), { pointerId: 3, pointerType: 'touch' });
+      fireEvent.pointerUp(shape(container, 'FR'), { pointerId: 3, pointerType: 'touch' });
+      fireEvent.click(shape(container, 'FR'));
+    });
+    expect(menu('Fransa')).toBeInTheDocument();
   });
 });
