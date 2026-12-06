@@ -20,7 +20,7 @@ Postcards is a personal travel world: visited countries, a wishlist and travel m
 - `pnpm lint` – lint all packages (must pass)
 - `pnpm test` – run all tests (must pass)
 - `pnpm build` – build all packages (must pass before a PR)
-- `pnpm --filter @postcards/web e2e` – end-to-end tests in a real browser, phone and desktop (after `pnpm build`; ADR 0020)
+- `pnpm --filter @postcards/web e2e` – end-to-end tests in real browsers: Android phone, iPhone (WebKit) and desktop (after `pnpm build`; ADR 0020)
 
 ## Architecture rules
 - `packages/core` must not import React, Next.js, browser or Node APIs. It has to run on web, mobile and server.

@@ -37,6 +37,6 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-      # End-to-end tests in a real browser, phone and desktop (ADR 0020).
-      - run: pnpm --filter @postcards/web exec playwright install --with-deps chromium
+      # End-to-end tests in real browsers: Android phone, iPhone (WebKit) and desktop (ADR 0020).
+      - run: pnpm --filter @postcards/web exec playwright install --with-deps chromium webkit
       - run: pnpm --filter @postcards/web e2e
