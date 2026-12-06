@@ -1,0 +1,148 @@
+/* Routes (Phase 2 spec §5.3a): a dashed route with numbered stamps. All values from tokens. */
+.route {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.routeActions,
+.stopActions {
+  padding-inline-start: 0;
+}
+
+/* The stops hang on one dashed line, each on a numbered round stamp. */
+.stops {
+  position: relative;
+  display: grid;
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops::before {
+  content: '';
+  position: absolute;
+  inset-block: 1.25rem;
+  inset-inline-start: calc(1.75rem / 2 - 1px);
+  border-inline-start: 2px dashed var(--color-control-border);
+}
+
+.stop {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block-start: calc((var(--min-tap-size) - 1.75rem) / 2 + var(--space-xs));
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.stop:first-child .number,
+.stop:last-child .number {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.stopBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.days {
+  display: inline-block;
+  margin-inline-start: var(--space-sm);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  line-height: 1.5rem;
+  vertical-align: middle;
+}
+
+.addStop {
+  flex-wrap: wrap;
+  margin-block-start: var(--space-xs);
+}
+
+.addStop > input {
+  flex: 1 1 9rem;
+}
+
+.daysField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.select {
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+}
+
+.rename {
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.create {
+  display: grid;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-xs);
+}
+
+.createLabel {
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
