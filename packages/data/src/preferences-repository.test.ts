@@ -90,4 +90,38 @@ describe('LocalPreferencesRepository', () => {
     await blocked.setMapView('globe');
     await expect(blocked.getMapView()).resolves.toBe('globe');
   });
+
+  describe('celebrated keys (SPEC.md §5.10)', () => {
+    it('starts empty and remembers added keys once, next to the other preferences', async () => {
+      const { storage, items } = memoryStorage();
+      const repository = new LocalPreferencesRepository(() => storage);
+      await repository.setTheme('dark');
+      await expect(repository.getCelebrated()).resolves.toEqual(new Set());
+      await repository.addCelebrated(['collection:first-5', 'title:passport-collector']);
+      await repository.addCelebrated(['collection:first-5']);
+      const reloaded = new LocalPreferencesRepository(() => storage);
+      await expect(reloaded.getCelebrated()).resolves.toEqual(
+        new Set(['collection:first-5', 'title:passport-collector']),
+      );
+      expect(JSON.parse(items.get(PREFERENCES_STORAGE_KEY) ?? '{}').theme).toBe('dark');
+    });
+
+    it('ignores broken stored values', async () => {
+      const { storage } = memoryStorage();
+      storage.setItem(PREFERENCES_STORAGE_KEY, '{"celebrated":["continent:AS",3,null]}');
+      await expect(new LocalPreferencesRepository(() => storage).getCelebrated()).resolves.toEqual(
+        new Set(['continent:AS']),
+      );
+      storage.setItem(PREFERENCES_STORAGE_KEY, '{"celebrated":"continent:AS"}');
+      await expect(new LocalPreferencesRepository(() => storage).getCelebrated()).resolves.toEqual(
+        new Set(),
+      );
+    });
+
+    it('keeps the keys for the session when storage is blocked', async () => {
+      const blocked = new LocalPreferencesRepository(() => throwingStorage);
+      await blocked.addCelebrated(['continent:EU']);
+      await expect(blocked.getCelebrated()).resolves.toEqual(new Set(['continent:EU']));
+    });
+  });
 });

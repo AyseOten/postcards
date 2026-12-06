@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { getMapViewBox, type CountryCode, type CountryMark } from '@postcards/core';
-import type { MarksRepository } from '@postcards/data';
+import type { MarksRepository, PreferencesRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { MapView } from '../components/map/MapView';
 import { buildPlaces } from '../components/map/places';
@@ -23,9 +23,14 @@ function fakeRepository(initial: CountryMark[] = [], failing = false) {
   return { repository, stored };
 }
 
-async function renderMap(repository: MarksRepository) {
+async function renderMap(repository: MarksRepository, preferences?: PreferencesRepository) {
   const utils = render(
-    <MapView places={buildPlaces('tr')} world={getMapViewBox()} repository={repository}>
+    <MapView
+      places={buildPlaces('tr')}
+      world={getMapViewBox()}
+      repository={repository}
+      {...(preferences ? { preferences } : {})}
+    >
       <WorldMap />
     </MapView>,
   );
@@ -189,6 +194,8 @@ describe('MapView (SPEC.md §5.1)', () => {
       setTheme: jest.fn(async () => {}),
       getMapView: jest.fn(async () => 'globe' as const),
       setMapView: jest.fn(async () => {}),
+      getCelebrated: jest.fn(async () => new Set<string>()),
+      addCelebrated: jest.fn(async () => {}),
     };
     render(
       <MapView
@@ -450,5 +457,99 @@ describe('MapView (SPEC.md §5.1)', () => {
     });
     expect(screen.getByRole('status')).toHaveTextContent(m.map.saveError);
     expect(styles(container)).not.toContain('--status-visited-map-fill');
+  });
+});
+
+describe('Celebrations (SPEC.md §5.10)', () => {
+  /** Fresh preferences per test, so a moment celebrated in one test is not "seen" in the next. */
+  function freshPreferences(): PreferencesRepository {
+    const celebrated = new Set<string>();
+    return {
+      getTheme: async () => 'system',
+      setTheme: async () => {},
+      getMapView: async () => 'flat',
+      setMapView: async () => {},
+      getCelebrated: async () => new Set(celebrated),
+      addCelebrated: async (keys) => keys.forEach((key) => celebrated.add(key)),
+    };
+  }
+
+  const celebration = () => screen.queryByRole('dialog', { name: /oldun!|kıta|Ülke/ });
+
+  it('celebrates the first country once the menu closes, and adds the count to the toast', async () => {
+    const { container } = await renderMap(fakeRepository().repository, freshPreferences());
+    await act(async () => {
+      fireEvent.click(shape(container, 'JP'));
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gittim · 1. ülke!');
+    // The menu is still open: nothing on top of it yet.
+    expect(celebration()).not.toBeInTheDocument();
+
+    act(() => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+    });
+    const dialog = screen.getByRole('dialog', { name: 'Hafta Sonu Kâşifi oldun!' });
+    expect(dialog).toHaveAccessibleDescription(m.celebrate.title);
+    // The new continent is listed with it.
+    expect(within(dialog).getByText(m.continents.AS)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: m.celebrate.continue })).toHaveFocus();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: m.celebrate.continue }));
+    expect(celebration()).not.toBeInTheDocument();
+  });
+
+  it('does not celebrate when the first tap is changed to İstiyorum', async () => {
+    const { container } = await renderMap(fakeRepository().repository, freshPreferences());
+    await act(async () => {
+      fireEvent.click(shape(container, 'JP'));
+    });
+    await act(async () => {
+      fireEvent.click(
+        within(menu('Japonya') as HTMLElement).getByRole('button', {
+          name: m.status.wishlistShort,
+        }),
+      );
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Japonya · Gitmek istiyorum');
+    expect(screen.getByRole('status')).not.toHaveTextContent('ülke!');
+  });
+
+  it('never celebrates on load and shows each moment only once', async () => {
+    const five = ['TR', 'FR', 'DE', 'IT'].map((code, i) => ({
+      countryCode: code,
+      status: 'visited' as const,
+      createdAt: `2024-0${i + 1}-01T00:00:00.000Z`,
+    }));
+    const { container } = await renderMap(fakeRepository(five).repository, freshPreferences());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    const markSpain = async () => {
+      await act(async () => {
+        fireEvent.click(shape(container, 'ES'));
+      });
+      act(() => {
+        fireEvent.keyDown(document, { key: 'Escape' });
+      });
+    };
+    await markSpain();
+    const dialog = screen.getByRole('dialog', { name: m.collections['first-5'] });
+    expect(within(dialog).getByText(m.titles['passport-collector'])).toBeInTheDocument();
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Remove Spain from the list stamps, then mark it again: no second celebration.
+    await act(async () => {
+      fireEvent.contextMenu(shape(container, 'ES'));
+    });
+    await act(async () => {
+      fireEvent.click(
+        within(menu('İspanya') as HTMLElement).getByRole('button', { name: m.status.visited }),
+      );
+    });
+    await markSpain();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

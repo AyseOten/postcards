@@ -9,10 +9,12 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import type { CountryCode, CountryMark, MarkStatus } from '@postcards/core';
+import { nextMark, type CountryCode, type CountryMark, type MarkStatus } from '@postcards/core';
 import type { MarksRepository, PreferencesRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { marksRepository, preferencesRepository } from '../../lib/repositories';
+import { Celebration } from '../celebration/Celebration';
+import { useCelebrations } from '../celebration/useCelebrations';
 import { useMessages } from '../I18nProvider';
 import { CountryDetail } from './CountryDetail';
 import { CountryList } from './CountryList';
@@ -103,7 +105,13 @@ export function MapView({
   const search = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const dismissUndo = useCallback(() => setUndo(undefined), []);
-  const closeMenu = useCallback(() => setMenu(undefined), []);
+  const celebrations = useCelebrations(marks, preferences);
+  const { settle } = celebrations;
+  /** Closing the menu ends the interaction: now is the time to celebrate (SPEC.md §5.10). */
+  const closeMenu = useCallback(() => {
+    setMenu(undefined);
+    settle();
+  }, [settle]);
 
   const nameOf = (code: CountryCode) => places[code]?.name ?? code;
 
@@ -148,17 +156,35 @@ export function MapView({
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  /** Sets a status, or removes it if it is already set; closes the menu and offers undo. */
-  function choose(code: CountryCode, status: MarkStatus) {
+  /**
+   * Sets a status, or removes it if it is already set; closes the menu and offers undo.
+   * `settled` is false for the first tap, whose menu stays open: celebrations wait for it.
+   */
+  function choose(code: CountryCode, status: MarkStatus, settled = true) {
     const previous = byCode.get(code);
+    const others = marks.filter((m) => m.countryCode !== code);
     if (previous?.status === status) {
       void remove(code);
+      celebrations.track(marks, others, settled);
       setUndo({ text: format(messages.map.removed, { place: nameOf(code) }), code, previous });
     } else {
       void setStatus(code, status);
+      const added = celebrations.track(
+        marks,
+        [...others, nextMark(previous, code, status)],
+        settled,
+      );
       setFresh(code);
+      const text = format(messages.map.marked, {
+        place: nameOf(code),
+        status: messages.status[status],
+      });
       setUndo({
-        text: format(messages.map.marked, { place: nameOf(code), status: messages.status[status] }),
+        // "Japonya · Gittim · 24. ülke!" when this interaction added a country.
+        text:
+          added?.code === code
+            ? format(messages.celebrate.newCountry, { text, count: added.count })
+            : text,
         code,
         previous,
       });
@@ -175,7 +201,7 @@ export function MapView({
     // One tap marks an unmarked country as Gittim; a marked one opens the menu.
     if (place.kind === 'markable' && !byCode.has(code)) {
       setNote(undefined);
-      choose(code, 'visited');
+      choose(code, 'visited', false);
       // The menu opens at once with Gittim selected, so another status is one tap away.
       setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
       const box = canvas.current?.getBoundingClientRect();
@@ -339,7 +365,7 @@ export function MapView({
           onClose={closeMenu}
           onDetail={() => {
             setDetail(menu.code);
-            setMenu(undefined);
+            closeMenu();
           }}
         />
       )}
@@ -358,6 +384,9 @@ export function MapView({
           onSave={(details) => saveDetails(detail, details)}
           onClose={closeDetail}
         />
+      )}
+      {celebrations.moments.length > 0 && (
+        <Celebration moments={celebrations.moments} onClose={celebrations.close} />
       )}
     </div>
   );

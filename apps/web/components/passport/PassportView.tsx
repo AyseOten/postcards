@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   CONTINENTS,
   getCollections,
@@ -39,7 +39,14 @@ export function stampTilt(code: string): number {
  * The Pasaport tab (SPEC.md §5.5): cover, numbers, stamps, the polar stamp and collections,
  * all computed from marks. Tapping a stamp opens the country detail (§5.2).
  */
-export function PassportView({ repository = marksRepository }: { repository?: MarksRepository }) {
+export function PassportView({
+  repository = marksRepository,
+  children,
+}: {
+  repository?: MarksRepository;
+  /** Shown under the left column on wide screens and at the end on phones (the settings). */
+  children?: ReactNode;
+}) {
   const messages = useMessages();
   const locale = useLocale();
   const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
@@ -285,6 +292,8 @@ export function PassportView({ repository = marksRepository }: { repository?: Ma
           </ul>
         </section>
       </div>
+
+      {children && <div className={styles.extra}>{children}</div>}
 
       {detail && (
         <CountryDetail

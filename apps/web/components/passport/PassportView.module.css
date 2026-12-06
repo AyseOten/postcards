@@ -17,14 +17,26 @@
 }
 
 @media (min-width: 768px) {
+  /* The settings sit under the left column; the right column spans both rows. */
   .passport {
     grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'side main'
+      'extra main';
     align-items: start;
   }
 
   .side {
-    position: sticky;
-    inset-block-start: var(--space-md);
+    grid-area: side;
+  }
+
+  .main {
+    grid-area: main;
+  }
+
+  .extra {
+    grid-area: extra;
   }
 }
 
@@ -485,4 +497,8 @@
   .filter {
     min-height: var(--min-tap-size);
   }
+}
+
+.extra {
+  min-width: 0;
 }
