@@ -2,6 +2,7 @@
   "name": "@postcards/data",
   "version": "0.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "exports": {
     ".": "./src/index.ts"
   },

@@ -2,6 +2,7 @@
   "name": "@postcards/web",
   "version": "0.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "postinstall": "node scripts/copy-flags.mjs",
     "dev": "node scripts/copy-flags.mjs && next dev",
