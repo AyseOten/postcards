@@ -222,6 +222,7 @@ Rules:
 
 ### 5.15 App identity
 - The name is not final. The app name, short name, domain, social handle and logo paths come from one module (`packages/core/src/brand`) and from i18n. No component hard-codes them; a test fails if the name appears in a component.
+- App icon (favicon, home screen, install): the header's postmark in the paper color on terracotta, drawn from the tokens at build time (`apps/web/lib/brand-icon.ts`). The web app can be added to the home screen (web manifest), so people who try it without the store app get an app-like start.
 
 ### 5.16 Layout and accessibility
 - No fixed device sizes: screens adapt to the window width (small phones, foldables, tablets, desktop). Wide screens may use two columns.

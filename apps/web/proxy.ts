@@ -31,6 +31,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: skip Next.js internals, API routes and files such as favicon.ico.
-  matcher: ['/((?!_next|api|.*\\..*).*)'],
+  // Pages only: skip Next.js internals, API routes, the generated icons (/icon/32,
+  // /apple-icon) and files such as manifest.webmanifest.
+  matcher: ['/((?!_next|api|icon(?:/|$)|apple-icon(?:/|$)|.*\\..*).*)'],
 };
