@@ -25,6 +25,29 @@ const BUTTON_ZOOM = 1.6;
 /** Where the start view is centred when the map fills a taller box: Türkiye (SPEC.md §3). */
 const FOCUS_CODE = 'TR';
 
+/** Names appear only once the map is zoomed in past the start view (SPEC.md §5.1). */
+const LABEL_MIN_ZOOM = 1.5;
+/** Label visibility is updated when the scale changes by more than this factor. */
+const LABEL_STEP = Math.log(1.12);
+
+/**
+ * Shows the names that fit at the current scale: a name shows when the country is at least as
+ * wide on screen as the name (data-min, from WorldMap). Runs only when the scale crosses a step,
+ * not on every frame of a pan.
+ */
+function showLabels(element: HTMLElement, svg: Element, view: View, zoom: number) {
+  const pxPerUnit = element.clientWidth / view.width;
+  if (pxPerUnit > 0) element.style.setProperty('--map-unit', String(1 / pxPerUnit));
+  const level =
+    zoom < LABEL_MIN_ZOOM ? 'off' : String(Math.floor(Math.log(pxPerUnit) / LABEL_STEP));
+  if (element.dataset.labelLevel === level) return;
+  element.dataset.labelLevel = level;
+  for (const label of svg.querySelectorAll<SVGTextElement>('g[data-labels] text')) {
+    const show = level !== 'off' && pxPerUnit >= Number(label.dataset.min);
+    label.toggleAttribute('data-show', show);
+  }
+}
+
 /**
  * Writes a view straight to the map SVG (no React render) and returns the zoom, or undefined
  * when the map is not in the page yet.
@@ -43,6 +66,7 @@ function paint(
   // The box's shape is set by CSS; the viewBox already has the same shape.
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   element.style.setProperty('--zoom', String(zoom));
+  showLabels(element, svg, view, zoom);
   // A grab cursor only when part of the world is out of view, so dragging does something.
   const pannable = view.width < world.width - 0.5 || view.height < world.height - 0.5;
   element.setAttribute('data-pannable', String(pannable));

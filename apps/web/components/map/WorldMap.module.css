@@ -66,3 +66,31 @@
   --mark-stroke: 0.75px;
   --select-stroke: 2px;
 }
+
+/*
+ * Country names (SPEC.md §5.1): hidden at the start view, shown one by one as the map is zoomed
+ * in and a name fits inside its country. --map-unit (set by the viewport) keeps the text the
+ * same size on screen at every zoom; a halo in the land color keeps it readable on any fill.
+ */
+.map :where(g[data-labels] text) {
+  display: none;
+  fill: var(--color-text);
+  font-size: calc(11px * var(--map-unit, 1));
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--color-map-land);
+  stroke-width: calc(3px * var(--map-unit, 1));
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map :where(g[data-labels] text[data-show]) {
+  display: inline;
+}
+
+/* A dot's name sits just below the dot. */
+.map :where(g[data-labels] text[data-dot]) {
+  transform: translateY(calc(12px * var(--map-unit, 1)));
+}

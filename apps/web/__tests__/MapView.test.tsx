@@ -58,12 +58,12 @@ describe('WorldMap', () => {
     expect(container.querySelectorAll('path[data-kind="disputed"]')).toHaveLength(1);
   });
 
-  it('names places for screen readers and tooltips', async () => {
+  it('names places for screen readers, without a hover tooltip', async () => {
     const { container } = await renderMap(fakeRepository().repository);
-    expect(shape(container, 'JP').querySelector('title')?.textContent).toBe('Japonya');
-    expect(shape(container, 'XN').querySelector('title')?.textContent).toBe(
-      'Kuzey Kıbrıs Türk Cumhuriyeti',
-    );
+    expect(shape(container, 'JP')).toHaveAccessibleName('Japonya');
+    expect(shape(container, 'XN')).toHaveAccessibleName('Kuzey Kıbrıs Türk Cumhuriyeti');
+    expect(shape(container, 'MT')).toHaveAccessibleName('Malta');
+    expect(container.querySelector('svg[data-map="flat"] title')).toBeNull();
   });
 });
 
@@ -551,5 +551,33 @@ describe('Celebrations (SPEC.md §5.10)', () => {
     });
     await markSpain();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Country names on the map (SPEC.md §5.1)', () => {
+  it('hides names at the start view and shows those that fit as the map is zoomed in', async () => {
+    const width = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    try {
+      const { container } = await renderMap(fakeRepository().repository);
+      const label = (code: string) =>
+        [...container.querySelectorAll('g[data-labels] text')].find(
+          (text) => text.textContent === code,
+        ) as SVGTextElement;
+      const russia = label('Rusya');
+      const malta = label('Malta');
+      expect(russia.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(russia).not.toHaveAttribute('data-show');
+
+      fireEvent.click(screen.getByRole('button', { name: m.map.zoomIn }));
+      fireEvent.click(screen.getByRole('button', { name: m.map.zoomIn }));
+      expect(russia).toHaveAttribute('data-show');
+      // A dot country needs much more zoom before its name fits.
+      expect(malta).not.toHaveAttribute('data-show');
+
+      fireEvent.click(screen.getByRole('button', { name: m.map.zoomReset }));
+      expect(russia).not.toHaveAttribute('data-show');
+    } finally {
+      width.mockRestore();
+    }
   });
 });

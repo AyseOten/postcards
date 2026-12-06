@@ -3,6 +3,7 @@ import {
   DISPUTED,
   getMapDots,
   getMapFrame,
+  getMapLabels,
   getMapShapes,
   getMapViewBox,
   SHAPES_WITHOUT_ID,
@@ -159,5 +160,36 @@ describe('geometry', () => {
     const small = new Set(shapes.filter((s) => s.small).map((s) => s.code));
     for (const code of ['LU', 'CY', 'JM', 'TT', 'QA']) expect(small.has(code)).toBe(true);
     for (const code of ['FR', 'TR', 'JP', 'BE']) expect(small.has(code)).toBe(false);
+  });
+});
+
+describe('name labels (SPEC.md §5.1)', () => {
+  const labels = getMapLabels();
+  const { width, height } = getMapViewBox();
+
+  it('has exactly one label per markable place, inside the view box', () => {
+    expect(labels.map((l) => l.code).sort()).toEqual([...MARKABLE_CODES].sort());
+    for (const label of labels) {
+      expect(label.x).toBeGreaterThanOrEqual(0);
+      expect(label.x).toBeLessThanOrEqual(width);
+      expect(label.y).toBeGreaterThanOrEqual(0);
+      expect(label.y).toBeLessThanOrEqual(height);
+      expect(label.width).toBeGreaterThan(0);
+    }
+  });
+
+  it('puts a name on the largest part: the US on the mainland, not between Alaska and Hawaii', () => {
+    const at = (code: string) => labels.find((l) => l.code === code);
+    const us = at('US');
+    const canada = at('CA');
+    expect(us && canada && us.y > canada.y).toBe(true);
+    expect(us?.x).toBeGreaterThan(200);
+  });
+
+  it('gives dots a narrow width, so their names come last when zooming in', () => {
+    const dotCodes = new Set(getMapDots().map((d) => d.code));
+    for (const label of labels.filter((l) => dotCodes.has(l.code))) {
+      expect(label.width).toBe(2);
+    }
   });
 });

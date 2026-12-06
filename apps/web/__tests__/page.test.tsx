@@ -23,7 +23,7 @@ describe('Home', () => {
 
   it('names countries in the page language', async () => {
     const { container } = render(await Home({ params: params('en') }));
-    expect(container.querySelector('[data-code="JP"] title')?.textContent).toBe('Japan');
+    expect(container.querySelector('[data-code="JP"]')).toHaveAccessibleName('Japan');
     expect(screen.getByRole('group', { name: getMessages('en').map.label })).toBeInTheDocument();
   });
 

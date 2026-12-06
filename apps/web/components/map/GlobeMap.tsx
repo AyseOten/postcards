@@ -256,13 +256,18 @@ export function GlobeMap({ places, onLongPress }: GlobeMapProps) {
               data-code={shape.code}
               data-kind={shape.kind}
               data-small={shape.small}
-            >
-              <title>{places[shape.code]?.name ?? shape.code}</title>
-            </path>
+              role="img"
+              aria-label={places[shape.code]?.name ?? shape.code}
+            />
           ))}
           {drawn.dots.map((dot) => (
-            <g key={dot.code} data-code={dot.code} data-kind="markable">
-              <title>{places[dot.code]?.name ?? dot.code}</title>
+            <g
+              key={dot.code}
+              data-code={dot.code}
+              data-kind="markable"
+              role="img"
+              aria-label={places[dot.code]?.name ?? dot.code}
+            >
               <circle data-hit cx={dot.x} cy={dot.y} r={10} />
               <circle data-dot cx={dot.x} cy={dot.y} r={3.5} />
             </g>
