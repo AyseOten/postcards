@@ -1,0 +1,66 @@
+import { expect, type Page } from '@playwright/test';
+
+/** Stored marks, the way the app keeps them (packages/data). */
+export const MARKS_KEY = 'postcards.marks.v1';
+
+export interface StoredMark {
+  countryCode: string;
+  status: 'visited' | 'lived' | 'wishlist';
+  createdAt: string;
+}
+
+/** Opens a page with these marks already stored, as a returning visitor would have them. */
+export async function openWithMarks(page: Page, path: string, marks: StoredMark[]) {
+  await page.goto(path);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    MARKS_KEY,
+    JSON.stringify(marks),
+  ] as const);
+  await page.reload();
+}
+
+export function visited(codes: string[]): StoredMark[] {
+  return codes.map((countryCode, i) => ({
+    countryCode,
+    status: 'visited',
+    createdAt: new Date(Date.UTC(2024, 0, 1 + i)).toISOString(),
+  }));
+}
+
+/** What is stored now, as "TR:visited" strings. */
+export async function storedMarks(page: Page): Promise<string[]> {
+  const raw = await page.evaluate((key) => localStorage.getItem(key), MARKS_KEY);
+  const marks = (raw ? JSON.parse(raw) : []) as StoredMark[];
+  return marks.map((m) => `${m.countryCode}:${m.status}`).sort();
+}
+
+/** A country on the flat map. */
+export function country(page: Page, code: string) {
+  return page.locator(`svg[data-map="flat"] [data-code="${code}"]`);
+}
+
+/**
+ * Taps (phone) or clicks (desktop) the middle of a country, as a person would. `touch` comes
+ * from the test's `hasTouch` fixture.
+ */
+export async function tapCountry(page: Page, code: string, touch: boolean) {
+  const box = await country(page, code).boundingBox();
+  if (!box) throw new Error(`${code} is not on screen`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  if (touch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+}
+
+/** The status menu, named after the place. */
+export function menu(page: Page, place: string) {
+  return page.getByRole('dialog', { name: place });
+}
+
+/** The page never scrolls sideways (SPEC.md §5.16: every width). */
+export async function expectNoSidewaysScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
