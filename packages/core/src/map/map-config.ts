@@ -16,6 +16,13 @@ export const MAP_PRECISION = 1;
 export const GLOBE_PRECISION = 1;
 
 /**
+ * Shapes whose bounding box is smaller than this (map units², map 1000 wide) are "small":
+ * small islands and countries get a thinner outline when marked, so the outline does not
+ * hide the fill (Luxembourg 3, Cyprus 9, Jamaica 15, Belgium 53).
+ */
+export const SMALL_SHAPE_AREA = 50;
+
+/**
  * world-atlas (countries-110m) shapes that have no numeric id. This is a fixed mapping for
  * one dataset, keyed by the dataset's own feature name, not name matching of user input.
  */

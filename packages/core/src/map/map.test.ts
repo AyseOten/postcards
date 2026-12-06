@@ -154,4 +154,10 @@ describe('geometry', () => {
     expect(Math.min(...ys)).toBeCloseTo(0, 0);
     expect(Math.max(...ys)).toBeGreaterThan(height - 2);
   });
+
+  it('marks small islands and countries for a thinner outline', () => {
+    const small = new Set(shapes.filter((s) => s.small).map((s) => s.code));
+    for (const code of ['LU', 'CY', 'JM', 'TT', 'QA']) expect(small.has(code)).toBe(true);
+    for (const code of ['FR', 'TR', 'JP', 'BE']) expect(small.has(code)).toBe(false);
+  });
 });

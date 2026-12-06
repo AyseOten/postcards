@@ -34,3 +34,4 @@ export {
   type ThemeColors,
   type ThemeName,
 } from './themes';
+export { colorDifference, VISION_TYPES, type VisionType } from './vision';

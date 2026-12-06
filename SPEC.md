@@ -65,9 +65,10 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - Territories and disputed areas: a tap shows the short note ("Grönland · Danimarka toprağı · işaretlenemez"); no menu.
 
 **Colors, legend and accessibility.**
-- Each status has its own color; a compact legend in the map's bottom corner shows the counts.
-- Under the map, a **"Bu yıl"** card shows what was added to the map this calendar year: new countries (visited or lived) as flags and a count, and new wishlist marks. It uses the date a mark was added; trip dates come with trips.
-- Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp (§5.4). The numbers bump when they change.
+- Status colors (ADR 0018): **Gittim** coral (the strongest), **Yaşadım** deep teal, **İstiyorum** light sand. Each has its own outline; small islands and countries get a thinner one. A compact legend in the map's bottom corner shows the colors (the counts are in the list filters).
+- **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, **both in Gittim's color**, and the legend shows a single "Gezdiklerim" item. The list and the numbers do not change. It is off when the page opens.
+- Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), or, when no year was entered, by the year the country was marked (the same year its passport stamp shows), as flags and a count. If some were counted by the year marked, a short note says so and where to change the year. Wishlist marks are not counted. Return trips come with trips (Phase 2).
+- Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp under the label "Unvanın" (§5.4). The numbers bump when they change.
 - A newly marked country pops onto the map, and a round postmark is pressed where the map was tapped, then fades (no animation with reduced motion).
 - Zoom feels quick: one wheel notch or a trackpad pinch zooms noticeably, and zooming never re-renders the page.
 - **Empty map:** until the first mark, a card on the map says "İlk ülkeni ekle · Gittiğin bir ülkeye tıkla/dokun" with a hopping pin; the legend and the tap hint appear after the first mark.
