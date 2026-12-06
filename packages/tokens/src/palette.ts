@@ -29,6 +29,12 @@ export const palette = {
   sandDark: '#8C7334', // wishlist fill (dark)
   sandLight: '#F2CF7A', // wishlist outline and chip text (dark)
 
+  // Compare map (SPEC.md §5.12): violet marks the places only the friend has been to.
+  violet: '#8E6BC2', // "only them" fill (light)
+  violetInk: '#5E3F8F', // "only them" outline (light)
+  violetDark: '#9B7BD0', // "only them" fill (dark)
+  violetLight: '#C9B3F0', // "only them" outline (dark)
+
   // Light tints for dark mode (DESIGN.md front matter: inverse / fixed-dim).
   terracottaLight: '#FFB4A1', // inverse-primary
   aegeanLight: '#8BCFF6', // secondary-fixed-dim

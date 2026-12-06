@@ -1,8 +1,14 @@
 import { getMessages } from '@postcards/i18n';
-import { ComingSoon } from '../../../components/shell/ComingSoon';
+import { CompareCreate } from '../../../components/compare/CompareCreate';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
 
+/** The Friends tab: compare maps by link, no account needed (SPEC.md §5.12, §5.13). */
 export default async function Page(props: LocaleParams) {
   const messages = getMessages(await pageLocale(props));
-  return <ComingSoon tab="friends" messages={messages} />;
+  return (
+    <>
+      <h1 className="visually-hidden">{messages.nav.friends}</h1>
+      <CompareCreate />
+    </>
+  );
 }

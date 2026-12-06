@@ -1,5 +1,5 @@
 import { contrastRatio, type Hex } from './color';
-import { STATUS_KEYS, THEMES, themes, type Theme, type ThemeName } from './themes';
+import { COMPARE_KEYS, STATUS_KEYS, THEMES, themes, type Theme, type ThemeName } from './themes';
 
 /** WCAG 2.2 AA minimums. */
 export const AA = {
@@ -32,6 +32,20 @@ const nonText = (
   foreground: ContrastPair['foreground'],
   background: ContrastPair['background'],
 ): ContrastPair => ({ name, kind: 'non-text', minimum: AA.nonText, foreground, background });
+
+/** Compare map outlines must stand out from land and ocean, like the status outlines. */
+const comparePairs: ContrastPair[] = COMPARE_KEYS.flatMap((key) => [
+  nonText(
+    `compare ${key}: mapStroke / mapLand`,
+    (t) => t.compare[key].mapStroke,
+    (t) => t.colors.mapLand,
+  ),
+  nonText(
+    `compare ${key}: mapStroke / mapOcean`,
+    (t) => t.compare[key].mapStroke,
+    (t) => t.colors.mapOcean,
+  ),
+]);
 
 const statusPairs: ContrastPair[] = STATUS_KEYS.flatMap((status) => [
   text(
@@ -169,6 +183,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     (t) => t.colors.mapLand,
   ),
   ...statusPairs,
+  ...comparePairs,
   {
     name: 'mapUnavailable / mapLand',
     kind: 'informative',
