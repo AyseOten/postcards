@@ -39,6 +39,12 @@ const statusPairs: ContrastPair[] = STATUS_KEYS.flatMap((status) => [
     (t) => t.status[status].chipText,
     (t) => t.status[status].chipBackground,
   ),
+  // Selected status tiles and stamps: the page background color on the status stroke color.
+  text(
+    `${status}: background / mapStroke (selected tile)`,
+    (t) => t.colors.background,
+    (t) => t.status[status].mapStroke,
+  ),
   nonText(
     `${status}: mapStroke / mapLand`,
     (t) => t.status[status].mapStroke,

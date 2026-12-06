@@ -68,6 +68,22 @@ export const tr = {
     continents: 'Kıta',
     continentsValue: '{count}/{total}',
   },
+  /** Country detail (SPEC.md §5.2): opens from "Detay" in the status menu. */
+  detail: {
+    open: 'Detay',
+    close: 'Kapat',
+    status: 'Durum',
+    schengen: 'Schengen ülkesi',
+    stamp: 'Pasaport damgan',
+    noStamp: 'Gittiğinde damgan burada olacak',
+    year: 'İlk ziyaret yılı',
+    yearNone: 'Seçilmedi',
+    note: 'Not',
+    notePlaceholder: 'Bu ülkeden aklında kalan bir an…',
+    noteCount: '{count}/{max}',
+    noteTooLong: 'Not en fazla {max} karakter olabilir.',
+    saved: 'Kaydedildi',
+  },
   /** "Bu yıl" card under the map: what was added to the map this calendar year. */
   year: {
     title: 'Bu yıl',

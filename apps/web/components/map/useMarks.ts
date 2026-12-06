@@ -1,7 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { nextMark, type CountryCode, type CountryMark, type MarkStatus } from '@postcards/core';
+import {
+  nextMark,
+  withDetails,
+  type CountryCode,
+  type CountryMark,
+  type MarkDetails,
+  type MarkStatus,
+} from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 
 /**
@@ -83,7 +90,32 @@ export function useMarks(repository: MarksRepository) {
     [repository, update, remove],
   );
 
+  /**
+   * Saves a first-visit year and note (SPEC.md §5.2). Returns false, and changes nothing, when
+   * the country is not marked or the details are not valid (e.g. a note over 280 characters).
+   */
+  const saveDetails = useCallback(
+    async (code: CountryCode, details: MarkDetails): Promise<boolean> => {
+      const before = current.current;
+      const existing = before.find((m) => m.countryCode === code);
+      if (!existing) return false;
+      const result = withDetails(existing, details);
+      if (!result.ok) return false;
+      update(before.map((m) => (m.countryCode === code ? result.mark : m)));
+      setSaveFailed(false);
+      try {
+        await repository.upsert(result.mark);
+        return true;
+      } catch {
+        update(before);
+        setSaveFailed(true);
+        return false;
+      }
+    },
+    [repository, update],
+  );
+
   const byCode = useMemo(() => new Map(marks.map((m) => [m.countryCode, m])), [marks]);
 
-  return { marks, byCode, loaded, saveFailed, setStatus, remove, restore };
+  return { marks, byCode, loaded, saveFailed, setStatus, remove, restore, saveDetails };
 }

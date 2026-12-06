@@ -329,7 +329,8 @@
 
 .stamp[aria-pressed='true'] {
   border-style: solid;
-  color: var(--color-on-primary);
+  /* The page background on the status color: readable in both themes (tokens contrast). */
+  color: var(--color-background);
 }
 
 .stamp[data-status='visited'][aria-pressed='true'] {
