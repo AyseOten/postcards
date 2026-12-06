@@ -33,7 +33,7 @@ Each phase ends in a working state. Business rules written in the web phases liv
 | --- | --- | --- |
 | **Phase 0 – Foundation** | Monorepo, CI, country data, tokens, theme, map geometry (Northern Cyprus, Somaliland and Kosovo mappings, grey areas, small-country dots) | Shared + web |
 | **Phase 1 – Map & Passport** | Five-tab navigation skeleton, country marking and notes, country card, search, country list under the map, stats, passport and collections, Schengen collection, first version of celebration and loading animations, share card, compare link, language selection. No sign-up; data stays on the device. | Web |
-| **Phase 2 – Country pages & lists** | A page per country (Explore), the user's own ratings in nine categories, tips before going, "what to buy, eat, see, do" lists shared by link with a card, curated lists, visa information by passport (ADR 0021). On the device, no sign-up. | Web |
+| **Phase 2 – Country pages & lists** | A page per country (Explore), the user's own ratings in nine categories, tips before going (visa notes for Turkish passports), "what to buy, eat, see and do" lists and routes shared by link with a card, curated lists (ADR 0021). On the device, no sign-up. | Web |
 | **Phase 3 – Trips** | Trips, routes, flights and airport data, timeline, "add to calendar" (.ics), countdown, yearly recap. Stored on the device first, moved to the account in Phase 4. | Web |
 | **Phase 4 – Account & sharing** | Supabase, Google and Apple sign-in, sync, sign-in invitation, account deletion and data export, postcards and photo upload (R2), lists synced to the account with short links that can be revoked, community ratings with abuse rules, following and comments, report and block, privacy pages | Web |
 | **Phase 5 – Cities & places** | City data, cities in the list, pin view with clustering, country progress, regions of a country (Türkiye's 81 provinces first), UNESCO sites and museums, new collections (ADR 0011, ADR 0021) | Web |
@@ -55,7 +55,7 @@ The same structure on web (top navigation) and mobile (bottom navigation). Tabs 
 | --- | --- | --- |
 | 1. **Map** | World map (painted and pin views), search, country list under the map (cities when expanded), country card | 1, 5 |
 | 2. **Trips** | Timeline by year and month, flights, routes, calendar, countdown | 3 |
-| 3. **Explore** | Country pages: the user's ratings, to-buy, to-eat, to-see and to-do lists, curated lists, visa information; later community ratings and "Where to go this month?" | 2, 4 |
+| 3. **Explore** | Country pages: the user's ratings, to-buy, to-eat and to-see-and-do lists, routes, curated lists, tips; later community ratings and "Where to go this month?" | 2, 4 |
 | 4. **Friends** | Compare, shared lists, people you follow | 1 (compare link), 2 (shared lists), 4 |
 | 5. **Passport** | Stats, stamps, collections, favourite countries by rating, postcards, yearly recap, settings | 1, 2, 3, 4 |
 
@@ -264,7 +264,7 @@ interface TravelList {                           // Phase 2 on the device; synce
   id: string;
   countryCode: CountryCode;
   cityId?: CityId;
-  kind: 'buy' | 'eat' | 'see' | 'do' | 'route' | 'tips'; // several routes per country; one of each other kind
+  kind: 'buy' | 'eat' | 'see' | 'route';          // 'see' = to see and do; several routes per country, one of each other kind
   title: string;
   source: 'user' | 'curated';
   shareId?: string;                              // Phase 4: long random ID when shared; removed to revoke the link
@@ -438,7 +438,7 @@ create table travel_lists (
   user_id uuid references profiles on delete cascade,
   country_code char(2) not null,
   city_id text,
-  kind text not null check (kind in ('buy', 'eat', 'see', 'do')),
+  kind text not null check (kind in ('buy', 'eat', 'see', 'route')),
   title text not null,
   source text not null check (source in ('user', 'curated')),
   share_id text unique,                 -- long random ID; null = not shared
@@ -575,9 +575,9 @@ A separate security review (RLS, open endpoints, secrets, dependencies) is done 
 1. ADR 0021 and this order; `CountryRating`, `TravelList`, `ListItem` and their rules; `RatingsRepository`, `ListsRepository`.
 2. Country page in Explore with the user's ratings.
 3. Lists on the country page; the Explore tab with "Listelerim".
-4. List share link, the shared list page with "Listeme ekle", link preview and the list card.
-5. Favourite countries by rating in the Passport.
-6. Curated lists; visa information by passport (each with its own data ADR).
+4. List share link, the shared list page with "Listeme ekle", link preview.
+5. The list card.
+6. Curated lists and tips, with visa notes for Turkish passports; favourite countries in the Passport.
 
 ### Phase 3 – Trips (web, on the device)
 1. Airport data (ADR 0015); `Trip`, `TripStop`, `Flight` and their rules.

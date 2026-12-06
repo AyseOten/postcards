@@ -34,7 +34,6 @@ The same people as Phase 1, and the friends they send lists to. The app is globa
 | Ratings (`CountryRating`) | On the device, `postcards.ratings.v1` | `ARCHITECTURE.md` §9 |
 | Lists and items (`TravelList`, `ListItem`) | On the device, `postcards.lists.v1` | `ARCHITECTURE.md` §9 |
 | Curated lists | Checked-in content files, TR/EN | §5.7 |
-| Visa requirements | Generated, checked-in file with source and date | Source and licence in its own ADR (§5.8) |
 
 Rules:
 - Repositories in `packages/data` (`RatingsRepository`, `ListsRepository`): validation in one place, every storage access in try/catch, and the app keeps working for the session when storage is blocked (Phase 1 §5.7).
@@ -53,10 +52,9 @@ Rules:
   1. **Header:** the flag and name, the user's status as a stamp (or the three status toggles when unmarked), and the passport stamp from Phase 1 §5.2.
   2. **Senin puanların** (§5.2).
   3. **Listelerin** (§5.3).
-  4. **Bilmen gerekenler:** tips before going (§5.7a).
+  4. **Bilmen gerekenler:** tips before going, visa notes for Turkish passports among them (§5.7a).
   5. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
-  6. **Vize** (§5.8).
-- **Layout:** phones show one column; from 1024px, ratings and visa sit on the start side and lists on the other. No fixed sizes, no sideways scroll.
+- **Layout:** phones show one column; from 1024px, ratings and tips sit on the start side and lists on the other. No fixed sizes, no sideways scroll.
 - **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
 ### 5.2 Ratings
@@ -81,15 +79,14 @@ Rules:
 - **Compare:** not in this phase (§7).
 
 ### 5.3 Lists
-- **Four kinds, one list of each per country:**
+- **Three kinds, one list of each per country** (plus routes, §5.3a):
   - Alınacaklar (`buy`), e.g. "Shiseido güneş kremi", "Onitsuka Tiger";
   - Yenecekler (`eat`);
-  - Görülecekler (`see`);
-  - Yapılacaklar (`do`).
+  - Görülecek ve yapılacaklar (`see`): one list, because people cannot tell whether the Alhambra is "to see" or "to do".
 - **Item fields:**
   - a name (max 80 characters);
   - an optional note (max 140 characters, e.g. "Don Quijote'de daha ucuz");
-  - a done tick ("Aldım", "Yedim", "Gördüm", "Yaptım").
+  - a done tick ("Aldım", "Yedim", "Gittim").
 - **Editing:**
   - Add an item with one field and Enter; edit in place.
   - Reorder by dragging, and with buttons for keyboard users.
@@ -104,7 +101,7 @@ Rules:
   - Instagram gives no access to saved posts, so this is the way in for now. "Instagram → Paylaş → Postcards" comes with the mobile app (Phase 6).
 
 ### 5.3a Routes
-A fifth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madrid → Granada → Córdoba → Sevilla · 7 gün".
+A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madrid → Granada → Córdoba → Sevilla · 7 gün".
 - A country can have several routes, each with its own name ("Endülüs", "Kuzey İspanya"). Every other kind has one list per country.
 - **Stops, in order:**
   - a name (max 80 characters; typed freely until city data exists in Phase 5);
@@ -151,7 +148,6 @@ A fifth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madr
 The tab stops being "coming soon":
 - Search for any country, which opens its page.
 - **"Listelerim":** every country that has a list or ratings, newest first, with item counts.
-- **"Gitmek istediklerin":** wishlist countries, each with a shortcut to start its buy list.
 
 ### 5.7 Curated lists ("Postcards önerileri")
 - Hand-written lists for chosen countries, starting with about 5 (e.g. Japonya, Güney Kore, İtalya, ABD, BAE). The content comes from the product owner and is reviewed in its PR.
@@ -171,21 +167,11 @@ Short, practical tips for before and during the visit, e.g.:
 Tips:
 - **Postcards tips:** written by the product owner, like curated lists (§5.7), stored in the repo in TR and EN.
   - Each tip has a "last checked" month.
-  - Each tip has a topic with a line icon: Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
+  - Each tip has a topic with a line icon: Vize, Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
   - Rules and laws are worded carefully and link to an official source where one exists. Never presented as legal advice.
-- **Your own tips:** the user can add their own, as a sixth list kind, Bilmen gerekenler (`tips`, one per country). Shared like other lists (§5.4), so "Endülüs rotam + bilmen gerekenler" can go to a friend together.
+- **Visa notes, Turkish passports only:** a "Vize" tip where it matters, e.g. "Türk pasaportuyla Schengen vizesi gerekir. Önceki vizelerini kurallara uygun kullandıysan daha uzun süreli vize alabilirsin (kademeli vize)." Each with the official source and the checked month. Figures such as approval rates appear only with an official source. A visa line for every passport is not planned (§9).
+- **The user's own tips** go in the country's existing note (Phase 1 §5.2), not in a separate list, so there is one place for personal notes.
 - **First:** tips for the 5 starting countries of §5.7, plus Vatican, Spain and the United Arab Emirates.
-
-### 5.8 Visa information
-- **Passport country:** the user picks it in Pasaport → Ayarlar. Until then, the section asks for it once ("Hangi ülkenin pasaportunu kullanıyorsun?"). A second passport can be added. Global: any country can be chosen.
-- **On the country page:**
-  - one line, e.g. "Vize gerekmez · 90 gün", "e-Vize", "Varışta vize" or "Vize gerekli";
-  - the data date;
-  - a link to the official source: "Seyahatten önce resmî kaynaktan kontrol et".
-- **Data:**
-  - a generated, checked-in file whose source and licence are decided in its own ADR before this step;
-  - a test fails if the file is older than 6 months.
-- **Never** presented as legal advice.
 
 ### 5.9 Analytics
 - **New events:**
@@ -193,8 +179,7 @@ Tips:
   - `list_item_added` (kind, source: own | curated | shared | text);
   - `list_shared` (kind, method: link | card);
   - `list_opened` (from a shared link);
-  - `list_copied`;
-  - `visa_viewed`.
+  - `list_copied`.
 - No list text, item names or country-level scores are sent.
 
 ### 5.10 Layout and accessibility
@@ -225,7 +210,12 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 - Nine rating categories (§5.2), "Güvenlik" included.
 - A route belongs to one country. Routes across countries (a Balkan tour) come with trips in Phase 3.
 - "Metinden ekle" (§5.3) is in Phase 2; importing from Instagram itself waits for the mobile app.
-- Tips are on every country page (§5.7a), both curated and the user's own.
+- Tips are on every country page (§5.7a), written by the product owner; the user's own tips go in the existing country note.
+- "Görülecekler" and "Yapılacaklar" are one list.
+- No visa data for every passport in Phase 2: only hand-written visa notes for Turkish passports, as tips.
+- The Explore tab has no "Gitmek istediklerin" section: the map's wishlist filter already does it.
+- The nine rating categories stay; analytics shows which ones testers leave empty, and those can be removed later.
+- The Passport "Favorilerin" tiles are the last step.
 
 ## 7. Open questions (decide before the step that needs them)
 
@@ -233,7 +223,6 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 | --- | --- | --- |
 | Who checks Postcards tips that mention rules (dress codes, alcohol, photography)? | The product owner, with an official link where one exists | Step 6 |
 | Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
-| Visa data source | Chosen in its own ADR, licence checked first | Step 7 |
 | Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
 
 ## 8. Build order (one step per PR)
@@ -242,9 +231,9 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 2. Country page with header and ratings (§5.1, §5.2).
 3. Lists and routes on the country page; the Explore tab (§5.3, §5.3a, §5.6).
 4. List share link: encoding in core, the shared list page, "Listeme ekle", link preview (§5.4).
-5. List card (§5.5) and the Passport "Favorilerin" tiles (§5.2).
-6. Curated lists and Postcards tips (§5.7, §5.7a).
-7. Visa information, after its data ADR (§5.8).
+5. List card (§5.5).
+6. Curated lists and Postcards tips, with Turkish visa notes (§5.7, §5.7a).
+7. The Passport "Favorilerin" tiles (§5.2).
 
 ## 9. Out of scope for Phase 2
 
@@ -253,6 +242,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 | Countdown, trips, timeline, flights, yearly recap | 3 |
 | Community ratings (rules in §6), synced lists, revocable short links, photos in lists | 4 |
 | Cities and places, regions of a country (81 provinces first) | 5 |
+| Visa information for every passport | Phase 7 at the earliest: changes often, must be exact |
 | Prices, customs allowances, tax-free refunds | Not planned: changes often and must be exact |
 
 ## 10. Acceptance criteria
@@ -267,6 +257,5 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 - [ ] The shared list link shows a preview with the country and list title in WhatsApp.
 - [ ] The list card is 1080×1350 or 1080×1920 and shows no ticks, ratings or dates.
 - [ ] Curated lists show their "checked" month and contain no exact prices.
-- [ ] The visa line shows its source date and an official link; a test fails when the data is older than 6 months.
 - [ ] Everything works at 360px with no sideways scroll, in the Android, iPhone (WebKit) and desktop end-to-end runs, in light and dark mode, in Turkish and English.
 - [ ] Unit tests cover every new function in `packages/core` and the new repositories.

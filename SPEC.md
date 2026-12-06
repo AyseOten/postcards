@@ -232,7 +232,7 @@ Rules:
 
 | Not in Phase 1 | Phase |
 | --- | --- |
-| Country pages, ratings, lists and list share links, visa information | 2 |
+| Country pages, ratings, lists, routes and list share links, tips | 2 |
 | Trips, routes, flights, timeline, calendar, countdown, yearly recap | 3 |
 | Sign-in and sync, postcards and photos, community ratings, following and comments | 4 |
 | Cities and pin view, places (museums, UNESCO sites), 81 provinces collection, markable territories | 5 |
