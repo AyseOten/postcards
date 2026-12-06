@@ -10,7 +10,7 @@ SPEC.md §5.4 and §5.5 define travel stats, traveler titles, stamps and collect
 ## Decision
 
 1. **"Lived" counts as "visited" everywhere:** country count, world percentage, title, stamps, collections and continents. Wishlist marks count only toward the wishlist size.
-2. **Antarctica** (a special region, ADR 0005) counts toward continents visited and the all-continents collection. It does not count toward the country count, world percentage, "first N countries", or "latest country", and it **earns no stamp** (stamps are for countries). This can be revisited later.
+2. **Antarctica** (a special region, ADR 0005) counts toward continents visited and the all-continents collection. It does not count toward the country count, world percentage, "first N countries", or "latest country", and it earns no country stamp. **Update 2026-12-05 (user's decision, SPEC §5.5):** it earns a separate "Kutup Damgası" in the passport, shown apart from the country stamps and never counted as a country.
 3. **Most visited continent:** the continent with the most visited/lived places. A tie goes to the continent reached first, i.e. the one with the earliest marked place.
 4. **A stamp's date** is when the country was marked (`createdAt`), not the optional first-visit year.
 5. **Latest country** is the most recently added visited or lived country; wishlist marks are ignored.
