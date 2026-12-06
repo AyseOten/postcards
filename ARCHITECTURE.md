@@ -33,7 +33,7 @@ Each phase ends in a working state. Business rules written in the web phases liv
 | --- | --- | --- |
 | **Phase 0 – Foundation** | Monorepo, CI, country data, tokens, theme, map geometry (Northern Cyprus, Somaliland and Kosovo mappings, grey areas, small-country dots) | Shared + web |
 | **Phase 1 – Map & Passport** | Five-tab navigation skeleton, country marking and notes, country card, search, country list under the map, stats, passport and collections, Schengen collection, first version of celebration and loading animations, share card, compare link, language selection. No sign-up; data stays on the device. | Web |
-| **Phase 2 – Country pages & lists** | A page per country (Explore), the user's own ratings in eight categories, "what to buy, eat, see, do" lists shared by link with a card, curated lists, visa information by passport (ADR 0021). On the device, no sign-up. | Web |
+| **Phase 2 – Country pages & lists** | A page per country (Explore), the user's own ratings in nine categories, tips before going, "what to buy, eat, see, do" lists shared by link with a card, curated lists, visa information by passport (ADR 0021). On the device, no sign-up. | Web |
 | **Phase 3 – Trips** | Trips, routes, flights and airport data, timeline, "add to calendar" (.ics), countdown, yearly recap. Stored on the device first, moved to the account in Phase 4. | Web |
 | **Phase 4 – Account & sharing** | Supabase, Google and Apple sign-in, sync, sign-in invitation, account deletion and data export, postcards and photo upload (R2), lists synced to the account with short links that can be revoked, community ratings with abuse rules, following and comments, report and block, privacy pages | Web |
 | **Phase 5 – Cities & places** | City data, cities in the list, pin view with clustering, country progress, regions of a country (Türkiye's 81 provinces first), UNESCO sites and museums, new collections (ADR 0011, ADR 0021) | Web |
@@ -258,13 +258,13 @@ interface CountryRating {                        // Phase 2: the user's own, onl
 }
 
 type RatingCategory =
-  | 'shopping' | 'nature' | 'food' | 'culture' | 'budget' | 'transport' | 'kids' | 'cleanliness';
+  | 'shopping' | 'nature' | 'food' | 'culture' | 'budget' | 'transport' | 'kids' | 'cleanliness' | 'safety';
 
 interface TravelList {                           // Phase 2 on the device; synced from Phase 4
   id: string;
   countryCode: CountryCode;
   cityId?: CityId;
-  kind: 'buy' | 'eat' | 'see' | 'do' | 'route';    // several routes per country; one list of each other kind
+  kind: 'buy' | 'eat' | 'see' | 'do' | 'route' | 'tips'; // several routes per country; one of each other kind
   title: string;
   source: 'user' | 'curated';
   shareId?: string;                              // Phase 4: long random ID when shared; removed to revoke the link

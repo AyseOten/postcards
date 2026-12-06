@@ -11,7 +11,8 @@ The map shows where someone has been, but not what each place was like. Traveler
 ## 2. Goal
 
 Every country gets its own page. On it, people:
-- rate a country they have been to in eight categories;
+- rate a country they have been to in nine categories;
+- read and keep the things worth knowing before going ("Vatikan'a omuzlar ve dizler kapalı gir");
 - keep their own "what to buy, eat, see, do" lists for it;
 - share a list with anyone in one tap, as a link or as an Instagram card.
 
@@ -52,13 +53,14 @@ Rules:
   1. **Header:** the flag and name, the user's status as a stamp (or the three status toggles when unmarked), and the passport stamp from Phase 1 §5.2.
   2. **Senin puanların** (§5.2).
   3. **Listelerin** (§5.3).
-  4. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
-  5. **Vize** (§5.8).
+  4. **Bilmen gerekenler:** tips before going (§5.7a).
+  5. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
+  6. **Vize** (§5.8).
 - **Layout:** phones show one column; from 1024px, ratings and visa sit on the start side and lists on the other. No fixed sizes, no sideways scroll.
 - **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
 ### 5.2 Ratings
-- **Eight categories,** each with a line icon:
+- **Nine categories,** each with a line icon:
   - Alışveriş (`shopping`)
   - Doğa (`nature`)
   - Yemek (`food`)
@@ -67,8 +69,9 @@ Rules:
   - Ulaşım kolaylığı (`transport`)
   - Çocukla gezmeye uygun (`kids`): strollers, family rooms, things to do with children
   - Temizlik (`cleanliness`): streets, toilets, hotels
-- **Compact on phones:** the first four categories are open; "4 başlık daha" opens the rest, and stays open once used.
-- **Neutral wording:** labels and help texts describe the experience ("Temizlik"), never people or nations. Community averages for cleanliness are shown with the same rules as the others (§6), never as a ranking of countries.
+  - Güvenlik (`safety`): how safe it felt, day and night
+- **Compact on phones:** the first four categories are open; "5 başlık daha" opens the rest, and stays open once used.
+- **Neutral wording:** labels and help texts describe the experience ("Temizlik", "Güvenlik"), never people or nations. Community averages for cleanliness and safety are shown with the same rules as the others (§6), never as a ranking of countries.
 - **Score:** 1 to 5, shown as five small stamps; the chosen ones are pressed in the accent color. A tap sets the score; tapping the current score clears it. Every category is optional.
 - **Who can rate:** only a country marked Gittim or Yaşadım. For a wishlist or unmarked country, the section says "Gittiğinde puan verebilirsin" and shows the categories greyed out.
 - **Saving:** at once, with a small "Kaydedildi" (no save button), as in the country detail.
@@ -94,10 +97,15 @@ Rules:
 - **Limits:** at most 50 items per list. At the limit, the add field explains why it is disabled.
 - **Empty list:** a short example in grey ("ör. Shiseido güneş kremi") and, when curated content exists, "Önerilerden ekle".
 - **Any country:** lists work for wishlist and unmarked countries too. Lists for an upcoming trip are the main use.
+- **"Metinden ekle":** paste any text, for example the caption of an Instagram post you saved ("1. Shiseido güneş kremi 2. Onitsuka Tiger…"), and each line becomes an item.
+  - List numbers, bullets and emoji at the start of a line are removed; empty lines and repeats are skipped.
+  - A preview shows the items before they are added, with a tick to leave any out.
+  - A pure function in `packages/core`. No AI, nothing is sent anywhere.
+  - Instagram gives no access to saved posts, so this is the way in for now. "Instagram → Paylaş → Postcards" comes with the mobile app (Phase 6).
 
 ### 5.3a Routes
 A fifth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madrid → Granada → Córdoba → Sevilla · 7 gün".
-- A country can have several routes, each with its own name ("Endülüs", "Kuzey İspanya"). The other four kinds stay one per country.
+- A country can have several routes, each with its own name ("Endülüs", "Kuzey İspanya"). Every other kind has one list per country.
 - **Stops, in order:**
   - a name (max 80 characters; typed freely until city data exists in Phase 5);
   - optional days (1–30), e.g. "Granada · 2 gün";
@@ -153,6 +161,21 @@ The tab stops being "coming soon":
 - "Ekle" on an item copies it into the user's own list. "Hepsini ekle" copies the whole list.
 - Countries without curated content simply do not show this section.
 
+### 5.7a Things to know ("Bilmen gerekenler")
+Short, practical tips for before and during the visit, e.g.:
+- "Vatikan'a omuzlar ve dizler kapalı gir; şort ve askılı ile alınmıyorsun."
+- "Elhamra biletleri haftalar önce tükeniyor, önceden al."
+- "Japonya'da bahşiş verilmez."
+- "Dubai'de Ramazan'da gündüz sokakta yemek içmek yasak."
+
+Tips:
+- **Postcards tips:** written by the product owner, like curated lists (§5.7), stored in the repo in TR and EN.
+  - Each tip has a "last checked" month.
+  - Each tip has a topic with a line icon: Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
+  - Rules and laws are worded carefully and link to an official source where one exists. Never presented as legal advice.
+- **Your own tips:** the user can add their own, as a sixth list kind, Bilmen gerekenler (`tips`, one per country). Shared like other lists (§5.4), so "Endülüs rotam + bilmen gerekenler" can go to a friend together.
+- **First:** tips for the 5 starting countries of §5.7, plus Vatican, Spain and the United Arab Emirates.
+
 ### 5.8 Visa information
 - **Passport country:** the user picks it in Pasaport → Ayarlar. Until then, the section asks for it once ("Hangi ülkenin pasaportunu kullanıyorsun?"). A second passport can be added. Global: any country can be chosen.
 - **On the country page:**
@@ -167,7 +190,7 @@ The tab stops being "coming soon":
 ### 5.9 Analytics
 - **New events:**
   - `country_rated` (category, no score);
-  - `list_item_added` (kind, source: own | curated | shared);
+  - `list_item_added` (kind, source: own | curated | shared | text);
   - `list_shared` (kind, method: link | card);
   - `list_opened` (from a shared link);
   - `list_copied`;
@@ -197,13 +220,19 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 5. Rate limits on the server, and "Bildir" on a country's ratings.
 6. The user's own rating is always shown next to the average, so their view is never lost.
 
+## 6a. Decided (2026-12-06)
+
+- Nine rating categories (§5.2), "Güvenlik" included.
+- A route belongs to one country. Routes across countries (a Balkan tour) come with trips in Phase 3.
+- "Metinden ekle" (§5.3) is in Phase 2; importing from Instagram itself waits for the mobile app.
+- Tips are on every country page (§5.7a), both curated and the user's own.
+
 ## 7. Open questions (decide before the step that needs them)
 
 | Question | Proposal | Needed by |
 | --- | --- | --- |
-| Are the eight categories right? | Alışveriş, Doğa, Yemek, Tarih ve kültür, Bütçe dostu, Ulaşım kolaylığı, Çocukla gezmeye uygun, Temizlik; maybe "Güvenlik" later | Step 1 |
+| Who checks Postcards tips that mention rules (dress codes, alcohol, photography)? | The product owner, with an official link where one exists | Step 6 |
 | Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
-| Can a route cross borders (e.g. a Balkan tour)? | Not in Phase 2: a route belongs to one country; routes across countries come with trips (Phase 3) | Step 3 |
 | Visa data source | Chosen in its own ADR, licence checked first | Step 7 |
 | Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
 
@@ -214,7 +243,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 3. Lists and routes on the country page; the Explore tab (§5.3, §5.3a, §5.6).
 4. List share link: encoding in core, the shared list page, "Listeme ekle", link preview (§5.4).
 5. List card (§5.5) and the Passport "Favorilerin" tiles (§5.2).
-6. Curated lists (§5.7).
+6. Curated lists and Postcards tips (§5.7, §5.7a).
 7. Visa information, after its data ADR (§5.8).
 
 ## 9. Out of scope for Phase 2
