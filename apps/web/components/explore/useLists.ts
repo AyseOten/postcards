@@ -1,0 +1,54 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { TravelList } from '@postcards/core';
+import type { ListsRepository } from '@postcards/data';
+
+/**
+ * The user's lists and routes, loaded from and saved through a ListsRepository. A change shows
+ * at once (optimistic) and rolls back if saving fails, like `useMarks`.
+ */
+export function useLists(repository: ListsRepository) {
+  const [lists, setLists] = useState<TravelList[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const current = useRef<TravelList[]>([]);
+
+  const update = useCallback((next: TravelList[]) => {
+    current.current = next;
+    setLists(next);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    repository.list().then((stored) => {
+      if (!active) return;
+      update(stored);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [repository, update]);
+
+  /** Saves a new or changed list. Returns false, and shows the old state, if saving failed. */
+  const save = useCallback(
+    async (list: TravelList): Promise<boolean> => {
+      const before = current.current;
+      const exists = before.some((l) => l.id === list.id);
+      update(exists ? before.map((l) => (l.id === list.id ? list : l)) : [...before, list]);
+      setSaveFailed(false);
+      try {
+        await repository.upsert(list);
+        return true;
+      } catch {
+        update(before);
+        setSaveFailed(true);
+        return false;
+      }
+    },
+    [repository, update],
+  );
+
+  return { lists, loaded, saveFailed, save };
+}

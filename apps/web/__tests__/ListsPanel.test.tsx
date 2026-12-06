@@ -1,0 +1,148 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import type { TravelList } from '@postcards/core';
+import type { ListsRepository } from '@postcards/data';
+import { getMessages } from '@postcards/i18n';
+import { ListsPanel } from '../components/explore/ListsPanel';
+
+const m = getMessages('tr');
+
+/** ListsPanel with a working in-memory store, re-rendered after each save like the page. */
+function setup(initial: TravelList[] = []) {
+  let lists = initial;
+  const saved: TravelList[] = [];
+  const repository: Pick<ListsRepository, 'upsert'> = {
+    upsert: jest.fn(async (list: TravelList) => {
+      saved.push(list);
+    }),
+  };
+  const onSave = async (list: TravelList) => {
+    await repository.upsert(list);
+    lists = lists.some((l) => l.id === list.id)
+      ? lists.map((l) => (l.id === list.id ? list : l))
+      : [...lists, list];
+    view.rerender(<ListsPanel code="JP" lists={lists} onSave={onSave} />);
+    return true;
+  };
+  const view = render(<ListsPanel code="JP" lists={lists} onSave={onSave} />);
+  return { current: () => lists, saved };
+}
+
+const buy = (names: string[]): TravelList => ({
+  id: 'l1',
+  countryCode: 'JP',
+  kind: 'buy',
+  items: names.map((name, i) => ({ id: `i${i}`, name, done: false })),
+  createdAt: '2026-12-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z',
+});
+
+async function type(text: string) {
+  const input = screen.getByRole('textbox', { name: /Alınacaklar listesine ekle/ });
+  fireEvent.change(input, { target: { value: text } });
+  await act(async () => {
+    fireEvent.submit(input.closest('form') as HTMLFormElement);
+  });
+}
+
+/** Item names in screen order, read from their done ticks ("Aldım: Matcha"). */
+const names = () =>
+  screen
+    .getAllByRole('checkbox')
+    .map((box) => box.getAttribute('aria-label')?.replace('Aldım: ', ''));
+
+describe('lists on the country page (Phase 2 spec §5.3)', () => {
+  it('starts empty and creates the list with the first item', async () => {
+    const store = setup();
+    expect(screen.getByText(m.lists.empty)).toBeInTheDocument();
+    await type('Shiseido güneş kremi');
+    expect(store.current()).toEqual([
+      expect.objectContaining({
+        countryCode: 'JP',
+        kind: 'buy',
+        items: [expect.objectContaining({ name: 'Shiseido güneş kremi', done: false })],
+      }),
+    ]);
+    expect(screen.getByRole('textbox', { name: /Alınacaklar/ })).toHaveValue('');
+  });
+
+  it('shows one list at a time, with counts on the switches', async () => {
+    setup([buy(['Matcha', 'Yuzu'])]);
+    expect(screen.getByRole('button', { name: /Alınacaklar/ })).toHaveTextContent('2');
+    fireEvent.click(screen.getByRole('button', { name: 'Yenecekler' }));
+    expect(screen.getByRole('button', { name: 'Yenecekler' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText(m.lists.empty)).toBeInTheDocument();
+  });
+
+  it('ticks an item as done', async () => {
+    const store = setup([buy(['Matcha'])]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Aldım: Matcha' }));
+    });
+    expect(store.current()[0]?.items[0]?.done).toBe(true);
+  });
+
+  it('moves, edits and deletes from the row options; delete can be undone', async () => {
+    const store = setup([buy(['Matcha', 'Yuzu', 'Onigiri'])]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yuzu için seçenekler' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.lists.up }));
+    });
+    expect(names()).toEqual(['Yuzu', 'Matcha', 'Onigiri']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Matcha için seçenekler' }));
+    fireEvent.click(screen.getByRole('button', { name: m.lists.edit }));
+    fireEvent.change(screen.getByRole('textbox', { name: m.lists.note }), {
+      target: { value: "Don Quijote'de ucuz" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.lists.save }));
+    });
+    expect(store.current()[0]?.items[1]).toEqual(
+      expect.objectContaining({ name: 'Matcha', note: "Don Quijote'de ucuz" }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Onigiri için seçenekler' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.lists.remove }));
+    });
+    expect(names()).toEqual(['Yuzu', 'Matcha']);
+    expect(screen.getByText('Onigiri silindi')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(store.current()[0]?.items.map((i) => i.name)).toEqual(['Yuzu', 'Matcha', 'Onigiri']);
+  });
+
+  it('"Metinden ekle" turns a caption into items, skipping ones already there', async () => {
+    const store = setup([buy(['Matcha KitKat'])]);
+    fireEvent.click(screen.getByRole('button', { name: m.lists.fromText.open }));
+    fireEvent.change(screen.getByRole('textbox', { name: m.lists.fromText.title }), {
+      target: { value: '1. Shiseido güneş kremi\n2) Onitsuka Tiger\n• matcha kitkat\n#japonya' },
+    });
+    // The preview: every line found, each with a tick to leave it out.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Onitsuka Tiger' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '2 maddeyi ekle' }));
+    });
+    expect(store.current()[0]?.items.map((i) => i.name)).toEqual([
+      'Matcha KitKat',
+      'Shiseido güneş kremi',
+    ]);
+    expect(screen.getByText('1 madde eklendi · 1 madde zaten vardı')).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(store.current()[0]?.items.map((i) => i.name)).toEqual(['Matcha KitKat']);
+  });
+
+  it('stops adding at 50 items and says why', () => {
+    setup([buy(Array.from({ length: 50 }, (_, i) => `Madde ${i}`))]);
+    expect(screen.getByRole('textbox', { name: /Alınacaklar/ })).toBeDisabled();
+    expect(screen.getByText('Bu liste dolu: en fazla 50 madde.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.lists.fromText.open })).not.toBeInTheDocument();
+  });
+});

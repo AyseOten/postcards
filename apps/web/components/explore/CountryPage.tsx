@@ -10,15 +10,17 @@ import {
   type CountryCode,
   type MarkStatus,
 } from '@postcards/core';
-import type { MarksRepository, RatingsRepository } from '@postcards/data';
+import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
 import { track } from '../../lib/analytics';
-import { marksRepository, ratingsRepository } from '../../lib/repositories';
+import { listsRepository, marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
 import styles from './CountryPage.module.css';
+import { ListsPanel } from './ListsPanel';
 import { RatingsPanel } from './RatingsPanel';
+import { useLists } from './useLists';
 import { useRatings } from './useRatings';
 
 interface CountryPageProps {
@@ -26,22 +28,25 @@ interface CountryPageProps {
   name: string;
   marks?: MarksRepository;
   ratings?: RatingsRepository;
+  lists?: ListsRepository;
 }
 
 /**
  * A country's own page in Explore (Phase 2 spec §5.1): the country, the user's status and
- * passport stamp, then their ratings. Lists, tips and curated lists join in later steps.
+ * passport stamp, their ratings and their lists. Routes, tips and curated lists come later.
  */
 export function CountryPage({
   code,
   name,
   marks: marksRepo = marksRepository,
   ratings: ratingsRepo = ratingsRepository,
+  lists: listsRepo = listsRepository,
 }: CountryPageProps) {
   const messages = useMessages();
   const locale = useLocale();
   const { byCode, loaded, setStatus, remove } = useMarks(marksRepo);
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
+  const { lists, loaded: listsLoaded, save } = useLists(listsRepo);
   const mark = byCode.get(code);
   const rating = ratings.find((r) => r.countryCode === code);
   const continent = getMarkable(code)?.continent;
@@ -62,7 +67,10 @@ export function CountryPage({
   }
 
   return (
-    <div className={styles.page} data-loaded={(loaded && ratingsLoaded) || undefined}>
+    <div
+      className={styles.page}
+      data-loaded={(loaded && ratingsLoaded && listsLoaded) || undefined}
+    >
       <Link href={`/${locale}/explore`} className={styles.back}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
           <path
@@ -117,16 +125,22 @@ export function CountryPage({
         </div>
       </section>
 
-      <RatingsPanel
-        rating={beenThere ? rating : undefined}
-        canRate={beenThere}
-        onTap={async (category, score) => {
-          const setting = rating?.scores[category] !== score;
-          const ok = await tap(code, category, score);
-          if (ok && setting) track({ name: 'country_rated', category });
-          return ok;
-        }}
-      />
+      <div className={styles.lists}>
+        {listsLoaded && <ListsPanel code={code} lists={lists} onSave={save} />}
+      </div>
+
+      <div className={styles.ratings}>
+        <RatingsPanel
+          rating={beenThere ? rating : undefined}
+          canRate={beenThere}
+          onTap={async (category, score) => {
+            const setting = rating?.scores[category] !== score;
+            const ok = await tap(code, category, score);
+            if (ok && setting) track({ name: 'country_rated', category });
+            return ok;
+          }}
+        />
+      </div>
     </div>
   );
 }

@@ -1,0 +1,405 @@
+/* "Listelerin" (Phase 2 spec §5.3). All values from tokens. */
+.card {
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: var(--space-md);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+/* Three compact list switches (radius-md, not pills), wrapping on small phones. */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block: var(--space-sm) var(--space-md);
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2.25rem;
+  padding: 0 var(--space-sm);
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .kind {
+    min-height: var(--min-tap-size);
+  }
+}
+
+.kind[aria-pressed='true'] {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.count {
+  min-width: 1.25rem;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: var(--text-label-sm-font-size);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-md);
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+  text-align: center;
+}
+
+.items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--min-tap-size);
+  padding-block: var(--space-xs);
+}
+
+/* The done tick: a small round stamp that fills when ticked. */
+.tick {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: transparent;
+  cursor: pointer;
+}
+
+.tick::after {
+  content: '';
+  position: absolute;
+  inset: calc((1.75rem - var(--min-tap-size)) / 2);
+}
+
+.tick svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tick[aria-checked='true'] {
+  border-style: solid;
+  border-color: var(--status-visited-map-stroke);
+  background: var(--status-visited-map-stroke);
+  color: var(--color-background);
+  transform: rotate(-8deg);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  line-height: var(--text-body-md-line-height);
+  overflow-wrap: anywhere;
+}
+
+.item[data-done] .name {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+  overflow-wrap: anywhere;
+}
+
+.more {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--min-tap-size);
+  height: var(--min-tap-size);
+  margin-inline-end: calc(var(--space-sm) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.more svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+.more[aria-expanded='true'] {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+/* The row's actions, as one compact line under it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-block-end: var(--space-sm);
+  padding-inline-start: calc(1.75rem + var(--space-sm));
+}
+
+.actions button,
+.secondary {
+  min-height: 2.25rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .actions button,
+  .secondary {
+    min-height: var(--min-tap-size);
+  }
+}
+
+.actions button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.actions button[data-danger] {
+  border-style: dashed;
+}
+
+/* Add: one field and a compact filled pill (32 px visible, 44 px to tap). */
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.input,
+.textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-md-font-size);
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  resize: vertical;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--status-visited-map-stroke);
+}
+
+.addButton {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--elevation-level1);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.addButton::after {
+  content: '';
+  position: absolute;
+  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+}
+
+.addButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+  font-size: 1rem;
+}
+
+.help,
+.error {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
+.error {
+  color: var(--status-visited-map-stroke);
+}
+
+.textLink {
+  justify-self: start;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-sm);
+  margin-inline-start: calc(var(--space-sm) * -1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+/* Edit form and "Metinden ekle": a quiet panel inside the card. */
+.edit,
+.fromText {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  margin-block: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.editButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.fromTextTitle,
+.previewTitle {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.preview {
+  display: grid;
+  gap: 2px;
+  max-height: 16rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.preview label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--min-tap-size);
+  font-size: var(--text-body-md-font-size);
+  cursor: pointer;
+}
+
+.preview input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick {
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+}

@@ -41,3 +41,27 @@ test.describe('Country page and ratings (Phase 2 spec §5.1, §5.2)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Japonya' })).toBeHidden();
   });
 });
+
+test.describe('Lists on the country page (Phase 2 spec §5.3)', () => {
+  test('add items by typing and from a pasted caption; they stay after a reload', async ({
+    page,
+  }) => {
+    await page.goto('/tr/explore/jp');
+    const input = page.getByRole('textbox', { name: /Alınacaklar listesine ekle/ });
+    await input.fill('Shiseido güneş kremi');
+    await input.press('Enter');
+    await expect(page.getByRole('checkbox', { name: 'Aldım: Shiseido güneş kremi' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Metinden ekle' }).click();
+    await page
+      .getByRole('textbox', { name: 'Metinden ekle' })
+      .fill('1. Onitsuka Tiger 👟\n2) Matcha KitKat\n#japonya');
+    await page.getByRole('button', { name: '2 maddeyi ekle' }).click();
+    await expect(page.getByText('2 madde eklendi')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('checkbox')).toHaveCount(3);
+    await expect(page.getByRole('checkbox', { name: 'Aldım: Matcha KitKat' })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+});

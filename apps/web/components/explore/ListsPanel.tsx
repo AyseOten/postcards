@@ -1,0 +1,479 @@
+'use client';
+
+import { useId, useState, type FormEvent } from 'react';
+import {
+  addItem,
+  findList,
+  ITEM_NAME_MAX_LENGTH,
+  ITEM_NOTE_MAX_LENGTH,
+  itemLimit,
+  itemsFromText,
+  mergeItems,
+  moveItem,
+  newList,
+  removeItem,
+  restoreItem,
+  toggleDone,
+  updateItem,
+  type CountryCode,
+  type ListItem,
+  type ListKind,
+  type TravelList,
+} from '@postcards/core';
+import { format } from '@postcards/i18n';
+import { newId } from '../../lib/id';
+import { useMessages } from '../I18nProvider';
+import { UndoToast } from '../map/UndoToast';
+import styles from './ListsPanel.module.css';
+
+type SingleKind = Exclude<ListKind, 'route'>;
+const KINDS: readonly SingleKind[] = ['buy', 'eat', 'see'];
+
+interface ListsPanelProps {
+  code: CountryCode;
+  lists: readonly TravelList[];
+  onSave: (list: TravelList) => Promise<boolean>;
+}
+
+interface Undo {
+  text: string;
+  listId: string;
+  /** Takes back only this change, keeping anything done to the list since. */
+  apply: (current: TravelList, now: Date) => TravelList;
+}
+
+/**
+ * "Listelerin" (Phase 2 spec §5.3): to buy, to eat, to see and do, one list each per country.
+ * Add with one field and Enter; tick, edit, move and delete from a row's "⋯"; delete and bulk
+ * adds can be undone; "Metinden ekle" turns pasted text into items.
+ */
+export function ListsPanel({ code, lists, onSave }: ListsPanelProps) {
+  const messages = useMessages();
+  const titleId = useId();
+  const [kind, setKind] = useState<SingleKind>('buy');
+  const [undo, setUndo] = useState<Undo>();
+  const list = findList(lists, code, kind);
+
+  /** The list to change: the stored one, or a new empty one for the first item. */
+  const target = () => list ?? newList({ id: newId(), countryCode: code, kind }, new Date());
+
+  return (
+    <section className={styles.card} aria-labelledby={titleId}>
+      <h2 id={titleId} className={styles.title}>
+        {messages.lists.title}
+      </h2>
+
+      <div className={styles.kinds} role="group" aria-label={messages.lists.title}>
+        {KINDS.map((option) => {
+          const count = findList(lists, code, option)?.items.length ?? 0;
+          return (
+            <button
+              key={option}
+              type="button"
+              className={styles.kind}
+              aria-pressed={kind === option}
+              onClick={() => setKind(option)}
+            >
+              {messages.lists.kinds[option]}
+              {count > 0 && <span className={styles.count}>{count}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <ListEditor
+        key={kind}
+        kind={kind}
+        list={list}
+        onChange={(next) => onSave(next)}
+        onRemoved={(listId, removed) =>
+          setUndo({
+            listId,
+            text: format(messages.lists.removed, { item: removed.item.name }),
+            apply: (current: TravelList, now: Date) => restoreItem(current, removed, now),
+          })
+        }
+        onBulk={(listId, added, text) => {
+          const ids = new Set(added.map((item) => item.id));
+          setUndo({
+            listId,
+            text,
+            apply: (current: TravelList, now: Date) => ({
+              ...current,
+              items: current.items.filter((item: ListItem) => !ids.has(item.id)),
+              updatedAt: now.toISOString(),
+            }),
+          });
+        }}
+        target={target}
+      />
+
+      {undo && (
+        <UndoToast
+          text={undo.text}
+          onDismiss={() => setUndo(undefined)}
+          onUndo={() => {
+            const current = lists.find((l) => l.id === undo.listId);
+            if (current) void onSave(undo.apply(current, new Date()));
+            setUndo(undefined);
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+function ListEditor({
+  kind,
+  list,
+  target,
+  onChange,
+  onRemoved,
+  onBulk,
+}: {
+  kind: SingleKind;
+  list: TravelList | undefined;
+  target: () => TravelList;
+  onChange: (list: TravelList) => Promise<boolean>;
+  onRemoved: (listId: string, removed: { item: ListItem; index: number }) => void;
+  onBulk: (listId: string, added: readonly ListItem[], text: string) => void;
+}) {
+  const messages = useMessages();
+  const inputId = useId();
+  const [name, setName] = useState('');
+  const [open, setOpen] = useState<string>();
+  const [editing, setEditing] = useState<string>();
+  const [fromText, setFromText] = useState(false);
+  const items = list?.items ?? [];
+  const max = itemLimit(kind);
+  const full = items.length >= max;
+  const tooLong = [...name.trim()].length > ITEM_NAME_MAX_LENGTH;
+
+  async function add(event: FormEvent) {
+    event.preventDefault();
+    const result = addItem(target(), { name }, newId(), new Date());
+    if (result.ok && (await onChange(result.list))) setName('');
+  }
+
+  return (
+    <div className={styles.editor}>
+      {items.length === 0 ? (
+        <p className={styles.empty}>{messages.lists.empty}</p>
+      ) : (
+        <ol className={styles.items}>
+          {items.map((item, index) => (
+            <li key={item.id} className={styles.item} data-done={item.done || undefined}>
+              {editing === item.id && list ? (
+                <EditItem
+                  item={item}
+                  onCancel={() => setEditing(undefined)}
+                  onSave={async (input) => {
+                    const result = updateItem(list, item.id, input, new Date());
+                    if (result.ok && (await onChange(result.list))) setEditing(undefined);
+                  }}
+                />
+              ) : (
+                <>
+                  <div className={styles.row}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      className={styles.tick}
+                      aria-checked={item.done}
+                      aria-label={`${messages.lists.done[kind]}: ${item.name}`}
+                      onClick={() => list && void onChange(toggleDone(list, item.id, new Date()))}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    </button>
+                    <div className={styles.text}>
+                      <span className={styles.name}>{item.name}</span>
+                      {item.note && <span className={styles.note}>{item.note}</span>}
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.more}
+                      aria-expanded={open === item.id}
+                      aria-label={format(messages.lists.actions, { item: item.name })}
+                      onClick={() => setOpen(open === item.id ? undefined : item.id)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="5" cy="12" r="1.6" />
+                        <circle cx="12" cy="12" r="1.6" />
+                        <circle cx="19" cy="12" r="1.6" />
+                      </svg>
+                    </button>
+                  </div>
+                  {open === item.id && list && (
+                    <div className={styles.actions}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(item.id);
+                          setOpen(undefined);
+                        }}
+                      >
+                        {messages.lists.edit}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() =>
+                          void onChange(moveItem(list, item.id, index - 1, new Date()))
+                        }
+                      >
+                        {messages.lists.up}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === items.length - 1}
+                        onClick={() =>
+                          void onChange(moveItem(list, item.id, index + 1, new Date()))
+                        }
+                      >
+                        {messages.lists.down}
+                      </button>
+                      <button
+                        type="button"
+                        data-danger
+                        onClick={() => {
+                          const { list: next, removed } = removeItem(list, item.id, new Date());
+                          if (!removed) return;
+                          setOpen(undefined);
+                          void onChange(next).then((ok) => ok && onRemoved(list.id, removed));
+                        }}
+                      >
+                        {messages.lists.remove}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <form className={styles.add} onSubmit={(event) => void add(event)}>
+        <label htmlFor={inputId} className="visually-hidden">
+          {format(messages.lists.addLabel, { list: messages.lists.kinds[kind] })}
+        </label>
+        <input
+          id={inputId}
+          className={styles.input}
+          value={name}
+          disabled={full}
+          placeholder={messages.lists.placeholder[kind]}
+          aria-invalid={tooLong || undefined}
+          enterKeyHint="done"
+          onChange={(event) => setName(event.target.value)}
+        />
+        <button
+          type="submit"
+          className={styles.addButton}
+          disabled={full || !name.trim() || tooLong}
+        >
+          <span className={styles.plus} aria-hidden="true">
+            +
+          </span>
+          {messages.lists.add}
+        </button>
+      </form>
+      {full && <p className={styles.help}>{format(messages.lists.full, { max })}</p>}
+      {tooLong && (
+        <p className={styles.error}>
+          {format(messages.lists.tooLong, { max: ITEM_NAME_MAX_LENGTH })}
+        </p>
+      )}
+
+      {!full && (
+        <button
+          type="button"
+          className={styles.textLink}
+          aria-expanded={fromText}
+          onClick={() => setFromText((value) => !value)}
+        >
+          {messages.lists.fromText.open}
+        </button>
+      )}
+      {fromText && (
+        <FromText
+          onCancel={() => setFromText(false)}
+          onAdd={async (names) => {
+            const before = target();
+            const result = mergeItems(
+              before,
+              names.map((n) => ({ name: n })),
+              newId,
+              new Date(),
+            );
+            if (!result.added.length) return;
+            if (!(await onChange(result.list))) return;
+            setFromText(false);
+            const parts = [format(messages.lists.fromText.added, { count: result.added.length })];
+            if (result.duplicates) {
+              parts.push(format(messages.lists.fromText.skipped, { count: result.duplicates }));
+            }
+            if (result.overLimit) {
+              parts.push(format(messages.lists.fromText.overLimit, { count: result.overLimit }));
+            }
+            onBulk(result.list.id, result.added, parts.join(' · '));
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function EditItem({
+  item,
+  onSave,
+  onCancel,
+}: {
+  item: ListItem;
+  onSave: (input: { name: string; note?: string }) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const messages = useMessages();
+  const [name, setName] = useState(item.name);
+  const [note, setNote] = useState(item.note ?? '');
+  const nameTooLong = [...name.trim()].length > ITEM_NAME_MAX_LENGTH;
+  const noteTooLong = [...note.trim()].length > ITEM_NOTE_MAX_LENGTH;
+  return (
+    <form
+      className={styles.edit}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void onSave({ name, ...(note.trim() ? { note } : {}) });
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          onCancel();
+        }
+      }}
+    >
+      <label className={styles.field}>
+        <span>{messages.lists.name}</span>
+        <input
+          className={styles.input}
+          value={name}
+          // The edit form replaces the row the user just chose to edit.
+          autoFocus
+          aria-invalid={nameTooLong || undefined}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label className={styles.field}>
+        <span>{messages.lists.note}</span>
+        <input
+          className={styles.input}
+          value={note}
+          placeholder={messages.lists.notePlaceholder}
+          aria-invalid={noteTooLong || undefined}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </label>
+      {(nameTooLong || noteTooLong) && (
+        <p className={styles.error}>
+          {format(messages.lists.tooLong, {
+            max: nameTooLong ? ITEM_NAME_MAX_LENGTH : ITEM_NOTE_MAX_LENGTH,
+          })}
+        </p>
+      )}
+      <div className={styles.editButtons}>
+        <button type="button" className={styles.secondary} onClick={onCancel}>
+          {messages.lists.cancel}
+        </button>
+        <button
+          type="submit"
+          className={styles.addButton}
+          disabled={!name.trim() || nameTooLong || noteTooLong}
+        >
+          {messages.lists.save}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** "Metinden ekle": paste, see the items, untick any, add them all at once. */
+function FromText({
+  onAdd,
+  onCancel,
+}: {
+  onAdd: (names: string[]) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const messages = useMessages();
+  const textId = useId();
+  const previewId = useId();
+  const [text, setText] = useState('');
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  const names = itemsFromText(text);
+  const chosen = names.filter((n) => !skipped.has(n));
+
+  return (
+    <div className={styles.fromText}>
+      <label htmlFor={textId} className={styles.fromTextTitle}>
+        {messages.lists.fromText.title}
+      </label>
+      <p className={styles.help}>{messages.lists.fromText.hint}</p>
+      <textarea
+        id={textId}
+        className={styles.textarea}
+        rows={5}
+        value={text}
+        placeholder={messages.lists.fromText.placeholder}
+        onChange={(event) => {
+          setText(event.target.value);
+          setSkipped(new Set());
+        }}
+      />
+      {text.trim() && (
+        <>
+          <p id={previewId} className={styles.previewTitle}>
+            {messages.lists.fromText.preview}
+          </p>
+          {names.length === 0 ? (
+            <p className={styles.help}>{messages.lists.fromText.none}</p>
+          ) : (
+            <ul className={styles.preview} aria-labelledby={previewId}>
+              {names.map((n) => (
+                <li key={n}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!skipped.has(n)}
+                      onChange={(event) => {
+                        const next = new Set(skipped);
+                        if (event.target.checked) next.delete(n);
+                        else next.add(n);
+                        setSkipped(next);
+                      }}
+                    />
+                    <span>{n}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <div className={styles.editButtons}>
+        <button type="button" className={styles.secondary} onClick={onCancel}>
+          {messages.lists.cancel}
+        </button>
+        <button
+          type="button"
+          className={styles.addButton}
+          disabled={chosen.length === 0}
+          onClick={() => void onAdd(chosen)}
+        >
+          {format(messages.lists.fromText.submit, { count: chosen.length })}
+        </button>
+      </div>
+    </div>
+  );
+}
