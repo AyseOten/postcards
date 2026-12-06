@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getMapViewBox, parseCompareQuery } from '@postcards/core';
+import { headers } from 'next/headers';
+import { compareQuery, countCountries, getMapViewBox, parseCompareQuery } from '@postcards/core';
 import { format, getMessages } from '@postcards/i18n';
 import { CompareView } from '../../../../components/compare/CompareView';
 import styles from '../../../../components/compare/Compare.module.css';
@@ -13,14 +14,41 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-/** Personal links are not for search engines. The preview image comes in a later step. */
+/** The site's own origin from the request, so previews work on any deployment. */
+async function origin(): Promise<string> {
+  const list = await headers();
+  const host = list.get('x-forwarded-host') ?? list.get('host') ?? 'localhost:3000';
+  const proto = list.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
+  return `${proto}://${host}`;
+}
+
+/**
+ * Link preview (SPEC.md §5.12): "Can 6 ülke gezdi. Sen kaç tane?" with an image from
+ * /api/og/compare. Personal links are not for search engines.
+ */
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const messages = getMessages(await pageLocale(props));
+  const locale = await pageLocale(props);
+  const messages = getMessages(locale);
   const result = parseCompareQuery(await props.searchParams);
-  const name = (result.ok && result.profile.nickname) || messages.compare.friend;
+  const robots = { index: false, follow: false };
+  if (!result.ok) return { title: messages.compare.broken, robots };
+
+  const { profile } = result;
+  const name = profile.nickname || messages.compare.friend;
+  const count = countCountries(profile.been);
+  const title = format(messages.compare.heading, { name, count });
+  const image = {
+    url: `${await origin()}/api/og/compare?lang=${locale}&${compareQuery(profile)}`,
+    width: 1200,
+    height: 630,
+    alt: format(messages.compare.ogAlt, { name, count }),
+  };
   return {
-    title: format(messages.compare.headingMarked, { name }),
-    robots: { index: false, follow: false },
+    title,
+    description: messages.compare.ogCta,
+    robots,
+    openGraph: { title, description: messages.compare.ogCta, images: [image], type: 'website' },
+    twitter: { card: 'summary_large_image', title, images: [image.url] },
   };
 }
 

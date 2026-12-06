@@ -97,6 +97,12 @@ export const tr = {
     reply: 'Cevap ver',
     replyText: 'Kendi haritanla bir cevap linki oluştur ve geri gönder.',
     ownMap: 'Haritama git',
+    /** Link preview image (SPEC.md §5.12). */
+    ogTitle: '{name} {count} ülke gezdi.',
+    ogQuestion: 'Sen kaç tane?',
+    ogCta: 'Haritanı işaretle, karşılaştır',
+    ogGeneral: 'Haritalarımızı karşılaştıralım.',
+    ogAlt: '{name} ile harita karşılaştırması: {count} ülke işaretli dünya haritası',
     broken: 'Bu link açılamadı',
     brokenText: 'Link eksik ya da bozuk olabilir. Arkadaşından yeniden göndermesini iste.',
   },
