@@ -93,7 +93,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(within(summary).getByText(m.titles['weekend-explorer'])).toBeInTheDocument();
   });
 
-  it('shows countries first visited this year as flags, by first-visit year', async () => {
+  it('shows countries first visited this year: by first-visit year, else by the year marked', async () => {
     const year = new Date().getFullYear();
     await renderMap(
       fakeRepository([
@@ -108,11 +108,11 @@ describe('MapView (SPEC.md §5.1)', () => {
       ]).repository,
     );
     const card = screen.getByRole('region', { name: m.year.title });
-    expect(within(card).getByText(m.year.newCountries).nextSibling).toHaveTextContent('+1');
+    expect(within(card).getByText(m.year.newCountries).nextSibling).toHaveTextContent('+2');
     expect(within(card).getByText('Fransa')).toBeInTheDocument();
-    // Japan was added this year but has no first-visit year: left out, and the card asks for it.
-    expect(within(card).queryByText('Japonya')).not.toBeInTheDocument();
-    expect(within(card).getByText(/1 ülkenin ilk ziyaret yılı eksik/)).toBeInTheDocument();
+    // Japan has no first-visit year but was marked this year: it counts, and the card says why.
+    expect(within(card).getByText('Japonya')).toBeInTheDocument();
+    expect(within(card).getByText(/Yılını seçmediğin 1 ülke/)).toBeInTheDocument();
   });
 
   it('"Sadece gezdiklerim" hides the wishlist and paints visited and lived in one color', async () => {

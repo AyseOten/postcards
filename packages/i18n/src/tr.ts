@@ -93,8 +93,8 @@ export const tr = {
     subtitle: '{year} yılında ilk kez gittiğin ülkeler',
     newCountries: 'Yeni ülke',
     none: 'Bu yıl ilk kez gittiğin bir ülke yok.',
-    missingYear:
-      '{count} ülkenin ilk ziyaret yılı eksik. Ülkeye dokunup "Detay"dan ekleyebilirsin.',
+    byMarkedYear:
+      'Yılını seçmediğin {count} ülke, haritaya eklediğin yıla göre sayıldı. Ülkeye dokunup "Detay"dan yılı değiştirebilirsin.',
   },
   /** Country list under the map (SPEC.md §5.3). */
   list: {

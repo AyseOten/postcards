@@ -15,7 +15,10 @@ interface ThisYearProps {
   nameOf: (code: CountryCode) => string;
 }
 
-/** "Bu yıl" card under the map: countries first visited this year (by first-visit year), as flags. */
+/**
+ * "Bu yıl" card under the map: countries first visited this year, as flags. The year is the
+ * first-visit year, or the year the country was marked when no year was entered (visitYear).
+ */
 export function ThisYear({ marks, nameOf }: ThisYearProps) {
   const messages = useMessages();
   // The year is read once on the client, so a card left open over New Year keeps its year.
@@ -55,9 +58,9 @@ export function ThisYear({ marks, nameOf }: ThisYearProps) {
       ) : (
         <p className={styles.none}>{messages.year.none}</p>
       )}
-      {summary.missingYear > 0 && (
+      {summary.byMarkedYear > 0 && (
         <p className={styles.missing}>
-          {format(messages.year.missingYear, { count: summary.missingYear })}
+          {format(messages.year.byMarkedYear, { count: summary.byMarkedYear })}
         </p>
       )}
     </section>

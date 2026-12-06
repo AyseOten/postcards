@@ -179,7 +179,7 @@ export function MapView({
       // The menu opens at once with Gittim selected, so another status is one tap away.
       setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
       const box = canvas.current?.getBoundingClientRect();
-      if (box) {
+      if (box && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
         setStamp({
           x: event.clientX - box.left,
           y: event.clientY - box.top,
