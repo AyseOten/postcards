@@ -264,7 +264,7 @@ interface TravelList {                           // Phase 2 on the device; synce
   id: string;
   countryCode: CountryCode;
   cityId?: CityId;
-  kind: 'buy' | 'eat' | 'see' | 'do';
+  kind: 'buy' | 'eat' | 'see' | 'do' | 'route';    // several routes per country; one list of each other kind
   title: string;
   source: 'user' | 'curated';
   shareId?: string;                              // Phase 4: long random ID when shared; removed to revoke the link
@@ -276,6 +276,7 @@ interface ListItem {                             // Phase 2
   note?: string;
   photoKey?: string;
   placeId?: PlaceId;
+  days?: number;                                 // route stops only
   done: boolean;
 }
 

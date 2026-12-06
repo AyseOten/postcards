@@ -95,6 +95,21 @@ Rules:
 - **Empty list:** a short example in grey ("ör. Shiseido güneş kremi") and, when curated content exists, "Önerilerden ekle".
 - **Any country:** lists work for wishlist and unmarked countries too. Lists for an upcoming trip are the main use.
 
+### 5.3a Routes
+A fifth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madrid → Granada → Córdoba → Sevilla · 7 gün".
+- A country can have several routes, each with its own name ("Endülüs", "Kuzey İspanya"). The other four kinds stay one per country.
+- **Stops, in order:**
+  - a name (max 80 characters; typed freely until city data exists in Phase 5);
+  - optional days (1–30), e.g. "Granada · 2 gün";
+  - an optional note (max 140 characters), e.g. "Elhamra biletini önceden al".
+- The total days are added up and shown next to the name ("4 durak · 7 gün").
+- **Shown as a dashed route line** with numbered stamps for the stops, like the loading plane's path, not as a plain list. Reorder works as in other lists.
+- At most 15 stops per route.
+- **Sharing:** the same link, page, "Listeme ekle" (it copies the whole route) and card as other lists (§5.4, §5.5). The card title is the route name, with the stops on a dashed line.
+- **Later:**
+  - Phase 3: "Bu rotayla seyahat planla" turns a route into a trip with the same stops.
+  - Phase 5: stops link to cities, and the route is drawn on the map.
+
 ### 5.4 Sharing a list
 - **"Paylaş"** on a list that has at least one item gives a link, the share sheet on phones (WhatsApp, Instagram…), and "Kartı indir" (§5.5).
 - **The link carries the list itself:**
@@ -117,7 +132,7 @@ Rules:
 ### 5.5 List card
 - A 1080×1350 (post) and a 1080×1920 (story) PNG, drawn on the device, like the Phase 1 share card (Phase 1 §5.6).
 - **Content:**
-  - the flag and the title: "Japonya'dan neler aldım" for a buy list, "Japonya'da ne yenir" for an eat list;
+  - the flag and the title: "Japonya'dan neler aldım" for a buy list, "Japonya'da ne yenir" for an eat list, the route name for a route ("Endülüs · 7 gün");
   - up to 8 items, numbered, with their short notes;
   - "+N" for the rest;
   - the brand line.
@@ -188,6 +203,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 | --- | --- | --- |
 | Are the eight categories right? | Alışveriş, Doğa, Yemek, Tarih ve kültür, Bütçe dostu, Ulaşım kolaylığı, Çocukla gezmeye uygun, Temizlik; maybe "Güvenlik" later | Step 1 |
 | Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
+| Can a route cross borders (e.g. a Balkan tour)? | Not in Phase 2: a route belongs to one country; routes across countries come with trips (Phase 3) | Step 3 |
 | Visa data source | Chosen in its own ADR, licence checked first | Step 7 |
 | Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
 
@@ -195,7 +211,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 
 1. ADR 0021 (this order, already in this PR). Core: `CountryRating`, `TravelList`, `ListItem`, validation and the "who can rate" rule, with tests. Data: `RatingsRepository`, `ListsRepository`, with tests.
 2. Country page with header and ratings (§5.1, §5.2).
-3. Lists on the country page; the Explore tab (§5.3, §5.6).
+3. Lists and routes on the country page; the Explore tab (§5.3, §5.3a, §5.6).
 4. List share link: encoding in core, the shared list page, "Listeme ekle", link preview (§5.4).
 5. List card (§5.5) and the Passport "Favorilerin" tiles (§5.2).
 6. Curated lists (§5.7).
