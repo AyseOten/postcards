@@ -7,21 +7,8 @@ import {
   getPlaceName,
 } from '@postcards/core';
 import { DEFAULT_LOCALE, getMessages, type Locale } from '@postcards/i18n';
+import { labelThreshold } from './labels';
 import styles from './WorldMap.module.css';
-
-/** Label text size on screen, and the average width of one character at that size. */
-export const LABEL_FONT_PX = 11;
-const CHAR_PX = 6.4;
-
-/**
- * How many screen pixels one map unit must be before a name fits inside its country: the
- * name's estimated width divided by the country's width. The viewport compares this with the
- * current scale (SPEC.md §5.1: names appear as you zoom in).
- */
-export function labelThreshold(name: string, width: number): number {
-  const textPx = Array.from(name).length * CHAR_PX + 8;
-  return Number((textPx / width).toFixed(3));
-}
 
 /**
  * The world map as static SVG (ADR 0009). Rendered on the server: the 127 KB of path data goes

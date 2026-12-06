@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { LABEL_MIN_ZOOM } from '../labels';
 import {
   centre,
   fullView,
@@ -25,8 +26,6 @@ const BUTTON_ZOOM = 1.6;
 /** Where the start view is centred when the map fills a taller box: Türkiye (SPEC.md §3). */
 const FOCUS_CODE = 'TR';
 
-/** Names appear only once the map is zoomed in past the start view (SPEC.md §5.1). */
-const LABEL_MIN_ZOOM = 1.5;
 /** Label visibility is updated when the scale changes by more than this factor. */
 const LABEL_STEP = Math.log(1.12);
 

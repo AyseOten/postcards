@@ -6,9 +6,9 @@
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import type { CountryCode } from '../types';
 import type { MapShapeKind } from '../map/types';
-import { GLOBE_DOTS, GLOBE_SHAPES } from './globe.generated';
+import { GLOBE_DOTS, GLOBE_LABELS, GLOBE_SHAPES } from './globe.generated';
 
-export type { GlobeDot, GlobeShape } from './types';
+export type { GlobeDot, GlobeLabel, GlobeShape } from './types';
 
 export interface GlobeView {
   /** Longitude and latitude at the centre of the globe. */
@@ -26,7 +26,15 @@ export interface GlobeFrame {
   /** Places on the visible side; hidden ones are left out. */
   shapes: { code: CountryCode; kind: MapShapeKind; small?: true; d: string }[];
   dots: { code: CountryCode; x: number; y: number }[];
+  /**
+   * Name anchors on the visible side, away from the edge, with the place's width on screen in
+   * pixels (shrinking towards the edge). The UI shows a name when it fits (SPEC.md §5.1).
+   */
+  labels: { code: CountryCode; x: number; y: number; width: number }[];
 }
+
+/** Names closer than this to the globe's edge (degrees from the centre) are left out. */
+const LABEL_MAX_ANGLE = 75;
 
 export const GLOBE_MIN_ZOOM = 1;
 export const GLOBE_MAX_ZOOM = 6;
@@ -72,7 +80,18 @@ export function projectGlobe(view: GlobeView): GlobeFrame {
     const point = projection([dot.lon, dot.lat]);
     if (point) dots.push({ code: dot.code, x: point[0], y: point[1] });
   }
-  return { sphere: path(SPHERE) ?? '', graticule: path(GRATICULE) ?? '', shapes, dots };
+  const radius = projection.scale();
+  const labels: GlobeFrame['labels'] = [];
+  for (const label of GLOBE_LABELS) {
+    const angle = geoDistance([label.lon, label.lat], centre);
+    if (angle >= (LABEL_MAX_ANGLE * Math.PI) / 180) continue;
+    const point = projection([label.lon, label.lat]);
+    if (!point) continue;
+    // Arc width in radians × radius, foreshortened by the angle from the centre.
+    const width = ((label.width * Math.PI) / 180) * radius * Math.cos(angle);
+    labels.push({ code: label.code, x: point[0], y: point[1], width: Math.round(width) });
+  }
+  return { sphere: path(SPHERE) ?? '', graticule: path(GRATICULE) ?? '', shapes, dots, labels };
 }
 
 /**
