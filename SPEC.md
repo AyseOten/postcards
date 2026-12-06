@@ -12,7 +12,7 @@ A first-time visitor marks a few countries and sees fun stats, earned stamps and
 
 ## 3. Users
 
-Turkish-speaking travelers aged roughly 20–40 who follow travel accounts on Instagram (e.g. @postcards.fromworld). Most arrive on a phone from an Instagram link, often inside Instagram's own browser (§5.8). UI in Turkish by default, English available. Later rings: people who travel within Türkiye (81 provinces, Phase 2) and travelers worldwide.
+Turkish-speaking travelers aged roughly 20–40 who follow travel accounts on Instagram (e.g. @postcards.fromworld). Most arrive on a phone from an Instagram link, often inside Instagram's own browser (§5.8). UI in Turkish by default, English available. Later rings: people who travel within Türkiye (81 provinces, Phase 5) and travelers worldwide.
 
 Until launch, Phase 1 is shared only with a small test group, not announced on Instagram (ADR 0010).
 
@@ -27,7 +27,7 @@ Until launch, Phase 1 is shared only with a small test group, not announced on I
 ## 5. Phase 1 – Features
 
 ### 5.1 World map
-The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** only (countries filled with their status color); the pin view comes with cities in Phase 2 (`ARCHITECTURE.md` §3).
+The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** only (countries filled with their status color); the pin view comes with cities in Phase 5 (`ARCHITECTURE.md` §3).
 
 **Size.**
 - Wide screens (768px+): the map box has the world's shape (about 1000 × 540), so the whole world fits with no empty bands and nothing cut off. From 1024px it sits on the left; search and the country list are in a column on the right.
@@ -67,7 +67,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 **Colors, legend and accessibility.**
 - Status colors (ADR 0018): **Gittim** coral (the strongest), **Yaşadım** deep teal, **İstiyorum** light sand. Each has its own outline; small islands and countries get a thinner one. A compact legend in the map's bottom corner shows the colors (the counts are in the list filters).
 - **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, **both in Gittim's color**, and the legend shows a single "Gezdiklerim" item. The list and the numbers do not change. It is off when the page opens.
-- Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), or, when no year was entered, by the year the country was marked (the same year its passport stamp shows), as flags and a count. If some were counted by the year marked, a short note says so and where to change the year. Wishlist marks are not counted. Return trips come with trips (Phase 2).
+- Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), or, when no year was entered, by the year the country was marked (the same year its passport stamp shows), as flags and a count. If some were counted by the year marked, a short note says so and where to change the year. Wishlist marks are not counted. Return trips come with trips (Phase 3).
 - Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp under the label "Unvanın" (§5.4). The numbers bump when they change.
 - **Country names** appear as the map is zoomed in (asked by a tester, 2026-12-06): none at the start view; a name shows once its country is wide enough on screen for it, so big countries come first and dot countries last. Same text size at every zoom, with a halo so it reads on any color. Names are decorative for screen readers (every place already has its name as an aria-label). No hover tooltips: the labels replace them. The globe follows the same rule; names near its edge are left out.
 - A newly marked country pops onto the map, and a round postmark is pressed where the country was tapped, then fades (no animation with reduced motion).
@@ -94,7 +94,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
   - Filters: Tümü · Gittiklerim · Yaşadıklarım · Gitmek istediklerim, with counts.
   - Continents are collapsible headings with progress ("Avrupa 14/44" and a thin bar); "Tümü" starts with continents closed, a status filter opens the matching ones.
   - Each row: flag, name and three stamp-shaped toggles (✓ ⌂ ☆). One tap marks, a second tap on the same toggle removes; the undo toast covers mistakes. Tapping the name opens the country (§5.2).
-- The list and the map always show the same marks. In Phase 2 a country row expands to show its cities.
+- The list and the map always show the same marks. In Phase 5 a country row expands to show its cities.
 
 ### 5.4 Travel stats
 - Countries visited (visited + lived), percentage of the world (out of 198: the 193 UN members, Vatican, Palestine, Kosovo, Taiwan and Northern Cyprus; see `docs/decisions/0005-cyprus-and-de-facto-states.md`), continents visited (out of 7; Antarctica can be marked as a special region).
@@ -183,7 +183,7 @@ Rules:
 - Animations take 1–2 seconds; a tap or Escape skips them. Focus returns to where it was.
 - With "reduce motion" (`prefers-reduced-motion`), no movement: a simple fade.
 - The result is also announced in text for screen readers (e.g. "Japonya · 24. ülke").
-- No vibration on the web; haptics come with the mobile app (Phase 4).
+- No vibration on the web; haptics come with the mobile app (Phase 6).
 - Animations are code-based (CSS/SVG) in Phase 1, with no animation library.
 - Animation references go to `docs/design/celebration/`.
 
@@ -201,7 +201,7 @@ No account needed; it lives in the Friends tab (§5.13).
 4. The friend can send a "Cevap ver" link back, made the same way from their own marks.
 
 Rules:
-- **Privacy:** the link carries only a format version, the nickname, the codes of visited and lived countries and the codes of wishlist countries (cities from Phase 2). Never notes, years, dates, trips or anything else.
+- **Privacy:** the link carries only a format version, the nickname, the codes of visited and lived countries and the codes of wishlist countries (cities from Phase 5). Never notes, years, dates, trips or anything else.
 - The data is in the query string, e.g. `/compare?v=1&n=Ayşe&c=TR,JP,PE&w=IS,NO`, so WhatsApp and Instagram can show a preview with the nickname and the count (`/api/og/compare`). The user is told before sharing that the link shows their countries to anyone who has it. This link has no server copy, so it cannot be revoked; it carries no personal data beyond the nickname (`ARCHITECTURE.md` §13).
 - `v` lets cities be added later without breaking old links. Unknown codes are ignored; a broken link shows a friendly message, not an error.
 - Reading a link (decided when building it): `v` must be a whole number ≥ 1, otherwise the link is broken. A newer `v` is still read for the fields this version knows. Codes are case-insensitive, repeats are dropped, and a code in both `c` and `w` counts as been there. The nickname is cleaned (control characters removed, spaces collapsed, cut to 20 characters); an empty nickname is allowed and shown as "Arkadaşın".
@@ -232,11 +232,12 @@ Rules:
 
 | Not in Phase 1 | Phase |
 | --- | --- |
-| Cities and pin view, places (museums, UNESCO sites), 81 provinces collection, markable territories | 2 |
+| Country pages, ratings, lists and list share links, visa information | 2 |
 | Trips, routes, flights, timeline, calendar, countdown, yearly recap | 3 |
-| Sign-in and sync, postcards and photos, Explore and lists, list share links, following and comments | 4 |
-| Mobile app, push notifications, haptics, location welcome, widget | 5 |
-| Curated content, email, store pages | 6 |
+| Sign-in and sync, postcards and photos, community ratings, following and comments | 4 |
+| Cities and pin view, places (museums, UNESCO sites), 81 provinces collection, markable territories | 5 |
+| Mobile app, push notifications, haptics, location welcome, widget | 6 |
+| Curated content, email, store pages | 7 |
 | Paid features, province painting, automatic flight data, groups and rankings | After launch |
 
 See `ARCHITECTURE.md` §2.

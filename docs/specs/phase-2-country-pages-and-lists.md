@@ -1,0 +1,223 @@
+# Spec: Postcards Phase 2 – Country pages & lists (draft)
+
+- **Status:** draft, waiting for approval. Nothing here is built yet. Once approved, this file becomes `SPEC.md` and the Phase 1 spec moves to `docs/specs/phase-1-map-and-passport.md`.
+- **Date:** 2026-12-06
+- Read `ARCHITECTURE.md` and ADR 0021 first. Phase 2 is web only, has no sign-up, and keeps all data on the device.
+
+## 1. Problem
+
+The map shows where someone has been, but not what each place was like. Travelers keep that knowledge in scattered places: saved Instagram posts ("Japonya'dan uyguna neler aldım"), notes on their phone, WhatsApp messages to friends who are about to go. When a friend asks "Japonya'dan ne alayım?", the answer is typed again from memory.
+
+## 2. Goal
+
+Every country gets its own page. On it, people:
+- rate a country they have been to in six categories;
+- keep their own "what to buy, eat, see, do" lists for it;
+- share a list with anyone in one tap, as a link or as an Instagram card.
+
+A friend who opens a shared list can copy it into their own lists, so the list keeps travelling.
+
+Success, measured with analytics (§5.9):
+- At least a third of testers who have visited a country rate it.
+- At least a third of list creators share a list.
+- Shared list links are opened.
+
+## 3. Users
+
+The same people as Phase 1, and the friends they send lists to. The app is global: no feature here is specific to Türkiye, and all text comes from i18n (TR/EN).
+
+## 4. Data
+
+| Data | Stored where | Notes |
+| --- | --- | --- |
+| Ratings (`CountryRating`) | On the device, `postcards.ratings.v1` | `ARCHITECTURE.md` §9 |
+| Lists and items (`TravelList`, `ListItem`) | On the device, `postcards.lists.v1` | `ARCHITECTURE.md` §9 |
+| Curated lists | Checked-in content files, TR/EN | §5.7 |
+| Visa requirements | Generated, checked-in file with source and date | Source and licence in its own ADR (§5.8) |
+
+Rules:
+- Repositories in `packages/data` (`RatingsRepository`, `ListsRepository`): validation in one place, every storage access in try/catch, and the app keeps working for the session when storage is blocked (Phase 1 §5.7).
+- Pure rules in `packages/core`.
+- The first-sign-in upload in Phase 4 covers ratings and lists too.
+
+## 5. Features
+
+### 5.1 Country page
+- **Route:** `/[lang]/explore/[code]`, e.g. `/tr/explore/jp`, so it can be linked and the back button works.
+- **Ways in:**
+  - "Ülke sayfası ›" in the status menu and in the country detail;
+  - a tap on a country name in the list;
+  - search in the Explore tab (§5.6).
+- **Sections, top to bottom:**
+  1. **Header:** the flag and name, the user's status as a stamp (or the three status toggles when unmarked), and the passport stamp from Phase 1 §5.2.
+  2. **Senin puanların** (§5.2).
+  3. **Listelerin** (§5.3).
+  4. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
+  5. **Vize** (§5.8).
+- **Layout:** phones show one column; from 1024px, ratings and visa sit on the start side and lists on the other. No fixed sizes, no sideways scroll.
+- **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
+
+### 5.2 Ratings
+- **Six categories,** each with a line icon:
+  - Alışveriş (`shopping`)
+  - Doğa (`nature`)
+  - Yemek (`food`)
+  - Tarih ve kültür (`culture`)
+  - Bütçe dostu (`budget`)
+  - Ulaşım kolaylığı (`transport`)
+- **Score:** 1 to 5, shown as five small stamps; the chosen ones are pressed in the accent color. A tap sets the score; tapping the current score clears it. Every category is optional.
+- **Who can rate:** only a country marked Gittim or Yaşadım. For a wishlist or unmarked country, the section says "Gittiğinde puan verebilirsin" and shows the categories greyed out.
+- **Saving:** at once, with a small "Kaydedildi" (no save button), as in the country detail.
+- **Removing the mark:** the ratings are kept but hidden while the country is not visited or lived. Undo, or marking it again, brings them back. Ratings are removed only when the user clears them.
+- **Accessibility:** each category is a radio group named with the category ("Alışveriş, 5 üzerinden 4"); it works with the keyboard; color is never the only signal.
+- **Passport ("Favorilerin"):** the best-rated country per category as a tile, e.g. "En iyi alışveriş: Japonya". Ties go to the more recently rated country. A tile without data is hidden.
+- **Compare:** not in this phase (§7).
+
+### 5.3 Lists
+- **Four kinds, one list of each per country:**
+  - Alınacaklar (`buy`), e.g. "Shiseido güneş kremi", "Onitsuka Tiger";
+  - Yenecekler (`eat`);
+  - Görülecekler (`see`);
+  - Yapılacaklar (`do`).
+- **Item fields:**
+  - a name (max 80 characters);
+  - an optional note (max 140 characters, e.g. "Don Quijote'de daha ucuz");
+  - a done tick ("Aldım", "Yedim", "Gördüm", "Yaptım").
+- **Editing:**
+  - Add an item with one field and Enter; edit in place.
+  - Reorder by dragging, and with buttons for keyboard users.
+  - Removing an item shows an undo toast (5 seconds), as for marks. No confirmation dialogs.
+- **Limits:** at most 50 items per list. At the limit, the add field explains why it is disabled.
+- **Empty list:** a short example in grey ("ör. Shiseido güneş kremi") and, when curated content exists, "Önerilerden ekle".
+- **Any country:** lists work for wishlist and unmarked countries too. Lists for an upcoming trip are the main use.
+
+### 5.4 Sharing a list
+- **"Paylaş"** on a list that has at least one item gives a link, the share sheet on phones (WhatsApp, Instagram…), and "Kartı indir" (§5.5).
+- **The link carries the list itself:**
+  - It holds a format version, the nickname (optional, max 20 characters, as in compare), the country code, the list kind, and the item names and notes.
+  - Encoded compactly by a pure function in `packages/core`, e.g. `/l?v=1&d=…`.
+  - It is never sent to a server.
+- **Never in the link:** done ticks, ratings, other lists, dates, or anything about trips (`ARCHITECTURE.md` §13).
+- **Privacy:** before the first share, a note says the link shows this list to anyone who has it and cannot be taken back. Revocable short links come with accounts (Phase 4).
+- **Length:** if a list is too long for a safe link (more than about 1,800 characters encoded), the dialog says so and offers the card instead.
+- **The shared list page:**
+  - It opens on a page like "Ayşe'nin Japonya alınacaklar listesi · 8 madde", read-only.
+  - **"Listeme ekle"** copies the items into the viewer's own list for that country and skips items they already have (same name, case- and accent-insensitive). An undo toast follows.
+  - Opening the link never changes the viewer's data until they tap that button.
+  - A broken link shows a friendly message, not an error (as in Phase 1 §5.12).
+- **Link preview** (WhatsApp, Instagram, iMessage):
+  - an image with the flag, the country, the list title and the first 5 items;
+  - "Ayşe'nin Japonya alınacaklar listesi";
+  - not indexed by search engines.
+
+### 5.5 List card
+- A 1080×1350 (post) and a 1080×1920 (story) PNG, drawn on the device, like the Phase 1 share card (Phase 1 §5.6).
+- **Content:**
+  - the flag and the title: "Japonya'dan neler aldım" for a buy list, "Japonya'da ne yenir" for an eat list;
+  - up to 8 items, numbered, with their short notes;
+  - "+N" for the rest;
+  - the brand line.
+- **Never on the card:** done ticks, ratings or dates.
+- Opens from the list's "Paylaş" sheet.
+
+### 5.6 Explore tab
+The tab stops being "coming soon":
+- Search for any country, which opens its page.
+- **"Listelerim":** every country that has a list or ratings, newest first, with item counts.
+- **"Gitmek istediklerin":** wishlist countries, each with a shortcut to start its buy list.
+
+### 5.7 Curated lists ("Postcards önerileri")
+- Hand-written lists for chosen countries, starting with about 5 (e.g. Japonya, Güney Kore, İtalya, ABD, BAE). The content comes from the product owner and is reviewed in its PR.
+- **Storage:** content files in the repo, TR and EN, each with a "last checked" month.
+- **Showing:** a curated list shows its month: "Aralık 2026'da kontrol edildi".
+- **Prices:** no exact prices. Relative claims only ("Türkiye'den genelde ucuz"), because prices and exchange rates change.
+- "Ekle" on an item copies it into the user's own list. "Hepsini ekle" copies the whole list.
+- Countries without curated content simply do not show this section.
+
+### 5.8 Visa information
+- **Passport country:** the user picks it in Pasaport → Ayarlar. Until then, the section asks for it once ("Hangi ülkenin pasaportunu kullanıyorsun?"). A second passport can be added. Global: any country can be chosen.
+- **On the country page:**
+  - one line, e.g. "Vize gerekmez · 90 gün", "e-Vize", "Varışta vize" or "Vize gerekli";
+  - the data date;
+  - a link to the official source: "Seyahatten önce resmî kaynaktan kontrol et".
+- **Data:**
+  - a generated, checked-in file whose source and licence are decided in its own ADR before this step;
+  - a test fails if the file is older than 6 months.
+- **Never** presented as legal advice.
+
+### 5.9 Analytics
+- **New events:**
+  - `country_rated` (category, no score);
+  - `list_item_added` (kind, source: own | curated | shared);
+  - `list_shared` (kind, method: link | card);
+  - `list_opened` (from a shared link);
+  - `list_copied`;
+  - `visa_viewed`.
+- No list text, item names or country-level scores are sent.
+
+### 5.10 Layout and accessibility
+Same rules as Phase 1 §5.16:
+- no fixed device sizes;
+- tap targets at least 44 px;
+- visible focus;
+- WCAG AA contrast;
+- light and dark mode;
+- all text from i18n (TR/EN);
+- logical CSS properties.
+
+## 6. Community ratings: rules written now, built in Phase 4
+
+Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts. Someone could mark every country visited and give every one a 1, so these rules are decided now:
+1. Only signed-in accounts count. One rating per account, per country and category; a new rating replaces the old one.
+2. An average is shown only after at least 20 accounts have rated that country in that category. Before that: "Henüz yeterli puan yok".
+3. The middle of the ratings counts, not the extremes: a trimmed mean that drops the top and bottom 10%.
+4. **Suspicious patterns are left out of the average:**
+   - an account that rates many countries within minutes;
+   - an account that gives one score to everything;
+   - an account younger than 7 days.
+5. Rate limits on the server, and "Bildir" on a country's ratings.
+6. The user's own rating is always shown next to the average, so their view is never lost.
+
+## 7. Open questions (decide before the step that needs them)
+
+| Question | Proposal | Needed by |
+| --- | --- | --- |
+| Are the six categories right? | Alışveriş, Doğa, Yemek, Tarih ve kültür, Bütçe dostu, Ulaşım kolaylığı; maybe "Güvenlik" later | Step 1 |
+| Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
+| Visa data source | Chosen in its own ADR, licence checked first | Step 7 |
+| Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
+
+## 8. Build order (one step per PR)
+
+1. ADR 0021 (this order, already in this PR). Core: `CountryRating`, `TravelList`, `ListItem`, validation and the "who can rate" rule, with tests. Data: `RatingsRepository`, `ListsRepository`, with tests.
+2. Country page with header and ratings (§5.1, §5.2).
+3. Lists on the country page; the Explore tab (§5.3, §5.6).
+4. List share link: encoding in core, the shared list page, "Listeme ekle", link preview (§5.4).
+5. List card (§5.5) and the Passport "Favorilerin" tiles (§5.2).
+6. Curated lists (§5.7).
+7. Visa information, after its data ADR (§5.8).
+
+## 9. Out of scope for Phase 2
+
+| Not in Phase 2 | Phase |
+| --- | --- |
+| Countdown, trips, timeline, flights, yearly recap | 3 |
+| Community ratings (rules in §6), synced lists, revocable short links, photos in lists | 4 |
+| Cities and places, regions of a country (81 provinces first) | 5 |
+| Prices, customs allowances, tax-free refunds | Not planned: changes often and must be exact |
+
+## 10. Acceptance criteria
+
+- [ ] Every country has a page at `/[lang]/explore/[code]`, reachable from the map menu, the country detail and the Explore search.
+- [ ] Only a visited or lived country can be rated; removing the mark hides its ratings and undo brings them back. Unit tests cover it.
+- [ ] A rating is saved at once and survives a reload; tapping the current score clears it.
+- [ ] Items can be added, edited, reordered (also with the keyboard), ticked and removed with undo; the 51st item cannot be added.
+- [ ] A shared list link contains only the version, nickname, country, kind, item names and notes. A test checks that no done ticks, ratings or dates are in it.
+- [ ] Opening a shared list never changes the viewer's data. "Listeme ekle" adds only items they do not have, and undo works.
+- [ ] A broken or too-new list link shows a friendly message.
+- [ ] The shared list link shows a preview with the country and list title in WhatsApp.
+- [ ] The list card is 1080×1350 or 1080×1920 and shows no ticks, ratings or dates.
+- [ ] Curated lists show their "checked" month and contain no exact prices.
+- [ ] The visa line shows its source date and an official link; a test fails when the data is older than 6 months.
+- [ ] Everything works at 360px with no sideways scroll, in the Android, iPhone (WebKit) and desktop end-to-end runs, in light and dark mode, in Turkish and English.
+- [ ] Unit tests cover every new function in `packages/core` and the new repositories.

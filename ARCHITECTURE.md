@@ -33,11 +33,12 @@ Each phase ends in a working state. Business rules written in the web phases liv
 | --- | --- | --- |
 | **Phase 0 – Foundation** | Monorepo, CI, country data, tokens, theme, map geometry (Northern Cyprus, Somaliland and Kosovo mappings, grey areas, small-country dots) | Shared + web |
 | **Phase 1 – Map & Passport** | Five-tab navigation skeleton, country marking and notes, country card, search, country list under the map, stats, passport and collections, Schengen collection, first version of celebration and loading animations, share card, compare link, language selection. No sign-up; data stays on the device. | Web |
-| **Phase 2 – Cities & places** | City data, cities in the list, pin view with clustering, country progress, UNESCO sites and museums, new collections | Web |
+| **Phase 2 – Country pages & lists** | A page per country (Explore), the user's own ratings in six categories, "what to buy, eat, see, do" lists shared by link with a card, curated lists, visa information by passport (ADR 0021). On the device, no sign-up. | Web |
 | **Phase 3 – Trips** | Trips, routes, flights and airport data, timeline, "add to calendar" (.ics), countdown, yearly recap. Stored on the device first, moved to the account in Phase 4. | Web |
-| **Phase 4 – Account, lists & sharing** | Supabase, Google and Apple sign-in, sync, sign-in invitation, account deletion and data export, postcards and photo upload (R2), Explore and country pages, lists and curated lists, list share links, following and comments, report and block, privacy pages | Web |
-| **Phase 5 – Mobile app** | Expo app with the web features plus foldable and large-screen layouts, push, location welcome, haptics, offline lists, widget, finding trips in the photo gallery | Mobile |
-| **Phase 6 – Content & polish** | Curated content and lists, email digests, analytics, design and celebration polish, English copy, store pages and screenshots | Both |
+| **Phase 4 – Account & sharing** | Supabase, Google and Apple sign-in, sync, sign-in invitation, account deletion and data export, postcards and photo upload (R2), lists synced to the account with short links that can be revoked, community ratings with abuse rules, following and comments, report and block, privacy pages | Web |
+| **Phase 5 – Cities & places** | City data, cities in the list, pin view with clustering, country progress, regions of a country (Türkiye's 81 provinces first), UNESCO sites and museums, new collections (ADR 0011, ADR 0021) | Web |
+| **Phase 6 – Mobile app** | Expo app with the web features plus foldable and large-screen layouts, push, location welcome, haptics, offline lists, widget, finding trips in the photo gallery | Mobile |
+| **Phase 7 – Content & polish** | Curated content and lists, email digests, analytics, design and celebration polish, English copy, store pages and screenshots | Both |
 | **Closed beta** | 10–20 people: web link, TestFlight and Google Play closed testing | Both |
 | **Launch** | App Store and Google Play release | Both |
 | **After launch** | Paid features (AI trip plan, unlimited photos), province and region painting, automatic flight data, boarding-pass scan, groups and rankings | Both |
@@ -52,11 +53,11 @@ The same structure on web (top navigation) and mobile (bottom navigation). Tabs 
 
 | Tab | Contents | Phase |
 | --- | --- | --- |
-| 1. **Map** | World map (painted and pin views), search, country list under the map (cities when expanded), country card | 1, 2 |
+| 1. **Map** | World map (painted and pin views), search, country list under the map (cities when expanded), country card | 1, 5 |
 | 2. **Trips** | Timeline by year and month, flights, routes, calendar, countdown | 3 |
-| 3. **Explore** | Country pages: quick guide, to-do and to-buy lists, "Where to go this month?" | 4 |
-| 4. **Friends** | Compare, shared lists, people you follow | 1 (compare link), 4 |
-| 5. **Passport** | Stats, stamps, collections, postcards, yearly recap, settings | 1, 3, 4 |
+| 3. **Explore** | Country pages: the user's ratings, to-buy, to-eat, to-see and to-do lists, curated lists, visa information; later community ratings and "Where to go this month?" | 2, 4 |
+| 4. **Friends** | Compare, shared lists, people you follow | 1 (compare link), 2 (shared lists), 4 |
+| 5. **Passport** | Stats, stamps, collections, favourite countries by rating, postcards, yearly recap, settings | 1, 2, 3, 4 |
 
 **Map views.**
 - **Painted view:** countries are filled with their status color.
@@ -118,7 +119,7 @@ Both use the same account and data, with different jobs:
 flowchart LR
   subgraph Clients
     W[Web app<br/>Next.js]
-    M[Mobile app<br/>Expo, Phase 5]
+    M[Mobile app<br/>Expo, Phase 6]
   end
   subgraph Shared packages
     C[packages/core<br/>domain logic, reference data, map, rules, entitlements]
@@ -150,7 +151,7 @@ flowchart LR
 postcards/
 ├── apps/
 │   ├── web/                 # Next.js app (Phase 1)
-│   └── mobile/              # Expo app (Phase 5)
+│   └── mobile/              # Expo app (Phase 6)
 ├── packages/
 │   ├── core/                # domain types, rules, reference data, map geometry, brand config, entitlements
 │   ├── data/                # repository interfaces + local and Supabase implementations
@@ -191,7 +192,7 @@ interface CountryMark {                          // Phase 1
   createdAt: string;
 }
 
-interface CityMark {                             // Phase 2
+interface CityMark {                             // Phase 5
   cityId: CityId;
   countryCode: CountryCode;
   status: MarkStatus;
@@ -199,7 +200,7 @@ interface CityMark {                             // Phase 2
   createdAt: string;
 }
 
-interface PlaceMark {                            // Phase 2: museums, UNESCO sites, national parks
+interface PlaceMark {                            // Phase 5: museums, UNESCO sites, national parks
   placeId: PlaceId;
   countryCode: CountryCode;
   cityId?: CityId;
@@ -250,17 +251,25 @@ interface Postcard {                             // Phase 4
   createdAt: string;
 }
 
-interface TravelList {                           // Phase 4
+interface CountryRating {                        // Phase 2: the user's own, only for visited or lived countries
+  countryCode: CountryCode;
+  scores: Partial<Record<RatingCategory, 1 | 2 | 3 | 4 | 5>>;
+  updatedAt: string;
+}
+
+type RatingCategory = 'shopping' | 'nature' | 'food' | 'culture' | 'budget' | 'transport';
+
+interface TravelList {                           // Phase 2 on the device; synced from Phase 4
   id: string;
   countryCode: CountryCode;
   cityId?: CityId;
   kind: 'buy' | 'eat' | 'see' | 'do';
   title: string;
   source: 'user' | 'curated';
-  shareId?: string;                              // long random ID when shared; removed to revoke the link
+  shareId?: string;                              // Phase 4: long random ID when shared; removed to revoke the link
 }
 
-interface ListItem {                             // Phase 4
+interface ListItem {                             // Phase 2
   listId: string;
   name: string;
   note?: string;
@@ -313,17 +322,18 @@ interface MarksRepository {
   remove(code: CountryCode): Promise<void>;
 }
 // Phase 1: PreferencesRepository (theme, language)
-// Phase 2: CityMarksRepository, PlaceMarksRepository
+// Phase 2: RatingsRepository, ListsRepository
 // Phase 3: TripsRepository (trips, stops, flights)
-// Phase 4: PostcardsRepository, PhotosRepository (R2 via signed URLs), ListsRepository,
+// Phase 4: PostcardsRepository, PhotosRepository (R2 via signed URLs),
 //          FollowsRepository, ProfileRepository (plan → entitlements)
+// Phase 5: CityMarksRepository, PlaceMarksRepository
 ```
 
 | Phase | Implementation |
 | --- | --- |
 | 1–3 | Local repositories (on-device storage) |
 | 4 | Supabase repositories; on first sign-in, local data is uploaded once |
-| 5 | Same Supabase repositories on mobile; on-device storage as offline cache |
+| 6 | Same Supabase repositories on mobile; on-device storage as offline cache |
 
 ## 11. Database (from Phase 4)
 
@@ -559,12 +569,13 @@ A separate security review (RLS, open endpoints, secrets, dependencies) is done 
 12. First visit, sample marks and the Instagram in-app browser.
 13. Design applied through `packages/tokens`; analytics; deploy for the test group.
 
-### Phase 2 – Cities & places (web)
-1. City data source and licence (ADR); `CityMark` and city rules.
-2. Cities in the country list; pin view with clustering.
-3. Country progress and one-tap wishlist.
-4. 81 provinces collection (pins and x/81), capitals and city collections.
-5. Places (UNESCO sites, museums, national parks) and their collections.
+### Phase 2 – Country pages & lists (web, on the device)
+1. ADR 0021 and this order; `CountryRating`, `TravelList`, `ListItem` and their rules; `RatingsRepository`, `ListsRepository`.
+2. Country page in Explore with the user's ratings.
+3. Lists on the country page; the Explore tab with "Listelerim".
+4. List share link, the shared list page with "Listeme ekle", link preview and the list card.
+5. Favourite countries by rating in the Passport.
+6. Curated lists; visa information by passport (each with its own data ADR).
 
 ### Phase 3 – Trips (web, on the device)
 1. Airport data (ADR 0015); `Trip`, `TripStop`, `Flight` and their rules.
@@ -578,16 +589,23 @@ A separate security review (RLS, open endpoints, secrets, dependencies) is done 
 2. Google and Apple sign-in; sign-in invitation; local data uploaded once; account deletion and data export.
 3. Supabase repositories; plan and entitlements.
 4. Postcards with photo upload to R2.
-5. Explore and country pages; lists and curated lists; list share links.
+5. Lists synced to the account; short list links that can be revoked; community ratings with the abuse rules from Phase 2's spec.
 6. Following, comments, report and block; privacy pages.
 
-### Phase 5 – Mobile app
+### Phase 5 – Cities & places (web)
+1. City data source and licence (ADR); `CityMark` and city rules.
+2. Cities in the country list; pin view with clustering.
+3. Country progress and one-tap wishlist.
+4. Regions of a country, Türkiye's 81 provinces first (pins and x/81); capitals and city collections.
+5. Places (UNESCO sites, museums, national parks) and their collections.
+
+### Phase 6 – Mobile app
 1. `apps/mobile` with Expo, reusing the shared packages; adaptive layouts for small, foldable and large screens.
 2. Map with react-native-svg.
 3. Push, location welcome, haptics, offline lists.
 4. Widget; finding past trips from photo locations, on the device.
 
-### Phase 6 – Content & polish
+### Phase 7 – Content & polish
 1. Curated routes and lists; email digests.
 2. Analytics; design and celebration polish; English copy.
 3. Store pages and screenshots.

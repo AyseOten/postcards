@@ -31,11 +31,12 @@ Phase 1 tests one question: **do people enjoy building their map, come back to c
 
 | Postponed | Phase | Reason |
 | --- | --- | --- |
-| Cities and pins, museums and UNESCO sites | Phase 2 | Countries first; cities add a second level on the same model |
+| Country pages, ratings and "what to buy" lists | Phase 2 | The content people save most on Instagram; works on the device |
 | Trips, flights, timeline, yearly recap | Phase 3 | Works on the device before accounts exist |
-| Sign-in, postcards with photos, lists and sharing, following | Phase 4 | Ask for an account only after the user has something to lose |
-| Mobile app | Phase 5 | The shared packages are ready for it |
-| Curated content, email, store pages | Phase 6 | Needs the product to be complete first |
+| Sign-in, postcards with photos, synced lists, community ratings, following | Phase 4 | Ask for an account only after the user has something to lose |
+| Cities and pins, museums and UNESCO sites | Phase 5 | Countries first; cities add a second level on the same model (ADR 0021) |
+| Mobile app | Phase 6 | The shared packages are ready for it |
+| Curated content, email, store pages | Phase 7 | Needs the product to be complete first |
 | Paid features, province painting, groups | After launch | Features with a running cost come last; everything without one stays free |
 
 The full plan is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
@@ -61,7 +62,7 @@ Real examples of this process are in [`docs/ai-workflow.md`](docs/ai-workflow.md
 
 ## Tech stack
 
-Next.js · TypeScript · pnpm + Turborepo · d3-geo · Jest · GitHub Actions · Vercel · Supabase (Phase 4) · Cloudflare R2 (Phase 4) · Expo (Phase 5)
+Next.js · TypeScript · pnpm + Turborepo · d3-geo · Jest · GitHub Actions · Vercel · Supabase (Phase 4) · Cloudflare R2 (Phase 4) · Expo (Phase 6)
 
 ## Run locally
 
