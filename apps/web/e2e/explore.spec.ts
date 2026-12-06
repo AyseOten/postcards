@@ -12,6 +12,8 @@ test.describe('Finding country pages (Phase 2 spec §5.1, §5.6)', () => {
 
   test('the Explore tab searches countries and lists mine', async ({ page }) => {
     await page.goto('/tr/explore');
+    // Wait for hydration: typing earlier would not reach React on a slow machine.
+    await page.locator('[data-loaded]').waitFor();
     await page.getByRole('searchbox', { name: 'Ülke ara' }).fill('japan');
     await page
       .getByRole('region', { name: 'Ülke ara' })
