@@ -36,7 +36,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - The map looks like an atlas: the globe's outline is filled with a sea color and crossed by a faint 10° grid; outside the globe is paper.
 
 **Flat map and globe.**
-- A "Düz | Küre" switch in the map's top corner. The globe shows the same places, colors and legend, and works the same way: one tap marks Gittim, a tap on a marked country, a long press or a right click opens the menu, and every change can be undone (ADR 0017).
+- A "Düz | Küre" switch in the map's top corner. The globe shows the same places, colors and legend, and works the same way: a tap, a long press or a right click opens the status menu, and every change can be undone (ADR 0017).
 - Globe: drag turns it, the wheel, a pinch or + / − zoom (1×–6×), and "Başa dön" turns it back to Türkiye. Only the side facing the viewer is drawn; small countries are dots.
 - The globe spins in from the west to Türkiye when opened (no spin with reduced motion). Its code and data load only when it is opened.
 - The choice (Düz or Küre) is remembered for the next visit (`PreferencesRepository`).
@@ -52,12 +52,12 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 **Marking.**
 | Action | Result |
 | --- | --- |
-| Tap or click an **unmarked** country | It becomes **Gittim** at once, and the menu opens next to the pointer with Gittim selected, so Yaşadım or İstiyorum is one more tap. A tap outside closes the menu. A toast shows "Japonya · Gittim · Geri al" for 5 seconds; "Değiştir" appears in it once the menu is closed. |
+| Tap or click an **unmarked** country | The menu opens next to the pointer with **nothing selected** (decided 2026-12-06 after the first phone test: marking on the first tap caused accidental marks). Choosing a status marks the country and closes the menu; a toast shows "Japonya · Gittim · Geri al" for 5 seconds. A tap outside closes the menu and marks nothing. |
 | Tap or click a **marked** country | A small menu opens next to the pointer or finger: ✓ Gittim · ⌂ Yaşadım · ☆ İstiyorum, with the current status selected. Tapping another status changes it; tapping the selected one removes the mark. |
 | **Long-press** (touch) or **right-click** (mouse) on any country | The same menu opens directly, e.g. to add a country to the wishlist without marking it visited first. |
 | "Değiştir" in the toast | Opens the same menu for that country. |
 | Drag or pinch | Never marks. A tap counts only if the pointer moved less than about 8 px. |
-| Escape, or a tap outside the menu | Closes the menu without changing anything. |
+| Escape, or a tap outside the menu | Closes the menu without changing anything. A tap on the map that closes the menu does not also mark the country under it. |
 
 - Every change shows the undo toast; undo restores the earlier mark with its year and note. The timer pauses while the toast is hovered or focused.
 - The menu stays fully on screen (it flips to the other side near an edge) and never covers the tapped country's centre.
@@ -69,14 +69,14 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, **both in Gittim's color**, and the legend shows a single "Gezdiklerim" item. The list and the numbers do not change. It is off when the page opens.
 - Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), or, when no year was entered, by the year the country was marked (the same year its passport stamp shows), as flags and a count. If some were counted by the year marked, a short note says so and where to change the year. Wishlist marks are not counted. Return trips come with trips (Phase 2).
 - Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp under the label "Unvanın" (§5.4). The numbers bump when they change.
-- A newly marked country pops onto the map, and a round postmark is pressed where the map was tapped, then fades (no animation with reduced motion).
+- A newly marked country pops onto the map, and a round postmark is pressed where the country was tapped, then fades (no animation with reduced motion).
 - Zoom feels quick: one wheel notch or a trackpad pinch zooms noticeably, and zooming never re-renders the page.
 - **Empty map:** until the first mark, a card on the map says "İlk ülkeni ekle · Gittiğin bir ülkeye tıkla/dokun" with a hopping pin; the legend and the tap hint appear after the first mark.
 - Keyboard and screen readers mark countries from the search and the list (§5.3), which offer everything the map does. "/" focuses the search; Escape closes the menu or card.
 - The menu is announced with the country name; its buttons have `aria-pressed`; focus moves into the menu when it opens and back when it closes.
 
 ### 5.2 Country detail
-- Opens from **"Detay ›"** at the bottom of the status menu (map, globe or list) for a marked country. Unmarked countries have no detail yet; the first tap marks them.
+- Opens from **"Detay ›"** at the bottom of the status menu (map, globe or list) for a marked country. Unmarked countries have no detail yet; choosing a status in the menu marks them.
 - A sheet from the bottom on phones and a centred card from 640px. Escape, ×, or a tap on the dimmed page closes it; focus stays inside while it is open and returns afterwards.
 - Shows the flag, name, continent and a "Schengen ülkesi" label for Schengen members (`SCHENGEN_MEMBERS` in core, §5.5).
 - The three statuses as tiles; tapping the selected one removes the mark and closes the detail.
@@ -259,14 +259,14 @@ See `ARCHITECTURE.md` §2.
 - [ ] The first visit picks Turkish or English from the browser; switching language changes every string and is remembered.
 - [ ] The app name appears only in the brand module and i18n.
 - [ ] Country list filters and the map always agree.
-- [ ] Tapping an unmarked country marks it Gittim with one tap and shows the undo toast; tapping a marked country opens the status menu next to the pointer.
+- [ ] Tapping a country opens the status menu next to the pointer (nothing selected if unmarked); choosing a status marks it and shows the undo toast; a tap outside marks nothing.
 - [ ] Long-press and right-click open the status menu on any country; dragging or pinching never marks.
 - [ ] Pinch and wheel zoom only the map (1×–8×), never the page; + / − / reset buttons work; the map fills the height on wide screens and about half the screen on phones.
 - [ ] Every country can be marked, changed and removed from the list with the keyboard and a screen reader alone.
 - [ ] In Instagram's in-app browser on Android the page reopens in Chrome; on iPhone the "Tarayıcıda aç" strip shows and can be dismissed; in a normal browser nothing shows.
 - [ ] The downloaded card is 1080×1350 and shows current numbers.
 - [ ] Works at 360px width with no horizontal scroll; light and dark mode.
-- [ ] The globe opens over Türkiye; tapping a country on it marks it, and the flat map shows the same mark.
+- [ ] The globe opens over Türkiye; marking a country on it from the menu shows the same mark on the flat map.
 - [ ] The Pasaport tab shows one stamp per visited/lived country, newest first, and tapping one opens its detail.
 - [ ] Antarctica shows a "Kutup Damgası" but does not change the country count or world %.
 - [ ] Collections show progress in text and up to five missing flags; completed ones come first.

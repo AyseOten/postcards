@@ -87,6 +87,8 @@ export function CompareView({
   const [menu, setMenu] = useState<{ code: CountryCode; anchor: MenuAnchor }>();
   const [undo, setUndo] = useState<{ text: string; code: CountryCode; previous?: CountryMark }>();
   const canvas = useRef<HTMLDivElement>(null);
+  /** A tap that starts while the menu is open only closes it (see MapView). */
+  const tapClosesMenu = useRef(false);
   const closeMenu = useCallback(() => setMenu(undefined), []);
   const dismissUndo = useCallback(() => setUndo(undefined), []);
   const nameOf = (code: CountryCode) => places[code]?.name ?? code;
@@ -137,11 +139,14 @@ export function CompareView({
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (viewport.takeSuppressedClick()) return;
+    if (tapClosesMenu.current) {
+      tapClosesMenu.current = false;
+      return;
+    }
     const element = event.target as Element;
     const code = element.closest<SVGElement>('[data-code]')?.dataset.code;
     if (!code || places[code]?.kind !== 'markable') return;
-    // Same as the map tab: the first tap marks Gittim and opens the menu for another status.
-    if (!byCode.has(code)) choose(code, 'visited');
+    // Same as the map tab: a tap opens the menu; nothing is marked until a status is chosen.
     setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
   }
 
@@ -178,6 +183,9 @@ export function CompareView({
         ref={canvas}
         className={mapStyles.canvas}
         data-mode="flat"
+        onPointerDownCapture={() => {
+          tapClosesMenu.current = menu !== undefined;
+        }}
         onClick={handleClick}
         onContextMenu={(event) => {
           if (!(event.target as Element).closest('[data-code]')) return;

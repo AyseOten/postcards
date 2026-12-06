@@ -61,8 +61,8 @@ interface Undo {
 
 /**
  * Makes the static map interactive (SPEC.md §5.1, ADR 0009):
- * - a tap on an unmarked country marks it Gittim and opens the menu with Gittim selected;
- * - a tap on a marked country, a long press or a right click opens the status menu;
+ * - a tap, a long press or a right click opens the status menu; nothing is marked until a status
+ *   is chosen (an unmarked country starts with nothing selected);
  * - pinch, wheel, drag and the zoom buttons move only the map.
  */
 export function MapView({
@@ -105,6 +105,11 @@ export function MapView({
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
+  /**
+   * A tap that starts while the status menu is open only closes the menu (the menu closes
+   * itself on that pointerdown); it must not also mark the country under the finger.
+   */
+  const tapClosesMenu = useRef(false);
   const dismissUndo = useCallback(() => setUndo(undefined), []);
   const celebrations = useCelebrations(marks, preferences);
   const { settle } = celebrations;
@@ -157,25 +162,18 @@ export function MapView({
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  /**
-   * Sets a status, or removes it if it is already set; closes the menu and offers undo.
-   * `settled` is false for the first tap, whose menu stays open: celebrations wait for it.
-   */
-  function choose(code: CountryCode, status: MarkStatus, settled = true) {
+  /** Sets a status, or removes it if it is already set; closes the menu and offers undo. */
+  function choose(code: CountryCode, status: MarkStatus) {
     const previous = byCode.get(code);
     const others = marks.filter((m) => m.countryCode !== code);
     if (previous?.status === status) {
       void remove(code);
-      celebrations.track(marks, others, settled);
+      celebrations.track(marks, others, true);
       setUndo({ text: format(messages.map.removed, { place: nameOf(code) }), code, previous });
     } else {
       void setStatus(code, status);
       track({ name: 'country_marked', status, source: 'map' });
-      const added = celebrations.track(
-        marks,
-        [...others, nextMark(previous, code, status)],
-        settled,
-      );
+      const added = celebrations.track(marks, [...others, nextMark(previous, code, status)], true);
       setFresh(code);
       const text = format(messages.map.marked, {
         place: nameOf(code),
@@ -196,28 +194,29 @@ export function MapView({
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (viewport.takeSuppressedClick()) return;
+    if (tapClosesMenu.current) {
+      tapClosesMenu.current = false;
+      return;
+    }
     const target = event.target as Element;
     const code = target.closest<SVGElement>('[data-code]')?.dataset.code;
     const place = code ? places[code] : undefined;
     if (!code || !place) return;
-    // One tap marks an unmarked country as Gittim; a marked one opens the menu.
-    if (place.kind === 'markable' && !byCode.has(code)) {
-      setNote(undefined);
-      choose(code, 'visited', false);
-      // The menu opens at once with Gittim selected, so another status is one tap away.
-      setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
-      const box = canvas.current?.getBoundingClientRect();
-      if (box && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
-        setStamp({
-          x: event.clientX - box.left,
-          y: event.clientY - box.top,
-          status: 'visited',
-          key: Date.now(),
-        });
-      }
-    } else {
-      openFor(target, event.clientX, event.clientY);
-    }
+    // Every tap opens the menu; nothing is marked until a status is chosen (SPEC.md §5.1).
+    openFor(target, event.clientX, event.clientY);
+  }
+
+  /** The postmark where the country was tapped, when a status newly marks it from the map. */
+  function pressStamp(anchor: MenuAnchor, status: MarkStatus) {
+    const box = canvas.current?.getBoundingClientRect();
+    if (!box || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) return;
+    const inside =
+      anchor.x >= box.left &&
+      anchor.x <= box.right &&
+      anchor.y >= box.top &&
+      anchor.y <= box.bottom;
+    if (inside)
+      setStamp({ x: anchor.x - box.left, y: anchor.y - box.top, status, key: Date.now() });
   }
 
   function handleContextMenu(event: MouseEvent<HTMLDivElement>) {
@@ -270,6 +269,9 @@ export function MapView({
           ref={canvas}
           className={styles.canvas}
           data-mode={mode}
+          onPointerDownCapture={() => {
+            tapClosesMenu.current = menu !== undefined;
+          }}
           onClick={handleClick}
           onContextMenu={handleContextMenu}
         >
@@ -363,7 +365,10 @@ export function MapView({
           placeName={nameOf(menu.code)}
           status={byCode.get(menu.code)?.status}
           anchor={menu.anchor}
-          onChoose={(status) => choose(menu.code, status)}
+          onChoose={(status) => {
+            if (!byCode.has(menu.code)) pressStamp(menu.anchor, status);
+            choose(menu.code, status);
+          }}
           onClose={closeMenu}
           onDetail={() => {
             setDetail(menu.code);
