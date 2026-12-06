@@ -16,7 +16,8 @@ export interface Size {
 }
 
 export const MIN_ZOOM = 1;
-export const MAX_ZOOM = 8;
+/** Deep enough for the smallest countries on a phone (Luxembourg, Malta): asked by the owner. */
+export const MAX_ZOOM = 24;
 /** The start view shows at least this share of the world's width. */
 export const MIN_VISIBLE_WORLD = 0.7;
 

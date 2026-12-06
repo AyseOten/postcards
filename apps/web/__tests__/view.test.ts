@@ -2,6 +2,7 @@ import {
   coverView,
   fullView,
   homeView,
+  MAX_ZOOM,
   panBy,
   reshape,
   sameView,
@@ -40,9 +41,12 @@ describe('map viewport math (SPEC.md §5.1)', () => {
     });
   });
 
-  it('limits zoom to 1×–8×', () => {
+  it('limits zoom to 1×–24× (deep enough for Malta on a phone)', () => {
+    expect(MAX_ZOOM).toBe(24);
     const full = fullView(world, ratio);
-    expect(zoomOf(zoomAt(full, world, ratio, 100, { x: 500, y: 260 }), world, ratio)).toBe(8);
+    expect(zoomOf(zoomAt(full, world, ratio, 100, { x: 500, y: 260 }), world, ratio)).toBe(
+      MAX_ZOOM,
+    );
     expect(zoomOf(zoomAt(full, world, ratio, 0.1, { x: 500, y: 260 }), world, ratio)).toBe(1);
   });
 

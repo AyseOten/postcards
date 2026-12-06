@@ -1,4 +1,4 @@
-import { fontFamily, minTapSize, radii, spacing, textStyles } from './scale';
+import { fontFamily, fontWeights, minTapSize, radii, spacing, textStyles } from './scale';
 import { COMPARE_KEYS, STATUS_KEYS, themes, type Theme } from './themes';
 
 function kebab(name: string): string {
@@ -25,6 +25,7 @@ function sharedDeclarations(): string[] {
     ...declarations('space', spacing),
     ...declarations('radius', radii),
     ...declarations('font', fontFamily),
+    ...declarations('font-weight', fontWeights),
     `--min-tap-size:${minTapSize};`,
     ...Object.entries(textStyles).flatMap(([style, values]) =>
       declarations(`text-${kebab(style)}`, { ...values }),

@@ -109,7 +109,7 @@
   border-radius: var(--radius-full);
   background: var(--status-lived-chip-background);
   color: var(--status-lived-chip-text);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
 }
 
 .close {
@@ -275,7 +275,7 @@
 .label {
   color: var(--color-text);
   font-size: var(--text-label-md-font-size);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
 }
 
 .count {
@@ -286,7 +286,7 @@
 
 .count[data-over] {
   color: var(--color-accent-text);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
 }
 
 .select,

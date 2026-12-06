@@ -37,7 +37,7 @@ export interface GlobeFrame {
 const LABEL_MAX_ANGLE = 75;
 
 export const GLOBE_MIN_ZOOM = 1;
-export const GLOBE_MAX_ZOOM = 6;
+export const GLOBE_MAX_ZOOM = 16;
 /** Türkiye: where the globe starts (SPEC.md §3). */
 export const GLOBE_HOME = { lon: 35, lat: 39 } as const;
 

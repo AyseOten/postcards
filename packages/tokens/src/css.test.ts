@@ -32,6 +32,11 @@ describe('toCssVariables', () => {
     expect(darkBlock).not.toContain('--space-');
   });
 
+  it('names font weights for components; buttons and labels use 600, not 700', () => {
+    expect(css).toContain('--font-weight-strong:600;');
+    expect(css).toContain('--font-weight-heavy:800;');
+  });
+
   it('uses the brand font variable with fallbacks', () => {
     expect(css).toContain(`--font-body:var(${BRAND_FONT_CSS_VAR}, "Plus Jakarta Sans"), system-ui`);
   });

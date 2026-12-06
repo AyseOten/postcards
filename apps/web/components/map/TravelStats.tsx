@@ -96,22 +96,18 @@ export function TravelStats({
         </p>
         {onShare && loaded && stats.countriesVisited > 0 && (
           <button type="button" className={styles.share} onClick={onShare}>
-            <svg
-              viewBox="0 0 24 24"
-              width="1.1em"
-              height="1.1em"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <span className={styles.shareIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="0.85rem" height="0.85rem" focusable="false">
+                <path
+                  d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
             {messages.share.open}
           </button>
         )}

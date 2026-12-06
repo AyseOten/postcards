@@ -44,7 +44,19 @@ export function ShareCard({ marks, render }: ShareCardProps) {
         {messages.share.title}
       </h2>
       <p className={styles.teaserText}>{messages.share.teaser}</p>
-      <button ref={opener} type="button" className={styles.primary} onClick={() => setOpen(true)}>
+      <button ref={opener} type="button" className={styles.cta} onClick={() => setOpen(true)}>
+        <span className={styles.ctaIcon} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="0.85rem" height="0.85rem" focusable="false">
+            <path
+              d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
         {messages.share.open}
       </button>
       {open && (
