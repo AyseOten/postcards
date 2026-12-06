@@ -302,6 +302,14 @@ export const tr = {
     toExplore: 'Keşfet’e git',
     previewAlt: '{country} için paylaşılan liste: {list}',
   },
+  /** The list card for Instagram (Phase 2 spec §5.5). */
+  list_card: {
+    open: 'Kart olarak paylaş',
+    list: 'Listem',
+    route: 'Rotam',
+    alt: '{country} için {list} kartı, {count} madde',
+    privacy: 'Kartta sadece listedeki maddeler var; tiklerin, puanların ve tarihlerin yok.',
+  },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Rotalar',

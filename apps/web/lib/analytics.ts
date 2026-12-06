@@ -9,7 +9,7 @@ export type AnalyticsEvent =
   /** A score was set on a country (Phase 2 spec §5.9). The category only, never the score. */
   | { name: 'country_rated'; category: RatingCategory }
   /** A list link was copied or handed to the share sheet (Phase 2 spec §5.9). Kind only. */
-  | { name: 'list_shared'; kind: ListKind; method: 'copy' | 'share' }
+  | { name: 'list_shared'; kind: ListKind; method: 'copy' | 'share' | 'card' }
   /** A valid list link was opened. */
   | { name: 'list_opened'; kind: ListKind }
   /** "Listeme ekle" copied a shared list into the viewer's own. */

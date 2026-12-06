@@ -1,7 +1,8 @@
 'use client';
 
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useCallback, useId, useMemo, useState, useSyncExternalStore } from 'react';
 import {
+  BRAND,
   getPlaceName,
   LIST_LINK_MAX_LENGTH,
   listShareQuery,
@@ -11,11 +12,19 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
+import { listCardModel } from '../../lib/list-card/model';
 import { listUrl } from '../../lib/list-link';
+import type { CardFormat } from '../../lib/share-card/model';
 import { useLocale, useMessages } from '../I18nProvider';
+import { brandFontFamily, CardDialog } from '../share/CardDialog';
 import styles from './ListsPanel.module.css';
 
 const noSubscribe = () => () => {};
+
+/** The drawing code loads only when a card is made. */
+const drawListCard = async (
+  ...args: Parameters<typeof import('../../lib/list-card/draw').renderListCard>
+) => (await import('../../lib/list-card/draw')).renderListCard(...args);
 
 /**
  * "Paylaş" for a list or route (Phase 2 spec §5.4): an optional name, the privacy note, then
@@ -29,12 +38,24 @@ export function ShareListPanel({ list, onClose }: { list: TravelList; onClose: (
   const [url, setUrl] = useState<string>();
   const [tooLong, setTooLong] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [card, setCard] = useState(false);
   const listName = list.kind === 'route' ? (list.title ?? '') : messages.lists.kinds[list.kind];
   const country = getPlaceName(list.countryCode)?.[locale] ?? list.countryCode;
   const canShare = useSyncExternalStore(
     noSubscribe,
     () => typeof navigator.share === 'function',
     () => false,
+  );
+
+  // The card shows exactly what a link would carry, without the name.
+  const shared = useMemo(() => toSharedList('', list), [list]);
+  const makeCard = useCallback(
+    (cardFormat: CardFormat) =>
+      drawListCard(
+        listCardModel(shared, country, messages, cardFormat, BRAND.domain),
+        brandFontFamily(),
+      ),
+    [shared, country, messages],
   );
 
   function create() {
@@ -132,6 +153,30 @@ export function ShareListPanel({ list, onClose }: { list: TravelList; onClose: (
             {messages.share_list.create}
           </button>
         </div>
+      )}
+      <button
+        type="button"
+        className={styles.textLink}
+        aria-haspopup="dialog"
+        onClick={() => setCard(true)}
+      >
+        {messages.list_card.open}
+      </button>
+      {card && (
+        <CardDialog
+          make={makeCard}
+          alt={format(messages.list_card.alt, {
+            country,
+            list: listName,
+            count: list.items.length,
+          })}
+          fileName={(cardFormat) =>
+            `${BRAND.shortName.toLowerCase()}-${list.countryCode.toLowerCase()}-${cardFormat}.png`
+          }
+          privacy={messages.list_card.privacy}
+          onSaved={() => track({ name: 'list_shared', kind: list.kind, method: 'card' })}
+          onClose={() => setCard(false)}
+        />
       )}
     </div>
   );

@@ -272,4 +272,14 @@ describe('sharing a list (Phase 2 spec §5.4)', () => {
     setup();
     expect(screen.queryByRole('button', { name: m.share_list.open })).not.toBeInTheDocument();
   });
+
+  it('opens the card dialog from the share panel', async () => {
+    setup([buy(['Matcha'])]);
+    fireEvent.click(screen.getByRole('button', { name: m.share_list.open }));
+    fireEvent.click(screen.getByRole('button', { name: m.list_card.open }));
+    const dialog = screen.getByRole('dialog', { name: m.share.title });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByText(m.list_card.privacy)).toBeInTheDocument();
+    await act(async () => {});
+  });
 });

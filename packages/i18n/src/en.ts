@@ -295,6 +295,14 @@ export const en: Messages = {
     toExplore: 'Go to Explore',
     previewAlt: 'A list shared for {country}: {list}',
   },
+  /** The list card for Instagram (Phase 2 spec §5.5). */
+  list_card: {
+    open: 'Share as a card',
+    list: 'My list',
+    route: 'My route',
+    alt: '{list} card for {country}, {count} items',
+    privacy: 'The card shows only the items; never your ticks, ratings or dates.',
+  },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Routes',
