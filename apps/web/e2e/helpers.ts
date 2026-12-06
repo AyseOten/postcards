@@ -9,6 +9,15 @@ export interface StoredMark {
   createdAt: string;
 }
 
+/**
+ * Waits until the flat map is interactive: the viewport sets data-pannable after hydration, once
+ * it has measured the box and drawn the start view. Tapping earlier would hit a page that is not
+ * listening yet (slow CI machines).
+ */
+export async function mapReady(page: Page) {
+  await page.locator('[data-mode="flat"][data-pannable]').waitFor();
+}
+
 /** Opens a page with these marks already stored, as a returning visitor would have them. */
 export async function openWithMarks(page: Page, path: string, marks: StoredMark[]) {
   await page.goto(path);
@@ -44,6 +53,8 @@ export function country(page: Page, code: string) {
  * from the test's `hasTouch` fixture.
  */
 export async function tapCountry(page: Page, code: string, touch: boolean) {
+  await mapReady(page);
+  await expect(country(page, code)).toBeVisible();
   const box = await country(page, code).boundingBox();
   if (!box) throw new Error(`${code} is not on screen`);
   const x = box.x + box.width / 2;

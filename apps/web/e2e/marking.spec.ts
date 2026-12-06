@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { menu, openWithMarks, storedMarks, tapCountry, expectNoSidewaysScroll } from './helpers';
+import {
+  expectNoSidewaysScroll,
+  mapReady,
+  menu,
+  openWithMarks,
+  storedMarks,
+  tapCountry,
+} from './helpers';
 
 test.describe('Marking on the map (SPEC.md §5.1)', () => {
   test('a tap opens the menu with nothing selected and marks nothing', async ({
@@ -49,6 +56,7 @@ test.describe('Marking on the map (SPEC.md §5.1)', () => {
 
   test('names appear as the map is zoomed in, never at the start', async ({ page }) => {
     await page.goto('/tr');
+    await mapReady(page);
     const names = page.locator('svg[data-map="flat"] g[data-labels] text[data-show]');
     await expect(names).toHaveCount(0);
     for (let i = 0; i < 2; i += 1) await page.getByRole('button', { name: 'Yakınlaştır' }).click();
