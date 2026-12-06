@@ -6,6 +6,7 @@ import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { shareCardModel, type CardFormat, type ShareCardModel } from '../../lib/share-card/model';
 import { useLocale, useMessages } from '../I18nProvider';
+import { LoadingMark } from '../loading/LoadingMark';
 import styles from './ShareCard.module.css';
 
 export type CardRenderer = (model: ShareCardModel, fontFamily: string) => Promise<Blob>;
@@ -238,10 +239,7 @@ export function ShareCardDialog({
               {messages.share.error}
             </p>
           ) : (
-            <span className={styles.making} role="status">
-              <span className={styles.stamp} aria-hidden="true" />
-              {messages.share.making}
-            </span>
+            <LoadingMark kind="stamp" label={messages.share.making} visibleLabel />
           )}
         </div>
 

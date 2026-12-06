@@ -1,0 +1,161 @@
+/* Shaped loading animations (SPEC.md §5.10). All values from tokens. */
+.loading {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  color: var(--color-accent-text);
+  /* Appears after the delay set inline, so fast loads show nothing. */
+  animation: appear 200ms ease-out both;
+}
+
+.art {
+  width: 7.5rem;
+  height: auto;
+  overflow: visible;
+}
+
+.loading[data-kind='globe'] .art {
+  width: 3.5rem;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+}
+
+/* ---------- Plane on a dashed route ---------- */
+
+.route {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.pin {
+  fill: var(--color-surface);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.plane {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Reduced motion: the plane waits half way along the route. */
+  offset-path: path('M8 40 C 36 6, 84 6, 112 32');
+  offset-distance: 50%;
+  offset-rotate: auto;
+}
+
+/* ---------- Turning globe ---------- */
+
+.sphere {
+  fill: color-mix(in srgb, currentColor 10%, var(--color-surface));
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.parallel,
+.meridian {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.meridian {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleX(0.35);
+}
+
+/* ---------- Stamp being pressed ---------- */
+
+.stamp {
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid currentColor;
+  border-radius: var(--radius-full);
+  outline: 2px dashed currentColor;
+  outline-offset: -8px;
+  transform: rotate(-6deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plane {
+    animation: fly 1.6s ease-in-out infinite;
+  }
+
+  .meridian {
+    animation: turn 2.4s linear infinite;
+  }
+
+  .meridian[data-late] {
+    animation-delay: -1.2s;
+  }
+
+  .stamp {
+    animation: press 900ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* A meridian sweeping across the face of the globe: wide, thin, gone, then round again. */
+@keyframes turn {
+  0% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleX(0.02);
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes press {
+  from {
+    transform: scale(1.15) rotate(-14deg);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}

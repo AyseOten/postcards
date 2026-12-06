@@ -161,42 +161,6 @@
   object-fit: contain;
 }
 
-.making {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-sm);
-  color: var(--color-text-muted);
-  font-size: var(--text-label-md-font-size);
-  font-weight: 700;
-}
-
-/* Loading: a stamp being pressed (SPEC.md §5.10), not a spinner. */
-.stamp {
-  width: 3rem;
-  height: 3rem;
-  border: 3px solid var(--color-accent-text);
-  border-radius: var(--radius-full);
-  outline: 2px dashed var(--color-accent-text);
-  outline-offset: -8px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stamp {
-    animation: press 900ms ease-in-out infinite alternate;
-  }
-}
-
-@keyframes press {
-  from {
-    transform: scale(1.15) rotate(-14deg);
-    opacity: 0.5;
-  }
-  to {
-    transform: scale(1) rotate(-6deg);
-    opacity: 1;
-  }
-}
-
 .error {
   margin: 0;
   padding: var(--space-md);

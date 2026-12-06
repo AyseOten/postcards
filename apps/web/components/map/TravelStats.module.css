@@ -184,3 +184,9 @@
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+/* Until the stored marks are read, the numbers and title keep their place but stay hidden,
+   so the page never flashes "0 ülke" before the real count. */
+.stats[data-pending] :where(.number, .ring, .title) {
+  visibility: hidden;
+}

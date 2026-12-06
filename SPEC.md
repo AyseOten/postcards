@@ -175,7 +175,7 @@ Marking a place should feel like a moment, not like coloring a map. Even waiting
 | Title up | "Sınır Avcısı oldun!" screen with a share button. |
 | Rare stamp (§5.11) | A special, shiny version of the stamp. |
 
-**Loading and empty states:** no plain spinner. Shaped animations instead: a plane moving along a dashed line, a stamp being pressed, a turning globe, a postcard being written. Empty screens get a small illustration. Loading animations never hide slowness; the app must stay fast.
+**Loading and empty states:** no plain spinner. Shaped animations instead: a plane moving along a dashed line, a stamp being pressed, a turning globe, a postcard being written. Empty screens get a small illustration. Loading animations never hide slowness; the app must stay fast. Built (2026-12-06): plane between pages, turning globe while the globe loads, stamp while the share card is drawn; each appears only after a short delay so fast loads show nothing (`docs/design/celebration/README.md`).
 
 Rules:
 - Celebrations are triggered by the user's own action (marking), computed by comparing stats, stamps and collections before and after it. Loading the page, sample marks (§5.8) and removing a mark never celebrate.

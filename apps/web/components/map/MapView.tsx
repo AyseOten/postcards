@@ -16,6 +16,7 @@ import { track } from '../../lib/analytics';
 import { marksRepository, preferencesRepository } from '../../lib/repositories';
 import { Celebration } from '../celebration/Celebration';
 import { useCelebrations } from '../celebration/useCelebrations';
+import { GlobeLoading } from '../loading/PageLoading';
 import { ShareCardDialog } from '../passport/ShareCard';
 import { useMessages } from '../I18nProvider';
 import { CountryDetail } from './CountryDetail';
@@ -40,7 +41,7 @@ import { ZoomControls } from './ZoomControls';
 /** The globe and its ~140 KB of data load only when it is opened (ADR 0017). */
 const GlobeMap = dynamic(() => import('./GlobeMap').then((m) => m.GlobeMap), {
   ssr: false,
-  loading: () => <span className={styles.globeLoading} aria-hidden="true" />,
+  loading: () => <GlobeLoading />,
 });
 
 interface MapViewProps {
@@ -269,7 +270,7 @@ export function MapView({
         }}
       />
       <div className={styles.mapColumn}>
-        <TravelStats marks={marks} onShare={() => setShare({ source: 'map' })} />
+        <TravelStats marks={marks} loaded={loaded} onShare={() => setShare({ source: 'map' })} />
 
         {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
         <div
@@ -350,7 +351,7 @@ export function MapView({
             />
           )}
         </div>
-        <ThisYear marks={marks} nameOf={nameOf} />
+        <ThisYear marks={marks} nameOf={nameOf} loaded={loaded} />
       </div>
 
       <div className={styles.sideColumn}>

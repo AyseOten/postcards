@@ -124,6 +124,11 @@ export const tr = {
     broken: 'Bu link açılamadı',
     brokenText: 'Link eksik ya da bozuk olabilir. Arkadaşından yeniden göndermesini iste.',
   },
+  /** Loading moments (SPEC.md §5.10): shaped animations, never a plain spinner. */
+  loading: {
+    page: 'Yükleniyor…',
+    globe: 'Küre hazırlanıyor…',
+  },
   /** Celebrations after a mark (SPEC.md §5.10). */
   celebrate: {
     /** Added to the toast after a new country, e.g. "Japonya · Gittim · 24. ülke!". */

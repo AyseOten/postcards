@@ -1,0 +1,14 @@
+/* Where the loading marks sit (SPEC.md §5.10). */
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 40dvh;
+}
+
+.globe {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}

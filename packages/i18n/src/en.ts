@@ -119,6 +119,11 @@ export const en: Messages = {
     broken: 'This link could not be opened',
     brokenText: 'It may be incomplete or broken. Ask your friend to send it again.',
   },
+  /** Loading moments (SPEC.md §5.10): shaped animations, never a plain spinner. */
+  loading: {
+    page: 'Loading…',
+    globe: 'Getting the globe ready…',
+  },
   /** Celebrations after a mark (SPEC.md §5.10). */
   celebrate: {
     /** Added to the toast after a new country, e.g. "Japan · Visited · Country #24!". */
