@@ -92,6 +92,12 @@ export const en: Messages = {
     reply: 'Reply',
     replyText: 'Create a reply link from your own map and send it back.',
     ownMap: 'Go to my map',
+    /** Link preview image (SPEC.md §5.12). */
+    ogTitle: '{name} has been to {count} countries.',
+    ogQuestion: 'How many have you?',
+    ogCta: 'Mark your map and compare',
+    ogGeneral: "Let's compare our maps.",
+    ogAlt: 'Compare maps with {name}: a world map with {count} countries marked',
     broken: 'This link could not be opened',
     brokenText: 'It may be incomplete or broken. Ask your friend to send it again.',
   },
