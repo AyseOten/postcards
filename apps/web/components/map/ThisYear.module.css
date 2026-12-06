@@ -105,6 +105,24 @@
   line-height: 1;
 }
 
+.flag {
+  position: relative;
+  text-decoration: none;
+}
+
+/* 36 px on screen, 44 px to tap. */
+.flag::after {
+  content: '';
+  position: absolute;
+  inset: calc((2.25rem - var(--min-tap-size)) / 2);
+}
+
+@media (hover: hover) {
+  .flag:hover {
+    border-color: var(--color-control-border);
+  }
+}
+
 .more {
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);

@@ -53,7 +53,6 @@ export const tr = {
   comingSoon: {
     badge: 'Yakında',
     trips: 'Seyahatlerin yıl yıl bir zaman çizelgesinde: uçuşlar, rotalar ve geri sayım.',
-    explore: 'Her ülke için kısa bir rehber ve "neler alınır" listeleri.',
   },
   settings: {
     title: 'Ayarlar',
@@ -254,6 +253,20 @@ export const tr = {
       skipped: '{count} madde zaten vardı',
       overLimit: '{count} madde sığmadı',
     },
+  },
+  /** The Explore tab (Phase 2 spec §5.6). */
+  explore: {
+    title: 'Keşfet',
+    intro: 'Her ülkenin kendi sayfası var: puanların, alınacaklar listen ve rotaların.',
+    search: 'Ülke ara',
+    searchPlaceholder: 'ör. Japonya',
+    noResults: 'Bu adla bir ülke bulamadık.',
+    mine: 'Listelerim',
+    mineEmpty: 'Henüz bir listen ya da puanın yok. Bir ülke seç ve başla:',
+    lists: '{count} liste',
+    items: '{count} madde',
+    rated: 'Puanladın',
+    suggestions: 'Başlamak için',
   },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {

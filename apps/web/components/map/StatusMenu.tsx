@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MARK_STATUSES, type MarkStatus } from '@postcards/core';
 import { useMessages } from '../I18nProvider';
@@ -21,6 +22,8 @@ interface StatusMenuProps {
   onClose: () => void;
   /** Opens the country detail; shown only for marked places (SPEC.md §5.2). */
   onDetail?: () => void;
+  /** The country's own page with ratings and lists (Phase 2 spec §5.1), for any country. */
+  pageHref?: string;
 }
 
 const GAP = 14;
@@ -38,6 +41,7 @@ export function StatusMenu({
   onChoose,
   onClose,
   onDetail,
+  pageHref,
 }: StatusMenuProps) {
   const messages = useMessages();
   const menu = useRef<HTMLDivElement>(null);
@@ -115,11 +119,21 @@ export function StatusMenu({
           </button>
         ))}
       </div>
-      {onDetail && status && (
-        <button type="button" className={styles.detail} onClick={onDetail}>
-          {messages.detail.open}
-          <span className={styles.arrow} aria-hidden="true" />
-        </button>
+      {((onDetail && status) || pageHref) && (
+        <div className={styles.links}>
+          {onDetail && status && (
+            <button type="button" className={styles.detail} onClick={onDetail}>
+              {messages.detail.open}
+              <span className={styles.arrow} aria-hidden="true" />
+            </button>
+          )}
+          {pageHref && (
+            <Link href={pageHref} className={styles.detail}>
+              {messages.countryPage.open}
+              <span className={styles.arrow} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );

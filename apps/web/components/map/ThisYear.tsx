@@ -1,10 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { getYearSummary, type CountryCode, type CountryMark } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { Flag } from '../Flag';
-import { useMessages } from '../I18nProvider';
+import { useLocale, useMessages } from '../I18nProvider';
 import styles from './ThisYear.module.css';
 
 /** Flags shown before "+N"; the rest are counted. */
@@ -23,6 +24,7 @@ interface ThisYearProps {
  */
 export function ThisYear({ marks, nameOf, loaded = true }: ThisYearProps) {
   const messages = useMessages();
+  const locale = useLocale();
   // The year is read once on the client, so a card left open over New Year keeps its year.
   const [year] = useState(() => new Date().getFullYear());
   const summary = useMemo(() => getYearSummary(marks, year), [marks, year]);
@@ -49,9 +51,16 @@ export function ThisYear({ marks, nameOf, loaded = true }: ThisYearProps) {
           </dl>
           <ul className={styles.flags}>
             {flags.map((code) => (
-              <li key={code} className={styles.flag} title={nameOf(code)}>
-                <Flag code={code} />
-                <span className="visually-hidden">{nameOf(code)}</span>
+              <li key={code}>
+                {/* Each flag opens its country page (tester idea, 2026-12-07). */}
+                <Link
+                  href={`/${locale}/explore/${code.toLowerCase()}`}
+                  className={styles.flag}
+                  title={nameOf(code)}
+                >
+                  <Flag code={code} />
+                  <span className="visually-hidden">{nameOf(code)}</span>
+                </Link>
               </li>
             ))}
             {hidden > 0 && <li className={styles.more}>+{hidden}</li>}

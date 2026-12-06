@@ -18,7 +18,7 @@ import { Celebration } from '../celebration/Celebration';
 import { useCelebrations } from '../celebration/useCelebrations';
 import { GlobeLoading } from '../loading/PageLoading';
 import { ShareCardDialog } from '../passport/ShareCard';
-import { useMessages } from '../I18nProvider';
+import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from './CountryDetail';
 import { CountryList } from './CountryList';
 import { MapLegend } from './MapLegend';
@@ -75,6 +75,7 @@ export function MapView({
   preferences = preferencesRepository,
 }: MapViewProps) {
   const messages = useMessages();
+  const locale = useLocale();
   const { marks, byCode, loaded, saveFailed, setStatus, remove, restore, saveDetails } =
     useMarks(repository);
   const [menu, setMenu] = useState<{ code: CountryCode; anchor: MenuAnchor }>();
@@ -382,6 +383,7 @@ export function MapView({
             setDetail(menu.code);
             closeMenu();
           }}
+          pageHref={`/${locale}/explore/${menu.code.toLowerCase()}`}
         />
       )}
       {detail && (
