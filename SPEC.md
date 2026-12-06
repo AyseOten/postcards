@@ -198,6 +198,8 @@ Rules:
 - **Privacy:** the link carries only a format version, the nickname, the codes of visited and lived countries and the codes of wishlist countries (cities from Phase 2). Never notes, years, dates, trips or anything else.
 - The data is in the query string, e.g. `/compare?v=1&n=Ayşe&c=TR,JP,PE&w=IS,NO`, so WhatsApp and Instagram can show a preview with the nickname and the count (`/api/og/compare`). The user is told before sharing that the link shows their countries to anyone who has it. This link has no server copy, so it cannot be revoked; it carries no personal data beyond the nickname (`ARCHITECTURE.md` §13).
 - `v` lets cities be added later without breaking old links. Unknown codes are ignored; a broken link shows a friendly message, not an error.
+- Reading a link (decided when building it): `v` must be a whole number ≥ 1, otherwise the link is broken. A newer `v` is still read for the fields this version knows. Codes are case-insensitive, repeats are dropped, and a code in both `c` and `w` counts as been there. The nickname is cleaned (control characters removed, spaces collapsed, cut to 20 characters); an empty nickname is allowed and shown as "Arkadaşın".
+- Groups: a place one person has been to and the other wants is "only you" / "only them", not "both want to go". Antarctica can be in the groups but is not counted in "23 ülke".
 - The comparison is a pure function in `packages/core`.
 - Opening a compare link never changes the friend's own marks until they mark something themselves.
 
