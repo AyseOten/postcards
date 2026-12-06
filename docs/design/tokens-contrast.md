@@ -30,6 +30,11 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 | lived: background / mapStroke (selected tile) | `#FAF8F5` / `#0F5F57` | 7.09 | ✅ | `#181614` / `#8FE0D5` | 11.85 | ✅ |
 | wishlist: chipText / chipBackground | `#8A6414` / `#FCF2D8` | 4.81 | ✅ | `#F2CF7A` / `#4C4126` | 6.69 | ✅ |
 | wishlist: background / mapStroke (selected tile) | `#FAF8F5` / `#8A6414` | 5.06 | ✅ | `#181614` / `#F2CF7A` | 12.01 | ✅ |
+| stamp blush: ink / paper | `#9A442D` / `#FCF2EF` | 5.89 | ✅ | `#FFB4A1` / `#3D2C25` | 7.76 | ✅ |
+| stamp sage: ink / paper | `#0F5F57` / `#EAF5F4` | 6.75 | ✅ | `#8FE0D5` / `#24332E` | 8.68 | ✅ |
+| stamp sky: ink / paper | `#116588` / `#ECF3F6` | 5.78 | ✅ | `#8BCFF6` / `#273135` | 7.83 | ✅ |
+| stamp lilac: ink / paper | `#5E3F8F` / `#F4F0F9` | 7.23 | ✅ | `#C9B3F0` / `#352E39` | 6.99 | ✅ |
+| stamp honey: ink / paper | `#8A6414` / `#FCF2D8` | 4.81 | ✅ | `#F2CF7A` / `#423823` | 7.68 | ✅ |
 
 ## Non-text: controls, focus and map outlines
 

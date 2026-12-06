@@ -18,10 +18,12 @@ import {
 } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
+import { STAMP_INKS, type StampInkKey } from '@postcards/tokens';
 import { marksRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
+import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
 import styles from './PassportView.module.css';
 import { ShareCard } from './ShareCard';
@@ -29,11 +31,23 @@ import { ShareCard } from './ShareCard';
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 5;
 
-/** A small, stable tilt for a stamp (−5°…5°): the same country always lands the same way. */
-export function stampTilt(code: string): number {
+function hashCode(code: string): number {
   let hash = 0;
   for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) % 997;
-  return (hash % 11) - 5;
+  return hash;
+}
+
+/** A small, stable tilt for a stamp (−5°…5°): the same country always lands the same way. */
+export function stampTilt(code: string): number {
+  return (hashCode(code) % 11) - 5;
+}
+
+/**
+ * The stamp's pastel ink (tokens STAMP_INKS), stable per country, like ink pads of different
+ * colors. Neighbours in the grid rarely share one.
+ */
+export function stampInk(code: string): StampInkKey {
+  return STAMP_INKS[(hashCode(code) * 7 + code.charCodeAt(1)) % STAMP_INKS.length] ?? 'blush';
 }
 
 /**
@@ -212,13 +226,19 @@ export function PassportView({
                         type="button"
                         className={styles.stamp}
                         data-status={mark?.status}
+                        data-ink={stampInk(stamp.countryCode)}
                         style={{ ['--tilt' as string]: `${stampTilt(stamp.countryCode)}deg` }}
                         aria-label={`${name(stamp.countryCode)}, ${year}`}
                         onClick={() => setDetail(stamp.countryCode)}
                       >
                         <Flag code={stamp.countryCode} className={styles.stampFlag} />
                         <span className={styles.stampName}>{name(stamp.countryCode)}</span>
-                        <span className={styles.stampYear}>{year}</span>
+                        <span className={styles.stampYear}>
+                          {mark?.status === 'lived' && (
+                            <StatusIcon status="lived" className={styles.stampLived} />
+                          )}
+                          {year}
+                        </span>
                       </button>
                     </li>
                   );

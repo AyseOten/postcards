@@ -79,10 +79,12 @@
   justify-items: center;
   gap: var(--space-md);
   padding: var(--space-lg) var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 18%, transparent);
   border-radius: var(--radius-xl);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  box-shadow: var(--elevation-level2);
+  /* Pastel paper with a terracotta ink (2026-12-07: the solid cover tired the eyes). */
+  background: var(--stamp-blush-paper);
+  color: var(--stamp-blush-ink);
+  box-shadow: var(--elevation-level1);
   text-align: center;
 }
 
@@ -90,7 +92,7 @@
   content: '';
   position: absolute;
   inset: var(--space-sm);
-  border: 1.5px solid color-mix(in srgb, var(--color-on-primary) 35%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--stamp-blush-ink) 30%, transparent);
   border-radius: var(--radius-lg);
   pointer-events: none;
 }
@@ -98,7 +100,7 @@
 .coverTitle {
   margin: 0;
   font-size: var(--text-label-md-font-size);
-  font-weight: 800;
+  font-weight: var(--font-weight-strong);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -117,7 +119,7 @@
   border: 1.5px dashed currentColor;
   border-radius: var(--radius-base);
   font-size: var(--text-body-md-font-size);
-  font-weight: 800;
+  font-weight: var(--font-weight-strong);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -232,20 +234,42 @@
   gap: 4px;
   width: 100%;
   padding: var(--space-sm) var(--space-xs);
-  border: 2px solid currentColor;
+  border: 1.5px solid currentColor;
   border-radius: var(--radius-md);
-  outline: 1.5px dashed currentColor;
+  outline: 1px dashed currentColor;
   outline-offset: -6px;
-  background: var(--color-surface);
-  color: var(--status-visited-map-stroke);
+  background: var(--stamp-blush-paper);
+  color: var(--stamp-blush-ink);
   font: inherit;
   cursor: pointer;
   transform: rotate(var(--tilt, 0deg));
   transition: transform 180ms ease;
 }
 
-.stamp[data-status='lived'] {
-  color: var(--status-lived-map-stroke);
+.stamp[data-ink='sage'] {
+  background: var(--stamp-sage-paper);
+  color: var(--stamp-sage-ink);
+}
+
+.stamp[data-ink='sky'] {
+  background: var(--stamp-sky-paper);
+  color: var(--stamp-sky-ink);
+}
+
+.stamp[data-ink='lilac'] {
+  background: var(--stamp-lilac-paper);
+  color: var(--stamp-lilac-ink);
+}
+
+.stamp[data-ink='honey'] {
+  background: var(--stamp-honey-paper);
+  color: var(--stamp-honey-ink);
+}
+
+/* Lived: a small house next to the year, so the status never depends on the ink. */
+.stampLived {
+  margin-inline-end: 3px;
+  vertical-align: -2px;
 }
 
 .stamp:hover,
@@ -276,7 +300,7 @@
   overflow: hidden;
   font-size: var(--text-label-sm-font-size);
   line-height: 1.25;
-  font-weight: 800;
+  font-weight: var(--font-weight-strong);
   letter-spacing: 0.06em;
   text-align: center;
   text-transform: uppercase;
@@ -287,9 +311,9 @@
 
 .stampYear {
   padding-block-start: 2px;
-  border-block-start: 1.5px solid currentColor;
+  border-block-start: 1px solid currentColor;
   font-size: var(--text-label-md-font-size);
-  font-weight: 800;
+  font-weight: var(--font-weight-strong);
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
 }
@@ -404,8 +428,8 @@
 }
 
 .collection[data-completed] {
-  border-color: var(--status-visited-map-stroke);
-  background: var(--status-visited-chip-background);
+  border-color: color-mix(in srgb, var(--stamp-sage-ink) 25%, transparent);
+  background: var(--stamp-sage-paper);
 }
 
 .collectionHead {
@@ -501,4 +525,23 @@
 
 .extra {
   min-width: 0;
+}
+
+/* Completed collections: sage paper, ink and bar instead of coral (2026-12-07). */
+.collection[data-completed] .badge {
+  background: var(--stamp-sage-ink);
+  box-shadow:
+    0 0 0 2px var(--stamp-sage-paper),
+    0 0 0 3.5px var(--stamp-sage-ink);
+}
+
+.collection[data-completed] .bar {
+  background:
+    linear-gradient(var(--stamp-sage-ink), var(--stamp-sage-ink)) 0 0 / var(--progress) 100%
+      no-repeat,
+    var(--color-surface-muted);
+}
+
+.collection[data-completed] .completed {
+  color: var(--stamp-sage-ink);
 }

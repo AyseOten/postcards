@@ -27,11 +27,14 @@ export {
 } from './scale';
 export {
   COMPARE_KEYS,
+  STAMP_INKS,
   STATUS_KEYS,
   THEMES,
   themes,
   type CompareColors,
   type CompareKey,
+  type StampInk,
+  type StampInkKey,
   type StatusColors,
   type StatusKey,
   type Theme,

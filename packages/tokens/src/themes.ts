@@ -11,6 +11,19 @@ export type StatusKey = (typeof STATUS_KEYS)[number];
 export const COMPARE_KEYS = ['both', 'me', 'them', 'together'] as const;
 export type CompareKey = (typeof COMPARE_KEYS)[number];
 
+/**
+ * Pastel inks for passport stamps (2026-12-07: one strong color everywhere tired the eyes).
+ * Each stamp gets one by its country code, like ink pads of different colors.
+ */
+export const STAMP_INKS = ['blush', 'sage', 'sky', 'lilac', 'honey'] as const;
+export type StampInkKey = (typeof STAMP_INKS)[number];
+
+/** A stamp ink: a pastel paper behind the stamp and an ink for its text and frame (4.5:1). */
+export interface StampInk {
+  paper: Hex;
+  ink: Hex;
+}
+
 /** A compare group on the map: fill (decorative) and outline (3:1 against land and ocean). */
 export interface CompareColors {
   mapFill: Hex;
@@ -61,6 +74,7 @@ export interface Theme {
    * go (sand). Same hues as the statuses where the meaning matches: "been" and "want".
    */
   compare: Record<CompareKey, CompareColors>;
+  stamp: Record<StampInkKey, StampInk>;
   /** CSS box-shadow values for the three elevation levels in DESIGN.md. */
   elevation: { level1: string; level2: string; level3: string };
 }
@@ -113,6 +127,13 @@ const light: Theme = {
     me: { mapFill: p.terracotta, mapStroke: p.terracottaDeep },
     them: { mapFill: p.violet, mapStroke: p.violetInk },
     together: { mapFill: p.sand, mapStroke: p.sandInk },
+  },
+  stamp: {
+    blush: { paper: mix(p.terracotta, p.white, 0.1), ink: p.terracottaDeep },
+    sage: { paper: mix(p.seaTeal, p.white, 0.1), ink: p.tealInk },
+    sky: { paper: mix(p.mediterraneanSky, p.white, 0.1), ink: p.aegeanDeep },
+    lilac: { paper: mix(p.violet, p.white, 0.1), ink: p.violetInk },
+    honey: { paper: mix(p.sand, p.white, 0.3), ink: p.sandInk },
   },
   elevation: {
     level1: '0 4px 20px -2px rgba(90, 70, 50, 0.05), 0 1px 3px rgba(90, 70, 50, 0.03)',
@@ -169,6 +190,13 @@ const dark: Theme = {
     me: { mapFill: p.terracotta, mapStroke: p.terracottaLight },
     them: { mapFill: p.violetDark, mapStroke: p.violetLight },
     together: { mapFill: p.sandDark, mapStroke: p.sandLight },
+  },
+  stamp: {
+    blush: { paper: mix(p.terracotta, p.sepiaCard, 0.14), ink: p.terracottaLight },
+    sage: { paper: mix(p.seaTeal, p.sepiaCard, 0.16), ink: p.tealLight },
+    sky: { paper: mix(p.mediterraneanSky, p.sepiaCard, 0.18), ink: p.aegeanLight },
+    lilac: { paper: mix(p.violetDark, p.sepiaCard, 0.16), ink: p.violetLight },
+    honey: { paper: mix(p.sandDark, p.sepiaCard, 0.3), ink: p.sandLight },
   },
   elevation: {
     level1: '0 4px 24px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(255, 255, 255, 0.02)',
