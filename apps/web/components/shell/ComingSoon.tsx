@@ -3,7 +3,8 @@ import type { TabId } from '../../lib/tabs';
 import styles from './ComingSoon.module.css';
 import { TabIcon } from './TabIcon';
 
-type SoonTab = Exclude<TabId, 'map'>;
+/** Tabs that are not built yet. */
+type SoonTab = Exclude<TabId, 'map' | 'passport'>;
 
 /** A friendly placeholder for a tab that is not built yet (SPEC.md §5.13). */
 export function ComingSoon({ tab, messages }: { tab: SoonTab; messages: Messages }) {

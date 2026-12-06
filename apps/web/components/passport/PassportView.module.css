@@ -1,0 +1,488 @@
+/* Pasaport tab (SPEC.md §5.5). One column on phones; two from 768px. All values from tokens. */
+.passport {
+  display: grid;
+  /* minmax(0, …): wide rows (the continent filter) scroll inside instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  margin-block-end: var(--space-lg);
+}
+
+.side,
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-content: start;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .passport {
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    inset-block-start: var(--space-md);
+  }
+}
+
+.card {
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: var(--space-md);
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-md);
+  color: var(--color-text);
+  font-size: var(--text-title-md-font-size);
+  line-height: var(--text-title-md-line-height);
+  font-weight: 700;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1. Cover: like a passport, in the brand color, with an embossed line inside the edge. */
+.cover {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-xl);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--elevation-level2);
+  text-align: center;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-sm);
+  border: 1.5px solid color-mix(in srgb, var(--color-on-primary) 35%, transparent);
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+
+.coverTitle {
+  margin: 0;
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.titleStamp {
+  margin: 0;
+  padding: 3px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-md);
+  transform: rotate(-3deg);
+}
+
+.titleStamp > span {
+  display: block;
+  padding: var(--space-xs) var(--space-md);
+  border: 1.5px dashed currentColor;
+  border-radius: var(--radius-base);
+  font-size: var(--text-body-md-font-size);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.coverNumbers {
+  display: flex;
+  gap: var(--space-lg);
+  margin: 0;
+}
+
+.coverNumbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.coverNumbers dt {
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--text-label-sm-font-weight);
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.coverNumbers dd {
+  margin: 0;
+  font-size: var(--text-headline-lg-font-size);
+  line-height: var(--text-headline-lg-line-height);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Numbers */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.tile dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
+.tile dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: 700;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: var(--space-xs);
+  margin-block-end: var(--space-md);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter {
+  flex-shrink: 0;
+  min-height: calc(var(--min-tap-size) - var(--space-sm));
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--text-label-md-font-weight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+.filter[aria-pressed='true'] .count {
+  color: inherit;
+}
+
+/* 3. Stamps: a grid of tilted postage stamps. */
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-md) var(--space-sm);
+  margin: 0;
+  padding: var(--space-xs);
+  list-style: none;
+}
+
+.stamp {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: var(--space-sm) var(--space-xs);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-md);
+  outline: 1.5px dashed currentColor;
+  outline-offset: -6px;
+  background: var(--color-surface);
+  color: var(--status-visited-map-stroke);
+  font: inherit;
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 180ms ease;
+}
+
+.stamp[data-status='lived'] {
+  color: var(--status-lived-map-stroke);
+}
+
+.stamp:hover,
+.stamp:focus-visible {
+  transform: rotate(0deg) scale(1.05);
+}
+
+.stamp:focus-visible {
+  outline-style: solid;
+  outline-color: var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    transition: none;
+  }
+}
+
+.stampFlag {
+  width: 2rem;
+}
+
+/* Long names wrap to two lines ("Kuzey Kıbrıs Türk Cumhuriyeti"), then end with "…". */
+.stampName {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-label-sm-font-size);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.stampYear {
+  padding-block-start: 2px;
+  border-block-start: 1.5px solid currentColor;
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. The polar stamp: round and shiny. */
+.special {
+  margin-block-end: var(--space-md);
+}
+
+.polar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    120deg,
+    var(--color-surface-muted) 0%,
+    var(--color-surface) 45%,
+    var(--color-surface-muted) 100%
+  );
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.polarRing {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid var(--status-lived-map-stroke);
+  border-radius: var(--radius-full);
+  outline: 1.5px dashed var(--status-lived-map-stroke);
+  outline-offset: -7px;
+  background: var(--color-map-ocean);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .polarRing {
+    animation: shine 3s ease-in-out infinite;
+  }
+}
+
+@keyframes shine {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-lived-map-fill) 30%, transparent);
+  }
+}
+
+.polarText {
+  display: grid;
+  gap: 2px;
+}
+
+.polarText > span {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+/* Empty stamps */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.emptyStamp {
+  width: 5rem;
+  height: 5.5rem;
+  border: 2px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  transform: rotate(-4deg);
+}
+
+.toMap {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--min-tap-size) - var(--space-xs));
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* 5. Collections */
+.collections {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collection {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.collection[data-completed] {
+  border-color: var(--status-visited-map-stroke);
+  background: var(--status-visited-chip-background);
+}
+
+.collectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.collectionName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: 700;
+}
+
+/* A tiny rosette for completed collections. */
+.badge {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: var(--radius-full);
+  background: var(--status-visited-map-stroke);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 3.5px var(--status-visited-map-stroke);
+}
+
+.progressText {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  margin-block: var(--space-xs);
+  border-radius: var(--radius-full);
+  background:
+    linear-gradient(var(--status-visited-map-fill), var(--status-visited-map-fill)) 0 0 /
+      var(--progress) 100% no-repeat,
+    var(--color-surface-muted);
+}
+
+[dir='rtl'] .bar {
+  transform: scaleX(-1);
+}
+
+.completed {
+  margin: 0;
+  color: var(--status-visited-chip-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.missingLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.missingFlags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.more {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+}
+
+@media (pointer: coarse) {
+  .filter {
+    min-height: var(--min-tap-size);
+  }
+}

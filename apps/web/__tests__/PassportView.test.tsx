@@ -1,0 +1,99 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import type { CountryCode, CountryMark } from '@postcards/core';
+import type { MarksRepository } from '@postcards/data';
+import { getMessages } from '@postcards/i18n';
+import { PassportView, stampTilt } from '../components/passport/PassportView';
+
+const m = getMessages('tr');
+const mark = (
+  countryCode: string,
+  status: CountryMark['status'],
+  createdAt: string,
+  extra: Partial<CountryMark> = {},
+): CountryMark => ({ countryCode, status, createdAt, ...extra });
+
+function repo(initial: CountryMark[]) {
+  const stored = new Map(initial.map((x) => [x.countryCode, x]));
+  const repository: MarksRepository = {
+    list: jest.fn(async () => [...stored.values()]),
+    upsert: jest.fn(async (x: CountryMark) => void stored.set(x.countryCode, x)),
+    remove: jest.fn(async (code: CountryCode) => void stored.delete(code)),
+  };
+  return repository;
+}
+
+async function renderPassport(marks: CountryMark[]) {
+  const repository = repo(marks);
+  render(<PassportView repository={repository} />);
+  await act(async () => {});
+  return repository;
+}
+
+const stamps = () => within(screen.getByRole('region', { name: new RegExp(m.passport.stamps) }));
+
+describe('Pasaport tab (SPEC.md §5.5)', () => {
+  it('shows one stamp per visited or lived country, newest first, with its year', async () => {
+    await renderPassport([
+      mark('FR', 'visited', '2024-01-01T00:00:00.000Z', { firstVisitYear: 2015 }),
+      mark('JP', 'lived', '2025-01-01T00:00:00.000Z'),
+      mark('IS', 'wishlist', '2025-06-01T00:00:00.000Z'),
+    ]);
+    const list = stamps().getAllByRole('button', { name: /, \d{4}$/ });
+    expect(list.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Japonya, 2025',
+      'Fransa, 2015',
+    ]);
+  });
+
+  it('opens the country detail from a stamp', async () => {
+    await renderPassport([mark('JP', 'lived', '2025-01-01T00:00:00.000Z')]);
+    fireEvent.click(stamps().getByRole('button', { name: 'Japonya, 2025' }));
+    expect(screen.getByRole('dialog', { name: 'Japonya' })).toBeInTheDocument();
+  });
+
+  it('filters stamps by continent', async () => {
+    await renderPassport([
+      mark('FR', 'visited', '2024-01-01T00:00:00.000Z'),
+      mark('JP', 'visited', '2025-01-01T00:00:00.000Z'),
+    ]);
+    fireEvent.click(stamps().getByRole('button', { name: `${m.continents.EU} 1` }));
+    expect(stamps().getByRole('button', { name: 'Fransa, 2024' })).toBeInTheDocument();
+    expect(stamps().queryByRole('button', { name: 'Japonya, 2025' })).not.toBeInTheDocument();
+  });
+
+  it('gives Antarctica a polar stamp without counting it as a country', async () => {
+    await renderPassport([mark('AQ', 'visited', '2025-01-01T00:00:00.000Z')]);
+    expect(screen.getByText(m.passport.polar)).toBeInTheDocument();
+    const cover = screen.getByRole('region', { name: m.passport.title });
+    expect(within(cover).getByText(m.stats.countries).nextSibling).toHaveTextContent('0');
+    expect(stamps().queryByRole('button', { name: /, \d{4}$/ })).not.toBeInTheDocument();
+  });
+
+  it('lists collections with progress, completed ones first, and missing flags', async () => {
+    await renderPassport(
+      ['TR', 'FR', 'DE', 'IT', 'ES'].map((code, i) =>
+        mark(code, 'visited', `2024-0${i + 1}-01T00:00:00.000Z`),
+      ),
+    );
+    const collections = within(screen.getByRole('region', { name: m.passport.collections }));
+    // The first item of the collections list is the completed "first 5".
+    const first = collections.getAllByRole('list')[0]?.firstElementChild as HTMLElement;
+    expect(first).toHaveTextContent(m.collections['first-5']);
+    expect(first).toHaveTextContent(/tamamlandı/);
+    const schengen = collections.getByText(m.collections.schengen).closest('li') as HTMLElement;
+    expect(schengen).toHaveTextContent('4/29');
+    expect(within(schengen).getByText(m.passport.missing)).toBeInTheDocument();
+    expect(within(schengen).getByText('+20')).toBeInTheDocument();
+  });
+
+  it('shows an empty state that leads to the map', async () => {
+    await renderPassport([]);
+    expect(screen.getByText(m.passport.emptyStamps)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: m.passport.toMap })).toHaveAttribute('href', '/tr');
+  });
+
+  it('tilts each stamp the same way every time', () => {
+    expect(stampTilt('JP')).toBe(stampTilt('JP'));
+    expect(Math.abs(stampTilt('FR'))).toBeLessThanOrEqual(5);
+  });
+});

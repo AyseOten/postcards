@@ -14,6 +14,7 @@ describe('getCollections (SPEC.md §5.5)', () => {
       'first-50',
       'all-continents',
       ...REGIONS.map((r) => r.id),
+      'schengen',
     ]);
   });
 
@@ -71,5 +72,40 @@ describe('getCollections (SPEC.md §5.5)', () => {
   it('completes a region when every member is visited or lived', () => {
     const nordic = REGIONS.find((r) => r.id === 'nordic')?.countries ?? [];
     expect(byId(getCollections(marks(nordic)), 'nordic')?.completed).toBe(true);
+  });
+
+  it('tracks Schengen out of 29 and lists the members still missing', () => {
+    const list = getCollections(marks(['FR', 'DE', 'TR', 'CY']));
+    const schengen = byId(list, 'schengen');
+    expect(schengen).toMatchObject({ kind: 'schengen', current: 2, target: 29, completed: false });
+    expect(schengen?.missing).toHaveLength(27);
+    expect(schengen?.missing).not.toContain('FR');
+  });
+
+  it('lists missing region members in list order and records when a collection was completed', () => {
+    const list = getCollections([
+      mark('DK', 'visited', { createdAt: '2024-01-01T00:00:00.000Z' }),
+      mark('NO', 'visited', { createdAt: '2024-02-01T00:00:00.000Z' }),
+      mark('SE', 'visited', { createdAt: '2024-03-01T00:00:00.000Z' }),
+      mark('FI', 'visited', { createdAt: '2024-04-01T00:00:00.000Z' }),
+    ]);
+    expect(byId(list, 'nordic')?.missing).toEqual(['IS']);
+    expect(byId(list, 'nordic')?.completedAt).toBeUndefined();
+
+    const done = getCollections([
+      mark('IS', 'lived', { createdAt: '2023-06-01T00:00:00.000Z' }),
+      mark('DK', 'visited', { createdAt: '2024-01-01T00:00:00.000Z' }),
+      mark('NO', 'visited', { createdAt: '2024-02-01T00:00:00.000Z' }),
+      mark('SE', 'visited', { createdAt: '2024-03-01T00:00:00.000Z' }),
+      mark('FI', 'visited', { createdAt: '2024-04-01T00:00:00.000Z' }),
+      mark('TR', 'visited', { createdAt: '2024-05-01T00:00:00.000Z' }),
+    ]);
+    expect(byId(done, 'nordic')).toMatchObject({
+      completed: true,
+      completedAt: '2024-04-01T00:00:00.000Z',
+      missing: [],
+    });
+    // "First 5" was completed by the fifth country marked.
+    expect(byId(done, 'first-5')?.completedAt).toBe('2024-04-01T00:00:00.000Z');
   });
 });
