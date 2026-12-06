@@ -6,3 +6,5 @@ export * from './marks';
 export * from './brand';
 export * from './search';
 export * from './compare';
+export * from './ratings';
+export * from './lists';

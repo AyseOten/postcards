@@ -15,3 +15,15 @@ export {
 } from './preferences-repository';
 export { browserLocalStorage, type KeyValueStorage } from './storage';
 export { themeBootstrapScript } from './theme-bootstrap';
+export { InvalidRecordError } from './local-collection';
+export {
+  LocalRatingsRepository,
+  RATINGS_STORAGE_KEY,
+  type RatingsRepository,
+} from './ratings-repository';
+export {
+  DuplicateListError,
+  LISTS_STORAGE_KEY,
+  LocalListsRepository,
+  type ListsRepository,
+} from './lists-repository';
