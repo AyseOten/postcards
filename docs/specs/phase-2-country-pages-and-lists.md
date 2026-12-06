@@ -11,7 +11,7 @@ The map shows where someone has been, but not what each place was like. Traveler
 ## 2. Goal
 
 Every country gets its own page. On it, people:
-- rate a country they have been to in six categories;
+- rate a country they have been to in eight categories;
 - keep their own "what to buy, eat, see, do" lists for it;
 - share a list with anyone in one tap, as a link or as an Instagram card.
 
@@ -58,13 +58,17 @@ Rules:
 - **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
 ### 5.2 Ratings
-- **Six categories,** each with a line icon:
+- **Eight categories,** each with a line icon:
   - Alışveriş (`shopping`)
   - Doğa (`nature`)
   - Yemek (`food`)
   - Tarih ve kültür (`culture`)
   - Bütçe dostu (`budget`)
   - Ulaşım kolaylığı (`transport`)
+  - Çocukla gezmeye uygun (`kids`): strollers, family rooms, things to do with children
+  - Temizlik (`cleanliness`): streets, toilets, hotels
+- **Compact on phones:** the first four categories are open; "4 başlık daha" opens the rest, and stays open once used.
+- **Neutral wording:** labels and help texts describe the experience ("Temizlik"), never people or nations. Community averages for cleanliness are shown with the same rules as the others (§6), never as a ranking of countries.
 - **Score:** 1 to 5, shown as five small stamps; the chosen ones are pressed in the accent color. A tap sets the score; tapping the current score clears it. Every category is optional.
 - **Who can rate:** only a country marked Gittim or Yaşadım. For a wishlist or unmarked country, the section says "Gittiğinde puan verebilirsin" and shows the categories greyed out.
 - **Saving:** at once, with a small "Kaydedildi" (no save button), as in the country detail.
@@ -182,7 +186,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 
 | Question | Proposal | Needed by |
 | --- | --- | --- |
-| Are the six categories right? | Alışveriş, Doğa, Yemek, Tarih ve kültür, Bütçe dostu, Ulaşım kolaylığı; maybe "Güvenlik" later | Step 1 |
+| Are the eight categories right? | Alışveriş, Doğa, Yemek, Tarih ve kültür, Bütçe dostu, Ulaşım kolaylığı, Çocukla gezmeye uygun, Temizlik; maybe "Güvenlik" later | Step 1 |
 | Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
 | Visa data source | Chosen in its own ADR, licence checked first | Step 7 |
 | Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
