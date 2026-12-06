@@ -32,6 +32,7 @@ export const tr = {
     legend: 'Lejant',
     view: 'Harita görünümü',
     beenOnly: 'Sadece gezdiklerim',
+    beenLegend: 'Gezdiklerim',
     viewFlat: 'Düz',
     viewGlobe: 'Küre',
     globeLabel: 'Dünya küresi',

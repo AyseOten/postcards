@@ -31,6 +31,7 @@ export const en: Messages = {
     legend: 'Legend',
     view: 'Map view',
     beenOnly: "Only where I've been",
+    beenLegend: "Where I've been",
     viewFlat: 'Flat',
     viewGlobe: 'Globe',
     globeLabel: 'Globe',

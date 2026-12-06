@@ -11,9 +11,21 @@ export function MapLegend({ beenOnly = false }: { beenOnly?: boolean }) {
     wishlist: messages.status.wishlistShort,
   };
 
+  // "Sadece gezdiklerim": one color for everywhere been to.
+  if (beenOnly) {
+    return (
+      <ul className={styles.legend} aria-label={messages.map.legend}>
+        <li className={styles.item} data-status="visited">
+          <span className={styles.swatch} aria-hidden="true" />
+          <span>{messages.map.beenLegend}</span>
+        </li>
+      </ul>
+    );
+  }
+
   return (
     <ul className={styles.legend} aria-label={messages.map.legend}>
-      {MARK_STATUSES.filter((status) => !beenOnly || status !== 'wishlist').map((status) => (
+      {MARK_STATUSES.map((status) => (
         <li key={status} className={styles.item} data-status={status}>
           <span className={styles.swatch} aria-hidden="true" />
           <span>{label[status]}</span>

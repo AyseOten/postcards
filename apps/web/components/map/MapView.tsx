@@ -198,10 +198,18 @@ export function MapView({
     openFor(event.target as Element, event.clientX, event.clientY);
   }
 
-  /** "Sadece gezdiklerim": the map paints only visited and lived places (SPEC.md §5.1). */
+  /**
+   * "Sadece gezdiklerim" (SPEC.md §5.1): the map paints only visited and lived places, all in
+   * one color (Gittim's), so the map reads as one "been there" shape.
+   */
   const [beenOnly, setBeenOnly] = useState(false);
   const painted = useMemo(
-    () => (beenOnly ? marks.filter((mark) => mark.status !== 'wishlist') : marks),
+    () =>
+      beenOnly
+        ? marks
+            .filter((mark) => mark.status !== 'wishlist')
+            .map((mark) => ({ ...mark, status: 'visited' as const }))
+        : marks,
     [marks, beenOnly],
   );
   const styleBlock = useMemo(

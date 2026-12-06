@@ -115,11 +115,12 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(within(card).getByText(/1 ülkenin ilk ziyaret yılı eksik/)).toBeInTheDocument();
   });
 
-  it('"Sadece gezdiklerim" hides the wishlist from the map and the legend', async () => {
+  it('"Sadece gezdiklerim" hides the wishlist and paints visited and lived in one color', async () => {
     const { container } = await renderMap(
       fakeRepository([
         { countryCode: 'FR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },
         { countryCode: 'IS', status: 'wishlist', createdAt: '2026-01-02T00:00:00.000Z' },
+        { countryCode: 'JP', status: 'lived', createdAt: '2026-01-03T00:00:00.000Z' },
       ]).repository,
     );
     expect(styles(container)).toContain('[data-code="IS"]');
@@ -129,8 +130,13 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(toggle).toBeChecked();
     expect(styles(container)).not.toContain('[data-code="IS"]');
     expect(styles(container)).toContain('[data-code="FR"]');
+    // Lived is painted in the same color as visited.
+    expect(styles(container)).toContain(
+      'path[data-code="JP"],[data-code="JP"]>circle[data-dot]{fill:var(--status-visited-map-fill)',
+    );
     const legend = screen.getByRole('list', { name: m.map.legend });
     expect(within(legend).queryByText(m.status.wishlistShort)).not.toBeInTheDocument();
+    expect(within(legend).getByText(m.map.beenLegend)).toBeInTheDocument();
     // The list still shows the wishlist.
     expect(screen.getByRole('button', { name: `${m.status.wishlistShort} 1` })).toBeInTheDocument();
   });

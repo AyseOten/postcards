@@ -66,7 +66,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 
 **Colors, legend and accessibility.**
 - Status colors (ADR 0018): **Gittim** coral (the strongest), **Yaşadım** deep teal, **İstiyorum** light sand. Each has its own outline; small islands and countries get a thinner one. A compact legend in the map's bottom corner shows the colors (the counts are in the list filters).
-- **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, and the legend drops İstiyorum. The list and the numbers do not change. It is off when the page opens.
+- **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, **both in Gittim's color**, and the legend shows a single "Gezdiklerim" item. The list and the numbers do not change. It is off when the page opens.
 - Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), as flags and a count. Countries without a year are left out; if there are any, the card says how many and where to add the year. Wishlist marks are not counted. Return trips come with trips (Phase 2).
 - Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp under the label "Unvanın" (§5.4). The numbers bump when they change.
 - A newly marked country pops onto the map, and a round postmark is pressed where the map was tapped, then fades (no animation with reduced motion).
