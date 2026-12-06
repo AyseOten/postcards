@@ -25,6 +25,7 @@ import { newId } from '../../lib/id';
 import { useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import { RoutesEditor } from './RoutesEditor';
+import { ShareListPanel } from './ShareListPanel';
 import styles from './ListsPanel.module.css';
 
 type SingleKind = Exclude<ListKind, 'route'>;
@@ -174,6 +175,7 @@ function ListEditor({
   const [open, setOpen] = useState<string>();
   const [editing, setEditing] = useState<string>();
   const [fromText, setFromText] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const items = list?.items ?? [];
   const max = itemLimit(kind);
   const full = items.length >= max;
@@ -317,16 +319,35 @@ function ListEditor({
         </p>
       )}
 
-      {!full && (
-        <button
-          type="button"
-          className={styles.textLink}
-          aria-expanded={fromText}
-          onClick={() => setFromText((value) => !value)}
-        >
-          {messages.lists.fromText.open}
-        </button>
-      )}
+      <div className={styles.textLinks}>
+        {!full && (
+          <button
+            type="button"
+            className={styles.textLink}
+            aria-expanded={fromText}
+            onClick={() => {
+              setFromText((value) => !value);
+              setSharing(false);
+            }}
+          >
+            {messages.lists.fromText.open}
+          </button>
+        )}
+        {list && items.length > 0 && (
+          <button
+            type="button"
+            className={styles.textLink}
+            aria-expanded={sharing}
+            onClick={() => {
+              setSharing((value) => !value);
+              setFromText(false);
+            }}
+          >
+            {messages.share_list.open}
+          </button>
+        )}
+      </div>
+      {sharing && list && <ShareListPanel list={list} onClose={() => setSharing(false)} />}
       {fromText && (
         <FromText
           onCancel={() => setFromText(false)}

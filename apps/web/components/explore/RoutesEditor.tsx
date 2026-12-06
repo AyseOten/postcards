@@ -27,6 +27,7 @@ import { useMessages } from '../I18nProvider';
 import type { Undo } from './ListsPanel';
 import lists from './ListsPanel.module.css';
 import styles from './RoutesEditor.module.css';
+import { ShareListPanel } from './ShareListPanel';
 
 const DAY_OPTIONS = Array.from(
   { length: ROUTE_STOP_DAYS_MAX - ROUTE_STOP_DAYS_MIN + 1 },
@@ -137,6 +138,7 @@ function RouteCard({
   const messages = useMessages();
   const headingId = useId();
   const [menu, setMenu] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [open, setOpen] = useState<string>();
   const [editing, setEditing] = useState<string>();
@@ -196,11 +198,23 @@ function RouteCard({
           >
             {messages.routes.rename}
           </button>
+          {stops.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSharing(true);
+                setMenu(false);
+              }}
+            >
+              {messages.share_list.open}
+            </button>
+          )}
           <button type="button" data-danger onClick={() => void onRemoveRoute()}>
             {messages.routes.removeRoute}
           </button>
         </div>
       )}
+      {sharing && <ShareListPanel list={route} onClose={() => setSharing(false)} />}
 
       {stops.length > 0 && (
         <ol className={styles.stops}>

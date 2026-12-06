@@ -1,4 +1,4 @@
-import type { MarkStatus, RatingCategory } from '@postcards/core';
+import type { ListKind, MarkStatus, RatingCategory } from '@postcards/core';
 
 /**
  * Product events (SPEC.md §5.9). Counts and kinds only: never country codes, nicknames, notes,
@@ -8,6 +8,12 @@ export type AnalyticsEvent =
   | { name: 'country_marked'; status: MarkStatus; source: 'map' | 'compare' | 'country-page' }
   /** A score was set on a country (Phase 2 spec §5.9). The category only, never the score. */
   | { name: 'country_rated'; category: RatingCategory }
+  /** A list link was copied or handed to the share sheet (Phase 2 spec §5.9). Kind only. */
+  | { name: 'list_shared'; kind: ListKind; method: 'copy' | 'share' | 'card' }
+  /** A valid list link was opened. */
+  | { name: 'list_opened'; kind: ListKind }
+  /** "Listeme ekle" copied a shared list into the viewer's own. */
+  | { name: 'list_copied'; kind: ListKind }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }
