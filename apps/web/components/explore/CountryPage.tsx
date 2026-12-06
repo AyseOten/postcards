@@ -46,7 +46,7 @@ export function CountryPage({
   const locale = useLocale();
   const { byCode, loaded, setStatus, remove } = useMarks(marksRepo);
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
-  const { lists, loaded: listsLoaded, save } = useLists(listsRepo);
+  const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
   const mark = byCode.get(code);
   const rating = ratings.find((r) => r.countryCode === code);
   const continent = getMarkable(code)?.continent;
@@ -126,7 +126,9 @@ export function CountryPage({
       </section>
 
       <div className={styles.lists}>
-        {listsLoaded && <ListsPanel code={code} lists={lists} onSave={save} />}
+        {listsLoaded && (
+          <ListsPanel code={code} lists={lists} onSave={save} onRemove={removeList} />
+        )}
       </div>
 
       <div className={styles.ratings}>

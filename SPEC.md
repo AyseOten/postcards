@@ -1,279 +1,262 @@
-# Spec: Postcards Phase 1 – Map & Passport
+# Spec: Postcards Phase 2 – Country pages & lists
 
-Read `ARCHITECTURE.md` first. This spec covers Phase 0 (foundation) and Phase 1. Phase 1 is web only and has no sign-up; older documents and code comments call it "v0.1" (ADR 0010).
+- **Status:** approved 2026-12-06 (PR #53). Built so far: §5.1, §5.2, §5.3 (PRs #55–#57).
+- **Date:** 2026-12-06
+- **Older references:** code, tests and documents written before this date cite `SPEC.md §…` for the Phase 1 spec, which now lives in `docs/specs/phase-1-map-and-passport.md`. New code cites "Phase 2 spec §…".
+- Read `ARCHITECTURE.md` and ADR 0021 first. Phase 2 is web only, has no sign-up, and keeps all data on the device.
 
 ## 1. Problem
 
-Travelers want a fun, visual way to see where they have been and where they want to go, and to share it. Most travel-map apps ask for sign-up first and stop at coloring a map, so people use them once and forget them.
+The map shows where someone has been, but not what each place was like. Travelers keep that knowledge in scattered places: saved Instagram posts ("Japonya'dan uyguna neler aldım"), notes on their phone, WhatsApp messages to friends who are about to go. When a friend asks "Japonya'dan ne alayım?", the answer is typed again from memory.
 
 ## 2. Goal
 
-A first-time visitor marks a few countries and sees fun stats, earned stamps and a shareable card within 30 seconds, with no sign-up. Every new country feels like a moment, collections give a reason to come back, and a compare link brings friends in.
+Every country gets its own page. On it, people:
+- rate a country they have been to in nine categories;
+- read and keep the things worth knowing before going ("Vatikan'a omuzlar ve dizler kapalı gir");
+- keep their own "what to buy, eat, see, do" lists for it;
+- share a list with anyone in one tap, as a link or as an Instagram card.
+
+A friend who opens a shared list can copy it into their own lists, so the list keeps travelling.
+
+Success, measured with analytics (§5.9):
+- At least a third of testers who have visited a country rate it.
+- At least a third of list creators share a list.
+- Shared list links are opened.
 
 ## 3. Users
 
-Turkish-speaking travelers aged roughly 20–40 who follow travel accounts on Instagram (e.g. @postcards.fromworld). Most arrive on a phone from an Instagram link, often inside Instagram's own browser (§5.8). UI in Turkish by default, English available. Later rings: people who travel within Türkiye (81 provinces, Phase 5) and travelers worldwide.
+The same people as Phase 1, and the friends they send lists to. The app is global: no feature here is specific to Türkiye, and all text comes from i18n (TR/EN).
 
-Until launch, Phase 1 is shared only with a small test group, not announced on Instagram (ADR 0010).
+## 4. Data
 
-## 4. Phase 0 – Foundation
+| Data | Stored where | Notes |
+| --- | --- | --- |
+| Ratings (`CountryRating`) | On the device, `postcards.ratings.v1` | `ARCHITECTURE.md` §9 |
+| Lists and items (`TravelList`, `ListItem`) | On the device, `postcards.lists.v1` | `ARCHITECTURE.md` §9 |
+| Curated lists | Checked-in content files, TR/EN | §5.7 |
 
-- [ ] pnpm + Turborepo monorepo with `apps/web`, `packages/core`, `packages/data`, `packages/tokens`, `packages/i18n` (see `ARCHITECTURE.md` §8).
-- [ ] TypeScript strict, ESLint, Jest in every package; `pnpm lint`, `pnpm test`, `pnpm build` at the root.
-- [ ] GitHub Actions: lint, test and build on every pull request.
-- [ ] Country reference data in `packages/core`: ISO alpha-2 code, Turkish and English name, continent, regions (e.g. Mediterranean, Balkans, Scandinavia). Source the list from a maintained dataset and document the source.
-- [ ] Map geometry from `world-atlas` (countries-110m) with numeric → alpha-2 mapping, projected with d3-geo in `packages/core`.
+Rules:
+- Repositories in `packages/data` (`RatingsRepository`, `ListsRepository`): validation in one place, every storage access in try/catch, and the app keeps working for the session when storage is blocked (Phase 1 §5.7).
+- Pure rules in `packages/core`.
+- The first-sign-in upload in Phase 4 covers ratings and lists too.
 
-## 5. Phase 1 – Features
+## 5. Features
 
-### 5.1 World map
-The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** only (countries filled with their status color); the pin view comes with cities in Phase 5 (`ARCHITECTURE.md` §3).
+### 5.1 Country page
+- **Route:** `/[lang]/explore/[code]`, e.g. `/tr/explore/jp`, so it can be linked and the back button works.
+- **Ways in:**
+  - "Ülke sayfası ›" in the status menu and in the country detail;
+  - a tap on a country name in the list;
+  - search in the Explore tab (§5.6).
+- **Sections, top to bottom:**
+  1. **Header:** the flag and name, the user's status as a stamp (or the three status toggles when unmarked), and the passport stamp from Phase 1 §5.2.
+  2. **Senin puanların** (§5.2).
+  3. **Listelerin** (§5.3).
+  4. **Bilmen gerekenler:** tips before going, visa notes for Turkish passports among them (§5.7a).
+  5. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
+- **Layout:** phones show one column in this order: header, **lists**, ratings, tips (decided 2026-12-06: lists matter most and work before a visit, when ratings are still locked). From 1024px, the header, ratings and tips sit on the start side and the lists on the other. No fixed sizes, no sideways scroll.
+- **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
-**Size.**
-- Wide screens (768px+): the map box has the world's shape (about 1000 × 540), so the whole world fits with no empty bands and nothing cut off. From 1024px it sits on the left; search and the country list are in a column on the right.
-- Narrow screens: the box is shaped like 70% of the world's width (about 4:3), so the start view fills it with Türkiye in the middle and the map can be dragged sideways at once; the country list follows below it (§5.3).
-- The map keeps its proportions and is never stretched.
-- The map looks like an atlas: the globe's outline is filled with a sea color and crossed by a faint 10° grid; outside the globe is paper.
+### 5.2 Ratings
+- **Nine categories,** each with a line icon:
+  - Alışveriş (`shopping`)
+  - Doğa (`nature`)
+  - Yemek (`food`)
+  - Tarih ve kültür (`culture`)
+  - Bütçe dostu (`budget`)
+  - Ulaşım kolaylığı (`transport`)
+  - Çocukla gezmeye uygun (`kids`): strollers, family rooms, things to do with children
+  - Temizlik (`cleanliness`): streets, toilets, hotels
+  - Güvenlik (`safety`): how safe it felt, day and night
+- **Compact on phones:** the first four categories are open; "5 başlık daha" opens the rest, and stays open once used.
+- **Neutral wording:** labels and help texts describe the experience ("Temizlik", "Güvenlik"), never people or nations. Community averages for cleanliness and safety are shown with the same rules as the others (§6), never as a ranking of countries.
+- **Score:** 1 to 5, shown as five small stamps; the chosen ones are pressed in the accent color. A tap sets the score; tapping the current score clears it. Every category is optional.
+- **Who can rate:** only a country marked Gittim or Yaşadım. For a wishlist or unmarked country, the section says "Gittiğinde puan verebilirsin" and shows the categories greyed out.
+- **Saving:** at once, with a small "Kaydedildi" (no save button), as in the country detail.
+- **Removing the mark:** the ratings are kept but hidden while the country is not visited or lived. Undo, or marking it again, brings them back. Ratings are removed only when the user clears them.
+- **Accessibility:** each category is a radio group named with the category ("Alışveriş, 5 üzerinden 4"); it works with the keyboard; color is never the only signal.
+- **Passport ("Favorilerin"):** the best-rated country per category as a tile, e.g. "En iyi alışveriş: Japonya". Ties go to the more recently rated country. A tile without data is hidden.
+- **Compare:** not in this phase (§7).
 
-**Flat map and globe.**
-- A "Düz | Küre" switch in the map's top corner. The globe shows the same places, colors and legend, and works the same way: a tap, a long press or a right click opens the status menu, and every change can be undone (ADR 0017).
-- Globe: drag turns it, the wheel, a pinch or + / − zoom (1×–6×), and "Başa dön" turns it back to Türkiye. Only the side facing the viewer is drawn; small countries are dots.
-- The globe spins in from the west to Türkiye when opened (no spin with reduced motion). Its code and data load only when it is opened.
-- The choice (Düz or Küre) is remembered for the next visit (`PreferencesRepository`).
+### 5.3 Lists
+- **Three kinds, one list of each per country** (plus routes, §5.3a):
+  - Alınacaklar (`buy`), e.g. "Shiseido güneş kremi", "Onitsuka Tiger";
+  - Yenecekler (`eat`);
+  - Görülecek ve yapılacaklar (`see`): one list, because people cannot tell whether the Alhambra is "to see" or "to do".
+- **Item fields:**
+  - a name (max 80 characters);
+  - an optional note (max 140 characters, e.g. "Don Quijote'de daha ucuz");
+  - a done tick ("Aldım", "Yedim", "Gittim").
+- **Editing:**
+  - Add an item with one field and Enter; edit in place.
+  - Reorder by dragging, and with buttons for keyboard users.
+  - Removing an item shows an undo toast (5 seconds), as for marks. No confirmation dialogs.
+- **Limits:** at most 50 items per list. At the limit, the add field explains why it is disabled.
+- **Empty list:** a short example in grey ("ör. Shiseido güneş kremi") and, when curated content exists, "Önerilerden ekle".
+- **Any country:** lists work for wishlist and unmarked countries too. Lists for an upcoming trip are the main use.
+- **"Metinden ekle":** paste any text, for example the caption of an Instagram post you saved ("1. Shiseido güneş kremi 2. Onitsuka Tiger…"), and each line becomes an item.
+  - List numbers, bullets and emoji at the start of a line are removed; empty lines and repeats are skipped.
+  - A preview shows the items before they are added, with a tick to leave any out.
+  - A pure function in `packages/core`. No AI, nothing is sent anywhere.
+  - Instagram gives no access to saved posts, so this is the way in for now. "Instagram → Paylaş → Postcards" comes with the mobile app (Phase 6).
 
-**Zoom and pan (only the map, never the page).**
-- \+ / − and a "Başa dön" (⌂) button in a corner of the map. "Başa dön" returns to the start view (the whole world on wide screens, Türkiye in the middle on phones) and is disabled while that view is shown.
-- The cursor shows "grab" only when part of the world is out of view, i.e. when dragging does something.
-- Phone: two-finger pinch zooms the map; one finger drags it when zoomed in. The page itself does not zoom.
-- Mouse: the wheel zooms around the pointer; dragging pans.
-- Zoom range 1× (whole world) to 8×; panning stops at the edges of the world.
-- Small countries' dots and outlines stay the same size on screen while zooming.
+### 5.3a Routes
+A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madrid → Granada → Córdoba → Sevilla · 7 gün".
+- A country can have several routes, each with its own name ("Endülüs", "Kuzey İspanya"). Every other kind has one list per country.
+- **Stops, in order:**
+  - a name (max 80 characters; typed freely until city data exists in Phase 5);
+  - optional days (1–30), e.g. "Granada · 2 gün";
+  - an optional note (max 140 characters), e.g. "Elhamra biletini önceden al".
+- The total days are added up and shown next to the name ("4 durak · 7 gün").
+- **Shown as a dashed route line** with numbered stamps for the stops, like the loading plane's path, not as a plain list. Reorder works as in other lists.
+- At most 15 stops per route.
+- **Sharing:** the same link, page, "Listeme ekle" (it copies the whole route) and card as other lists (§5.4, §5.5). The card title is the route name, with the stops on a dashed line.
+- **Later:**
+  - Phase 3: "Bu rotayla seyahat planla" turns a route into a trip with the same stops.
+  - Phase 5: stops link to cities, and the route is drawn on the map.
 
-**Marking.**
-| Action | Result |
-| --- | --- |
-| Tap or click an **unmarked** country | The menu opens next to the pointer with **nothing selected** (decided 2026-12-06 after the first phone test: marking on the first tap caused accidental marks). Choosing a status marks the country and closes the menu; a toast shows "Japonya · Gittim · Geri al" for 5 seconds. A tap outside closes the menu and marks nothing. |
-| Tap or click a **marked** country | A small menu opens next to the pointer or finger: ✓ Gittim · ⌂ Yaşadım · ☆ İstiyorum, with the current status selected. Tapping another status changes it; tapping the selected one removes the mark. |
-| **Long-press** (touch) or **right-click** (mouse) on any country | The same menu opens directly, e.g. to add a country to the wishlist without marking it visited first. |
-| "Değiştir" in the toast | Opens the same menu for that country. |
-| Drag or pinch | Never marks. A tap counts only if the pointer moved less than about 8 px. |
-| Escape, or a tap outside the menu | Closes the menu without changing anything. A tap on the map that closes the menu does not also mark the country under it. |
+### 5.4 Sharing a list
+- **"Paylaş"** on a list that has at least one item gives a link, the share sheet on phones (WhatsApp, Instagram…), and "Kartı indir" (§5.5).
+- **The link carries the list itself:**
+  - It holds a format version, the nickname (optional, max 20 characters, as in compare), the country code, the list kind, and the item names and notes.
+  - Encoded compactly by a pure function in `packages/core`, e.g. `/l?v=1&d=…`.
+  - It is never sent to a server.
+- **Never in the link:** done ticks, ratings, other lists, dates, or anything about trips (`ARCHITECTURE.md` §13).
+- **Privacy:** before the first share, a note says the link shows this list to anyone who has it and cannot be taken back. Revocable short links come with accounts (Phase 4).
+- **Length:** if a list is too long for a safe link (more than about 1,800 characters encoded), the dialog says so and offers the card instead.
+- **The shared list page:**
+  - It opens on a page like "Ayşe'nin Japonya alınacaklar listesi · 8 madde", read-only.
+  - **"Listeme ekle"** copies the items into the viewer's own list for that country and skips items they already have (same name, case- and accent-insensitive). An undo toast follows.
+  - Opening the link never changes the viewer's data until they tap that button.
+  - A broken link shows a friendly message, not an error (as in Phase 1 §5.12).
+- **Link preview** (WhatsApp, Instagram, iMessage):
+  - an image with the flag, the country, the list title and the first 5 items;
+  - "Ayşe'nin Japonya alınacaklar listesi";
+  - not indexed by search engines.
 
-- Every change shows the undo toast; undo restores the earlier mark with its year and note. The timer pauses while the toast is hovered or focused.
-- The menu stays fully on screen (it flips to the other side near an edge) and never covers the tapped country's centre.
-- The status card under the map (from #22) is removed; the country detail (§5.2) opens from a "Detay" link in the menu.
-- Territories and disputed areas: a tap shows the short note ("Grönland · Danimarka toprağı · işaretlenemez"); no menu.
+### 5.5 List card
+- A 1080×1350 (post) and a 1080×1920 (story) PNG, drawn on the device, like the Phase 1 share card (Phase 1 §5.6).
+- **Content:**
+  - the flag and the title: "Japonya'dan neler aldım" for a buy list, "Japonya'da ne yenir" for an eat list, the route name for a route ("Endülüs · 7 gün");
+  - up to 8 items, numbered, with their short notes;
+  - "+N" for the rest;
+  - the brand line.
+- **Never on the card:** done ticks, ratings or dates.
+- Opens from the list's "Paylaş" sheet.
 
-**Colors, legend and accessibility.**
-- Status colors (ADR 0018): **Gittim** coral (the strongest), **Yaşadım** deep teal, **İstiyorum** light sand. Each has its own outline; small islands and countries get a thinner one. A compact legend in the map's bottom corner shows the colors (the counts are in the list filters).
-- **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, **both in Gittim's color**, and the legend shows a single "Gezdiklerim" item. The list and the numbers do not change. It is off when the page opens.
-- Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), or, when no year was entered, by the year the country was marked (the same year its passport stamp shows), as flags and a count. If some were counted by the year marked, a short note says so and where to change the year. Wishlist marks are not counted. Return trips come with trips (Phase 3).
-- Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp under the label "Unvanın" (§5.4). The numbers bump when they change.
-- **Country names** appear as the map is zoomed in (asked by a tester, 2026-12-06): none at the start view; a name shows once its country is wide enough on screen for it, so big countries come first and dot countries last. Same text size at every zoom, with a halo so it reads on any color. Names are decorative for screen readers (every place already has its name as an aria-label). No hover tooltips: the labels replace them. The globe follows the same rule; names near its edge are left out.
-- A newly marked country pops onto the map, and a round postmark is pressed where the country was tapped, then fades (no animation with reduced motion).
-- Zoom feels quick: one wheel notch or a trackpad pinch zooms noticeably, and zooming never re-renders the page.
-- **Empty map:** until the first mark, a card on the map says "İlk ülkeni ekle · Gittiğin bir ülkeye tıkla/dokun" with a hopping pin; the legend and the tap hint appear after the first mark.
-- Keyboard and screen readers mark countries from the search and the list (§5.3), which offer everything the map does. "/" focuses the search; Escape closes the menu or card.
-- The menu is announced with the country name; its buttons have `aria-pressed`; focus moves into the menu when it opens and back when it closes.
+### 5.6 Explore tab
+The tab stops being "coming soon":
+- Search for any country, which opens its page.
+- **"Listelerim":** every country that has a list or ratings, newest first, with item counts.
 
-### 5.2 Country detail
-- Opens from **"Detay ›"** at the bottom of the status menu (map, globe or list) for a marked country. Unmarked countries have no detail yet; choosing a status in the menu marks them.
-- A sheet from the bottom on phones and a centred card from 640px. Escape, ×, or a tap on the dimmed page closes it; focus stays inside while it is open and returns afterwards.
-- Shows the flag, name, continent and a "Schengen ülkesi" label for Schengen members (`SCHENGEN_MEMBERS` in core, §5.5).
-- The three statuses as tiles; tapping the selected one removes the mark and closes the detail.
-- **Passport stamp** for visited/lived countries: a tilted frame in the status color with the flag, the name and the first-visit year (or the year it was marked). Wishlist: an empty dashed frame "Gittiğinde damgan burada olacak".
-- **First visit year** (visited/lived only): a list from this year back to 1900, or "Seçilmedi". Saved as soon as it is picked.
-- **Note** (max 280 characters, an emoji counts as one): a counter "12/280"; saved after a short pause in typing and when the detail closes. Over the limit, the counter turns red, a message explains why and nothing is saved.
-- No save button: "Kaydedildi" appears briefly after each save.
+### 5.7 Curated lists ("Postcards önerileri")
+- Hand-written lists for chosen countries, starting with about 5 (e.g. Japonya, Güney Kore, İtalya, ABD, BAE). The content comes from the product owner and is reviewed in its PR.
+- **Storage:** content files in the repo, TR and EN, each with a "last checked" month.
+- **Showing:** a curated list shows its month: "Aralık 2026'da kontrol edildi".
+- **Prices:** no exact prices. Relative claims only ("Türkiye'den genelde ucuz"), because prices and exchange rates change.
+- "Ekle" on an item copies it into the user's own list. "Hepsini ekle" copies the whole list.
+- Countries without curated content simply do not show this section.
 
-### 5.3 Search and country list
-- **Search** with suggestions (names in the current language and in English, plus aliases; case- and accent-insensitive) to add countries that are hard to tap. On wide screens it sits above the list in the right column; on narrow screens at the top.
-- **Country list:** on narrow screens a "Ülkeler · Listeyi aç" row under the map that opens the list (the numbers are already in the summary above the map); on wide screens always open in the right column.
-- Filters in one row: Tümü · Gittim · Yaşadım · İstiyorum, each with its color dot and count.
-- Each continent heading has a small progress ring with the number of countries been to, and its progress ("Avrupa 1/47").
-  - Filters: Tümü · Gittiklerim · Yaşadıklarım · Gitmek istediklerim, with counts.
-  - Continents are collapsible headings with progress ("Avrupa 14/44" and a thin bar); "Tümü" starts with continents closed, a status filter opens the matching ones.
-  - Each row: flag, name and three stamp-shaped toggles (✓ ⌂ ☆). One tap marks, a second tap on the same toggle removes; the undo toast covers mistakes. Tapping the name opens the country (§5.2).
-- The list and the map always show the same marks. In Phase 5 a country row expands to show its cities.
+### 5.7a Things to know ("Bilmen gerekenler")
+Short, practical tips for before and during the visit, e.g.:
+- "Vatikan'a omuzlar ve dizler kapalı gir; şort ve askılı ile alınmıyorsun."
+- "Elhamra biletleri haftalar önce tükeniyor, önceden al."
+- "Japonya'da bahşiş verilmez."
+- "Dubai'de Ramazan'da gündüz sokakta yemek içmek yasak."
 
-### 5.4 Travel stats
-- Countries visited (visited + lived), percentage of the world (out of 198: the 193 UN members, Vatican, Palestine, Kosovo, Taiwan and Northern Cyprus; see `docs/decisions/0005-cyprus-and-de-facto-states.md`), continents visited (out of 7; Antarctica can be marked as a special region).
-- Most visited continent, first trip (earliest first visit year), latest country added, countries lived in, wishlist size.
-- Traveler title: 0 "Yola çıkmaya hazır", 1–4 "Hafta Sonu Kâşifi", 5–14 "Pasaport Koleksiyoncusu", 15–29 "Sınır Avcısı", 30–49 "Dünya Gezgini", 50+ "Efsane Göçebe".
-
-### 5.5 Digital passport (Pasaport tab)
-The Pasaport tab is where marks turn into a collection: who you are as a traveler, what you have earned and what is next. Everything is computed from marks (`getTravelStats`, `getStamps`, `getCollections`); nothing extra is stored.
-
-**Layout, top to bottom** (phones one column; from 768px two columns: cover and numbers on the start side, stamps and collections on the other; no fixed sizes):
-1. **Passport cover.** A card styled like a passport cover:
-   - the traveler title as a stamp (§5.4);
-   - big numbers for countries, world % and continents;
-   - (The earliest first-visit year is shown as "İlk yolculuk" in the numbers below; a Turkish "…'den beri" line needs a suffix that changes with the year, so it is left out.)
-2. **Numbers** (§5.4), as small tiles:
-   - most visited continent;
-   - first trip (year);
-   - latest country (with its flag);
-   - countries lived in;
-   - wishlist size.
-
-   A tile with no data is hidden, not shown empty.
-3. **Stamps.**
-   - One postage stamp per visited or lived country, in the same style as the country detail (§5.2): tilted frame in the status color, flag, name, and the year (first-visit year, or the year it was marked).
-   - Newest first. A continent filter sits above the grid (Tümü · Afrika · …) with counts.
-   - Tapping a stamp opens the country detail.
-   - The grid fills the width (`auto-fill`, stamps about 7rem wide). Each stamp tilts slightly at random but always the same way for the same country, so the page looks hand-stamped.
-   - Empty state: a dashed stamp outline with "İlk damganı haritadan kazan" and a button to the map.
-4. **Special stamps.**
-   - **Antarctica** earns a **"Kutup Damgası"**: a round, shiny stamp shown on its own row above the country stamps. It does not count as a country (§5.4, ADR 0005), so the country count and world % do not change.
-   - Rare country stamps (§5.11) use the same shiny style; until their data ADR exists, only Antarctica is special.
-5. **Collections**, as cards with a progress bar and "x/y":
-   - first 5, 10, 25 and 50 countries;
-   - every continent (7/7, which needs Antarctica);
-   - regions: Mediterranean, Balkans, Scandinavia & Nordics, Southeast Asia, South America;
-   - **Schengen** (e.g. "Schengen'in %62'sini gezdin (18/29)"), using `SCHENGEN_MEMBERS` (§5.2). The list and its source date live in `packages/core`. Monaco, San Marino and Vatican have open borders but are not members.
-
-   Completed collections come first, with a badge and the completion date. Unfinished ones show what is missing: up to five flags of countries still needed, so the next trip is obvious. Locked ones are not hidden, because they are the reason to come back.
-6. **Settings** (language, theme) at the bottom, as today.
-
-**Rules**
-- Completing a collection is celebrated once (§5.10). The Pasaport tab only shows the result.
-- Screen readers: stamps are a list ("Japonya, 2019"), collections say their progress in text ("Balkanlar, 3/11"), and decorative tilts and shine are hidden from them.
-- With reduced motion, the shine and tilt animations are off; tilts stay as static angles.
-- Light and dark mode, 360px to desktop, no horizontal scroll.
-
-### 5.6 Share card
-- 1080×1350 PNG (Instagram post) and 1080×1920 PNG (story): title, country count, world percentage, continents, top stamps, brand line "postcardsfrom.world".
-- Download button; long-press works on mobile.
-- Made on the device (canvas), not on a server: the marks never leave the phone and it costs nothing to run (ADR 0014). The map and drawing code load only when the card is opened.
-- Shows only been-there places and counts: no notes, years, dates, wishlist or upcoming trips. Newest stamps first (up to 6; "+N" for the rest).
-- The story keeps everything between Instagram's top and bottom controls (about 250 px and 340 px).
-- Opens from three places: "Kartını paylaş" on the map's summary card (always, once a country is marked), the Pasaport tab, and "Paylaş" on a celebration (§5.10). From a celebration the card's heading is the moment ("İlk 5 Ülke tamamlandı", "Yeni unvan", "3. kıta açıldı") instead of "Pasaportum".
-- On phones that can share files, "Paylaş" opens the share sheet with the image (Instagram, WhatsApp…). Event: `card_downloaded` (format, download or share).
-
-### 5.7 Persistence
-- `LocalMarksRepository` using localStorage key `postcards.marks.v1`.
-- All storage access wrapped in try/catch; the app works for the session if storage is unavailable.
-
-### 5.8 First visit
-- If nothing is stored, show sample marks with a notice and a "Örnekleri temizle" button. The first real action replaces the samples.
-- **Instagram's in-app browser.** A link opened in Instagram opens in Instagram's own browser. Its storage is separate from Safari and Chrome and can be cleared by Instagram, so marks made there may not appear in the real browser and can be lost. Detect the in-app browser (Instagram and Facebook user agents) and:
-  - **Android:** open the same page in Chrome automatically (an `intent://` link with a fallback URL, so a phone without Chrome stays on the page).
-  - **iPhone:** iOS gives no reliable way to leave the in-app browser automatically. Show a dismissible strip at the top: "İşaretlerin kaybolmasın: ⋯ menüsünden 'Tarayıcıda aç'".
-  - In a normal browser, nothing is shown.
+Tips:
+- **Postcards tips:** written by the product owner, like curated lists (§5.7), stored in the repo in TR and EN.
+  - Each tip has a "last checked" month.
+  - Each tip has a topic with a line icon: Vize, Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
+  - Rules and laws are worded carefully and link to an official source where one exists. Never presented as legal advice.
+- **Visa notes, Turkish passports only:** a "Vize" tip where it matters, e.g. "Türk pasaportuyla Schengen vizesi gerekir. Önceki vizelerini kurallara uygun kullandıysan daha uzun süreli vize alabilirsin (kademeli vize)." Each with the official source and the checked month. Figures such as approval rates appear only with an official source. A visa line for every passport is not planned (§9).
+- **The user's own tips** go in the country's existing note (Phase 1 §5.2), not in a separate list, so there is one place for personal notes.
+- **First:** tips for the 5 starting countries of §5.7, plus Vatican, Spain and the United Arab Emirates.
 
 ### 5.9 Analytics
-- Events: `country_marked` (status), `collection_completed`, `card_downloaded`, `compare_created`, `compare_opened`, `compare_answered`, `return_visit`, `in_app_browser` (platform). Behind a small `track()` wrapper so the provider can change.
+- **New events:**
+  - `country_rated` (category, no score);
+  - `list_item_added` (kind, source: own | curated | shared | text);
+  - `list_shared` (kind, method: link | card);
+  - `list_opened` (from a shared link);
+  - `list_copied`.
+- No list text, item names or country-level scores are sent.
 
-### 5.10 Celebration and loading animations
-Marking a place should feel like a moment, not like coloring a map. Even waiting is part of the brand.
+### 5.10 Layout and accessibility
+Same rules as Phase 1 §5.16:
+- no fixed device sizes;
+- tap targets at least 44 px;
+- visible focus;
+- WCAG AA contrast;
+- light and dark mode;
+- all text from i18n (TR/EN);
+- logical CSS properties.
 
-| Moment | What happens |
+## 6. Community ratings: rules written now, built in Phase 4
+
+Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts. Someone could mark every country visited and give every one a 1, so these rules are decided now:
+1. Only signed-in accounts count. One rating per account, per country and category; a new rating replaces the old one.
+2. An average is shown only after at least 20 accounts have rated that country in that category. Before that: "Henüz yeterli puan yok".
+3. The middle of the ratings counts, not the extremes: a trimmed mean that drops the top and bottom 10%.
+4. **Suspicious patterns are left out of the average:**
+   - an account that rates many countries within minutes;
+   - an account that gives one score to everything;
+   - an account younger than 7 days.
+5. Rate limits on the server, and "Bildir" on a country's ratings.
+6. The user's own rating is always shown next to the average, so their view is never lost.
+
+## 6a. Decided (2026-12-06)
+
+- Nine rating categories (§5.2), "Güvenlik" included.
+- A route belongs to one country. Routes across countries (a Balkan tour) come with trips in Phase 3.
+- "Metinden ekle" (§5.3) is in Phase 2; importing from Instagram itself waits for the mobile app.
+- Tips are on every country page (§5.7a), written by the product owner; the user's own tips go in the existing country note.
+- "Görülecekler" and "Yapılacaklar" are one list.
+- No visa data for every passport in Phase 2: only hand-written visa notes for Turkish passports, as tips.
+- The Explore tab has no "Gitmek istediklerin" section: the map's wishlist filter already does it.
+- The nine rating categories stay; analytics shows which ones testers leave empty, and those can be removed later.
+- The Passport "Favorilerin" tiles are the last step.
+
+## 7. Open questions (decide before the step that needs them)
+
+| Question | Proposal | Needed by |
+| --- | --- | --- |
+| Who checks Postcards tips that mention rules (dress codes, alcohol, photography)? | The product owner, with an official link where one exists | Step 6 |
+| Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
+| Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
+
+## 8. Build order (one step per PR)
+
+1. ADR 0021 (this order, already in this PR). Core: `CountryRating`, `TravelList`, `ListItem`, validation and the "who can rate" rule, with tests. Data: `RatingsRepository`, `ListsRepository`, with tests.
+2. Country page with header and ratings (§5.1, §5.2).
+3. Lists and routes on the country page; the Explore tab (§5.3, §5.3a, §5.6).
+4. List share link: encoding in core, the shared list page, "Listeme ekle", link preview (§5.4).
+5. List card (§5.5).
+6. Curated lists and Postcards tips, with Turkish visa notes (§5.7, §5.7a).
+7. The Passport "Favorilerin" tiles (§5.2).
+
+## 9. Out of scope for Phase 2
+
+| Not in Phase 2 | Phase |
 | --- | --- |
-| New country (visited or lived) | The stamp drops onto the country and lands; the color spreads from it. Then a "24. ülke!" moment with a share button (the card from §5.6). |
-| New continent | The map zooms to the continent, confetti, "5. kıta açıldı". |
-| Collection completed | Full-screen celebration with the collection badge and a share button. |
-| Title up | "Sınır Avcısı oldun!" screen with a share button. |
-| Rare stamp (§5.11) | A special, shiny version of the stamp. |
+| Countdown, trips, timeline, flights, yearly recap | 3 |
+| Community ratings (rules in §6), synced lists, revocable short links, photos in lists | 4 |
+| Cities and places, regions of a country (81 provinces first) | 5 |
+| Visa information for every passport | Phase 7 at the earliest: changes often, must be exact |
+| Prices, customs allowances, tax-free refunds | Not planned: changes often and must be exact |
 
-**Loading and empty states:** no plain spinner. Shaped animations instead: a plane moving along a dashed line, a stamp being pressed, a turning globe, a postcard being written. Empty screens get a small illustration. Loading animations never hide slowness; the app must stay fast. Built (2026-12-06): plane between pages, turning globe while the globe loads, stamp while the share card is drawn; each appears only after a short delay so fast loads show nothing (`docs/design/celebration/README.md`).
+## 10. Acceptance criteria
 
-Rules:
-- Celebrations are triggered by the user's own action (marking), computed by comparing stats, stamps and collections before and after it. Loading the page, sample marks (§5.8) and removing a mark never celebrate.
-- Confetti only for a new continent, a completed collection and a title up. Never for every country.
-- Animations take 1–2 seconds; a tap or Escape skips them. Focus returns to where it was.
-- With "reduce motion" (`prefers-reduced-motion`), no movement: a simple fade.
-- The result is also announced in text for screen readers (e.g. "Japonya · 24. ülke").
-- No vibration on the web; haptics come with the mobile app (Phase 6).
-- Animations are code-based (CSS/SVG) in Phase 1, with no animation library.
-- Animation references go to `docs/design/celebration/`.
-
-### 5.11 Rare stamps
-- Some countries are hard to reach. Their stamp is rare: a shiny version in the passport and the celebration, with the text "Az gezginin ulaştığı bir ülke".
-- Phase 1 has no user data, so rarity comes from a fixed list in `packages/core`: countries with few international tourist arrivals per year, from an open dataset (World Bank indicator ST.INT.ARVL, CC BY 4.0). The threshold, the data year and hand-added countries without data are recorded in an ADR when this is built.
-- Rarity is part of the computed stamp (`Stamp.rare`); nothing extra is stored.
-- Real counts ("few Postcards users have this stamp") need accounts and come later.
-
-### 5.12 Compare with a friend
-No account needed; it lives in the Friends tab (§5.13).
-1. The user taps "Arkadaşınla karşılaştır", enters a nickname (max 20 characters), and gets a link.
-2. The friend opens it: "Ayşe 23 ülke gezdi. Sen kaç tane?" and marks their own countries.
-3. The result is one colored map with four groups: both of you visited · only you · only them · both want to go. The last group is highlighted: "Birlikte gidebileceğiniz 4 ülke".
-4. The friend can send a "Cevap ver" link back, made the same way from their own marks.
-
-Rules:
-- **Privacy:** the link carries only a format version, the nickname, the codes of visited and lived countries and the codes of wishlist countries (cities from Phase 5). Never notes, years, dates, trips or anything else.
-- The data is in the query string, e.g. `/compare?v=1&n=Ayşe&c=TR,JP,PE&w=IS,NO`, so WhatsApp and Instagram can show a preview with the nickname and the count (`/api/og/compare`). The user is told before sharing that the link shows their countries to anyone who has it. This link has no server copy, so it cannot be revoked; it carries no personal data beyond the nickname (`ARCHITECTURE.md` §13).
-- `v` lets cities be added later without breaking old links. Unknown codes are ignored; a broken link shows a friendly message, not an error.
-- Reading a link (decided when building it): `v` must be a whole number ≥ 1, otherwise the link is broken. A newer `v` is still read for the fields this version knows. Codes are case-insensitive, repeats are dropped, and a code in both `c` and `w` counts as been there. The nickname is cleaned (control characters removed, spaces collapsed, cut to 20 characters); an empty nickname is allowed and shown as "Arkadaşın".
-- Groups: a place one person has been to and the other wants is "only you" / "only them", not "both want to go". Antarctica can be in the groups but is not counted in "23 ülke".
-- The comparison is a pure function in `packages/core`.
-- Opening a compare link never changes the friend's own marks until they mark something themselves.
-
-### 5.13 Navigation: five tabs
-- Five tabs: **Harita · Seyahatler · Keşfet · Arkadaşlar · Pasaport** (`ARCHITECTURE.md` §3). Bottom navigation below 1024px (phones and tablets in portrait), top navigation from 1024px; one component, no device-specific code.
-- Tabs not built yet (Seyahatler, Keşfet, and parts of Arkadaşlar and Pasaport) show a friendly "coming soon" screen with a small illustration and one sentence about what is coming.
-- Each tab has its own URL, so the browser back button and shared links work. The current tab is marked for screen readers (`aria-current="page"`).
-
-### 5.14 Languages
-- Turkish and English in Phase 1. The language is detected from the browser on the first visit and saved when the user changes it (`PreferencesRepository`).
-- A language switch is always reachable (top navigation on wide screens, Pasaport → Ayarlar on narrow screens).
-- The page sets `lang` and `dir`. Styles use logical properties (`inline-start`/`inline-end`) so a right-to-left language can be added later without layout changes.
-- Country names, numbers and dates follow the current language (`Intl`).
-
-### 5.15 App identity
-- The name is not final. The app name, short name, domain, social handle and logo paths come from one module (`packages/core/src/brand`) and from i18n. No component hard-codes them; a test fails if the name appears in a component.
-- App icon (favicon, home screen, install): the header's postmark in the paper color on terracotta, drawn from the tokens at build time (`apps/web/lib/brand-icon.ts`). The web app can be added to the home screen (web manifest), so people who try it without the store app get an app-like start.
-
-### 5.16 Layout and accessibility
-- No fixed device sizes: screens adapt to the window width (small phones, foldables, tablets, desktop). Wide screens may use two columns.
-- Tap targets at least 44×44 px; visible focus; color is never the only signal; WCAG AA contrast (token report).
-
-## 6. Out of scope for Phase 1
-
-| Not in Phase 1 | Phase |
-| --- | --- |
-| Country pages, ratings, lists, routes and list share links, tips | 2 |
-| Trips, routes, flights, timeline, calendar, countdown, yearly recap | 3 |
-| Sign-in and sync, postcards and photos, community ratings, following and comments | 4 |
-| Cities and pin view, places (museums, UNESCO sites), 81 provinces collection, markable territories | 5 |
-| Mobile app, push notifications, haptics, location welcome, widget | 6 |
-| Curated content, email, store pages | 7 |
-| Paid features, province painting, automatic flight data, groups and rankings | After launch |
-
-See `ARCHITECTURE.md` §2.
-
-## 7. Acceptance criteria
-
-- [ ] Marking a country updates the map color, stats, title, stamps and collections immediately.
-- [ ] The countries colored on the map always match the lists.
-- [ ] Searching "japonya", "Japan" or "JAPONYA" finds Japonya.
-- [ ] Reloading keeps all marks, years and notes.
-- [ ] With storage blocked, the app still works for the session.
-- [ ] Completing "first 5 countries" shows the celebration once; reloading the page does not show it again.
-- [ ] Marking a new country plays the stamp animation in 1–2 seconds and a tap skips it; with reduced motion there is no movement.
-- [ ] Confetti appears for a new continent, a completed collection and a title up, and for nothing else.
-- [ ] Removing a mark or loading sample marks never celebrates.
-- [ ] The Schengen collection counts 29 members and shows progress like "18/29".
-- [ ] A rare country's stamp shows the rare version; the rare list has its source and date in `packages/core`.
-- [ ] A test checks that a compare link contains only the version, the nickname and country codes: no notes, years or dates.
-- [ ] Opening a compare link shows the four groups on one map, highlights "both want to go", and does not change the friend's marks.
-- [ ] A broken or old-format compare link shows a friendly message.
-- [ ] The compare link shows a preview with the nickname and count in WhatsApp.
-- [ ] All five tabs are reachable on a 360px phone and on desktop; unbuilt tabs show the "coming soon" screen.
-- [ ] The first visit picks Turkish or English from the browser; switching language changes every string and is remembered.
-- [ ] The app name appears only in the brand module and i18n.
-- [ ] Country list filters and the map always agree.
-- [ ] Tapping a country opens the status menu next to the pointer (nothing selected if unmarked); choosing a status marks it and shows the undo toast; a tap outside marks nothing.
-- [ ] Long-press and right-click open the status menu on any country; dragging or pinching never marks.
-- [ ] Pinch and wheel zoom only the map (1×–8×), never the page; + / − / reset buttons work; the map fills the height on wide screens and about half the screen on phones.
-- [ ] Every country can be marked, changed and removed from the list with the keyboard and a screen reader alone.
-- [ ] In Instagram's in-app browser on Android the page reopens in Chrome; on iPhone the "Tarayıcıda aç" strip shows and can be dismissed; in a normal browser nothing shows.
-- [ ] The downloaded card is 1080×1350 and shows current numbers.
-- [ ] Works at 360px width with no horizontal scroll; light and dark mode.
-- [ ] The globe opens over Türkiye; marking a country on it from the menu shows the same mark on the flat map.
-- [ ] The Pasaport tab shows one stamp per visited/lived country, newest first, and tapping one opens its detail.
-- [ ] Antarctica shows a "Kutup Damgası" but does not change the country count or world %.
-- [ ] Collections show progress in text and up to five missing flags; completed ones come first.
-- [ ] Lighthouse (mobile): Performance ≥ 90, Accessibility ≥ 90.
-- [ ] Unit tests cover every function in `packages/core` and `LocalMarksRepository`.
-- [ ] CI passes on the pull request.
+- [ ] Every country has a page at `/[lang]/explore/[code]`, reachable from the map menu, the country detail and the Explore search.
+- [ ] Only a visited or lived country can be rated; removing the mark hides its ratings and undo brings them back. Unit tests cover it.
+- [ ] A rating is saved at once and survives a reload; tapping the current score clears it.
+- [ ] Items can be added, edited, reordered (also with the keyboard), ticked and removed with undo; the 51st item cannot be added.
+- [ ] A shared list link contains only the version, nickname, country, kind, item names and notes. A test checks that no done ticks, ratings or dates are in it.
+- [ ] Opening a shared list never changes the viewer's data. "Listeme ekle" adds only items they do not have, and undo works.
+- [ ] A broken or too-new list link shows a friendly message.
+- [ ] The shared list link shows a preview with the country and list title in WhatsApp.
+- [ ] The list card is 1080×1350 or 1080×1920 and shows no ticks, ratings or dates.
+- [ ] Curated lists show their "checked" month and contain no exact prices.
+- [ ] Everything works at 360px with no sideways scroll, in the Android, iPhone (WebKit) and desktop end-to-end runs, in light and dark mode, in Turkish and English.
+- [ ] Unit tests cover every new function in `packages/core` and the new repositories.
