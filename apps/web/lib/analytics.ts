@@ -14,7 +14,9 @@ export type AnalyticsEvent =
   /** A reply link was created from a compare page. */
   | { name: 'compare_answered' }
   /** The compare link was copied or handed to the system share sheet. */
-  | { name: 'compare_shared'; method: 'copy' | 'share' };
+  | { name: 'compare_shared'; method: 'copy' | 'share' }
+  /** The share card was saved, or handed to the share sheet (SPEC.md §5.6). */
+  | { name: 'card_downloaded'; format: 'post' | 'story'; method: 'download' | 'share' };
 
 export type AnalyticsSink = (event: AnalyticsEvent) => void;
 

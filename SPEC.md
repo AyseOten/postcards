@@ -143,6 +143,10 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 ### 5.6 Share card
 - 1080×1350 PNG (Instagram post) and 1080×1920 PNG (story): title, country count, world percentage, continents, top stamps, brand line "postcardsfrom.world".
 - Download button; long-press works on mobile.
+- Made on the device (canvas), not on a server: the marks never leave the phone and it costs nothing to run (ADR 0014). The map and drawing code load only when the card is opened.
+- Shows only been-there places and counts: no notes, years, dates, wishlist or upcoming trips. Newest stamps first (up to 6; "+N" for the rest).
+- The story keeps everything between Instagram's top and bottom controls (about 250 px and 340 px).
+- On phones that can share files, "Paylaş" opens the share sheet with the image (Instagram, WhatsApp…). Event: `card_downloaded` (format, download or share).
 
 ### 5.7 Persistence
 - `LocalMarksRepository` using localStorage key `postcards.marks.v1`.
