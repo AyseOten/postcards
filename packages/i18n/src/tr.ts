@@ -176,6 +176,36 @@ export const tr = {
     continentsValue: '{count}/{total}',
   },
   /** Country detail (SPEC.md §5.2): opens from "Detay" in the status menu. */
+  /** Country page in the Explore tab (Phase 2 spec §5.1). */
+  countryPage: {
+    open: 'Ülke sayfası',
+    title: '{country} · Keşfet',
+    back: 'Keşfet',
+  },
+  /** The user's own ratings of a country (Phase 2 spec §5.2). */
+  ratings: {
+    title: 'Senin puanların',
+    hint: 'Bir damgaya dokun. Aynı damgaya tekrar dokunursan puan silinir.',
+    locked: 'Gittiğinde puan verebilirsin',
+    lockedHint: 'Önce ülkeyi "Gittim" ya da "Yaşadım" olarak işaretle.',
+    more: '{count} başlık daha',
+    less: 'Daha az göster',
+    group: '{category}, 5 üzerinden {score}',
+    groupEmpty: '{category}, puan verilmedi',
+    score: '{score} puan',
+    saved: 'Kaydedildi',
+    categories: {
+      shopping: 'Alışveriş',
+      nature: 'Doğa',
+      food: 'Yemek',
+      culture: 'Tarih ve kültür',
+      budget: 'Bütçe dostu',
+      transport: 'Ulaşım kolaylığı',
+      kids: 'Çocukla gezmeye uygun',
+      cleanliness: 'Temizlik',
+      safety: 'Güvenlik',
+    },
+  },
   detail: {
     open: 'Detay',
     close: 'Kapat',

@@ -1,0 +1,228 @@
+/* "Senin puanların" (Phase 2 spec §5.2). All values from tokens. */
+.card {
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: var(--space-md);
+  }
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.hint {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
+/* Wishlist or unmarked: an invitation, and the categories greyed out below it. */
+.locked {
+  display: grid;
+  gap: 2px;
+  margin: var(--space-sm) 0 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
+.locked strong {
+  font-weight: var(--font-weight-strong);
+}
+
+.locked span {
+  color: var(--color-text-muted);
+}
+
+.rows {
+  display: grid;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* Phones: name above the stamps. From 480px: name on the start side, stamps on the end. */
+.row {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block: var(--space-sm);
+}
+
+@media (min-width: 480px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-md);
+  }
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-accent-text);
+}
+
+.card[data-locked] .label,
+.card[data-locked] .icon {
+  color: var(--color-text-muted);
+}
+
+/* Five small round stamps; 36px visible, 44px to tap (the ::after fills the gap). */
+.scores {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--min-tap-size) - var(--space-sm));
+  height: calc(var(--min-tap-size) - var(--space-sm));
+  padding: 0;
+  border: 1.5px dashed var(--color-control-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.stamp::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--space-sm) / -2);
+}
+
+.stamp[data-filled] {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* The chosen score is pressed in: a small tilt and an inner dashed ring, like a rubber stamp. */
+.stamp[aria-checked='true'] {
+  outline: 1.5px dashed var(--color-on-primary);
+  outline-offset: -5px;
+  transform: rotate(-8deg);
+}
+
+.stamp:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.stamp:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (hover: hover) {
+  .stamp:not(:disabled):hover {
+    border-color: var(--color-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+
+  .stamp[aria-checked='true'] {
+    animation: press 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+}
+
+@keyframes press {
+  from {
+    transform: scale(1.25) rotate(-16deg);
+  }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-tap-size);
+  margin-block-start: var(--space-xs);
+  padding: 0 var(--space-sm);
+  margin-inline-start: calc(var(--space-sm) * -1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.saved {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  opacity: 0;
+}
+
+.saved[data-visible] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .saved[data-visible] {
+    animation: fade-out 2.4s ease-in forwards;
+  }
+}
+
+@keyframes fade-out {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

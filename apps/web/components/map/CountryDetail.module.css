@@ -353,3 +353,19 @@
     font-size: var(--text-body-lg-font-size);
   }
 }
+
+/* "Ülke sayfası ›": the country's own page with ratings and lists (Phase 2 spec §5.1). */
+.pageLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--min-tap-size);
+  margin-block-start: var(--space-md);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}

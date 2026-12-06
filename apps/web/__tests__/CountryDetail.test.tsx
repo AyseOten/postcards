@@ -75,6 +75,14 @@ describe('country detail (SPEC.md §5.2)', () => {
     expect(screen.queryByText(m.detail.schengen)).not.toBeInTheDocument();
   });
 
+  it('links to the country page with ratings and lists (Phase 2 spec §5.1)', async () => {
+    const detail = await openDetail(repo([mark('JP', 'visited')]), 'JP', 'Japonya');
+    expect(within(detail).getByRole('link', { name: /Ülke sayfası/ })).toHaveAttribute(
+      'href',
+      '/tr/explore/jp',
+    );
+  });
+
   it('saves the first-visit year at once', async () => {
     const repository = repo([mark('JP', 'visited')]);
     const detail = await openDetail(repository, 'JP', 'Japonya');

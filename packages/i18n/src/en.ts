@@ -169,6 +169,36 @@ export const en: Messages = {
     continents: 'Continents',
     continentsValue: '{count}/{total}',
   },
+  /** Country page in the Explore tab (Phase 2 spec §5.1). */
+  countryPage: {
+    open: 'Country page',
+    title: '{country} · Explore',
+    back: 'Explore',
+  },
+  /** The user's own ratings of a country (Phase 2 spec §5.2). */
+  ratings: {
+    title: 'Your ratings',
+    hint: 'Tap a stamp. Tap the same stamp again to clear it.',
+    locked: 'You can rate it once you have been',
+    lockedHint: 'Mark the country "Visited" or "Lived" first.',
+    more: '{count} more',
+    less: 'Show less',
+    group: '{category}, {score} out of 5',
+    groupEmpty: '{category}, not rated',
+    score: '{score} points',
+    saved: 'Saved',
+    categories: {
+      shopping: 'Shopping',
+      nature: 'Nature',
+      food: 'Food',
+      culture: 'History and culture',
+      budget: 'Budget friendly',
+      transport: 'Getting around',
+      kids: 'Good with kids',
+      cleanliness: 'Cleanliness',
+      safety: 'Safety',
+    },
+  },
   detail: {
     open: 'Details',
     close: 'Close',

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   FIRST_VISIT_YEAR_MIN,
@@ -15,7 +16,7 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { Flag } from '../Flag';
-import { useMessages } from '../I18nProvider';
+import { useLocale, useMessages } from '../I18nProvider';
 import styles from './CountryDetail.module.css';
 import { StatusIcon } from './StatusIcon';
 
@@ -39,6 +40,7 @@ interface CountryDetailProps {
  */
 export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: CountryDetailProps) {
   const messages = useMessages();
+  const locale = useLocale();
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const [year, setYear] = useState(mark?.firstVisitYear ? String(mark.firstVisitYear) : '');
@@ -262,6 +264,11 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
             </label>
           </div>
         )}
+
+        <Link href={`/${locale}/explore/${code.toLowerCase()}`} className={styles.pageLink}>
+          {messages.countryPage.open}
+          <span aria-hidden="true">›</span>
+        </Link>
 
         <p className={styles.saved} role="status" key={saved} data-visible={saved > 0 || undefined}>
           {saved > 0 ? messages.detail.saved : ''}
