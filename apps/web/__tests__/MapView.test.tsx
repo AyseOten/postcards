@@ -553,3 +553,38 @@ describe('Celebrations (SPEC.md §5.10)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('Closing the menu with a tap on the map (bug from the first tester)', () => {
+  it('only closes the menu; the country under that tap is not marked', async () => {
+    const { repository } = fakeRepository();
+    const { container } = await renderMap(repository);
+    await act(async () => {
+      fireEvent.click(shape(container, 'JP'));
+    });
+    expect(menu('Japonya')).toBeInTheDocument();
+    // The menu listens for outside taps after a tick, so the opening tap does not close it.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    await act(async () => {
+      fireEvent.pointerDown(shape(container, 'FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.pointerUp(shape(container, 'FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.click(shape(container, 'FR'));
+    });
+    expect(menu('Japonya')).not.toBeInTheDocument();
+    expect(menu('Fransa')).not.toBeInTheDocument();
+    expect(repository.upsert).toHaveBeenCalledTimes(1);
+    expect(repository.upsert).not.toHaveBeenCalledWith(
+      expect.objectContaining({ countryCode: 'FR' }),
+    );
+
+    // The next tap works as usual.
+    await act(async () => {
+      fireEvent.pointerDown(shape(container, 'FR'), { pointerId: 3, pointerType: 'touch' });
+      fireEvent.pointerUp(shape(container, 'FR'), { pointerId: 3, pointerType: 'touch' });
+      fireEvent.click(shape(container, 'FR'));
+    });
+    expect(repository.upsert).toHaveBeenCalledWith(expect.objectContaining({ countryCode: 'FR' }));
+  });
+});

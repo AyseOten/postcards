@@ -105,6 +105,11 @@ export function MapView({
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
+  /**
+   * A tap that starts while the status menu is open only closes the menu (the menu closes
+   * itself on that pointerdown); it must not also mark the country under the finger.
+   */
+  const tapClosesMenu = useRef(false);
   const dismissUndo = useCallback(() => setUndo(undefined), []);
   const celebrations = useCelebrations(marks, preferences);
   const { settle } = celebrations;
@@ -196,6 +201,10 @@ export function MapView({
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (viewport.takeSuppressedClick()) return;
+    if (tapClosesMenu.current) {
+      tapClosesMenu.current = false;
+      return;
+    }
     const target = event.target as Element;
     const code = target.closest<SVGElement>('[data-code]')?.dataset.code;
     const place = code ? places[code] : undefined;
@@ -270,6 +279,9 @@ export function MapView({
           ref={canvas}
           className={styles.canvas}
           data-mode={mode}
+          onPointerDownCapture={() => {
+            tapClosesMenu.current = menu !== undefined;
+          }}
           onClick={handleClick}
           onContextMenu={handleContextMenu}
         >

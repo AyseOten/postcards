@@ -177,3 +177,38 @@ describe('Compare page (SPEC.md §5.12)', () => {
     expect(screen.getByRole('link', { name: m.compare.ownMap })).toHaveAttribute('href', '/tr');
   });
 });
+
+describe('Compare page menu', () => {
+  it('closes the menu with a tap on the map without marking that country', async () => {
+    const repository = {
+      list: jest.fn(async () => []),
+      upsert: jest.fn(async () => {}),
+      remove: jest.fn(async () => {}),
+    };
+    const { container } = render(
+      <CompareView
+        them={{ nickname: 'Can', been: ['TR'], wishlist: [] }}
+        places={buildPlaces('tr')}
+        world={getMapViewBox()}
+        repository={repository}
+      >
+        <WorldMap />
+      </CompareView>,
+    );
+    await act(async () => {});
+    const at = (code: string) => container.querySelector(`[data-code="${code}"]`) as Element;
+    await act(async () => {
+      fireEvent.click(at('JP'));
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      fireEvent.pointerDown(at('FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.pointerUp(at('FR'), { pointerId: 2, pointerType: 'touch' });
+      fireEvent.click(at('FR'));
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(repository.upsert).toHaveBeenCalledTimes(1);
+  });
+});
