@@ -134,6 +134,9 @@ export const tr = {
     titleName: '{title} oldun!',
     also: 'Ayrıca',
     continue: 'Devam',
+    share: 'Paylaş',
+    /** The share card's heading after a completed collection, e.g. "İlk 5 Ülke tamamlandı". */
+    collectionDone: '{name} tamamlandı',
   },
   passport: {
     title: 'Pasaportum',

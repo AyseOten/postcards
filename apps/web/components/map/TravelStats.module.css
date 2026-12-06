@@ -161,3 +161,26 @@
     line-height: var(--text-headline-sm-line-height);
   }
 }
+
+/* "Kartını paylaş": always within reach, next to the title (SPEC.md §5.6). */
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--min-tap-size);
+  margin-block-start: var(--space-xs);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.share:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

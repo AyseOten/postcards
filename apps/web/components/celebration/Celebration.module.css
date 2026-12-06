@@ -132,6 +132,32 @@
   cursor: pointer;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-block-start: var(--space-sm);
+}
+
+.actions .continue {
+  margin-block-start: 0;
+}
+
+.secondary {
+  min-width: 7rem;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary:focus-visible,
 .continue:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;

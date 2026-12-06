@@ -129,6 +129,9 @@ export const en: Messages = {
     titleName: "You're now a {title}!",
     also: 'Also',
     continue: 'Continue',
+    share: 'Share',
+    /** The share card's heading after a completed collection, e.g. "First 5 Countries complete". */
+    collectionDone: '{name} complete',
   },
   passport: {
     title: 'My passport',

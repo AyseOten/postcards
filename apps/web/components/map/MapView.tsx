@@ -16,6 +16,7 @@ import { track } from '../../lib/analytics';
 import { marksRepository, preferencesRepository } from '../../lib/repositories';
 import { Celebration } from '../celebration/Celebration';
 import { useCelebrations } from '../celebration/useCelebrations';
+import { ShareCardDialog } from '../passport/ShareCard';
 import { useMessages } from '../I18nProvider';
 import { CountryDetail } from './CountryDetail';
 import { CountryList } from './CountryList';
@@ -103,6 +104,12 @@ export function MapView({
   /** The postmark shown where the map was tapped; `key` restarts it on every tap. */
   const [stamp, setStamp] = useState<{ x: number; y: number; status: MarkStatus; key: number }>();
   const [query, setQuery] = useState('');
+  /**
+   * The open share card (SPEC.md §5.6): from the summary card any time, or from a celebration
+   * with that moment's heading.
+   */
+  const [share, setShare] = useState<{ source: 'map' | 'celebration'; heading?: string }>();
+  const closeShare = useCallback(() => setShare(undefined), []);
   const search = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   /**
@@ -262,7 +269,7 @@ export function MapView({
         }}
       />
       <div className={styles.mapColumn}>
-        <TravelStats marks={marks} />
+        <TravelStats marks={marks} onShare={() => setShare({ source: 'map' })} />
 
         {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
         <div
@@ -393,7 +400,22 @@ export function MapView({
         />
       )}
       {celebrations.moments.length > 0 && (
-        <Celebration moments={celebrations.moments} onClose={celebrations.close} />
+        <Celebration
+          moments={celebrations.moments}
+          onClose={celebrations.close}
+          onShare={(heading) => {
+            celebrations.close();
+            setShare({ source: 'celebration', heading });
+          }}
+        />
+      )}
+      {share && (
+        <ShareCardDialog
+          marks={marks}
+          source={share.source}
+          {...(share.heading ? { heading: share.heading } : {})}
+          onClose={closeShare}
+        />
       )}
     </div>
   );

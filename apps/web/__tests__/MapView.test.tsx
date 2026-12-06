@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { getMapViewBox, type CountryCode, type CountryMark } from '@postcards/core';
 import type { MarksRepository, PreferencesRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
@@ -521,7 +521,8 @@ describe('Celebrations (SPEC.md §5.10)', () => {
     expect(dialog).toHaveAccessibleDescription(m.celebrate.title);
     // The new continent is listed with it.
     expect(within(dialog).getByText(m.continents.AS)).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: m.celebrate.continue })).toHaveFocus();
+    // Sharing is the first choice; "Devam" closes.
+    expect(within(dialog).getByRole('button', { name: m.celebrate.share })).toHaveFocus();
 
     fireEvent.click(within(dialog).getByRole('button', { name: m.celebrate.continue }));
     expect(celebration()).not.toBeInTheDocument();
@@ -671,5 +672,55 @@ describe('Country names on the globe (SPEC.md §5.1)', () => {
     } finally {
       size.mockRestore();
     }
+  });
+});
+
+describe('Sharing from a celebration (SPEC.md §5.6, §5.10)', () => {
+  it('opens the share card with the moment as its heading', async () => {
+    URL.createObjectURL = jest.fn(() => 'blob:card');
+    URL.revokeObjectURL = jest.fn();
+    const four = ['TR', 'FR', 'DE', 'IT'].map((code, i) => ({
+      countryCode: code,
+      status: 'visited' as const,
+      createdAt: `2024-0${i + 1}-01T00:00:00.000Z`,
+    }));
+    const celebrated = new Set<string>();
+    const preferences: PreferencesRepository = {
+      getTheme: async () => 'system',
+      setTheme: async () => {},
+      getMapView: async () => 'flat',
+      setMapView: async () => {},
+      getCelebrated: async () => new Set(celebrated),
+      addCelebrated: async (keys) => keys.forEach((key) => celebrated.add(key)),
+    };
+    const { container } = await renderMap(fakeRepository(four).repository, preferences);
+    await tapAndChoose(shape(container, 'ES'), 'İspanya');
+    const celebration = screen.getByRole('dialog', { name: m.collections['first-5'] });
+    await act(async () => {
+      fireEvent.click(within(celebration).getByRole('button', { name: m.celebrate.share }));
+    });
+    expect(
+      screen.queryByRole('dialog', { name: m.collections['first-5'] }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: m.share.title })).toBeInTheDocument();
+  });
+});
+
+describe('Sharing any time from the summary card (SPEC.md §5.6)', () => {
+  it('offers "Kartını paylaş" once there is a country, and opens the share card', async () => {
+    URL.createObjectURL = jest.fn(() => 'blob:card');
+    URL.revokeObjectURL = jest.fn();
+    await renderMap(fakeRepository().repository);
+    expect(screen.queryByRole('button', { name: m.share.open })).not.toBeInTheDocument();
+
+    cleanup();
+    const one = [
+      { countryCode: 'TR', status: 'visited' as const, createdAt: '2024-01-01T00:00:00.000Z' },
+    ];
+    await renderMap(fakeRepository(one).repository);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.share.open }));
+    });
+    expect(screen.getByRole('dialog', { name: m.share.title })).toBeInTheDocument();
   });
 });

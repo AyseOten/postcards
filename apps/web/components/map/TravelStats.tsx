@@ -10,7 +10,14 @@ import styles from './TravelStats.module.css';
  * The travel summary above the map (SPEC.md §5.4): big numbers for countries, share of the
  * world and continents, and the traveler title as a stamp. Numbers "bump" when they change.
  */
-export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
+export function TravelStats({
+  marks,
+  onShare,
+}: {
+  marks: readonly CountryMark[];
+  /** Opens the share card (SPEC.md §5.6); shown once there is a country to share. */
+  onShare?: () => void;
+}) {
   const messages = useMessages();
   const locale = useLocale();
   const stats = useMemo(() => getTravelStats(marks), [marks]);
@@ -79,6 +86,27 @@ export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
         <p className={styles.title}>
           <span className={styles.titleText}>{messages.titles[stats.title]}</span>
         </p>
+        {onShare && stats.countriesVisited > 0 && (
+          <button type="button" className={styles.share} onClick={onShare}>
+            <svg
+              viewBox="0 0 24 24"
+              width="1.1em"
+              height="1.1em"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {messages.share.open}
+          </button>
+        )}
       </div>
     </section>
   );

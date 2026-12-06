@@ -161,9 +161,17 @@ export async function renderShareCard(model: ShareCardModel, fontFamily: string)
   // "PASAPORTUM" and the title in a tilted stamp.
   ctx.textAlign = 'center';
   ctx.fillStyle = colors.textMuted;
-  ctx.font = font(800, 30);
+  // The heading may be a celebration ("İSKANDİNAVYA VE KUZEY TAMAMLANDI"): shrink to fit.
+  const heading = model.heading.toLocaleUpperCase();
+  let headingSize = 30;
   spaced(ctx, '6px');
-  ctx.fillText(model.heading.toLocaleUpperCase(), model.width / 2, at.heading);
+  ctx.font = font(800, headingSize);
+  while (ctx.measureText(heading).width > model.width - PAD * 2 && headingSize > 20) {
+    headingSize -= 2;
+    spaced(ctx, '4px');
+    ctx.font = font(800, headingSize);
+  }
+  ctx.fillText(heading, model.width / 2, at.heading, model.width - PAD * 2);
   const title = model.title.toLocaleUpperCase();
   let titleSize = 50;
   spaced(ctx, '3px');

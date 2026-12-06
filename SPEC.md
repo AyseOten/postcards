@@ -147,6 +147,7 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 - Made on the device (canvas), not on a server: the marks never leave the phone and it costs nothing to run (ADR 0014). The map and drawing code load only when the card is opened.
 - Shows only been-there places and counts: no notes, years, dates, wishlist or upcoming trips. Newest stamps first (up to 6; "+N" for the rest).
 - The story keeps everything between Instagram's top and bottom controls (about 250 px and 340 px).
+- Opens from three places: "Kartını paylaş" on the map's summary card (always, once a country is marked), the Pasaport tab, and "Paylaş" on a celebration (§5.10). From a celebration the card's heading is the moment ("İlk 5 Ülke tamamlandı", "Yeni unvan", "3. kıta açıldı") instead of "Pasaportum".
 - On phones that can share files, "Paylaş" opens the share sheet with the image (Instagram, WhatsApp…). Event: `card_downloaded` (format, download or share).
 
 ### 5.7 Persistence

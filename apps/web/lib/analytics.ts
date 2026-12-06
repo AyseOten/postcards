@@ -16,7 +16,12 @@ export type AnalyticsEvent =
   /** The compare link was copied or handed to the system share sheet. */
   | { name: 'compare_shared'; method: 'copy' | 'share' }
   /** The share card was saved, or handed to the share sheet (SPEC.md §5.6). */
-  | { name: 'card_downloaded'; format: 'post' | 'story'; method: 'download' | 'share' };
+  | {
+      name: 'card_downloaded';
+      format: 'post' | 'story';
+      method: 'download' | 'share';
+      source: 'passport' | 'map' | 'celebration';
+    };
 
 export type AnalyticsSink = (event: AnalyticsEvent) => void;
 
