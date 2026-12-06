@@ -54,13 +54,52 @@ export const tr = {
     badge: 'Yakında',
     trips: 'Seyahatlerin yıl yıl bir zaman çizelgesinde: uçuşlar, rotalar ve geri sayım.',
     explore: 'Her ülke için kısa bir rehber ve "neler alınır" listeleri.',
-    friends:
-      'Haritanı bir arkadaşınla karşılaştır: ortak ülkeler ve birlikte gidebileceğiniz yerler.',
   },
   settings: {
     title: 'Ayarlar',
   },
   /** Pasaport tab (SPEC.md §5.5). */
+  /** Compare with a friend (SPEC.md §5.12). */
+  compare: {
+    title: 'Arkadaşınla karşılaştır',
+    intro:
+      'Haritanı bir linkle gönder. Arkadaşın kendi ülkelerini işaretlesin; ortak ülkelerinizi ve birlikte gidebileceğiniz yerleri görün.',
+    nickname: 'Takma adın',
+    nicknameHint: 'Arkadaşın linki açınca bu adı görecek. Boş bırakabilirsin.',
+    nicknameCount: '{count}/{max}',
+    privacy:
+      'Bu link, gittiğin ve gitmek istediğin ülkeleri linki açan herkese gösterir. Notların, yılların ve tarihlerin linke girmez. Link hiçbir yerde saklanmadığı için geri alınamaz.',
+    create: 'Link oluştur',
+    link: 'Karşılaştırma linkin',
+    copy: 'Kopyala',
+    copied: 'Kopyalandı',
+    share: 'Paylaş',
+    shareText: 'Ben {count} ülke gezdim. Sen kaç tane? Haritalarımızı karşılaştıralım:',
+    needMarks: 'Önce haritada gittiğin birkaç ülkeyi işaretle.',
+    toMap: 'Haritaya git',
+    /** Shown when the link has no nickname. */
+    friend: 'Arkadaşın',
+    heading: '{name} {count} ülke gezdi. Sen kaç tane?',
+    headingMarked: '{name} ile haritanız',
+    you: 'Sen',
+    inCommon: 'Ortak',
+    legend: 'Karşılaştırma lejantı',
+    both: 'İkiniz de',
+    me: 'Sadece sen',
+    them: 'Sadece {name}',
+    together: 'İkiniz de istiyor',
+    togetherTitle: 'Birlikte gidebileceğiniz {count} ülke',
+    togetherNone:
+      'Gitmek istediğin ülkeleri İstiyorum olarak işaretle; ortak hayalleriniz burada görünsün.',
+    hintMouse: 'Gittiğin ülkelere tıkla; senin haritana eklenir.',
+    hintTouch: 'Gittiğin ülkelere dokun; senin haritana eklenir.',
+    notAdded: 'Linkteki ülkeler senin haritana eklenmez.',
+    reply: 'Cevap ver',
+    replyText: 'Kendi haritanla bir cevap linki oluştur ve geri gönder.',
+    ownMap: 'Haritama git',
+    broken: 'Bu link açılamadı',
+    brokenText: 'Link eksik ya da bozuk olabilir. Arkadaşından yeniden göndermesini iste.',
+  },
   /** Celebrations after a mark (SPEC.md §5.10). */
   celebrate: {
     /** Added to the toast after a new country, e.g. "Japonya · Gittim · 24. ülke!". */

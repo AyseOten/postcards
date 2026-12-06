@@ -1,7 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { getMessages, type Locale } from '@postcards/i18n';
 import ExplorePage from '../app/[lang]/explore/page';
-import FriendsPage from '../app/[lang]/friends/page';
 import PassportPage from '../app/[lang]/passport/page';
 import TripsPage from '../app/[lang]/trips/page';
 import { I18nProvider } from '../components/I18nProvider';
@@ -72,7 +71,6 @@ describe('tabs (SPEC.md §5.13)', () => {
   it.each([
     ['trips', TripsPage],
     ['explore', ExplorePage],
-    ['friends', FriendsPage],
   ] as const)('%s shows a "coming soon" screen', async (tab, Page) => {
     const m = getMessages('tr');
     render(await Page(params('tr')));

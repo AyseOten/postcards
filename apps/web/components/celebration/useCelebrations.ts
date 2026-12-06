@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getCelebrations, type Celebration, type CountryMark } from '@postcards/core';
 import type { PreferencesRepository } from '@postcards/data';
+import { track as trackEvent } from '../../lib/analytics';
 
 interface Refs {
   /** Marks before the first change of the current interaction (e.g. first tap + menu). */
@@ -24,6 +25,11 @@ function settleWith(
     const keys = moments.map((m) => m.key);
     for (const key of keys) refs.celebrated.current.add(key);
     void preferences.addCelebrated(keys);
+    for (const moment of moments) {
+      if (moment.kind === 'collection') {
+        trackEvent({ name: 'collection_completed', collection: moment.id });
+      }
+    }
   }
   return moments;
 }

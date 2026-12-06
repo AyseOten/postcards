@@ -12,6 +12,7 @@ import {
 import { nextMark, type CountryCode, type CountryMark, type MarkStatus } from '@postcards/core';
 import type { MarksRepository, PreferencesRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
+import { track } from '../../lib/analytics';
 import { marksRepository, preferencesRepository } from '../../lib/repositories';
 import { Celebration } from '../celebration/Celebration';
 import { useCelebrations } from '../celebration/useCelebrations';
@@ -169,6 +170,7 @@ export function MapView({
       setUndo({ text: format(messages.map.removed, { place: nameOf(code) }), code, previous });
     } else {
       void setStatus(code, status);
+      track({ name: 'country_marked', status, source: 'map' });
       const added = celebrations.track(
         marks,
         [...others, nextMark(previous, code, status)],

@@ -1,0 +1,39 @@
+import type { MarkStatus } from '@postcards/core';
+
+/**
+ * Product events (SPEC.md §5.9). Counts and kinds only: never country codes, nicknames, notes,
+ * dates or anything else that identifies a person or their travels.
+ */
+export type AnalyticsEvent =
+  | { name: 'country_marked'; status: MarkStatus; source: 'map' | 'compare' }
+  | { name: 'collection_completed'; collection: string }
+  /** A compare link was created on the Friends tab. */
+  | { name: 'compare_created' }
+  /** A valid compare link was opened. `hasMarks`: the person opening it already had a map. */
+  | { name: 'compare_opened'; hasMarks: boolean }
+  /** A reply link was created from a compare page. */
+  | { name: 'compare_answered' }
+  /** The compare link was copied or handed to the system share sheet. */
+  | { name: 'compare_shared'; method: 'copy' | 'share' };
+
+export type AnalyticsSink = (event: AnalyticsEvent) => void;
+
+let sink: AnalyticsSink | undefined;
+
+/**
+ * Connects a provider. Until one is chosen nothing leaves the device; the provider is swapped
+ * here only, never in components (SPEC.md §5.9).
+ */
+export function setAnalyticsSink(next: AnalyticsSink | undefined): void {
+  sink = next;
+}
+
+/** Records an event. Never throws: measuring must not break the app. */
+export function track(event: AnalyticsEvent): void {
+  try {
+    sink?.(event);
+  } catch {
+    // A failing provider is ignored.
+  }
+  if (process.env.NODE_ENV === 'development') console.debug('[track]', event);
+}

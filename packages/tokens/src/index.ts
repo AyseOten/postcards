@@ -25,9 +25,12 @@ export {
   type TextStyle,
 } from './scale';
 export {
+  COMPARE_KEYS,
   STATUS_KEYS,
   THEMES,
   themes,
+  type CompareColors,
+  type CompareKey,
   type StatusColors,
   type StatusKey,
   type Theme,

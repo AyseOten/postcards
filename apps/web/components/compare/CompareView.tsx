@@ -1,0 +1,275 @@
+'use client';
+
+import Link from 'next/link';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
+import {
+  compareMaps,
+  countCountries,
+  toCompareProfile,
+  type CompareProfile,
+  type CountryCode,
+  type CountryMark,
+  type MarkStatus,
+} from '@postcards/core';
+import type { MarksRepository } from '@postcards/data';
+import { format } from '@postcards/i18n';
+import { track } from '../../lib/analytics';
+import { marksRepository } from '../../lib/repositories';
+import { Flag } from '../Flag';
+import { useLocale, useMessages } from '../I18nProvider';
+import mapStyles from '../map/MapView.module.css';
+import type { PlaceInfo } from '../map/places';
+import { StatusMenu, type MenuAnchor } from '../map/StatusMenu';
+import { UndoToast } from '../map/UndoToast';
+import { useMarks } from '../map/useMarks';
+import { useMapViewport } from '../map/viewport/useMapViewport';
+import type { Size } from '../map/viewport/view';
+import { ZoomControls } from '../map/ZoomControls';
+import { CompareLinkForm } from './CompareLinkForm';
+import styles from './Compare.module.css';
+
+/** The four map groups, in legend order; names match the compare tokens. */
+const GROUPS = ['both', 'me', 'them', 'together'] as const;
+type Group = (typeof GROUPS)[number];
+
+const safe = (code: CountryCode) => code.replace(/[^A-Z]/g, '');
+const target = (code: CountryCode) =>
+  `path[data-code="${safe(code)}"],[data-code="${safe(code)}"]>circle[data-dot]`;
+
+/** Colors the compare groups on the static map; "together" gets a thicker outline. */
+function groupStyles(groups: Record<Group, readonly CountryCode[]>, selected?: CountryCode) {
+  const rules = GROUPS.flatMap((group) =>
+    groups[group].map(
+      (code) =>
+        `${target(code)}{fill:var(--compare-${group}-map-fill);stroke:var(--compare-${group}-map-stroke);stroke-width:${group === 'together' ? 'var(--select-stroke,2.5px)' : 'var(--mark-stroke,1.5px)'};vector-effect:non-scaling-stroke}`,
+    ),
+  );
+  if (selected) {
+    rules.push(
+      `${target(selected)}{stroke:var(--color-focus-ring);stroke-width:var(--select-stroke,3px);vector-effect:non-scaling-stroke}`,
+    );
+  }
+  return rules.join('\n');
+}
+
+interface CompareViewProps {
+  them: CompareProfile;
+  places: Record<CountryCode, PlaceInfo>;
+  world: Size;
+  /** The server-rendered WorldMap SVG. */
+  children: ReactNode;
+  repository?: MarksRepository;
+}
+
+/**
+ * A compare link, opened (SPEC.md §5.12): "Ayşe 23 ülke gezdi. Sen kaç tane?", one map in four
+ * colors, the countries you could visit together and a reply link. The friend's countries are
+ * only shown; the viewer's own marks change only when they mark something themselves.
+ */
+export function CompareView({
+  them,
+  places,
+  world,
+  children,
+  repository = marksRepository,
+}: CompareViewProps) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const { marks, byCode, loaded, setStatus, remove, restore } = useMarks(repository);
+  const [menu, setMenu] = useState<{ code: CountryCode; anchor: MenuAnchor }>();
+  const [undo, setUndo] = useState<{ text: string; code: CountryCode; previous?: CountryMark }>();
+  const canvas = useRef<HTMLDivElement>(null);
+  const closeMenu = useCallback(() => setMenu(undefined), []);
+  const dismissUndo = useCallback(() => setUndo(undefined), []);
+  const nameOf = (code: CountryCode) => places[code]?.name ?? code;
+  const name = them.nickname || messages.compare.friend;
+
+  const openFor = useCallback(
+    (element: Element, x: number, y: number) => {
+      const code = element.closest<SVGElement>('[data-code]')?.dataset.code;
+      if (code && places[code]?.kind === 'markable') setMenu({ code, anchor: { x, y } });
+    },
+    [places],
+  );
+  const viewport = useMapViewport(canvas, world, { onLongPress: openFor });
+
+  // Counted once per page view, when the viewer's own marks are known.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!loaded || opened.current) return;
+    opened.current = true;
+    track({ name: 'compare_opened', hasMarks: marks.length > 0 });
+  }, [loaded, marks.length]);
+
+  const me = useMemo(() => toCompareProfile('', marks), [marks]);
+  const groups = useMemo(() => {
+    const c = compareMaps(me, them);
+    return { both: c.both, me: c.onlyMe, them: c.onlyThem, together: c.bothWant };
+  }, [me, them]);
+  const styleBlock = useMemo(() => groupStyles(groups, menu?.code), [groups, menu?.code]);
+  const theirCount = countCountries(them.been);
+  const myCount = countCountries(me.been);
+
+  function choose(code: CountryCode, status: MarkStatus) {
+    const previous = byCode.get(code);
+    if (previous?.status === status) {
+      void remove(code);
+      setUndo({ text: format(messages.map.removed, { place: nameOf(code) }), code, previous });
+    } else {
+      void setStatus(code, status);
+      track({ name: 'country_marked', status, source: 'compare' });
+      setUndo({
+        text: format(messages.map.marked, { place: nameOf(code), status: messages.status[status] }),
+        code,
+        previous,
+      });
+    }
+    setMenu(undefined);
+  }
+
+  function handleClick(event: MouseEvent<HTMLDivElement>) {
+    if (viewport.takeSuppressedClick()) return;
+    const element = event.target as Element;
+    const code = element.closest<SVGElement>('[data-code]')?.dataset.code;
+    if (!code || places[code]?.kind !== 'markable') return;
+    // Same as the map tab: the first tap marks Gittim and opens the menu for another status.
+    if (!byCode.has(code)) choose(code, 'visited');
+    setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
+  }
+
+  const label = (group: Group) =>
+    group === 'them' ? format(messages.compare.them, { name }) : messages.compare[group];
+
+  return (
+    <div className={styles.view}>
+      <style>{styleBlock}</style>
+
+      <section className={styles.hero} aria-labelledby="compare-heading">
+        <h2 id="compare-heading" className={styles.heading}>
+          {myCount === 0
+            ? format(messages.compare.heading, { name, count: theirCount })
+            : format(messages.compare.headingMarked, { name })}
+        </h2>
+        <dl className={styles.score}>
+          <div className={styles.scoreItem} data-group="me">
+            <dt>{messages.compare.you}</dt>
+            <dd>{myCount}</dd>
+          </div>
+          <div className={styles.scoreItem} data-group="them">
+            <dt>{name}</dt>
+            <dd>{theirCount}</dd>
+          </div>
+          <div className={styles.scoreItem} data-group="both">
+            <dt>{messages.compare.inCommon}</dt>
+            <dd>{countCountries(groups.both)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div
+        ref={canvas}
+        className={mapStyles.canvas}
+        data-mode="flat"
+        onClick={handleClick}
+        onContextMenu={(event) => {
+          if (!(event.target as Element).closest('[data-code]')) return;
+          event.preventDefault();
+          openFor(event.target as Element, event.clientX, event.clientY);
+        }}
+      >
+        {children}
+        <ZoomControls
+          canZoomIn={viewport.canZoomIn}
+          canZoomOut={viewport.canZoomOut}
+          atHome={viewport.atHome}
+          onZoomIn={viewport.zoomIn}
+          onZoomOut={viewport.zoomOut}
+          onReset={viewport.reset}
+        />
+        <ul className={styles.legend} aria-label={messages.compare.legend}>
+          {GROUPS.map((group) => (
+            <li key={group} className={styles.legendItem}>
+              <span className={styles.swatch} data-group={group} aria-hidden="true" />
+              {label(group)} <span className={styles.legendCount}>{groups[group].length}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className={styles.mapHint}>
+        <span className={mapStyles.hintMouse}>{messages.compare.hintMouse}</span>
+        <span className={mapStyles.hintTouch}>{messages.compare.hintTouch}</span>{' '}
+        {messages.compare.notAdded}
+      </p>
+
+      <div className={styles.columns}>
+        <section className={styles.card} aria-labelledby="compare-together">
+          <h2 id="compare-together" className={styles.title}>
+            {format(messages.compare.togetherTitle, { count: groups.together.length })}
+          </h2>
+          {groups.together.length ? (
+            <ul className={styles.together}>
+              {groups.together.map((code) => (
+                <li key={code} className={styles.place}>
+                  <span className={styles.flag} aria-hidden="true">
+                    <Flag code={code} />
+                  </span>
+                  {nameOf(code)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.text}>{messages.compare.togetherNone}</p>
+          )}
+        </section>
+
+        <section className={styles.card} aria-labelledby="compare-reply">
+          <h2 id="compare-reply" className={styles.title}>
+            {messages.compare.reply}
+          </h2>
+          <p className={styles.text}>{messages.compare.replyText}</p>
+          {loaded && (
+            <CompareLinkForm
+              marks={marks}
+              event="compare_answered"
+              action={messages.compare.reply}
+            />
+          )}
+          <Link href={`/${locale}`} className={styles.link}>
+            {messages.compare.ownMap}
+          </Link>
+        </section>
+      </div>
+
+      <div className={mapStyles.messages} role="status">
+        {undo && (
+          <UndoToast
+            text={undo.text}
+            onDismiss={dismissUndo}
+            onUndo={() => {
+              void restore(undo.code, undo.previous);
+              setUndo(undefined);
+            }}
+          />
+        )}
+      </div>
+
+      {menu && (
+        <StatusMenu
+          placeName={nameOf(menu.code)}
+          status={byCode.get(menu.code)?.status}
+          anchor={menu.anchor}
+          onChoose={(status) => choose(menu.code, status)}
+          onClose={closeMenu}
+        />
+      )}
+    </div>
+  );
+}

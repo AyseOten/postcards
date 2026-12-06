@@ -1,7 +1,7 @@
 import { relativeLuminance } from './color';
 import { palette } from './palette';
 import { colorDifference, VISION_TYPES } from './vision';
-import { STATUS_KEYS, THEMES, themes } from './themes';
+import { COMPARE_KEYS, STATUS_KEYS, THEMES, themes } from './themes';
 
 const HEX = /^#[0-9A-F]{6}$/;
 
@@ -16,6 +16,7 @@ describe('themes', () => {
     const shape = (name: (typeof THEMES)[number]) => ({
       colors: Object.keys(themes[name].colors).sort(),
       status: STATUS_KEYS.map((s) => Object.keys(themes[name].status[s]).sort()),
+      compare: COMPARE_KEYS.map((k) => Object.keys(themes[name].compare[k]).sort()),
       elevation: Object.keys(themes[name].elevation).sort(),
     });
     expect(shape('dark')).toEqual(shape('light'));
@@ -62,6 +63,23 @@ describe('themes', () => {
         for (const key of STATUS_KEYS) {
           expect(colorDifference(status[key].mapFill, colors.mapLand, vision)).toBeGreaterThan(10);
         }
+      }
+    },
+  );
+
+  it.each(THEMES)(
+    '%s keeps the four compare groups apart for common color blindness (SPEC.md §5.12)',
+    (name) => {
+      const { compare, colors } = themes[name];
+      for (const vision of VISION_TYPES) {
+        COMPARE_KEYS.forEach((a, i) => {
+          for (const b of COMPARE_KEYS.slice(i + 1)) {
+            expect(colorDifference(compare[a].mapFill, compare[b].mapFill, vision)).toBeGreaterThan(
+              12,
+            );
+          }
+          expect(colorDifference(compare[a].mapFill, colors.mapLand, vision)).toBeGreaterThan(10);
+        });
       }
     },
   );

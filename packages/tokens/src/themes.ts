@@ -7,6 +7,16 @@ export type ThemeName = (typeof THEMES)[number];
 export const STATUS_KEYS = ['visited', 'lived', 'wishlist'] as const;
 export type StatusKey = (typeof STATUS_KEYS)[number];
 
+/** The four groups on the compare map (SPEC.md §5.12). */
+export const COMPARE_KEYS = ['both', 'me', 'them', 'together'] as const;
+export type CompareKey = (typeof COMPARE_KEYS)[number];
+
+/** A compare group on the map: fill (decorative) and outline (3:1 against land and ocean). */
+export interface CompareColors {
+  mapFill: Hex;
+  mapStroke: Hex;
+}
+
 export interface StatusColors {
   /** Pastel fill of a marked country on the map. No contrast requirement (decorative). */
   mapFill: Hex;
@@ -46,6 +56,11 @@ export interface ThemeColors {
 export interface Theme {
   colors: ThemeColors;
   status: Record<StatusKey, StatusColors>;
+  /**
+   * Compare map groups: both of you (teal), only you (coral), only them (violet), both want to
+   * go (sand). Same hues as the statuses where the meaning matches: "been" and "want".
+   */
+  compare: Record<CompareKey, CompareColors>;
   /** CSS box-shadow values for the three elevation levels in DESIGN.md. */
   elevation: { level1: string; level2: string; level3: string };
 }
@@ -92,6 +107,12 @@ const light: Theme = {
       chipBackground: mix(p.sand, p.white, 0.3),
       chipText: p.sandInk,
     },
+  },
+  compare: {
+    both: { mapFill: p.seaTeal, mapStroke: p.tealInk },
+    me: { mapFill: p.terracotta, mapStroke: p.terracottaDeep },
+    them: { mapFill: p.violet, mapStroke: p.violetInk },
+    together: { mapFill: p.sand, mapStroke: p.sandInk },
   },
   elevation: {
     level1: '0 4px 20px -2px rgba(90, 70, 50, 0.05), 0 1px 3px rgba(90, 70, 50, 0.03)',
@@ -142,6 +163,12 @@ const dark: Theme = {
       chipBackground: mix(p.sandDark, p.sepiaCard, 0.4),
       chipText: p.sandLight,
     },
+  },
+  compare: {
+    both: { mapFill: p.seaTeal, mapStroke: p.tealLight },
+    me: { mapFill: p.terracotta, mapStroke: p.terracottaLight },
+    them: { mapFill: p.violetDark, mapStroke: p.violetLight },
+    together: { mapFill: p.sandDark, mapStroke: p.sandLight },
   },
   elevation: {
     level1: '0 4px 24px -2px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(255, 255, 255, 0.02)',
