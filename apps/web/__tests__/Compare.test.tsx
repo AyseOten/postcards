@@ -138,10 +138,19 @@ describe('Compare page (SPEC.md §5.12)', () => {
     );
   });
 
-  it('marks the viewer’s own country with a tap and counts it', async () => {
+  it('marks the viewer’s own country from the menu and counts it', async () => {
     const { container, repository } = await renderCompare([]);
     await act(async () => {
       fireEvent.click(container.querySelector('[data-code="JP"]') as Element);
+    });
+    // A tap only opens the menu (SPEC.md §5.1).
+    expect(repository.upsert).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Japonya' })).getByRole('button', {
+          name: m.status.visited,
+        }),
+      );
     });
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
@@ -209,6 +218,6 @@ describe('Compare page menu', () => {
       fireEvent.click(at('FR'));
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(repository.upsert).toHaveBeenCalledTimes(1);
+    expect(repository.upsert).not.toHaveBeenCalled();
   });
 });

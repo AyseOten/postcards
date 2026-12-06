@@ -146,8 +146,7 @@ export function CompareView({
     const element = event.target as Element;
     const code = element.closest<SVGElement>('[data-code]')?.dataset.code;
     if (!code || places[code]?.kind !== 'markable') return;
-    // Same as the map tab: the first tap marks Gittim and opens the menu for another status.
-    if (!byCode.has(code)) choose(code, 'visited');
+    // Same as the map tab: a tap opens the menu; nothing is marked until a status is chosen.
     setMenu({ code, anchor: { x: event.clientX, y: event.clientY } });
   }
 
