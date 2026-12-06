@@ -56,10 +56,32 @@ export const tr = {
     explore: 'Her ülke için kısa bir rehber ve "neler alınır" listeleri.',
     friends:
       'Haritanı bir arkadaşınla karşılaştır: ortak ülkeler ve birlikte gidebileceğiniz yerler.',
-    passport: 'İstatistiklerin, damgaların ve koleksiyonların burada olacak.',
   },
   settings: {
     title: 'Ayarlar',
+  },
+  /** Pasaport tab (SPEC.md §5.5). */
+  passport: {
+    title: 'Pasaportum',
+    firstTrip: 'İlk yolculuk',
+    numbers: 'Sayılarla',
+    mostContinent: 'En çok gezdiğin kıta',
+    latest: 'Son eklenen',
+    livedCount: 'Yaşadığın ülke',
+    wishlistCount: 'Hayal listesi',
+    stamps: 'Damgalar',
+    filter: 'Kıtaya göre',
+    all: 'Tümü',
+    emptyStamps: 'İlk damganı haritadan kazan',
+    toMap: 'Haritaya git',
+    special: 'Özel damgalar',
+    polar: 'Kutup Damgası',
+    polarNote: 'Antarktika · ülke sayılmaz',
+    collections: 'Koleksiyonlar',
+    progress: '{current}/{total}',
+    completedOn: '{date} tamamlandı',
+    missing: 'Sıradakiler',
+    more: '+{count}',
   },
   /** Travel summary above the map (SPEC.md §5.4). Labels sit under big numbers. */
   stats: {
@@ -147,6 +169,7 @@ export const tr = {
     'first-25': 'İlk 25 Ülke',
     'first-50': 'İlk 50 Ülke',
     'all-continents': 'Bütün Kıtalar',
+    schengen: 'Schengen Bölgesi',
   },
   /** Passport collection regions; keys are the region ids in @postcards/core. */
   regions: {

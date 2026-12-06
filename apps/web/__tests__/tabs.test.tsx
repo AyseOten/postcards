@@ -73,7 +73,6 @@ describe('tabs (SPEC.md §5.13)', () => {
     ['trips', TripsPage],
     ['explore', ExplorePage],
     ['friends', FriendsPage],
-    ['passport', PassportPage],
   ] as const)('%s shows a "coming soon" screen', async (tab, Page) => {
     const m = getMessages('tr');
     render(await Page(params('tr')));

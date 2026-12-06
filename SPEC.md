@@ -107,7 +107,7 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 1. **Passport cover.** A card styled like a passport cover:
    - the traveler title as a stamp (§5.4);
    - big numbers for countries, world % and continents;
-   - "{year}'den beri yolda" when a first-visit year exists (the earliest one).
+   - (The earliest first-visit year is shown as "İlk yolculuk" in the numbers below; a Turkish "…'den beri" line needs a suffix that changes with the year, so it is left out.)
 2. **Numbers** (§5.4), as small tiles:
    - most visited continent;
    - first trip (year);

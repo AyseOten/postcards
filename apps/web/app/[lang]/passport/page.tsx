@@ -1,16 +1,17 @@
 import { getMessages } from '@postcards/i18n';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
-import { ComingSoon } from '../../../components/shell/ComingSoon';
+import { PassportView } from '../../../components/passport/PassportView';
 import { ThemeToggle } from '../../../components/ThemeToggle';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
 import styles from './page.module.css';
 
-/** Stats, stamps and collections come later; settings are already here (SPEC.md §5.14). */
+/** The Pasaport tab: cover, numbers, stamps and collections (SPEC.md §5.5), then settings (§5.14). */
 export default async function Page(props: LocaleParams) {
   const messages = getMessages(await pageLocale(props));
   return (
     <>
-      <ComingSoon tab="passport" messages={messages} />
+      <h1 className="visually-hidden">{messages.nav.passport}</h1>
+      <PassportView />
       <section className={styles.settings} aria-labelledby="settings-title">
         <h2 id="settings-title" className={styles.title}>
           {messages.settings.title}

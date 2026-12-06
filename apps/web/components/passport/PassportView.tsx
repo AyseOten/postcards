@@ -1,0 +1,302 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  CONTINENTS,
+  getCollections,
+  getMarkable,
+  getPlaceName,
+  getStamps,
+  getTravelStats,
+  isBeenThere,
+  visitYear,
+  type Collection,
+  type Continent,
+  type CountryCode,
+  type MarkStatus,
+} from '@postcards/core';
+import type { MarksRepository } from '@postcards/data';
+import { format } from '@postcards/i18n';
+import { marksRepository } from '../../lib/repositories';
+import { Flag } from '../Flag';
+import { useLocale, useMessages } from '../I18nProvider';
+import { CountryDetail } from '../map/CountryDetail';
+import { useMarks } from '../map/useMarks';
+import styles from './PassportView.module.css';
+
+/** Up to this many flags of countries still missing under a collection. */
+const MISSING_FLAGS = 5;
+
+/** A small, stable tilt for a stamp (−5°…5°): the same country always lands the same way. */
+export function stampTilt(code: string): number {
+  let hash = 0;
+  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) % 997;
+  return (hash % 11) - 5;
+}
+
+/**
+ * The Pasaport tab (SPEC.md §5.5): cover, numbers, stamps, the polar stamp and collections,
+ * all computed from marks. Tapping a stamp opens the country detail (§5.2).
+ */
+export function PassportView({ repository = marksRepository }: { repository?: MarksRepository }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
+  const [continent, setContinent] = useState<Continent | 'all'>('all');
+  const [detail, setDetail] = useState<CountryCode>();
+  const closeDetail = useCallback(() => setDetail(undefined), []);
+
+  const stats = useMemo(() => getTravelStats(marks), [marks]);
+  const collections = useMemo(() => getCollections(marks), [marks]);
+  const stamps = useMemo(() => [...getStamps(marks)].reverse(), [marks]);
+  const polar = marks.find((m) => m.countryCode === 'AQ' && isBeenThere(m));
+  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const date = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
+
+  const continentOf = (code: CountryCode) => getMarkable(code)?.continent;
+  const counts = new Map<Continent, number>();
+  for (const stamp of stamps) {
+    const c = continentOf(stamp.countryCode);
+    if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+  }
+  const shown =
+    continent === 'all' ? stamps : stamps.filter((s) => continentOf(s.countryCode) === continent);
+
+  const collectionName = (c: Collection) =>
+    c.kind === 'region'
+      ? messages.regions[c.id as keyof typeof messages.regions]
+      : messages.collections[c.id as keyof typeof messages.collections];
+  const ordered = [...collections].sort((a, b) => Number(b.completed) - Number(a.completed));
+
+  function choose(code: CountryCode, status: MarkStatus) {
+    if (byCode.get(code)?.status === status) {
+      void remove(code);
+      setDetail(undefined);
+    } else {
+      void setStatus(code, status);
+    }
+  }
+
+  const tiles = [
+    stats.mostVisitedContinent && {
+      label: messages.passport.mostContinent,
+      value: messages.continents[stats.mostVisitedContinent],
+    },
+    stats.firstTripYear !== undefined && {
+      label: messages.passport.firstTrip,
+      value: String(stats.firstTripYear),
+    },
+    stats.latestCountry && {
+      label: messages.passport.latest,
+      value: name(stats.latestCountry),
+      flag: stats.latestCountry,
+    },
+    { label: messages.passport.livedCount, value: number.format(stats.livedCount) },
+    { label: messages.passport.wishlistCount, value: number.format(stats.wishlistCount) },
+  ].filter(Boolean) as { label: string; value: string; flag?: string }[];
+
+  return (
+    <div className={styles.passport} data-loaded={loaded || undefined}>
+      <div className={styles.side}>
+        {/* 1. Cover */}
+        <section className={styles.cover} aria-labelledby="passport-title">
+          <h2 id="passport-title" className={styles.coverTitle}>
+            {messages.passport.title}
+          </h2>
+          <p className={styles.titleStamp}>
+            <span>{messages.titles[stats.title]}</span>
+          </p>
+          <dl className={styles.coverNumbers}>
+            <div>
+              <dt>{messages.stats.countries}</dt>
+              <dd>{number.format(stats.countriesVisited)}</dd>
+            </div>
+            <div>
+              <dt>{messages.stats.world}</dt>
+              <dd>
+                {format(messages.stats.worldValue, {
+                  percent: number.format(Math.min(100, stats.worldPercent)),
+                })}
+              </dd>
+            </div>
+            <div>
+              <dt>{messages.stats.continents}</dt>
+              <dd>
+                {format(messages.stats.continentsValue, {
+                  count: stats.continentsVisited.length,
+                  total: stats.continentTotal,
+                })}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* 2. Numbers */}
+        <section className={styles.card} aria-labelledby="numbers-title">
+          <h2 id="numbers-title" className={styles.heading}>
+            {messages.passport.numbers}
+          </h2>
+          <dl className={styles.tiles}>
+            {tiles.map((tile) => (
+              <div key={tile.label} className={styles.tile}>
+                <dt>{tile.label}</dt>
+                <dd>
+                  {tile.flag && <Flag code={tile.flag} />}
+                  {tile.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+
+      <div className={styles.main}>
+        {/* 3–4. Stamps and the polar stamp */}
+        <section className={styles.card} aria-labelledby="stamps-title">
+          <h2 id="stamps-title" className={styles.heading}>
+            {messages.passport.stamps} <span className={styles.count}>{stamps.length}</span>
+          </h2>
+
+          {polar && (
+            <div className={styles.special} aria-label={messages.passport.special} role="group">
+              <button type="button" className={styles.polar} onClick={() => setDetail('AQ')}>
+                <span className={styles.polarRing} aria-hidden="true">
+                  <Flag code="AQ" />
+                </span>
+                <span className={styles.polarText}>
+                  <strong>{messages.passport.polar}</strong>
+                  <span>{messages.passport.polarNote}</span>
+                </span>
+              </button>
+            </div>
+          )}
+
+          {stamps.length > 0 ? (
+            <>
+              <div className={styles.filters} role="group" aria-label={messages.passport.filter}>
+                {(['all', ...CONTINENTS.filter((c) => counts.has(c))] as const).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className={styles.filter}
+                    aria-pressed={continent === c}
+                    onClick={() => setContinent(c)}
+                  >
+                    {c === 'all' ? messages.passport.all : messages.continents[c]}{' '}
+                    <span className={styles.count}>
+                      {c === 'all' ? stamps.length : counts.get(c)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <ul className={styles.stamps}>
+                {shown.map((stamp) => {
+                  const mark = byCode.get(stamp.countryCode);
+                  const year = mark ? visitYear(mark) : undefined;
+                  return (
+                    <li key={stamp.countryCode}>
+                      <button
+                        type="button"
+                        className={styles.stamp}
+                        data-status={mark?.status}
+                        style={{ ['--tilt' as string]: `${stampTilt(stamp.countryCode)}deg` }}
+                        aria-label={`${name(stamp.countryCode)}, ${year}`}
+                        onClick={() => setDetail(stamp.countryCode)}
+                      >
+                        <Flag code={stamp.countryCode} className={styles.stampFlag} />
+                        <span className={styles.stampName}>{name(stamp.countryCode)}</span>
+                        <span className={styles.stampYear}>{year}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            loaded && (
+              <div className={styles.empty}>
+                <span className={styles.emptyStamp} aria-hidden="true" />
+                <p>{messages.passport.emptyStamps}</p>
+                <Link href={`/${locale}`} className={styles.toMap}>
+                  {messages.passport.toMap}
+                </Link>
+              </div>
+            )
+          )}
+        </section>
+
+        {/* 5. Collections */}
+        <section className={styles.card} aria-labelledby="collections-title">
+          <h2 id="collections-title" className={styles.heading}>
+            {messages.passport.collections}
+          </h2>
+          <ul className={styles.collections}>
+            {ordered.map((c) => (
+              <li
+                key={c.id}
+                className={styles.collection}
+                data-completed={c.completed || undefined}
+              >
+                <div className={styles.collectionHead}>
+                  <span className={styles.collectionName}>
+                    {c.completed && <span className={styles.badge} aria-hidden="true" />}
+                    {collectionName(c)}
+                  </span>
+                  <span className={styles.progressText}>
+                    {format(messages.passport.progress, { current: c.current, total: c.target })}
+                  </span>
+                </div>
+                <span
+                  className={styles.bar}
+                  aria-hidden="true"
+                  style={{ ['--progress' as string]: `${c.progress * 100}%` }}
+                />
+                {c.completed && c.completedAt && (
+                  <p className={styles.completed}>
+                    {format(messages.passport.completedOn, {
+                      date: date.format(new Date(c.completedAt)),
+                    })}
+                  </p>
+                )}
+                {!c.completed && c.missing.length > 0 && (
+                  <div className={styles.missing}>
+                    <span className={styles.missingLabel}>{messages.passport.missing}</span>
+                    <ul className={styles.missingFlags}>
+                      {c.missing.slice(0, MISSING_FLAGS).map((code) => (
+                        <li key={code} title={name(code)}>
+                          <Flag code={code} />
+                          <span className="visually-hidden">{name(code)}</span>
+                        </li>
+                      ))}
+                      {c.missing.length > MISSING_FLAGS && (
+                        <li className={styles.more}>
+                          {format(messages.passport.more, {
+                            count: c.missing.length - MISSING_FLAGS,
+                          })}
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {detail && (
+        <CountryDetail
+          key={detail}
+          code={detail}
+          name={name(detail)}
+          mark={byCode.get(detail)}
+          onChoose={(status) => choose(detail, status)}
+          onSave={(details) => saveDetails(detail, details)}
+          onClose={closeDetail}
+        />
+      )}
+    </div>
+  );
+}
