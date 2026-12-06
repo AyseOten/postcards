@@ -263,21 +263,23 @@ type RatingCategory =
 interface TravelList {                           // Phase 2 on the device; synced from Phase 4
   id: string;
   countryCode: CountryCode;
-  cityId?: CityId;
+  cityId?: CityId;                               // Phase 5
   kind: 'buy' | 'eat' | 'see' | 'route';          // 'see' = to see and do; several routes per country, one of each other kind
-  title: string;
-  source: 'user' | 'curated';
+  title?: string;                                // routes only, e.g. "Endülüs"
+  items: ListItem[];                             // in screen order; a separate table from Phase 4 (§11)
+  createdAt: string;
+  updatedAt: string;
   shareId?: string;                              // Phase 4: long random ID when shared; removed to revoke the link
 }
 
 interface ListItem {                             // Phase 2
-  listId: string;
-  name: string;
-  note?: string;
-  photoKey?: string;
-  placeId?: PlaceId;
-  days?: number;                                 // route stops only
-  done: boolean;
+  id: string;
+  name: string;                                  // max 80 characters
+  note?: string;                                 // max 140 characters
+  days?: number;                                 // route stops only, 1–30
+  done: boolean;                                 // never in a share link or card
+  photoKey?: string;                             // Phase 4
+  placeId?: PlaceId;                             // Phase 5
 }
 
 type Plan = 'free' | 'premium';                  // stored on the profile (ADR 0014)
