@@ -61,7 +61,7 @@
   color: var(--color-text);
   font-size: var(--text-body-md-font-size);
   line-height: var(--text-body-md-line-height);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
 }
 
 .mouse,

@@ -14,6 +14,19 @@ export const fontFamily = {
 /** Font weights to load for the brand font (DESIGN.md uses 400–800). */
 export const FONT_WEIGHTS = ['400', '500', '600', '700', '800'] as const;
 
+/**
+ * Named weights for components (--font-weight-*). Buttons, chips, labels and map names use
+ * `strong` (600): the owner found 700 too heavy across the app (2026-12-06). Big numbers and
+ * stamps keep `heavy` (800).
+ */
+export const fontWeights = {
+  regular: '400',
+  medium: '500',
+  strong: '600',
+  bold: '700',
+  heavy: '800',
+} as const;
+
 export interface TextStyle {
   fontSize: string;
   lineHeight: string;

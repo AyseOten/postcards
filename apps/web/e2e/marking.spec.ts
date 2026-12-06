@@ -70,3 +70,24 @@ test.describe('Marking on the map (SPEC.md §5.1)', () => {
     }
   });
 });
+
+test.describe('Zoom (SPEC.md §5.1)', () => {
+  test('zooms deep enough for the smallest countries before the + button stops', async ({
+    page,
+  }) => {
+    await page.goto('/tr');
+    await mapReady(page);
+    const zoomIn = page.getByRole('button', { name: 'Yakınlaştır' });
+    let clicks = 0;
+    while (clicks < 20 && (await zoomIn.isEnabled())) {
+      await zoomIn.click();
+      clicks += 1;
+    }
+    // From the start view to the deepest zoom (24×) takes several steps, not two or three.
+    expect(clicks).toBeGreaterThanOrEqual(6);
+    const zoom = await page
+      .locator('[data-mode="flat"]')
+      .evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--zoom')));
+    expect(zoom).toBeGreaterThan(23.9);
+  });
+});

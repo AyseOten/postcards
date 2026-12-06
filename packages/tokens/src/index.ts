@@ -18,6 +18,7 @@ export {
   BRAND_FONT_CSS_VAR,
   FONT_WEIGHTS,
   fontFamily,
+  fontWeights,
   minTapSize,
   radii,
   spacing,

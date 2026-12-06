@@ -109,7 +109,7 @@
   color: var(--color-accent-text);
   font: inherit;
   font-size: var(--text-label-md-font-size);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
   cursor: pointer;
 }
 

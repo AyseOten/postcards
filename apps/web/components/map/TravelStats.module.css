@@ -164,25 +164,68 @@
 
 /* "Kartını paylaş": always within reach, next to the title (SPEC.md §5.6). */
 .share {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  min-height: var(--min-tap-size);
-  margin-block-start: var(--space-xs);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-accent-text);
+  gap: 6px;
+  /* Compact on screen; the ::after below keeps a 44 px tap target (SPEC.md §5.16). */
+  min-height: 2rem;
+  margin-block-start: var(--space-sm);
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--elevation-level1);
   font: inherit;
   font-size: var(--text-label-md-font-size);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
+  line-height: 1;
   cursor: pointer;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.share::after {
+  content: '';
+  position: absolute;
+  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+}
+
+/* The icon sits in a small paper circle, like a stamp on the pill. */
+.shareIcon {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+}
+
+@media (hover: hover) {
+  .share:hover {
+    background: color-mix(in srgb, var(--color-primary) 88%, var(--color-text));
+    box-shadow: var(--elevation-level2);
+    transform: translateY(-1px);
+  }
+}
+
+.share:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: var(--elevation-level1);
 }
 
 .share:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share {
+    transition: none;
+  }
 }
 
 /* Until the stored marks are read, the numbers and title keep their place but stay hidden,
