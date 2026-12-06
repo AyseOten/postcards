@@ -20,7 +20,7 @@ jobs:
   ci:
     name: Lint, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -36,3 +36,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+      # End-to-end tests in a real browser, phone and desktop (ADR 0020).
+      - run: pnpm --filter @postcards/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @postcards/web e2e

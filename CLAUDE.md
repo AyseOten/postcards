@@ -11,7 +11,7 @@ Postcards is a personal travel world: visited countries, a wishlist and travel m
 - `packages/core`: pure TypeScript domain logic, country data, map geometry (d3-geo)
 - `packages/data`: repository interfaces and implementations
 - `packages/tokens`: design tokens; `packages/i18n`: TR and EN strings
-- Tests: Jest (+ React Testing Library in apps)
+- Tests: Jest (+ React Testing Library in apps); Playwright end-to-end tests in `apps/web/e2e` (ADR 0020)
 - Backend from Phase 4: Supabase (Postgres, Auth, Edge Functions); photos in Cloudflare R2 (ADR 0013)
 - Phases and launch: `ARCHITECTURE.md` §2 and ADR 0010 (older "v0.x" labels are mapped there)
 
@@ -20,6 +20,7 @@ Postcards is a personal travel world: visited countries, a wishlist and travel m
 - `pnpm lint` – lint all packages (must pass)
 - `pnpm test` – run all tests (must pass)
 - `pnpm build` – build all packages (must pass before a PR)
+- `pnpm --filter @postcards/web e2e` – end-to-end tests in a real browser, phone and desktop (after `pnpm build`; ADR 0020)
 
 ## Architecture rules
 - `packages/core` must not import React, Next.js, browser or Node APIs. It has to run on web, mobile and server.

@@ -24,3 +24,7 @@ next-env.d.ts
 private/
 CLAUDE.local.md
 apps/web/public/flags/
+
+# Playwright
+test-results/
+playwright-report/
