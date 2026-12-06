@@ -24,6 +24,7 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
 import { useMarks } from '../map/useMarks';
 import styles from './PassportView.module.css';
+import { ShareCard } from './ShareCard';
 
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 5;
@@ -139,6 +140,9 @@ export function PassportView({
             </div>
           </dl>
         </section>
+
+        {/* Share card (SPEC.md §5.6): once there is something to share. */}
+        {stats.countriesVisited > 0 && <ShareCard marks={marks} />}
 
         {/* 2. Numbers */}
         <section className={styles.card} aria-labelledby="numbers-title">

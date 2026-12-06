@@ -59,6 +59,24 @@ export const tr = {
     title: 'Ayarlar',
   },
   /** Pasaport tab (SPEC.md §5.5). */
+  /** Share card (SPEC.md §5.6): made on the device. */
+  share: {
+    open: 'Kartını paylaş',
+    teaser: 'Pasaportunu Instagram gönderisi ya da hikâyesi olarak paylaş.',
+    title: 'Paylaşım kartı',
+    format: 'Kart biçimi',
+    post: 'Gönderi',
+    story: 'Hikâye',
+    making: 'Kartın hazırlanıyor…',
+    download: 'İndir',
+    share: 'Paylaş',
+    close: 'Kapat',
+    longPress: 'Telefonda görsele basılı tutarak da kaydedebilirsin.',
+    alt: 'Paylaşım kartı: {title}, {countries} ülke, dünyanın {world} kadarı, {continents} kıta',
+    error: 'Kart hazırlanamadı. Tekrar dene.',
+    privacy:
+      'Kartta sadece gittiğin ülkeler ve sayılar var; notların, tarihlerin ve istek listen yok.',
+  },
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Arkadaşınla karşılaştır',

@@ -55,6 +55,24 @@ export const en: Messages = {
   settings: {
     title: 'Settings',
   },
+  /** Share card (SPEC.md §5.6): made on the device. */
+  share: {
+    open: 'Share your card',
+    teaser: 'Share your passport as an Instagram post or story.',
+    title: 'Share card',
+    format: 'Card format',
+    post: 'Post',
+    story: 'Story',
+    making: 'Making your card…',
+    download: 'Download',
+    share: 'Share',
+    close: 'Close',
+    longPress: 'On a phone you can also press and hold the image to save it.',
+    alt: 'Share card: {title}, {countries} countries, {world} of the world, {continents} continents',
+    error: 'The card could not be made. Try again.',
+    privacy:
+      'The card shows only the countries you have been to and the numbers; no notes, dates or wishlist.',
+  },
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Compare with a friend',
