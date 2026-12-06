@@ -1,0 +1,15 @@
+Copyright (c) 2026 Ayşe Öten. All rights reserved.
+
+This repository is public so that its code and process can be read and reviewed.
+That is the only permission given.
+
+No licence is granted to copy, modify, distribute, sublicense, sell, deploy or
+host this software, its design, its written content or any part of them, or to
+use them to build a similar product, without prior written permission from the
+copyright holder.
+
+Third-party components keep their own licences:
+- Country data, map data and other sources: see packages/core/README.md
+  ("Sources and licenses").
+- Plus Jakarta Sans font: SIL Open Font License 1.1, see apps/web/og-fonts/OFL.txt.
+- npm dependencies: under their own licences, as listed in their packages.

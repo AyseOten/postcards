@@ -92,4 +92,4 @@ Every push to `main` deploys to production; every pull request gets a preview UR
 
 ## License
 
-Copyright © 2026 Ayşe Öten. All rights reserved.
+Copyright © 2026 Ayşe Öten. All rights reserved. The code is public to be read and reviewed only; copying, reusing or deploying it needs written permission. See [LICENSE](LICENSE); third-party data and fonts keep their own licences.
