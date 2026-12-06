@@ -30,6 +30,8 @@ export const en: Messages = {
     saveError: 'Could not save. Try again.',
     legend: 'Legend',
     view: 'Map view',
+    beenOnly: "Only where I've been",
+    beenLegend: "Where I've been",
     viewFlat: 'Flat',
     viewGlobe: 'Globe',
     globeLabel: 'Globe',
@@ -57,6 +59,7 @@ export const en: Messages = {
   },
   stats: {
     label: 'Your travel summary',
+    title: 'Your title',
     countries: 'Countries',
     world: 'World',
     worldValue: '{percent}%',
@@ -80,10 +83,11 @@ export const en: Messages = {
   },
   year: {
     title: 'This year',
-    subtitle: 'Added to your map in {year}',
+    subtitle: 'Countries you first visited in {year}',
     newCountries: 'New countries',
-    wishlist: 'On the wishlist',
-    none: 'No new countries yet this year. Add some from the map.',
+    none: 'No first visits this year.',
+    byMarkedYear:
+      '{count} countries without a first-visit year are counted by the year you added them. Tap one and set the year under "Details".',
   },
   /** Continent names; keys are the continent codes in @postcards/core. */
   list: {

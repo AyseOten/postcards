@@ -13,9 +13,9 @@ import {
   type MarkStatus,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
+import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './CountryList.module.css';
-import { flagEmoji } from './flag';
 import { StatusIcon } from './StatusIcon';
 
 /** A small progress ring for a continent heading: visited / total. Decorative. */
@@ -100,7 +100,7 @@ export function CountryList({
           }}
         >
           <span className={styles.flag} aria-hidden="true">
-            {flagEmoji(country.code)}
+            <Flag code={country.code} />
           </span>
           <span className={styles.name}>{name}</span>
         </button>

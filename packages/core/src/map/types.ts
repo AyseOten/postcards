@@ -15,6 +15,8 @@ export interface MapShape {
   belongsTo?: CountryCode;
   /** SVG path in MAP_VIEWBOX coordinates (Natural Earth projection). */
   d: string;
+  /** Small island or country: drawn with a thinner outline when marked (SMALL_SHAPE_AREA). */
+  small?: true;
 }
 
 /** A markable country too small to have a shape at this scale, drawn as a dot. */

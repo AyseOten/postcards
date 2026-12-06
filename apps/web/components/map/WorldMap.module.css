@@ -60,3 +60,9 @@
 .map :where(circle[data-dot]) {
   r: calc(3.5px / var(--zoom, 1));
 }
+
+/* Small islands and countries: thinner outlines when marked or selected (statusStyles.ts). */
+.map :where([data-small]) {
+  --mark-stroke: 0.75px;
+  --select-stroke: 2px;
+}

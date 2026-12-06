@@ -98,6 +98,7 @@
 
 .filter[data-filter='wishlist'] .dot {
   background: var(--status-wishlist-map-fill);
+  box-shadow: inset 0 0 0 1px var(--status-wishlist-map-stroke);
 }
 
 .count {

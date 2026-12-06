@@ -101,6 +101,23 @@
   transition: stroke-dasharray 400ms ease;
 }
 
+/* "Unvanın" over the stamp, aligned with the number labels. */
+.titleBox {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+}
+
+.titleLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  line-height: var(--text-label-sm-line-height);
+  font-weight: var(--text-label-sm-font-weight);
+  letter-spacing: var(--text-label-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
 /* The traveler title as a rubber stamp: dashed double edge, slightly tilted. */
 .title {
   margin: 0;

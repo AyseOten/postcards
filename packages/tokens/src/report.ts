@@ -1,4 +1,6 @@
 import { AA, checkContrast, type ContrastResult, type PairKind } from './contrast';
+import { STATUS_KEYS, THEMES, themes } from './themes';
+import { colorDifference, VISION_TYPES } from './vision';
 
 const SECTIONS: { kind: PairKind; title: string; intro: string }[] = [
   {
@@ -52,5 +54,27 @@ export function renderContrastReport(): string {
       '',
     );
   }
+  lines.push(
+    '## Status fills and color blindness',
+    '',
+    'CIE76 ΔE between map fills as seen with each vision type (Machado et al. 2009, `src/vision.ts`). Above 10 reads as clearly different; a test requires more than 12 between statuses and more than 10 against land. Status is also always written as text in the legend, lists and menu, so it never relies on color alone (ADR 0018).',
+    '',
+    '| Theme | Vision | visited / lived | visited / wishlist | lived / wishlist | lowest status / land |',
+    '| --- | --- | --- | --- | --- | --- |',
+  );
+  for (const theme of THEMES) {
+    const { status, colors } = themes[theme];
+    for (const vision of VISION_TYPES) {
+      const d = (a: (typeof STATUS_KEYS)[number], b: (typeof STATUS_KEYS)[number]) =>
+        colorDifference(status[a].mapFill, status[b].mapFill, vision).toFixed(1);
+      const land = Math.min(
+        ...STATUS_KEYS.map((k) => colorDifference(status[k].mapFill, colors.mapLand, vision)),
+      ).toFixed(1);
+      lines.push(
+        `| ${theme} | ${vision} | ${d('visited', 'lived')} | ${d('visited', 'wishlist')} | ${d('lived', 'wishlist')} | ${land} |`,
+      );
+    }
+  }
+  lines.push('');
   return lines.join('\n');
 }
