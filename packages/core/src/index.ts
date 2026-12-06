@@ -8,3 +8,14 @@ export * from './search';
 export * from './compare';
 export * from './ratings';
 export * from './lists';
+export {
+  base64url,
+  fromBase64url,
+  LIST_LINK_MAX_LENGTH,
+  LIST_LINK_VERSION,
+  listShareQuery,
+  parseListShare,
+  toSharedList,
+  type ListLinkResult,
+  type SharedList,
+} from './lists/share';

@@ -322,6 +322,12 @@
   color: var(--status-visited-map-stroke);
 }
 
+.textLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+}
+
 .textLink {
   justify-self: start;
   min-height: var(--min-tap-size);

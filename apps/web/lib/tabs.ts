@@ -16,8 +16,15 @@ export function tabHref(locale: Locale, tab: TabId): string {
   return segment ? `/${locale}/${segment}` : `/${locale}`;
 }
 
+/** Pages outside a tab's folder that belong to it: a shared list ("/tr/l?…") is a friend's. */
+const OTHER_SEGMENTS: Readonly<Record<string, TabId>> = { l: 'friends' };
+
 /** The tab a path belongs to: "/tr/passport/x" → "passport"; "/tr" → "map". */
 export function tabFromPath(pathname: string): TabId {
   const segment = pathname.split('/')[2] ?? '';
-  return TABS.find((t) => t.segment === segment && segment !== '')?.id ?? 'map';
+  return (
+    TABS.find((t) => t.segment === segment && segment !== '')?.id ??
+    OTHER_SEGMENTS[segment] ??
+    'map'
+  );
 }

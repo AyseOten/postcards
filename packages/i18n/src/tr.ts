@@ -268,6 +268,40 @@ export const tr = {
     rated: 'Puanladın',
     suggestions: 'Başlamak için',
   },
+  /** Sharing a list or route by link (Phase 2 spec §5.4). */
+  share_list: {
+    open: 'Paylaş',
+    title: 'Listeni paylaş',
+    nickname: 'Adın (isteğe bağlı)',
+    nicknamePlaceholder: 'ör. Ayşe',
+    privacy:
+      'Linki alan herkes bu listeyi görür. Tik işaretlerin, puanların ve tarihlerin linke girmez. Bu link geri alınamaz.',
+    create: 'Link oluştur',
+    link: 'Paylaşım linki',
+    copy: 'Kopyala',
+    copied: 'Kopyalandı',
+    share: 'Paylaş',
+    close: 'Kapat',
+    tooLong: 'Bu liste tek bir link için çok uzun. Birkaç maddeyi kısaltıp tekrar dene.',
+    shareText: '{country} için listem: {list}',
+  },
+  /** A shared list, opened from a link (Phase 2 spec §5.4). */
+  shared_list: {
+    byName: '{name} paylaştı',
+    byFriend: 'Bir arkadaşın paylaştı',
+    items: '{count} madde',
+    stops: '{count} durak',
+    addToMine: 'Listeme ekle',
+    added: '{count} madde listene eklendi',
+    addedRoute: 'Rota listene eklendi',
+    allThere: 'Bunların hepsi zaten listende.',
+    openMine: 'Listeme git',
+    hint: 'Ekleyince maddeler kendi listene kopyalanır; sonra istediğin gibi değiştirebilirsin.',
+    broken: 'Bu link açılamadı',
+    brokenText: 'Link eksik ya da bozuk olabilir. Paylaşan kişiden yeniden göndermesini iste.',
+    toExplore: 'Keşfet’e git',
+    previewAlt: '{country} için paylaşılan liste: {list}',
+  },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Rotalar',

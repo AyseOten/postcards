@@ -1,0 +1,110 @@
+/* A list opened from a link (Phase 2 spec §5.4). All values from tokens. */
+.card {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 40rem;
+  margin: 0 auto var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: var(--space-md);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.flag {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 2rem;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--stamp-blush-ink);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline-sm-font-size);
+  line-height: var(--text-headline-sm-line-height);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--min-tap-size);
+  padding-block: var(--space-xs);
+}
+
+.items > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.number {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px dashed var(--stamp-blush-ink);
+  border-radius: var(--radius-full);
+  background: var(--stamp-blush-paper);
+  color: var(--stamp-blush-ink);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.done {
+  margin: 0;
+  color: var(--stamp-sage-ink);
+  font-weight: var(--font-weight-strong);
+}
+
+.broken {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}

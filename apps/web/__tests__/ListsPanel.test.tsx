@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { TravelList } from '@postcards/core';
+import { parseListShare, type TravelList } from '@postcards/core';
 import type { ListsRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { ListsPanel } from '../components/explore/ListsPanel';
@@ -241,5 +241,35 @@ describe('routes (Phase 2 spec §5.3a)', () => {
       fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
     });
     expect(store.current()).toEqual([expect.objectContaining({ id: 'r1', title: 'Kansai' })]);
+  });
+});
+
+describe('sharing a list (Phase 2 spec §5.4)', () => {
+  it('builds a link that carries the list but not the ticks', async () => {
+    setup([buy(['Matcha', 'Yuzu'])]);
+    fireEvent.click(screen.getByRole('button', { name: m.share_list.open }));
+    expect(screen.getByText(m.share_list.privacy)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: m.share_list.nickname }), {
+      target: { value: 'Ayşe' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: m.share_list.create }));
+    const link = (screen.getByRole('textbox', { name: m.share_list.link }) as HTMLInputElement)
+      .value;
+    expect(link).toMatch(/^http:\/\/localhost\/l\?v=1&d=[A-Za-z0-9_-]+$/);
+    const parsed = parseListShare(Object.fromEntries(new URL(link).searchParams));
+    expect(parsed).toEqual({
+      ok: true,
+      list: {
+        nickname: 'Ayşe',
+        countryCode: 'JP',
+        kind: 'buy',
+        items: [{ name: 'Matcha' }, { name: 'Yuzu' }],
+      },
+    });
+  });
+
+  it('has no share button for an empty list', () => {
+    setup();
+    expect(screen.queryByRole('button', { name: m.share_list.open })).not.toBeInTheDocument();
   });
 });
