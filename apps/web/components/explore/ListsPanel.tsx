@@ -24,6 +24,7 @@ import { format } from '@postcards/i18n';
 import { newId } from '../../lib/id';
 import { useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
+import { RoutesEditor } from './RoutesEditor';
 import styles from './ListsPanel.module.css';
 
 type SingleKind = Exclude<ListKind, 'route'>;
@@ -33,29 +34,41 @@ interface ListsPanelProps {
   code: CountryCode;
   lists: readonly TravelList[];
   onSave: (list: TravelList) => Promise<boolean>;
+  onRemove: (id: string) => Promise<boolean>;
 }
 
-interface Undo {
+export interface Undo {
   text: string;
-  listId: string;
-  /** Takes back only this change, keeping anything done to the list since. */
-  apply: (current: TravelList, now: Date) => TravelList;
+  /** Takes back only this change, keeping anything done since; gets the lists as they are now. */
+  run: (lists: readonly TravelList[]) => void;
 }
+
+type Tab = SingleKind | 'route';
 
 /**
  * "Listelerin" (Phase 2 spec §5.3): to buy, to eat, to see and do, one list each per country.
  * Add with one field and Enter; tick, edit, move and delete from a row's "⋯"; delete and bulk
  * adds can be undone; "Metinden ekle" turns pasted text into items.
  */
-export function ListsPanel({ code, lists, onSave }: ListsPanelProps) {
+export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
   const messages = useMessages();
   const titleId = useId();
-  const [kind, setKind] = useState<SingleKind>('buy');
+  const [kind, setKind] = useState<Tab>('buy');
   const [undo, setUndo] = useState<Undo>();
-  const list = findList(lists, code, kind);
+  const list = kind === 'route' ? undefined : findList(lists, code, kind);
+  const routes = lists.filter((l) => l.countryCode === code && l.kind === 'route');
+  /** Undo for item changes: applies to the list as it is when undo is pressed. */
+  const undoFor =
+    (listId: string, apply: (current: TravelList, now: Date) => TravelList) =>
+    (now: readonly TravelList[]) => {
+      const current = now.find((l) => l.id === listId);
+      if (current) void onSave(apply(current, new Date()));
+    };
 
   /** The list to change: the stored one, or a new empty one for the first item. */
-  const target = () => list ?? newList({ id: newId(), countryCode: code, kind }, new Date());
+  const target = () =>
+    list ??
+    newList({ id: newId(), countryCode: code, kind: kind === 'route' ? 'buy' : kind }, new Date());
 
   return (
     <section className={styles.card} aria-labelledby={titleId}>
@@ -79,42 +92,59 @@ export function ListsPanel({ code, lists, onSave }: ListsPanelProps) {
             </button>
           );
         })}
+        <button
+          type="button"
+          className={styles.kind}
+          aria-pressed={kind === 'route'}
+          onClick={() => setKind('route')}
+        >
+          {messages.routes.tab}
+          {routes.length > 0 && <span className={styles.count}>{routes.length}</span>}
+        </button>
       </div>
 
-      <ListEditor
-        key={kind}
-        kind={kind}
-        list={list}
-        onChange={(next) => onSave(next)}
-        onRemoved={(listId, removed) =>
-          setUndo({
-            listId,
-            text: format(messages.lists.removed, { item: removed.item.name }),
-            apply: (current: TravelList, now: Date) => restoreItem(current, removed, now),
-          })
-        }
-        onBulk={(listId, added, text) => {
-          const ids = new Set(added.map((item) => item.id));
-          setUndo({
-            listId,
-            text,
-            apply: (current: TravelList, now: Date) => ({
-              ...current,
-              items: current.items.filter((item: ListItem) => !ids.has(item.id)),
-              updatedAt: now.toISOString(),
-            }),
-          });
-        }}
-        target={target}
-      />
+      {kind === 'route' ? (
+        <RoutesEditor
+          code={code}
+          routes={routes}
+          onSave={onSave}
+          onRemove={onRemove}
+          onUndoable={setUndo}
+          undoFor={undoFor}
+        />
+      ) : (
+        <ListEditor
+          key={kind}
+          kind={kind}
+          list={list}
+          onChange={(next) => onSave(next)}
+          onRemoved={(listId, removed) =>
+            setUndo({
+              text: format(messages.lists.removed, { item: removed.item.name }),
+              run: undoFor(listId, (current, now) => restoreItem(current, removed, now)),
+            })
+          }
+          onBulk={(listId, added, text) => {
+            const ids = new Set(added.map((item) => item.id));
+            setUndo({
+              text,
+              run: undoFor(listId, (current, now) => ({
+                ...current,
+                items: current.items.filter((item) => !ids.has(item.id)),
+                updatedAt: now.toISOString(),
+              })),
+            });
+          }}
+          target={target}
+        />
+      )}
 
       {undo && (
         <UndoToast
           text={undo.text}
           onDismiss={() => setUndo(undefined)}
           onUndo={() => {
-            const current = lists.find((l) => l.id === undo.listId);
-            if (current) void onSave(undo.apply(current, new Date()));
+            undo.run(lists);
             setUndo(undefined);
           }}
         />

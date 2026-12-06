@@ -50,5 +50,23 @@ export function useLists(repository: ListsRepository) {
     [repository, update],
   );
 
-  return { lists, loaded, saveFailed, save };
+  /** Deletes a list or route. Returns false, and keeps it, if deleting failed. */
+  const remove = useCallback(
+    async (id: string): Promise<boolean> => {
+      const before = current.current;
+      update(before.filter((l) => l.id !== id));
+      setSaveFailed(false);
+      try {
+        await repository.remove(id);
+        return true;
+      } catch {
+        update(before);
+        setSaveFailed(true);
+        return false;
+      }
+    },
+    [repository, update],
+  );
+
+  return { lists, loaded, saveFailed, save, remove };
 }

@@ -20,10 +20,16 @@ function setup(initial: TravelList[] = []) {
     lists = lists.some((l) => l.id === list.id)
       ? lists.map((l) => (l.id === list.id ? list : l))
       : [...lists, list];
-    view.rerender(<ListsPanel code="JP" lists={lists} onSave={onSave} />);
+    view.rerender(panel());
     return true;
   };
-  const view = render(<ListsPanel code="JP" lists={lists} onSave={onSave} />);
+  const onRemove = async (id: string) => {
+    lists = lists.filter((l) => l.id !== id);
+    view.rerender(panel());
+    return true;
+  };
+  const panel = () => <ListsPanel code="JP" lists={lists} onSave={onSave} onRemove={onRemove} />;
+  const view = render(panel());
   return { current: () => lists, saved };
 }
 
@@ -144,5 +150,96 @@ describe('lists on the country page (Phase 2 spec §5.3)', () => {
     expect(screen.getByRole('textbox', { name: /Alınacaklar/ })).toBeDisabled();
     expect(screen.getByText('Bu liste dolu: en fazla 50 madde.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: m.lists.fromText.open })).not.toBeInTheDocument();
+  });
+});
+
+const route = (stops: [string, number?][]): TravelList => ({
+  id: 'r1',
+  countryCode: 'JP',
+  kind: 'route',
+  title: 'Kansai',
+  items: stops.map(([name, days], i) => ({
+    id: `s${i}`,
+    name,
+    ...(days ? { days } : {}),
+    done: false,
+  })),
+  createdAt: '2026-12-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z',
+});
+
+describe('routes (Phase 2 spec §5.3a)', () => {
+  it('creates a named route and adds stops with days, adding up the days', async () => {
+    const store = setup();
+    fireEvent.click(screen.getByRole('button', { name: m.routes.tab }));
+    expect(screen.getByText(m.routes.empty)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: m.routes.newTitle }), {
+      target: { value: 'Kansai' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Oluştur/ }));
+    });
+    const article = screen.getByRole('article', { name: 'Kansai' });
+    expect(article).toHaveTextContent('0 durak');
+
+    for (const [name, days] of [
+      ['Osaka', '2'],
+      ['Kyoto', '3'],
+    ] as const) {
+      fireEvent.change(screen.getByRole('textbox', { name: 'Kansai rotasına durak ekle' }), {
+        target: { value: name },
+      });
+      fireEvent.change(screen.getByRole('combobox', { name: m.routes.days }), {
+        target: { value: days },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /^\+?\s*Ekle$/ }));
+      });
+    }
+    expect(screen.getByRole('article', { name: 'Kansai' })).toHaveTextContent('2 durak · 5 gün');
+    expect(store.current()[0]?.items.map((i) => [i.name, i.days])).toEqual([
+      ['Osaka', 2],
+      ['Kyoto', 3],
+    ]);
+  });
+
+  it('moves and deletes a stop; delete can be undone', async () => {
+    const store = setup([
+      route([
+        ['Osaka', 2],
+        ['Nara', 1],
+        ['Kyoto', 3],
+      ]),
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /Rotalar/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kyoto için seçenekler' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.lists.up }));
+    });
+    expect(store.current()[0]?.items.map((i) => i.name)).toEqual(['Osaka', 'Kyoto', 'Nara']);
+    fireEvent.click(screen.getByRole('button', { name: 'Nara için seçenekler' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.lists.remove }));
+    });
+    expect(screen.getByRole('article', { name: 'Kansai' })).toHaveTextContent('2 durak · 5 gün');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(store.current()[0]?.items.map((i) => i.name)).toEqual(['Osaka', 'Kyoto', 'Nara']);
+  });
+
+  it('deletes a whole route, and undo brings it back', async () => {
+    const store = setup([route([['Osaka', 2]])]);
+    fireEvent.click(screen.getByRole('button', { name: /Rotalar/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kansai için seçenekler' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.routes.removeRoute }));
+    });
+    expect(store.current()).toEqual([]);
+    expect(screen.getByText('Kansai silindi')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(store.current()).toEqual([expect.objectContaining({ id: 'r1', title: 'Kansai' })]);
   });
 });

@@ -65,3 +65,28 @@ test.describe('Lists on the country page (Phase 2 spec §5.3)', () => {
     await expectNoSidewaysScroll(page);
   });
 });
+
+test.describe('Routes (Phase 2 spec §5.3a)', () => {
+  test('a route with stops and days stays after a reload', async ({ page }) => {
+    await page.goto('/tr/explore/es');
+    await page.getByRole('button', { name: 'Rotalar' }).click();
+    await page.getByRole('textbox', { name: 'Yeni rota' }).fill('Endülüs');
+    await page.getByRole('button', { name: /Oluştur/ }).click();
+    const stop = page.getByRole('textbox', { name: 'Endülüs rotasına durak ekle' });
+    const stops: [string, string][] = [
+      ['Madrid', '2'],
+      ['Granada', '2'],
+      ['Sevilla', '3'],
+    ];
+    for (const [name, days] of stops) {
+      await stop.fill(name);
+      await page.getByRole('combobox', { name: 'Gün' }).selectOption(days);
+      await stop.press('Enter');
+      await expect(page.getByRole('article', { name: 'Endülüs' })).toContainText(name);
+    }
+    await page.reload();
+    await page.getByRole('button', { name: /Rotalar/ }).click();
+    await expect(page.getByRole('article', { name: 'Endülüs' })).toContainText('3 durak · 7 gün');
+    await expectNoSidewaysScroll(page);
+  });
+});

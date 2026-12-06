@@ -293,7 +293,7 @@ interface Entitlements {                         // computed from the plan; the 
 interface Stamp {                                // computed, not stored
   countryCode: CountryCode;
   earnedAt: string;
-  rare: boolean;                                 // Phase 1: from a fixed list (SPEC.md §5.11)
+  rare: boolean;                                 // Phase 1: from a fixed list (Phase 1 spec §5.11)
 }
 
 interface Collection {                           // computed, not stored
@@ -506,7 +506,7 @@ Row Level Security on every table: users read and write only their own rows. Fol
 - Web and mobile read and write data through the Supabase client, protected by RLS.
 - Server-side work goes to Next.js route handlers or Supabase Edge Functions:
   - `GET /api/card` → share card image (PNG)
-  - `GET /api/og/compare` → link preview for a compare link (SPEC.md §5.12)
+  - `GET /api/og/compare` → link preview for a compare link (Phase 1 spec §5.12)
   - `GET /l/[shareId]` → public page of a shared list, with link preview
   - `GET /api/og/[username]` → link preview for public profiles
   - `POST /api/photos/upload-url` → short-lived signed upload URL for R2, after checking the user, entitlements, type and size
@@ -535,7 +535,7 @@ Travel history, future trip dates and photos can show when someone's home is emp
 | Data access | RLS on every table; access tests for every table. |
 | Upcoming trips | Upcoming trip dates never appear in a share link, a public page, a link preview or a public profile. |
 | Sign-in | Google and Apple only; no passwords stored. Session tokens in secure storage on mobile (iOS Keychain, Android Keystore). |
-| Share links | Server-stored shares (lists, profiles) use long random IDs, can be revoked at any time and carry no personal data. The Phase 1 compare link has no server: it carries only country codes and a nickname (SPEC.md §5.12). |
+| Share links | Server-stored shares (lists, profiles) use long random IDs, can be revoked at any time and carry no personal data. The Phase 1 compare link has no server: it carries only country codes and a nickname (Phase 1 spec §5.12). |
 | Secrets | Only in environment variables on the server; never in the app bundle or the repo. Secret scanning runs in CI. |
 | Input and server | Every input validated on the server with the shared validators in `packages/core`; rate limits, especially on upload and AI endpoints; security headers on the web (CSP, HSTS). |
 | Photos | EXIF removed on the device; signed, short-lived URLs; private by default; type and size checked (ADR 0013). |

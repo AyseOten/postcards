@@ -27,7 +27,7 @@ After Phase 1, the next phase was cities and places (ADR 0011). A draft spec for
 2. **Ratings and lists start on the device.**
    - A person rates only the countries they marked visited or lived, and sees only their own ratings.
    - Community averages need accounts and abuse protection, so they wait for Phase 4.
-3. **Lists are shared through the link itself, like the compare link (SPEC.md §5.12).** No server copy exists, so there is no running cost, but the link cannot be revoked. Phase 4 adds short links that can be revoked.
+3. **Lists are shared through the link itself, like the compare link (Phase 1 spec §5.12).** No server copy exists, so there is no running cost, but the link cannot be revoked. Phase 4 adds short links that can be revoked.
 
 ## Older labels
 
