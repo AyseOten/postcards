@@ -205,6 +205,32 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(section).not.toHaveTextContent('Eski');
   });
 
+  it('adds a flight by airport search and shows its distance', async () => {
+    const { repository } = await open(trip());
+    fireEvent.click(screen.getByRole('button', { name: m.trips.addFlight }));
+    const form = screen.getByRole('form', { name: m.trips.addFlight });
+    fireEvent.change(within(form).getByRole('combobox', { name: m.trips.from }), {
+      target: { value: 'istanbul' },
+    });
+    fireEvent.pointerDown(within(form).getByRole('option', { name: /^IST/ }));
+    fireEvent.change(within(form).getByRole('combobox', { name: m.trips.to }), {
+      target: { value: 'haneda' },
+    });
+    fireEvent.pointerDown(within(form).getByRole('option', { name: /^HND/ }));
+    fireEvent.change(within(form).getByRole('textbox', { name: m.trips.flightNumber }), {
+      target: { value: 'tk 198' },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(repository.stored.get('t1')?.flights).toEqual([
+      expect.objectContaining({ from: 'IST', to: 'HND', flightNumber: 'TK198' }),
+    ]);
+    const flights = screen.getByRole('region', { name: m.trips.flights });
+    expect(flights).toHaveTextContent('IST → HND');
+    expect(flights).toHaveTextContent(/8[.,]9\d\d km/);
+  });
+
   it('deletes the trip with undo', async () => {
     const { repository } = await open(trip());
     fireEvent.click(screen.getByRole('button', { name: /Japonya baharı için seçenekler/ }));

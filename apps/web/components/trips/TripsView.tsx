@@ -18,6 +18,7 @@ import {
   type CountryCode,
   type Trip,
 } from '@postcards/core';
+import { flightKm } from '@postcards/core/airports';
 import type { MarksRepository, TripsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
@@ -77,6 +78,8 @@ export function TripsView({
     trips: trips.length,
     countries: new Set(past.flatMap(tripCountries)).size,
     days: past.reduce((sum, t) => sum + (tripDays(t) ?? 0), 0),
+    flights: past.reduce((sum, t) => sum + t.flights.length, 0),
+    km: past.flatMap((t) => t.flights).reduce((sum, f) => sum + (flightKm(f.from, f.to) ?? 0), 0),
   };
 
   /** The most recently marked visited or lived country, for the empty state's suggestion. */
@@ -154,6 +157,8 @@ export function TripsView({
             [messages.trips.summaryTrips, summary.trips],
             [messages.trips.summaryCountries, summary.countries],
             [messages.trips.summaryDays, summary.days],
+            [messages.trips.summaryFlights, summary.flights],
+            [messages.trips.summaryKm, summary.km.toLocaleString(locale)],
           ].map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
