@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BRAND } from '@postcards/core';
-import type { Locale } from '@postcards/i18n';
+import { getMessages, type Locale } from '@postcards/i18n';
 import { LanguageButton } from '../LanguageButton';
 import { ThemeButton } from '../ThemeButton';
 import styles from './AppShell.module.css';
@@ -19,16 +19,20 @@ function BrandMark() {
 }
 
 /**
- * Header with the brand and the tabs, then the page. On narrow screens the tabs become a bottom
+ * Header with the brand (name and the slogan "Dünyanı renklendir") and the tabs, then the page. On narrow screens the tabs become a bottom
  * bar and the language and theme controls move to Pasaport → Ayarlar (SPEC.md §5.13, §5.14).
  */
 export function AppShell({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const messages = getMessages(locale);
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
         <Link href={`/${locale}`} className={styles.brand}>
           <BrandMark />
-          <span>{BRAND.name}</span>
+          <span className={styles.brandText}>
+            <span>{BRAND.name}</span>
+            <span className={styles.slogan}>{messages.app.slogan}</span>
+          </span>
         </Link>
         <TabNav />
         <div className={styles.controls}>

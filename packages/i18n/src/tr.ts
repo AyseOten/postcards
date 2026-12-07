@@ -2,6 +2,8 @@
 export const tr = {
   app: {
     tagline: 'Seyahat dünyan tek bir yerde',
+    /** Under the app name in the header (product owner, 2026-12-07). */
+    slogan: 'Dünyanı renklendir',
   },
   /** Mark statuses (SPEC.md §5.1, ADR 0003). `wishlistShort` is for chips and the legend. */
   status: {

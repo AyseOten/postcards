@@ -28,6 +28,19 @@
   text-decoration: none;
 }
 
+/* The name with the slogan under it, small and quiet. */
+.brandText {
+  display: grid;
+  line-height: 1.05;
+}
+
+.slogan {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.02em;
+}
+
 .mark {
   width: 2rem;
   height: 2rem;
