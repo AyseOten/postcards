@@ -133,13 +133,13 @@
   display: grid;
   place-items: center;
   align-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.05rem;
+  height: 2.05rem;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   color: var(--ink);
-  font-size: 0.62rem;
+  font-size: 0.55rem;
   font-weight: var(--font-weight-strong);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -174,8 +174,8 @@
 
 @media (min-width: 480px) {
   .postmark {
-    width: 2.7rem;
-    height: 2.7rem;
-    font-size: 0.68rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.64rem;
   }
 }

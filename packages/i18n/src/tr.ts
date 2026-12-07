@@ -185,6 +185,8 @@ export const tr = {
     completedOn: '{date} tamamlandı',
     missing: 'Sıradakiler',
     more: '+{count}',
+    showAll: 'Tüm damgaları göster ({count})',
+    showLess: 'Daha az göster',
   },
   /** Travel summary above the map (SPEC.md §5.4). Labels sit under big numbers. */
   stats: {

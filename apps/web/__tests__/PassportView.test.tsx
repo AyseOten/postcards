@@ -59,6 +59,26 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(stamps().queryByRole('button', { name: 'Japonya' })).not.toBeInTheDocument();
   });
 
+  it('shows ten stamps first, then all of them on "Tüm damgaları göster"', async () => {
+    const codes = ['TR', 'FR', 'DE', 'IT', 'ES', 'PT', 'GR', 'NL', 'BE', 'AT', 'CH', 'JP'];
+    await renderPassport(
+      codes.map((code, i) => mark(code, 'visited', `2024-01-${String(i + 10)}T00:00:00.000Z`)),
+    );
+    const all = () => stamps().getAllByRole('button', { name: /^(?!Tümü|Avrupa|Asya)/ });
+    const toggle = stamps().getByRole('button', {
+      name: m.passport.showAll.replace('{count}', '12'),
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(stamps().queryByRole('button', { name: 'Türkiye' })).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(stamps().getByRole('button', { name: 'Türkiye' })).toBeInTheDocument();
+    expect(stamps().getByRole('button', { name: m.passport.showLess })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(all().length).toBeGreaterThan(12);
+  });
+
   it('gives Antarctica a polar stamp without counting it as a country', async () => {
     await renderPassport([mark('AQ', 'visited', '2025-01-01T00:00:00.000Z')]);
     expect(screen.getByText(m.passport.polar)).toBeInTheDocument();
