@@ -123,3 +123,43 @@ export function visibleRatings(
   const rateable = new Set(marks.filter((m) => canRate(m)).map((m) => m.countryCode));
   return ratings.filter((r) => rateable.has(r.countryCode) && !isEmptyRating(r));
 }
+
+/** A favourite needs at least this score: a 3 is fine, not a favourite. */
+export const FAVOURITE_MIN_SCORE = 4;
+
+export interface Favourite {
+  category: RatingCategory;
+  countryCode: CountryCode;
+  score: RatingScore;
+}
+
+/**
+ * "Favorilerin" in the Passport (Phase 2 spec §5.2): the best-rated country per category, among
+ * countries visited or lived in now, with a score of 4 or 5. Ties go to the more recently rated
+ * country. Categories without one are left out; the order is RATING_CATEGORIES.
+ */
+export function favouriteCountries(
+  ratings: readonly CountryRating[],
+  marks: readonly CountryMark[],
+): Favourite[] {
+  const visible = visibleRatings(ratings, marks);
+  const favourites: Favourite[] = [];
+  for (const category of RATING_CATEGORIES) {
+    let best: CountryRating | undefined;
+    for (const rating of visible) {
+      const score = rating.scores[category];
+      if (score === undefined || score < FAVOURITE_MIN_SCORE) continue;
+      const bestScore = best?.scores[category] ?? 0;
+      if (
+        !best ||
+        score > bestScore ||
+        (score === bestScore && rating.updatedAt > best.updatedAt)
+      ) {
+        best = rating;
+      }
+    }
+    const score = best?.scores[category];
+    if (best && score) favourites.push({ category, countryCode: best.countryCode, score });
+  }
+  return favourites;
+}

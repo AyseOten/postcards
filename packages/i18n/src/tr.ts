@@ -355,6 +355,12 @@ export const tr = {
     full: 'Bu rota dolu: en fazla {max} durak.',
     titleTooLong: 'Rota adı en fazla {max} karakter olabilir.',
   },
+  /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
+  favourites: {
+    title: 'Favorilerin',
+    hint: 'Gittiğin ülkelere 4 ya da 5 verdiğin başlıklar.',
+    score: '{score}/5',
+  },
   /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */
   facts: {
     title: 'Kısaca',

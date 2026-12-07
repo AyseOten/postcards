@@ -1,6 +1,7 @@
 import type { CountryMark } from '../types';
 import {
   canRate,
+  favouriteCountries,
   checkRating,
   isEmptyRating,
   RATING_CATEGORIES,
@@ -130,5 +131,46 @@ describe('visibleRatings: hidden, not deleted, when the mark goes away', () => {
   it('never shows an empty rating', () => {
     expect(visibleRatings([{ ...jp, scores: {} }], [mark('JP', 'visited')])).toEqual([]);
     expect(isEmptyRating({ scores: {} })).toBe(true);
+  });
+});
+
+describe('favouriteCountries: "Favorilerin" (Phase 2 spec §5.2)', () => {
+  const rating = (countryCode: string, scores: CountryRating['scores'], updatedAt: string) => ({
+    countryCode,
+    scores,
+    updatedAt,
+  });
+  const marks = [mark('JP', 'visited'), mark('IT', 'lived'), mark('ES', 'visited')];
+
+  it('picks the best-rated country per category, in category order', () => {
+    const result = favouriteCountries(
+      [
+        rating('JP', { shopping: 5, food: 4 }, '2026-12-01'),
+        rating('IT', { food: 5, culture: 5 }, '2026-12-02'),
+      ],
+      marks,
+    );
+    expect(result).toEqual([
+      { category: 'shopping', countryCode: 'JP', score: 5 },
+      { category: 'food', countryCode: 'IT', score: 5 },
+      { category: 'culture', countryCode: 'IT', score: 5 },
+    ]);
+  });
+
+  it('gives a tie to the more recently rated country', () => {
+    const result = favouriteCountries(
+      [rating('JP', { nature: 5 }, '2026-12-01'), rating('ES', { nature: 5 }, '2026-12-05')],
+      marks,
+    );
+    expect(result).toEqual([{ category: 'nature', countryCode: 'ES', score: 5 }]);
+  });
+
+  it('needs a 4 or 5, and a country that is still visited or lived', () => {
+    expect(
+      favouriteCountries(
+        [rating('JP', { budget: 3 }, '2026-12-01'), rating('FR', { food: 5 }, '2026-12-01')],
+        marks,
+      ),
+    ).toEqual([]);
   });
 });

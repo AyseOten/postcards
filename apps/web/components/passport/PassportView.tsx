@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   CONTINENTS,
+  favouriteCountries,
   getCollections,
   getMarkable,
   getPlaceName,
@@ -16,15 +17,17 @@ import {
   type CountryCode,
   type MarkStatus,
 } from '@postcards/core';
-import type { MarksRepository } from '@postcards/data';
+import type { MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { STAMP_INKS, type StampInkKey } from '@postcards/tokens';
-import { marksRepository } from '../../lib/repositories';
+import { marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
+import { RatingIcon } from '../explore/RatingIcon';
+import { useRatings } from '../explore/useRatings';
 import styles from './PassportView.module.css';
 import { ShareCard } from './ShareCard';
 
@@ -56,15 +59,19 @@ export function stampInk(code: string): StampInkKey {
  */
 export function PassportView({
   repository = marksRepository,
+  ratingsRepo = ratingsRepository,
   children,
 }: {
   repository?: MarksRepository;
+  ratingsRepo?: RatingsRepository;
   /** Shown under the left column on wide screens and at the end on phones (the settings). */
   children?: ReactNode;
 }) {
   const messages = useMessages();
   const locale = useLocale();
   const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
+  const { ratings } = useRatings(ratingsRepo);
+  const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
   const [continent, setContinent] = useState<Continent | 'all'>('all');
   const [detail, setDetail] = useState<CountryCode>();
   const closeDetail = useCallback(() => setDetail(undefined), []);
@@ -175,6 +182,42 @@ export function PassportView({
             ))}
           </dl>
         </section>
+
+        {/* Favourites from the user's own ratings (Phase 2 spec §5.2); hidden until there are some. */}
+        {favourites.length > 0 && (
+          <section className={styles.card} aria-labelledby="favourites-title">
+            <h2 id="favourites-title" className={styles.heading}>
+              {messages.favourites.title}
+            </h2>
+            <p className={styles.favouritesHint}>{messages.favourites.hint}</p>
+            <ul className={styles.favourites}>
+              {favourites.map((f) => (
+                <li key={f.category}>
+                  <Link
+                    href={`/${locale}/explore/${f.countryCode.toLowerCase()}`}
+                    className={styles.favourite}
+                  >
+                    <span className={styles.favouriteIcon} aria-hidden="true">
+                      <RatingIcon category={f.category} />
+                    </span>
+                    <span className={styles.favouriteText}>
+                      <span className={styles.favouriteCategory}>
+                        {messages.ratings.categories[f.category]}
+                      </span>
+                      <span className={styles.favouriteCountry}>
+                        <Flag code={f.countryCode} />
+                        {name(f.countryCode)}
+                      </span>
+                    </span>
+                    <span className={styles.favouriteScore}>
+                      {format(messages.favourites.score, { score: f.score })}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       <div className={styles.main}>
