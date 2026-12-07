@@ -79,6 +79,15 @@ export const tr = {
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Arkadaşınla karşılaştır',
+    steps: {
+      title: 'Nasıl çalışır?',
+      create: 'Linkini oluştur',
+      createText: 'Takma adını yaz; link bu cihazda hazırlanır, hiçbir yere kaydedilmez.',
+      send: 'Arkadaşına gönder',
+      sendText: 'WhatsApp, Instagram ya da istediğin yerden.',
+      compare: 'Haritalarınızı karşılaştırın',
+      compareText: 'Ortak ülkelerinizi ve birlikte gidebileceğiniz yerleri görün.',
+    },
     intro:
       'Haritanı bir linkle gönder. Arkadaşın kendi ülkelerini işaretlesin; ortak ülkelerinizi ve birlikte gidebileceğiniz yerleri görün.',
     nickname: 'Takma adın',

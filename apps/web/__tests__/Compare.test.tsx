@@ -42,6 +42,20 @@ describe('Friends tab: create a compare link (SPEC.md §5.12)', () => {
     await act(async () => {});
   }
 
+  it('explains the three steps beside the form', async () => {
+    await renderCreate([mark('JP')]);
+    const steps = screen.getByRole('region', { name: m.compare.steps.title });
+    expect(
+      within(steps)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      expect.stringContaining(m.compare.steps.create),
+      expect.stringContaining(m.compare.steps.send),
+      expect.stringContaining(m.compare.steps.compare),
+    ]);
+  });
+
   it('asks for a few marks first when the map is empty', async () => {
     await renderCreate([]);
     expect(screen.getByText(m.compare.needMarks)).toBeInTheDocument();
