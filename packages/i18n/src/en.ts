@@ -282,16 +282,19 @@ export const en: Messages = {
   /** The Explore tab (Phase 2 spec §5.6). */
   explore: {
     title: 'Explore',
-    intro: 'Every country has its own page: your ratings, your shopping list and your routes.',
+    intro: 'Pick a country: what to know, your shopping list, your ratings and your memories.',
     search: 'Search for a country',
     searchPlaceholder: 'e.g. Japan',
     noResults: 'We found no country with that name.',
+    continents: 'By continent',
+    allContinents: 'All',
+    all: 'All countries',
+    results: 'Results',
+    count: '{count} countries',
     mine: 'My lists',
-    mineEmpty: 'No lists or ratings yet. Pick a country to start:',
     lists: '{count} lists',
     items: '{count} items',
     rated: 'Rated',
-    suggestions: 'To get started',
   },
   /** Sharing a list or route by link (Phase 2 spec §5.4). */
   share_list: {

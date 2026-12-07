@@ -289,16 +289,19 @@ export const tr = {
   /** The Explore tab (Phase 2 spec §5.6). */
   explore: {
     title: 'Keşfet',
-    intro: 'Her ülkenin kendi sayfası var: puanların, alınacaklar listen ve rotaların.',
+    intro: 'Bir ülke seç: bilmen gerekenler, alınacaklar listen, puanların ve anıların.',
     search: 'Ülke ara',
     searchPlaceholder: 'ör. Japonya',
     noResults: 'Bu adla bir ülke bulamadık.',
+    continents: 'Kıtaya göre',
+    allContinents: 'Tümü',
+    all: 'Bütün ülkeler',
+    results: 'Sonuçlar',
+    count: '{count} ülke',
     mine: 'Listelerim',
-    mineEmpty: 'Henüz bir listen ya da puanın yok. Bir ülke seç ve başla:',
     lists: '{count} liste',
     items: '{count} madde',
     rated: 'Puanladın',
-    suggestions: 'Başlamak için',
   },
   /** Sharing a list or route by link (Phase 2 spec §5.4). */
   share_list: {
