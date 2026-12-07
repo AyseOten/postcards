@@ -75,6 +75,17 @@ export const en: Messages = {
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Compare with a friend',
+    yourMap: 'Your map',
+    yourMapHint: 'This is what your friend sees when they open the link.',
+    sideBySide: 'Side by side',
+    rows: {
+      countries: 'Countries',
+      world: 'World',
+      continents: 'Continents',
+      favourite: 'Most visited continent',
+      wishlist: 'Wants to go',
+    },
+    none: '—',
     steps: {
       title: 'How it works',
       create: 'Create your link',

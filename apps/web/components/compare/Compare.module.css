@@ -97,6 +97,29 @@
   }
 }
 
+/* "Senin haritan": the same summary as on the map, across the whole width. */
+.yourMap {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.yourMapHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-sm);
+}
+
+.yourMapHead .hint {
+  margin: 0;
+}
+
+.yourMap > section {
+  margin-block-end: 0;
+}
+
 .steps {
   display: grid;
   gap: var(--space-md);
@@ -344,13 +367,6 @@
   box-shadow: var(--elevation-level1);
 }
 
-@media (min-width: 768px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-}
-
 .heading {
   margin: 0;
   font-size: var(--text-headline-sm-font-size);
@@ -359,44 +375,80 @@
   overflow-wrap: anywhere;
 }
 
-.score {
-  display: flex;
-  gap: var(--space-md);
-  margin: 0;
+/* "Ayşe | Sen" side by side (2026-12-07): one row per number, the friend's column first, the
+   one ahead in bold on a soft tint; the countries in common across both columns. */
+.sideBySide {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-body-md-font-size);
+  font-variant-numeric: tabular-nums;
 }
 
-.scoreItem {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  padding-inline-start: var(--space-sm);
-  border-inline-start: 3px solid var(--compare-me-map-stroke);
+.sideBySide th,
+.sideBySide td {
+  padding: var(--space-sm) var(--space-sm);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
 }
 
-.scoreItem[data-group='them'] {
-  border-color: var(--compare-them-map-stroke);
+.sideBySide thead th {
+  padding-block-start: 0;
+  border-block-end: 0;
+  width: 30%;
 }
 
-.scoreItem[data-group='both'] {
-  border-color: var(--compare-both-map-stroke);
-}
-
-.scoreItem dt {
-  overflow: hidden;
-  max-width: 9rem;
+.sideBySide tbody th {
+  padding-inline-start: 0;
   color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.sideBySide td {
+  font-weight: var(--font-weight-strong);
+}
+
+.sideBySide td[data-lead] {
+  font-weight: 800;
+}
+
+.sideBySide td[data-side='them'][data-lead] {
+  background: color-mix(in srgb, var(--compare-them-map-fill) 14%, transparent);
+}
+
+.sideBySide td[data-side='me'][data-lead] {
+  background: color-mix(in srgb, var(--compare-me-map-fill) 14%, transparent);
+}
+
+/* Name chips over the columns, in the friend's and the viewer's map colors. */
+.who {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--compare-me-map-stroke);
+  color: var(--color-text);
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: bottom;
 }
 
-.scoreItem dd {
-  margin: 0;
-  font-size: var(--text-headline-sm-font-size);
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+th[data-side='them'] .who {
+  border-color: var(--compare-them-map-stroke);
+}
+
+.common th,
+.common td {
+  border-block-end: 0;
+}
+
+.common td {
+  color: var(--compare-both-map-stroke);
 }
 
 .legend {

@@ -1,4 +1,4 @@
-import { compareMaps } from './compare';
+import { compareMaps, profileStats } from './compare';
 
 describe('compareMaps (SPEC.md §5.12)', () => {
   const me = { been: ['TR', 'JP', 'FR'], wishlist: ['IS', 'PE', 'NO'] };
@@ -39,5 +39,21 @@ describe('compareMaps (SPEC.md §5.12)', () => {
       onlyThem: [],
       bothWant: [],
     });
+  });
+});
+
+describe('profileStats (SPEC.md §5.12)', () => {
+  it('counts one side of a link like a map: countries, world share, continents', () => {
+    const stats = profileStats({ been: ['TR', 'JP', 'FR', 'DE'], wishlist: ['IS', 'PE'] });
+    expect(stats.countriesVisited).toBe(4);
+    expect([...stats.continentsVisited].sort()).toEqual(['AS', 'EU']);
+    expect(stats.mostVisitedContinent).toBe('EU');
+    expect(stats.worldPercent).toBeGreaterThan(0);
+  });
+
+  it('is empty for a side with nothing marked', () => {
+    const stats = profileStats({ been: [], wishlist: ['IS'] });
+    expect(stats.countriesVisited).toBe(0);
+    expect(stats.continentsVisited).toEqual([]);
   });
 });
