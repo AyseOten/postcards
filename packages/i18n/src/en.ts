@@ -194,7 +194,7 @@ export const en: Messages = {
   countryPage: {
     open: 'Country page',
     title: '{country} · Explore',
-    back: 'Explore',
+    back: 'Back',
   },
   /** The user's own ratings of a country (Phase 2 spec §5.2). */
   ratings: {
@@ -446,7 +446,7 @@ export const en: Messages = {
     newCountries: 'New countries',
     none: 'No first visits this year.',
     byMarkedYear:
-      '{count} countries without a first-visit year are counted by the year you added them. Tap one and set the year under "Details".',
+      '{count} countries without a first-visit year are counted by the year you added them. Tap a flag and set the first visit on the country page.',
   },
   /** Continent names; keys are the continent codes in @postcards/core. */
   list: {

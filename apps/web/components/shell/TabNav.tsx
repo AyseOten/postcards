@@ -1,5 +1,6 @@
 'use client';
 
+import { useNavHistory } from '../../lib/nav-history';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { TABS, tabFromPath, tabHref } from '../../lib/tabs';
@@ -12,6 +13,8 @@ import styles from './TabNav.module.css';
  * screens, a row in the header on wide screens (CSS only, no device checks).
  */
 export function TabNav() {
+  // The shell's one client part: it also counts page changes for in-app "back" links.
+  useNavHistory();
   const messages = useMessages();
   const locale = useLocale();
   const active = tabFromPath(usePathname() ?? `/${locale}`);

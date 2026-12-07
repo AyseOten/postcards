@@ -207,7 +207,7 @@ export const tr = {
   countryPage: {
     open: 'Ülke sayfası',
     title: '{country} · Keşfet',
-    back: 'Keşfet',
+    back: 'Geri',
   },
   /** The user's own ratings of a country (Phase 2 spec §5.2). */
   ratings: {
@@ -461,7 +461,7 @@ export const tr = {
     newCountries: 'Yeni ülke',
     none: 'Bu yıl ilk kez gittiğin bir ülke yok.',
     byMarkedYear:
-      'Yılını seçmediğin {count} ülke, haritaya eklediğin yıla göre sayıldı. Ülkeye dokunup "Detay"dan yılı değiştirebilirsin.',
+      'Yılını seçmediğin {count} ülke, haritaya eklediğin yıla göre sayıldı. Bayrağa dokun, ülkenin sayfasından ilk ziyaret yılını seç.',
   },
   /** Country list under the map (SPEC.md §5.3). */
   list: {

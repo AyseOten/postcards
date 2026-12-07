@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   canRate,
+  FIRST_VISIT_YEAR_MIN,
   getVisaTip,
   getMarkable,
   isSchengen,
@@ -22,6 +23,7 @@ import type {
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { photoSrcSet } from '../../lib/country-photo';
+import { canGoBackInApp } from '../../lib/nav-history';
 import {
   listsRepository,
   marksRepository,
@@ -41,6 +43,12 @@ import { TipsPanel } from './TipsPanel';
 import { useLists } from './useLists';
 import { useMemories } from './useMemories';
 import { useRatings } from './useRatings';
+
+/** First-visit years to choose from, this year back to FIRST_VISIT_YEAR_MIN. */
+const YEARS = Array.from(
+  { length: new Date().getFullYear() - FIRST_VISIT_YEAR_MIN + 1 },
+  (_, i) => new Date().getFullYear() - i,
+);
 
 /** The Turkish foreign ministry's consular site, with visa rules by country. */
 const VISA_INFO_URL = 'https://www.konsolosluk.gov.tr/';
@@ -70,7 +78,7 @@ export function CountryPage({
 }: CountryPageProps) {
   const messages = useMessages();
   const locale = useLocale();
-  const { byCode, loaded, setStatus, remove } = useMarks(marksRepo);
+  const { byCode, loaded, setStatus, remove, saveDetails } = useMarks(marksRepo);
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
   const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
   const memories = useMemories(postcardsRepo);
@@ -98,7 +106,18 @@ export function CountryPage({
       className={styles.page}
       data-loaded={(loaded && ratingsLoaded && listsLoaded && memories.loaded) || undefined}
     >
-      <Link href={`/${locale}/explore`} className={styles.back}>
+      {/* A real "back": to the map, the Bu yıl card or a list, wherever the user came from
+          (bug, 2026-12-07); a page opened on its own goes to Explore. */}
+      <Link
+        href={`/${locale}/explore`}
+        className={styles.back}
+        onClick={(event) => {
+          if (canGoBackInApp()) {
+            event.preventDefault();
+            window.history.back();
+          }
+        }}
+      >
         <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
           <path
             d="M15 5l-7 7 7 7"
@@ -177,6 +196,28 @@ export function CountryPage({
               </button>
             ))}
           </div>
+          {beenThere && mark && (
+            <label className={styles.yearRow}>
+              <span>{messages.detail.year}</span>
+              <select
+                className={styles.yearSelect}
+                value={mark.firstVisitYear ?? ''}
+                onChange={(event) =>
+                  void saveDetails(
+                    code,
+                    event.target.value ? { firstVisitYear: Number(event.target.value) } : {},
+                  )
+                }
+              >
+                <option value="">{messages.detail.yearNone}</option>
+                {YEARS.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className={styles.essentials}>
             <Facts code={code} facts={facts} />
             <TipsPanel code={code} titleClass={styles.factsTitle} />

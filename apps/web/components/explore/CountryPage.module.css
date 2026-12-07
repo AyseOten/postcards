@@ -106,6 +106,11 @@
     grid-row: 1;
   }
 
+  .body .yearRow {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
   /* .body raises the weight over the base .statuses rule further down. */
   .body .statuses {
     grid-column: 2;
@@ -381,4 +386,34 @@
 .fact dd a {
   color: var(--color-accent-text);
   font-size: var(--text-label-md-font-size);
+}
+
+/* "İlk ziyaret yılı" under the statuses, for a visited or lived country: the year the passport
+   stamp and "Bu yıl" use (2026-12-07: it was only in the map's detail). */
+.yearRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs) var(--space-sm);
+  margin-block-start: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.yearSelect {
+  min-height: 2.5rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+}
+
+.yearSelect:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
 }

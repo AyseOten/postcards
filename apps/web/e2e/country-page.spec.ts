@@ -138,3 +138,23 @@ test.describe('Memories (Phase 2 spec §5.8, ADR 0023)', () => {
     await expect(memories).toBeInViewport();
   });
 });
+
+test.describe('Back from a country page (bug, 2026-12-07)', () => {
+  test('a flag in "Bu yıl" opens the country, and "Geri" returns to the map', async ({ page }) => {
+    // Marked today, so Japan is in "Bu yıl".
+    await openWithMarks(page, '/tr', [
+      { countryCode: 'JP', status: 'visited', createdAt: new Date().toISOString() },
+    ]);
+    await page.getByRole('link', { name: 'Japonya', exact: true }).first().click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Japonya' })).toBeVisible();
+    await page.getByRole('link', { name: 'Geri' }).click();
+    await expect(page).toHaveURL(/\/tr$/);
+  });
+
+  test('a country page opened on its own goes back to Explore', async ({ page }) => {
+    await page.goto('/tr/explore/jp');
+    await page.locator('[data-loaded]').waitFor();
+    await page.getByRole('link', { name: 'Geri' }).click();
+    await expect(page).toHaveURL(/\/tr\/explore$/);
+  });
+});
