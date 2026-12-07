@@ -1,12 +1,14 @@
 /* Routes (Phase 2 spec §5.3a): a dashed route with numbered stamps. All values from tokens. */
+/* A route is a ticket-like card: a blush strip on the start edge, the stops on a dashed line. */
 .route {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   padding: var(--space-md);
   border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--stamp-blush-ink);
   border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
+  background: color-mix(in srgb, var(--stamp-blush-paper) 45%, var(--color-surface));
 }
 
 .header {
@@ -29,8 +31,11 @@
 }
 
 .summary {
-  margin: 0;
-  color: var(--color-accent-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }
@@ -104,13 +109,8 @@
   vertical-align: middle;
 }
 
-.addStop {
-  flex-wrap: wrap;
-  margin-block-start: var(--space-xs);
-}
-
 .addStop > input {
-  flex: 1 1 9rem;
+  flex: 1 1 6rem;
 }
 
 .daysField {
@@ -130,6 +130,20 @@
   font-size: var(--text-label-md-font-size);
 }
 
+/* In the add bar the days are a quiet chip between the field and the button. */
+.addStop .select {
+  min-height: 2.25rem;
+  max-width: 6.5rem;
+  border: 0;
+  background: var(--color-surface-muted);
+  font-weight: var(--font-weight-strong);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
 .rename {
   flex: 1;
   flex-wrap: wrap;
@@ -139,11 +153,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
-  margin-block-start: var(--space-xs);
+  margin-block-start: var(--space-sm);
+  padding-block-start: var(--space-md);
+  border-block-start: 1px dashed var(--color-border);
 }
 
 .createLabel {
-  color: var(--color-text);
-  font-size: var(--text-body-md-font-size);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }

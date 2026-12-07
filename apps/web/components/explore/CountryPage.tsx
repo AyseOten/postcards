@@ -14,6 +14,7 @@ import type { CountryFacts } from '@postcards/core/facts';
 import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
+import { photoShape, photoSrcSet } from '../../lib/country-photo';
 import { listsRepository, marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -91,15 +92,21 @@ export function CountryPage({
         {messages.countryPage.back}
       </Link>
 
-      <section className={styles.header} aria-labelledby="country-title">
+      <section
+        className={styles.header}
+        data-shape={photoShape(facts.photo)}
+        aria-labelledby="country-title"
+      >
         {facts.photo && (
           <figure className={styles.photo}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a Commons thumbnail; next/image optimisation would cost money on Vercel */}
             <img
               src={facts.photo.url}
+              srcSet={photoSrcSet(facts.photo)}
+              sizes="(min-width: 1024px) 60vw, 100vw"
               alt=""
-              width={1280}
-              height={183}
+              width={facts.photo.width}
+              height={facts.photo.height}
               decoding="async"
               fetchPriority="high"
             />
@@ -113,44 +120,48 @@ export function CountryPage({
             </figcaption>
           </figure>
         )}
-        <div className={styles.identity}>
-          <span className={styles.flag} aria-hidden="true">
-            <Flag code={code} />
-          </span>
-          <div className={styles.heading}>
-            <h1 id="country-title" className={styles.title}>
-              {name}
-            </h1>
-            <p className={styles.meta}>
-              {continent && <span>{messages.continents[continent]}</span>}
-              {isSchengen(code) && <span className={styles.chip}>{messages.detail.schengen}</span>}
-            </p>
-          </div>
-          {beenThere && mark && (
-            <span className={styles.stamp} data-status={mark.status} aria-hidden="true">
+        <div className={styles.body}>
+          <div className={styles.identity}>
+            <span className={styles.flag} aria-hidden="true">
               <Flag code={code} />
-              <span>{visitYear(mark)}</span>
             </span>
-          )}
-        </div>
+            <div className={styles.heading}>
+              <h1 id="country-title" className={styles.title}>
+                {name}
+              </h1>
+              <p className={styles.meta}>
+                {continent && <span>{messages.continents[continent]}</span>}
+                {isSchengen(code) && (
+                  <span className={styles.chip}>{messages.detail.schengen}</span>
+                )}
+              </p>
+            </div>
+            {beenThere && mark && (
+              <span className={styles.stamp} data-status={mark.status} aria-hidden="true">
+                <Flag code={code} />
+                <span>{visitYear(mark)}</span>
+              </span>
+            )}
+          </div>
 
-        <div className={styles.statuses} role="group" aria-label={messages.detail.status}>
-          {MARK_STATUSES.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={styles.status}
-              data-status={option}
-              aria-pressed={mark?.status === option}
-              disabled={!loaded}
-              onClick={() => choose(option)}
-            >
-              <StatusIcon status={option} />
-              {label[option]}
-            </button>
-          ))}
+          <div className={styles.statuses} role="group" aria-label={messages.detail.status}>
+            {MARK_STATUSES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={styles.status}
+                data-status={option}
+                aria-pressed={mark?.status === option}
+                disabled={!loaded}
+                onClick={() => choose(option)}
+              >
+                <StatusIcon status={option} />
+                {label[option]}
+              </button>
+            ))}
+          </div>
+          <Facts facts={facts} />
         </div>
-        <Facts facts={facts} />
       </section>
 
       <div className={styles.lists}>

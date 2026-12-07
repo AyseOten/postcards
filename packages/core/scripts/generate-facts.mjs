@@ -3,8 +3,8 @@
  * place (ADR 0022).
  * - Facts from Wikidata (CC0): capital, population, currency, driving side, calling code.
  *   Official languages are left out: Wikidata mixes national, regional and minority languages.
- * - Photo: the Wikivoyage banner (P948), else the main image (P18), from Wikimedia Commons with
- *   its author and licence. Only free licences are kept (CC0, public domain, CC BY, CC BY-SA).
+ * - Photo: the main image (P18) when it is a wide, large photo, else the Wikivoyage banner (P948),
+ *   from Wikimedia Commons with its author and licence (ADR 0022, amended 2026-12-07). Only free licences are kept (CC0, public domain, CC BY, CC BY-SA).
  *
  * Network access is needed, so this runs by hand (`pnpm generate:facts`), not in tests; tests
  * check the shape of the generated file instead.
@@ -24,6 +24,18 @@ const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const ITEMS_BY_HAND = { XK: 'Q1246', XN: 'Q23681' };
 /** Capitals that are disputed between states: not shown, to stay neutral (ADR 0022). */
 const NO_CAPITAL = new Set(['IL', 'PS']);
+/** The largest copy we load: Commons serves 960, 1280, 1920 and 3840 px thumbnails. */
+const PHOTO_WIDTH = 1920;
+/** A main image is used only when it is landscape and big enough for the hero. */
+const NOT_A_PHOTO = /(map|flag|satellite|ISS\d|stamp|location|seal|emblem|coat_of_arms|dannebrog)/i;
+/** Main images that are photos but not of the country's places (checked by hand, 2026-12-07). */
+const MAIN_IMAGE_SKIP = new Set(['KM', 'MM', 'PE', 'XK']);
+const isHeroPhoto = (file, p) =>
+  /\.jpe?g$/i.test(file) &&
+  !NOT_A_PHOTO.test(file) &&
+  p.width >= 1600 &&
+  p.width / p.height >= 1.3 &&
+  p.width / p.height <= 2.6;
 const FREE_LICENCE = /^(cc0|public domain|pd\b|cc by(-sa)? [0-9.]+)/i;
 
 async function sparql(query) {
@@ -89,8 +101,8 @@ async function commons(files) {
       action: 'query',
       format: 'json',
       prop: 'imageinfo',
-      iiprop: 'url|extmetadata',
-      iiurlwidth: '1280',
+      iiprop: 'url|size|extmetadata',
+      iiurlwidth: String(PHOTO_WIDTH),
       titles: batch.map((f) => `File:${f}`).join('|'),
     });
     const response = await fetch(`${COMMONS}?${params}`, { headers: { 'User-Agent': USER_AGENT } });
@@ -108,6 +120,8 @@ async function commons(files) {
       const title = normalized.get(page.title) ?? page.title;
       info.set(title.replace(/^File:/, ''), {
         url: image.thumburl ?? image.url,
+        width: image.width,
+        height: image.height,
         page: image.descriptionurl,
         author: strip(meta.Artist?.value).slice(0, 80) || 'Wikimedia Commons',
         licence: strip(meta.LicenseShortName?.value),
@@ -152,12 +166,16 @@ for (const row of currency) {
   if (/^[A-Z]{3}$/.test(row.code)) currencies.get(key).add(row.code);
 }
 
-/** Candidate photos per item, best first: Wikivoyage banners, then main images. */
-const candidates = new Map();
+/** Candidate photos per item: main images (used only when wide and large), then banners. */
+const mainFiles = new Map();
+const bannerFiles = new Map();
 for (const q of qids) {
-  const files = [...(banner.get(q) ?? []), ...(image.get(q) ?? [])].map((r) => fileOf(r.value));
-  candidates.set(q, [...new Set(files)]);
+  mainFiles.set(q, (image.get(q) ?? []).map((r) => fileOf(r.value)));
+  bannerFiles.set(q, (banner.get(q) ?? []).map((r) => fileOf(r.value)));
 }
+const candidates = new Map(
+  qids.map((q) => [q, [...new Set([...mainFiles.get(q), ...bannerFiles.get(q)])]]),
+);
 const photos = await commons([...new Set([...candidates.values()].flat())]);
 const populations = new Map();
 for (const row of population) {
@@ -179,12 +197,23 @@ for (const code of codes) {
   const pop = populations.get(q);
   const side = driving.get(q)?.map((r) => (r.en ?? '').toLowerCase());
   const found = (candidates.get(q) ?? []).map((f) => photos.get(f)).filter(Boolean);
-  const photo = found.find((p) => FREE_LICENCE.test(p.licence));
+  const free = (p) => p && FREE_LICENCE.test(p.licence);
+  const main = MAIN_IMAGE_SKIP.has(code)
+    ? undefined
+    : mainFiles
+        .get(q)
+        .map((f) => [f, photos.get(f)])
+        .find(([f, p]) => free(p) && isHeroPhoto(f, p))?.[1];
+  const wide = bannerFiles
+    .get(q)
+    .map((f) => photos.get(f))
+    .find(free);
+  const photo = main ?? wide ?? found.find(free);
   if (!photo)
     skipped.push(
       `${code}: no photo with a free licence (${found.map((p) => p.licence).join(', ')})`,
     );
-  const free = Boolean(photo);
+  const hasPhoto = Boolean(photo);
   facts[code] = {
     ...(capitalRow?.en ? { capital: label(capitalRow) } : {}),
     ...(pop && Number.isFinite(pop) ? { population: pop } : {}),
@@ -195,13 +224,15 @@ for (const code of codes) {
         ? { drives: 'right' }
         : {}),
     ...(callingCode(calling.get(q)) ? { callingCode: callingCode(calling.get(q)) } : {}),
-    ...(free
+    ...(hasPhoto
       ? {
           photo: {
             url: photo.url.split('?')[0],
             page: photo.page,
             author: photo.author,
             licence: photo.licence,
+            width: Math.min(photo.width, PHOTO_WIDTH),
+            height: Math.round((photo.height * Math.min(photo.width, PHOTO_WIDTH)) / photo.width),
           },
         }
       : {}),

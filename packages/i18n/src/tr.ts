@@ -342,6 +342,7 @@ export const tr = {
     create: 'Oluştur',
     summary: '{stops} durak · {days} gün',
     summaryNoDays: '{stops} durak',
+    noStops: 'Henüz durak yok',
     stopLabel: '{route} rotasına durak ekle',
     stopPlaceholder: 'ör. Granada',
     days: 'Gün',

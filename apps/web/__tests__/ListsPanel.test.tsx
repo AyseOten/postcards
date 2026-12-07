@@ -180,7 +180,7 @@ describe('routes (Phase 2 spec §5.3a)', () => {
       fireEvent.click(screen.getByRole('button', { name: /Oluştur/ }));
     });
     const article = screen.getByRole('article', { name: 'Kansai' });
-    expect(article).toHaveTextContent('0 durak');
+    expect(article).toHaveTextContent(m.routes.noStops);
 
     for (const [name, days] of [
       ['Osaka', '2'],
