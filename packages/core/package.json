@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./globe": "./src/globe/index.ts",
-    "./facts": "./src/countries/facts.ts"
+    "./facts": "./src/countries/facts.ts",
+    "./airports": "./src/airports/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -14,7 +15,8 @@
     "test": "jest && node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs --check",
     "generate:countries": "node scripts/generate-countries.mjs && prettier --write src/countries/data.generated.ts",
     "generate:facts": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-facts.mjs && prettier --write src/countries/facts.generated.ts",
-    "generate:map": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs && prettier --write src/map/map.generated.ts"
+    "generate:map": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-map.mjs && prettier --write src/map/map.generated.ts",
+    "generate:airports": "node --no-warnings --import ../../scripts/ts-resolve.mjs scripts/generate-airports.mjs && prettier --write src/airports/airports.generated.ts"
   },
   "dependencies": {
     "d3-geo": "3.1.2"
