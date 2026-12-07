@@ -645,3 +645,47 @@
   color: var(--color-text-muted);
   font-weight: normal;
 }
+
+/* ---------- The year's recap (§5.8) ---------- */
+
+.recap {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--stamp-sky-paper);
+}
+
+.recapTitle {
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recapStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.recapStats > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.recapStats dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.recapStats dd {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}

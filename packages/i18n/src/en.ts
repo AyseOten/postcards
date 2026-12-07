@@ -487,6 +487,13 @@ export const en: Messages = {
     ratesMissing: 'Rates could not be loaded; amounts are shown in their own currency.',
     notConverted: '{codes} could not be converted.',
     removedExpense: 'Spending deleted',
+    calendar: 'Add to calendar',
+    recapTitle: '{year} in review',
+    recapSpending: 'Spending',
+    recapPrivate: 'only you see this',
+    shareYear: 'Share the year',
+    cardKicker: 'My travel year',
+    cardShareText: 'My travel year {year}',
     saveFailed: 'Could not save. The browser storage may be full.',
   },
   memories: {

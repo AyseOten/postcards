@@ -105,6 +105,32 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
     expect(screen.getByRole('region', { name: m.trips.undated })).toHaveTextContent('Bir gün');
   });
 
+  it('ends each past year with its recap, without upcoming trips', async () => {
+    render(
+      <TripsView
+        repository={tripsRepo([
+          trip({
+            id: 'b',
+            title: 'Geçen',
+            start: '2024-05-01',
+            end: '2024-05-04',
+            stops: [
+              { id: 'x', countryCode: 'IT' },
+              { id: 'y', countryCode: 'FR' },
+            ],
+          }),
+          trip({ id: 'a', title: 'Yakında', start: day(12) }),
+        ])}
+        marks={marksRepo()}
+      />,
+    );
+    await act(async () => {});
+    const recap = screen.getByRole('complementary', { name: '2024 özeti' });
+    expect(within(recap).getByText(m.trips.summaryCountries).nextSibling).toHaveTextContent('2');
+    expect(within(recap).getByText(m.trips.summaryDays).nextSibling).toHaveTextContent('4');
+    expect(within(recap).getByRole('button', { name: m.trips.shareYear })).toBeInTheDocument();
+  });
+
   it('suggests the last visited country as a first trip', async () => {
     render(
       <TripsView
@@ -230,6 +256,32 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(flights).toHaveTextContent('IST → HND');
     // Turkish digit grouping: "8.9xx km".
     expect(flights).toHaveTextContent(/8\.9\d\d km/);
+  });
+
+  it('downloads a calendar file for a trip with dates, counting it without details', async () => {
+    const events: AnalyticsEvent[] = [];
+    setAnalyticsSink((e) => events.push(e));
+    const created: Blob[] = [];
+    URL.createObjectURL = jest.fn((blob: Blob) => {
+      created.push(blob);
+      return 'blob:trip';
+    });
+    URL.revokeObjectURL = jest.fn();
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await open(trip({ start: '2026-04-01', end: '2026-04-05' }));
+    fireEvent.click(screen.getByRole('button', { name: /Japonya baharı için seçenekler/ }));
+    fireEvent.click(screen.getByRole('button', { name: m.trips.calendar }));
+    expect(created[0]?.type).toBe('text/calendar');
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(created[0] as Blob);
+    });
+    expect(text).toContain('DTSTART;VALUE=DATE:20260401');
+    expect(click).toHaveBeenCalled();
+    expect(events).toEqual([{ name: 'ics_downloaded' }]);
+    click.mockRestore();
+    setAnalyticsSink(undefined);
   });
 
   it('deletes the trip with undo', async () => {

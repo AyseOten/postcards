@@ -15,6 +15,8 @@ import {
   tripDays,
   tripSpan,
   tripStatus,
+  totalIn,
+  yearRecap,
   type CountryCode,
   type Trip,
 } from '@postcards/core';
@@ -28,6 +30,7 @@ import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';
 import { CountryPicker } from './CountryPicker';
+import { useMoney } from './Spending';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
 
@@ -195,6 +198,7 @@ export function TripsView({
               </li>
             ))}
           </ul>
+          <YearRecapPanel year={year} trips={list} today={today} />
         </section>
       ))}
 
@@ -364,5 +368,101 @@ function NewTripForm({
         </button>
       </div>
     </form>
+  );
+}
+
+const renderRecap = async (
+  ...args: Parameters<typeof import('../../lib/recap-card/draw').renderRecapCard>
+) => (await import('../../lib/recap-card/draw')).renderRecapCard(...args);
+
+/**
+ * The end of a year in the timeline (Phase 3 spec §5.8): trips, countries, flights, km and days
+ * away, and privately the spending in the home currency; "Yılı paylaş" makes a card without
+ * spending or upcoming trips.
+ */
+function YearRecapPanel({ year, trips, today }: { year: number; trips: Trip[]; today: string }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const { home, rates } = useMoney();
+  const recap = yearRecap(trips, year, today);
+  const km = trips
+    .flatMap((t) => t.flights)
+    .reduce((sum, f) => sum + (flightKm(f.from, f.to) ?? 0), 0);
+  const spent = totalIn(
+    trips.flatMap((t) => t.expenses),
+    home,
+    rates,
+  );
+  const number = new Intl.NumberFormat(locale);
+  const stats: [string, string][] = [
+    [number.format(recap.trips), messages.trips.summaryTrips],
+    [number.format(recap.countries.length), messages.trips.summaryCountries],
+    ...(recap.flights
+      ? ([[number.format(recap.flights), messages.trips.summaryFlights]] as [string, string][])
+      : []),
+    ...(km ? ([[number.format(km), messages.trips.summaryKm]] as [string, string][]) : []),
+    [number.format(recap.days), messages.trips.summaryDays],
+  ];
+
+  async function share() {
+    const fontFamily = getComputedStyle(document.body).fontFamily;
+    const blob = await renderRecap(
+      { year, kicker: messages.trips.cardKicker, stats, countries: recap.countries },
+      fontFamily,
+    );
+    const file = new File([blob], `${year}.png`, { type: 'image/png' });
+    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          text: format(messages.trips.cardShareText, { year }),
+        });
+        track({ name: 'recap_shared', method: 'share' });
+      } catch {
+        // Closed the share sheet.
+      }
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${year}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    track({ name: 'recap_shared', method: 'download' });
+  }
+
+  return (
+    <aside className={styles.recap} aria-label={format(messages.trips.recapTitle, { year })}>
+      <p className={styles.recapTitle}>{format(messages.trips.recapTitle, { year })}</p>
+      <dl className={styles.recapStats}>
+        {stats.map(([value, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+        {spent.total > 0 && (
+          <div>
+            <dt>
+              {messages.trips.recapSpending} <small>({messages.trips.recapPrivate})</small>
+            </dt>
+            <dd>
+              {new Intl.NumberFormat(locale, {
+                style: 'currency',
+                currency: home,
+                maximumFractionDigits: 0,
+              }).format(spent.total)}
+            </dd>
+          </div>
+        )}
+      </dl>
+      <button type="button" className={styles.secondary} onClick={() => void share()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+        </svg>
+        {messages.trips.shareYear}
+      </button>
+    </aside>
   );
 }

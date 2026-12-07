@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useId, useState, type FormEvent } from 'react';
 import {
+  BRAND,
   countriesToMark,
   editTrip,
   getPlaceName,
@@ -10,6 +11,7 @@ import {
   postcardsForCountry,
   STOP_PLACE_MAX_LENGTH,
   TRANSPORT_KINDS,
+  tripCalendar,
   tripCountries,
   tripDays,
   tripSpan,
@@ -176,6 +178,29 @@ export function TripPage({
             >
               {messages.trips.edit}
             </button>
+            {start && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenu(false);
+                  const ics = tripCalendar(trip, {
+                    now: new Date(),
+                    domain: BRAND.domain,
+                    countryName: name,
+                  });
+                  if (!ics) return;
+                  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'trip.ics';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  track({ name: 'ics_downloaded' });
+                }}
+              >
+                {messages.trips.calendar}
+              </button>
+            )}
             <button
               type="button"
               data-danger
