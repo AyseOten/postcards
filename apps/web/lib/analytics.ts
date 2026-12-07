@@ -14,6 +14,8 @@ export type AnalyticsEvent =
   | { name: 'list_opened'; kind: ListKind }
   /** "Listeme ekle" copied a shared list into the viewer's own. */
   | { name: 'list_copied'; kind: ListKind }
+  /** A memory was written (Phase 2 spec §5.8). Nothing about it: no text, names, places or date. */
+  | { name: 'memory_added' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }

@@ -7,21 +7,15 @@ import {
   getMarkable,
   isSchengen,
   MARK_STATUSES,
-  NOTE_MAX_LENGTH,
-  noteLength,
   type CountryCode,
   type CountryMark,
   type MarkDetails,
   type MarkStatus,
 } from '@postcards/core';
-import { format } from '@postcards/i18n';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './CountryDetail.module.css';
 import { StatusIcon } from './StatusIcon';
-
-/** Typing pauses this long before the note is saved. */
-const NOTE_SAVE_DELAY = 700;
 
 interface CountryDetailProps {
   code: CountryCode;
@@ -34,9 +28,10 @@ interface CountryDetailProps {
 }
 
 /**
- * Country detail (SPEC.md §5.2): status, the earned passport stamp, first-visit year and a short
- * note. A sheet from the bottom on phones and a centred card on wide screens. Changes save as
- * you go; there is no save button.
+ * Country detail (SPEC.md §5.2): status, the earned passport stamp and first-visit year. The
+ * note became memories on the country page (Phase 2 spec §5.8, ADR 0023); a visited or lived
+ * country links to them. A sheet from the bottom on phones and a centred card on wide screens.
+ * Changes save as you go; there is no save button.
  */
 export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: CountryDetailProps) {
   const messages = useMessages();
@@ -44,44 +39,24 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const [year, setYear] = useState(mark?.firstVisitYear ? String(mark.firstVisitYear) : '');
-  const [note, setNote] = useState(mark?.note ?? '');
   const [saved, setSaved] = useState(0);
-  const noteTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const latest = useRef({ year, note });
-  useEffect(() => {
-    latest.current = { year, note };
-  });
 
   const continent = getMarkable(code)?.continent;
   const beenThere = mark?.status === 'visited' || mark?.status === 'lived';
-  const tooLong = noteLength(note.trim()) > NOTE_MAX_LENGTH;
   const label = {
     visited: messages.status.visited,
     lived: messages.status.lived,
     wishlist: messages.status.wishlistShort,
   };
 
-  const save = useCallback(
-    async (next: { year: string; note: string }) => {
-      if (!mark || noteLength(next.note.trim()) > NOTE_MAX_LENGTH) return;
-      const ok = await onSave({
-        ...(next.year ? { firstVisitYear: Number(next.year) } : {}),
-        note: next.note,
-      });
+  const saveYear = useCallback(
+    async (next: string) => {
+      if (!mark) return;
+      const ok = await onSave(next ? { firstVisitYear: Number(next) } : {});
       if (ok) setSaved((n) => n + 1);
     },
     [mark, onSave],
   );
-
-  /** Saves a pending note at once, then closes. */
-  const close = useCallback(() => {
-    if (noteTimer.current) {
-      clearTimeout(noteTimer.current);
-      noteTimer.current = undefined;
-      void save(latest.current);
-    }
-    onClose();
-  }, [onClose, save]);
 
   // Focus inside, keep Tab inside, Escape closes, the page behind does not scroll.
   useEffect(() => {
@@ -93,7 +68,7 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        close();
+        onClose();
         return;
       }
       if (event.key !== 'Tab' || !element) return;
@@ -117,7 +92,7 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [close]);
+  }, [onClose]);
 
   const thisYear = new Date().getFullYear();
   const years: number[] = [];
@@ -126,7 +101,7 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
   return (
     <div
       className={styles.backdrop}
-      onPointerDown={(event) => event.target === event.currentTarget && close()}
+      onPointerDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
         ref={panel}
@@ -154,7 +129,7 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
             type="button"
             className={styles.close}
             aria-label={messages.detail.close}
-            onClick={close}
+            onClick={onClose}
           >
             <svg
               viewBox="0 0 24 24"
@@ -208,60 +183,33 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
           )}
         </section>
 
-        {mark && (
+        {beenThere && (
           <div className={styles.fields}>
-            {beenThere && (
-              <label className={styles.field}>
-                <span className={styles.label}>{messages.detail.year}</span>
-                <select
-                  className={styles.select}
-                  value={year}
-                  onChange={(event) => {
-                    setYear(event.target.value);
-                    void save({ year: event.target.value, note });
-                  }}
-                >
-                  <option value="">{messages.detail.yearNone}</option>
-                  {years.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <label className={styles.field}>
-              <span className={styles.labelRow}>
-                <span className={styles.label}>{messages.detail.note}</span>
-                <span className={styles.count} data-over={tooLong || undefined}>
-                  {format(messages.detail.noteCount, {
-                    count: noteLength(note.trim()),
-                    max: NOTE_MAX_LENGTH,
-                  })}
-                </span>
-              </span>
-              <textarea
-                className={styles.textarea}
-                rows={3}
-                value={note}
-                placeholder={messages.detail.notePlaceholder}
-                aria-invalid={tooLong || undefined}
+              <span className={styles.label}>{messages.detail.year}</span>
+              <select
+                className={styles.select}
+                value={year}
                 onChange={(event) => {
-                  const value = event.target.value;
-                  setNote(value);
-                  if (noteTimer.current) clearTimeout(noteTimer.current);
-                  noteTimer.current = setTimeout(() => {
-                    noteTimer.current = undefined;
-                    void save({ year: latest.current.year, note: value });
-                  }, NOTE_SAVE_DELAY);
+                  setYear(event.target.value);
+                  void saveYear(event.target.value);
                 }}
-              />
-              {tooLong && (
-                <span className={styles.error}>
-                  {format(messages.detail.noteTooLong, { max: NOTE_MAX_LENGTH })}
-                </span>
-              )}
+              >
+                <option value="">{messages.detail.yearNone}</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
             </label>
+            <Link
+              href={`/${locale}/explore/${code.toLowerCase()}#memories`}
+              className={styles.memoriesLink}
+            >
+              {messages.detail.memories}
+              <span aria-hidden="true">›</span>
+            </Link>
           </div>
         )}
 

@@ -7,9 +7,9 @@
   margin-block-end: var(--space-lg);
 }
 
-/* Phones: country, lists and picks, tips, ratings (lists matter most, and work before a visit).
+/* Phones: country (with tips), lists and picks, ratings, memories (lists matter most, and work before a visit).
    From 1024px: the country across the whole width (with its tips), then the lists and picks on
-   one side and the ratings on the other (2026-12-07). */
+   one side and the ratings and memories on the other (2026-12-07). */
 @media (min-width: 1024px) {
   .page {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);

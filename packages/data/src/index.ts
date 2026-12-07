@@ -33,4 +33,4 @@ export {
   PostcardLimitError,
   type PostcardsRepository,
 } from './postcards-repository';
-export { migrateNotesToPostcards } from './migrate-notes';
+export { migrateNotesToPostcards, withNotesMigrated } from './migrate-notes';

@@ -97,54 +97,32 @@ describe('country detail (SPEC.md §5.2)', () => {
     expect(within(detail).getByRole('status')).toHaveTextContent(m.detail.saved);
   });
 
-  it('saves the note after a pause, and at once when closed with Escape', async () => {
-    jest.useFakeTimers();
-    try {
-      const repository = repo([mark('JP', 'visited')]);
-      const detail = await openDetail(repository, 'JP', 'Japonya');
-      const note = within(detail).getByRole('textbox', { name: new RegExp(m.detail.note) });
-      fireEvent.change(note, { target: { value: 'Kyoto' } });
-      expect(repository.upsert).not.toHaveBeenCalled();
-      await act(async () => {
-        jest.advanceTimersByTime(800);
+  it('keeps an old note when the year changes (it moves into memories, ADR 0023)', async () => {
+    const repository = repo([mark('JP', 'visited', { note: 'Kyoto' })]);
+    const detail = await openDetail(repository, 'JP', 'Japonya');
+    expect(within(detail).queryByRole('textbox')).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.change(within(detail).getByRole('combobox', { name: m.detail.year }), {
+        target: { value: '2019' },
       });
-      expect(repository.upsert).toHaveBeenLastCalledWith(
-        expect.objectContaining({ note: 'Kyoto' }),
-      );
-
-      fireEvent.change(note, { target: { value: 'Kyoto ve Nara' } });
-      await act(async () => {
-        fireEvent.keyDown(document, { key: 'Escape' });
-      });
-      expect(repository.upsert).toHaveBeenLastCalledWith(
-        expect.objectContaining({ note: 'Kyoto ve Nara' }),
-      );
-      expect(screen.queryByRole('dialog', { name: 'Japonya' })).not.toBeInTheDocument();
-    } finally {
-      jest.useRealTimers();
-    }
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ firstVisitYear: 2019, note: 'Kyoto' }),
+    );
   });
 
-  it('does not save a note over 280 characters and says why', async () => {
-    jest.useFakeTimers();
-    try {
-      const repository = repo([mark('JP', 'visited')]);
-      const detail = await openDetail(repository, 'JP', 'Japonya');
-      fireEvent.change(within(detail).getByRole('textbox'), { target: { value: 'a'.repeat(281) } });
-      await act(async () => {
-        jest.advanceTimersByTime(800);
-      });
-      expect(repository.upsert).not.toHaveBeenCalled();
-      expect(within(detail).getByText(/en fazla 280/)).toBeInTheDocument();
-      expect(within(detail).getByText('281/280')).toBeInTheDocument();
-    } finally {
-      jest.useRealTimers();
-    }
+  it('links a visited country to its memories (Phase 2 spec §5.8)', async () => {
+    const detail = await openDetail(repo([mark('JP', 'visited')]), 'JP', 'Japonya');
+    expect(within(detail).getByRole('link', { name: m.detail.memories })).toHaveAttribute(
+      'href',
+      '/tr/explore/jp#memories',
+    );
   });
 
   it('shows no year field and an empty stamp for the wishlist', async () => {
     const detail = await openDetail(repo([mark('IS', 'wishlist')]), 'IS', 'İzlanda');
     expect(within(detail).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(within(detail).queryByRole('link', { name: m.detail.memories })).not.toBeInTheDocument();
     expect(within(detail).getByText(m.detail.noStamp)).toBeInTheDocument();
   });
 

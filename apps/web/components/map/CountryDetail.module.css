@@ -266,31 +266,13 @@
   gap: var(--space-xs);
 }
 
-.labelRow {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
 .label {
   color: var(--color-text);
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }
 
-.count {
-  color: var(--color-text-muted);
-  font-size: var(--text-label-md-font-size);
-  font-variant-numeric: tabular-nums;
-}
-
-.count[data-over] {
-  color: var(--color-accent-text);
-  font-weight: var(--font-weight-strong);
-}
-
-.select,
-.textarea {
+.select {
   width: 100%;
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-control-border);
@@ -305,26 +287,27 @@
   min-height: calc(var(--min-tap-size) - var(--space-xs));
 }
 
-.textarea {
-  resize: vertical;
-  min-height: 5rem;
+/* "Anılarını yaz ›": the way to the diary on the country page (Phase 2 spec §5.8). */
+.memoriesLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--stamp-lilac-paper);
+  color: var(--stamp-lilac-ink);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
 }
 
+.memoriesLink:focus-visible,
 .select:focus-visible,
-.textarea:focus-visible,
 .close:focus-visible,
 .status:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 1px;
-}
-
-.textarea::placeholder {
-  color: var(--color-text-placeholder);
-}
-
-.error {
-  color: var(--color-accent-text);
-  font-size: var(--text-label-md-font-size);
 }
 
 .saved {
