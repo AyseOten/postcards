@@ -50,7 +50,7 @@
   gap: 4px;
   min-height: 2rem;
   padding: 0 var(--space-sm);
-  border: 1.5px dashed var(--stamp-blush-ink);
+  border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 30%, transparent);
   border-radius: var(--radius-md);
   background: var(--stamp-blush-paper);
   color: var(--stamp-blush-ink);

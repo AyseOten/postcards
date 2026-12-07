@@ -81,7 +81,7 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 1.5px dashed var(--stamp-blush-ink);
+  border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 30%, transparent);
   border-radius: var(--radius-full);
   background: var(--stamp-blush-paper);
   color: var(--stamp-blush-ink);

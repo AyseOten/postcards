@@ -41,13 +41,13 @@
   background: var(--color-surface-muted);
 }
 
-/* Stamp-shaped icon, like the list toggles: dashed when off, filled when chosen. */
+/* Stamp-shaped icon, like the list toggles: a faint edge when off, filled when chosen. */
 .stamp {
   display: grid;
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1.5px dashed var(--color-control-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: 1.1rem;
@@ -59,7 +59,7 @@
 }
 
 .option[aria-pressed='true'] .stamp {
-  border-style: solid;
+  border-width: 1.5px;
   /* The page background on the status color: readable in both themes (tokens contrast). */
   color: var(--color-background);
 }

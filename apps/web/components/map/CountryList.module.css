@@ -306,14 +306,14 @@
   gap: var(--space-xs);
 }
 
-/* Stamp-shaped toggles: a rounded square with a dashed edge, filled when chosen. */
+/* Stamp-shaped toggles: a rounded square with a faint edge, filled when chosen (2026-12-07). */
 .stamp {
   display: inline-grid;
   place-items: center;
   width: 1.9rem;
   height: 1.9rem;
   padding: 0;
-  border: 1.5px dashed var(--color-control-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -329,7 +329,7 @@
 }
 
 .stamp[aria-pressed='true'] {
-  border-style: solid;
+  border-width: 1.5px;
   /* The page background on the status color: readable in both themes (tokens contrast). */
   color: var(--color-background);
 }

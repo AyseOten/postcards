@@ -1,34 +1,53 @@
-/* The summary above the map. All values from tokens. */
+/* The summary above the map: three pastel tiles (countries, world, continents) and the title
+   tile with "Kartını paylaş" (2026-12-07: "kart görünümü, renkler güzel olsun"). The layout
+   follows the card's own width, so it fits a phone, a sidebar and a wide page. From tokens. */
 .stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
+  container-type: inline-size;
   margin-block-end: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-sm);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--elevation-level1);
 }
 
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
 .numbers {
-  display: flex;
-  gap: var(--space-lg);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
   margin: 0;
 }
 
+/* One tile: icon, number, label. The tiles share one calm paper; only the icon circle carries
+   its stamp color, so the card is not too colourful (2026-12-07). */
 .item {
+  --paper: var(--stamp-blush-paper);
+  --ink: var(--stamp-blush-ink);
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 2px;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
-/* Thin dividers between the numbers. */
-.item + .item {
-  padding-inline-start: var(--space-lg);
-  border-inline-start: 1px solid var(--color-border);
+.item[data-ink='sage'] {
+  --paper: var(--stamp-sage-paper);
+  --ink: var(--stamp-sage-ink);
+}
+
+.item[data-ink='sky'] {
+  --paper: var(--stamp-sky-paper);
+  --ink: var(--stamp-sky-ink);
 }
 
 .label {
@@ -41,20 +60,37 @@
 }
 
 .value {
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: start;
   gap: var(--space-xs);
   margin: 0;
   color: var(--color-text);
-  font-size: var(--text-headline-lg-font-size);
-  line-height: var(--text-headline-lg-line-height);
+  font-size: var(--text-headline-sm-font-size);
+  line-height: var(--text-headline-sm-line-height);
   font-weight: 800;
   letter-spacing: var(--text-headline-lg-letter-spacing);
   font-variant-numeric: tabular-nums;
 }
 
-.item:first-child .value {
-  color: var(--color-accent-text);
+/* The tile's icon (or the world ring) in its stamp ink on a small pastel circle. */
+.icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.glyph {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .number {
@@ -78,10 +114,10 @@
   }
 }
 
-/* A small donut for the share of the world. */
+/* The share of the world as a small donut in the tile's ink. */
 .ring {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1.25rem;
+  height: 1.25rem;
   transform: rotate(-90deg);
 }
 
@@ -92,38 +128,56 @@
 }
 
 .ringTrack {
-  stroke: color-mix(in srgb, var(--color-text) 12%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .ringValue {
-  stroke: var(--status-lived-map-stroke);
+  stroke: var(--ink);
   stroke-linecap: round;
   transition: stroke-dasharray 400ms ease;
 }
 
-/* "Unvanın" over the stamp, aligned with the number labels. */
+/* The title tile: "Unvanın", the rubber stamp and "Kartını paylaş", on honey paper.
+   Phones: under the numbers, stamp on one side and the button on the other. */
 .titleBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--stamp-honey-paper);
+  color: var(--stamp-honey-ink);
+}
+
+.titleMain {
   display: grid;
   justify-items: start;
   gap: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .titleLabel {
   margin: 0;
-  color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
   line-height: var(--text-label-sm-line-height);
   font-weight: var(--text-label-sm-font-weight);
   letter-spacing: var(--text-label-sm-letter-spacing);
   text-transform: uppercase;
+  opacity: 0.85;
 }
 
-/* The traveler title as a rubber stamp: dashed double edge, slightly tilted. */
+/* The traveler title as a rubber stamp: double edge, slightly tilted (an earned stamp keeps
+   its dashed inner edge, like the passport stamps). */
 .title {
+  max-width: 100%;
   margin: 0;
   padding: 3px;
   border: 1.5px solid var(--color-accent-text);
   border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-accent-text);
   transform: rotate(-2deg);
 }
@@ -138,27 +192,32 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Long titles ("Pasaport koleksiyoncusu") wrap inside the stamp instead of spilling out. */
+  overflow-wrap: anywhere;
 }
 
-@media (max-width: 479px) {
-  .stats {
-    padding: var(--space-md);
+/* Wider cards: the title tile is a fourth column beside the numbers. */
+@container (min-width: 640px) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1.15fr);
   }
 
-  .numbers {
-    flex: 1;
-    justify-content: space-between;
-    gap: var(--space-sm);
-  }
-
-  .item + .item {
-    padding-inline-start: var(--space-sm);
+  .titleBox {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
   }
 
   .value {
-    font-size: var(--text-headline-sm-font-size);
-    line-height: var(--text-headline-sm-line-height);
+    font-size: var(--text-headline-lg-font-size);
+    line-height: var(--text-headline-lg-line-height);
+  }
+}
+
+/* Very narrow phones: a little less padding so "%10" and "4/7" keep one line. */
+@container (max-width: 359px) {
+  .item {
+    padding-inline: var(--space-sm);
   }
 }
 
@@ -170,7 +229,6 @@
   gap: 6px;
   /* Compact on screen; the ::after below keeps a 44 px tap target (SPEC.md §5.16). */
   min-height: 2rem;
-  margin-block-start: var(--space-sm);
   padding: 0 var(--space-md) 0 var(--space-sm);
   border: 0;
   border-radius: var(--radius-full);
