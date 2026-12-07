@@ -163,8 +163,10 @@ A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Mad
 
 The tab stops being "coming soon":
 
-- Search for any country, which opens its page.
-- **"Listelerim":** every country that has a list or ratings, newest first, with item counts.
+- **Every country** as a card with its photo (the same one as on its page, a small copy), flag, name and continent, A to Z in the user's language (2026-12-07, product owner: "bütün ülkeler listelensin, resimleri ve adları").
+- **Search** filters the cards (any language, aliases); **continent chips** ("Tümü", "Afrika", …) filter them too. Search and chips stay at the top while the cards scroll.
+- **"Listelerim":** every country that has a list or ratings, newest first, with item counts. Shown only when there is one; the cards replace the old "start with" suggestions.
+- A few wide banners have their subject far from the middle; a hand-checked focus point keeps it in the crop (`PHOTO_FOCUS`).
 
 ### 5.7 Curated lists ("Postcards önerileri")
 

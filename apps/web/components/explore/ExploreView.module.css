@@ -1,20 +1,11 @@
-/* The Explore tab (Phase 2 spec §5.6). One column; two from 1024px. All values from tokens. */
+/* The Explore tab (Phase 2 spec §5.6): search and continent filter, "Listelerim", then every
+   country as a photo card (2026-12-07). One column; the grid fills the width. From tokens. */
 .explore {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   align-items: start;
   margin-block-end: var(--space-lg);
-}
-
-@media (min-width: 1024px) {
-  .explore {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .header {
-    grid-column: 1 / -1;
-  }
 }
 
 .title {
@@ -48,7 +39,6 @@
   }
 }
 
-.label,
 .sectionTitle {
   margin: 0;
   color: var(--color-text);
@@ -56,22 +46,215 @@
   font-weight: var(--text-title-md-font-weight);
 }
 
+/* Search and the continent filter, stuck under the top bar while the grid scrolls. */
+.toolbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  background: var(--color-background);
+}
+
+.searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchBox svg {
+  position: absolute;
+  inset-inline-start: var(--space-md);
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 .search {
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-md);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 var(--space-md) 0 calc(var(--space-md) + 1.6rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-body-md-font-size);
+}
+
+.search:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-focus-ring) 40%, transparent);
+  outline-offset: 0;
 }
 
 .search::placeholder {
   color: var(--color-text-placeholder);
 }
 
-.results,
+/* Continent chips: one row that scrolls sideways on phones. */
+.filters {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter {
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Every country ---------- */
+
+.all {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.allHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: var(--space-md);
+  }
+}
+
+.countryCard {
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+@media (hover: hover) {
+  .countryCard:hover {
+    box-shadow: var(--elevation-level2);
+    transform: translateY(-2px);
+  }
+}
+
+.countryCard:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countryCard {
+    transition: none;
+  }
+}
+
+/* Every photo the same shape; a country without one gets its flag on pastel paper. */
+.photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo[data-empty] {
+  background: var(--stamp-sky-paper);
+}
+
+.bigFlag {
+  display: grid;
+  font-size: 2.75rem;
+}
+
+.cardText {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-sm) var(--space-sm) 0;
+}
+
+.cardFlag {
+  display: grid;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.cardName {
+  overflow: hidden;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-label-md-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardMeta {
+  padding: 0 var(--space-sm) var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  line-height: var(--text-label-sm-line-height);
+}
+
+/* ---------- Listelerim ---------- */
+
 .mine {
   display: grid;
   margin: 0;
@@ -79,12 +262,10 @@
   list-style: none;
 }
 
-.results li + li,
 .mine li + li {
   border-block-start: 1px solid var(--color-border);
 }
 
-.result,
 .row {
   display: flex;
   align-items: center;
@@ -135,37 +316,4 @@
 
 :dir(rtl) .arrow {
   transform: rotate(135deg);
-}
-
-.result .arrow {
-  margin-inline-start: auto;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  text-decoration: none;
-}
-
-.chipFlag {
-  display: inline-grid;
-  margin-inline-end: 2px;
-  font-size: 1rem;
 }

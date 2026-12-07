@@ -13,7 +13,20 @@ export interface CountryPhoto {
   /** Size of that copy in pixels; a wide Wikivoyage banner is about 7:1. */
   width: number;
   height: number;
+  /**
+   * Where the subject is, as a CSS object-position ("82% 50%"), when the middle of a wide banner
+   * is empty. Checked by hand (PHOTO_FOCUS); the middle is used otherwise.
+   */
+  focus?: string;
 }
+
+/**
+ * Banners whose subject is far from the middle, so a crop to a card or a hero would show only
+ * sky (checked by hand, 2026-12-07).
+ */
+export const PHOTO_FOCUS: Readonly<Record<string, string>> = {
+  US: '82% 50%',
+};
 
 /**
  * What the country page shows from Wikidata (Phase 2 spec §5.1): the currency and a photo.
@@ -27,7 +40,9 @@ export interface CountryFacts {
 
 /** The fact sheet for a markable place, or an empty one when Wikidata had nothing. */
 export function getCountryFacts(code: CountryCode): CountryFacts {
-  return COUNTRY_FACTS[code] ?? {};
+  const facts = COUNTRY_FACTS[code] ?? {};
+  const focus = PHOTO_FOCUS[code];
+  return focus && facts.photo ? { ...facts, photo: { ...facts.photo, focus } } : facts;
 }
 
 export { FACTS_SOURCE_DATE } from './facts.generated';

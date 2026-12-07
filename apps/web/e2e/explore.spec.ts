@@ -16,7 +16,7 @@ test.describe('Finding country pages (Phase 2 spec §5.1, §5.6)', () => {
     await page.locator('[data-loaded]').waitFor();
     await page.getByRole('searchbox', { name: 'Ülke ara' }).fill('japan');
     await page
-      .getByRole('region', { name: 'Ülke ara' })
+      .getByRole('region', { name: 'Sonuçlar' })
       .getByRole('link', { name: /Japonya/ })
       .click();
     await expect(page.getByRole('heading', { level: 1, name: 'Japonya' })).toBeVisible();

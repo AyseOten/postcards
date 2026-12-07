@@ -9,3 +9,10 @@ export function photoSrcSet(photo: CountryPhoto): string | undefined {
     .map((width) => `${photo.url.replace(`/${match[1]}px-`, `/${width}px-`)} ${width}w`)
     .join(', ');
 }
+
+/** The smallest Commons copy (960 px wide, or the original when smaller), for a country card. */
+export function cardPhoto(photo: CountryPhoto): string {
+  const match = /\/(\d+)px-[^/]+$/.exec(photo.url);
+  if (!match || photo.width <= 960) return photo.url;
+  return photo.url.replace(`/${match[1]}px-`, '/960px-');
+}
