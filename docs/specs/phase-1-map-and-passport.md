@@ -121,10 +121,10 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 
    A tile with no data is hidden, not shown empty.
 3. **Stamps.**
-   - One postage stamp per visited or lived country, in the same style as the country detail (§5.2): tilted frame in the status color, flag, name, and the year (first-visit year, or the year it was marked).
+   - One postage stamp per visited or lived country (changed 2026-12-07, product owner: "pulların kenarı tırtıklı olsun, arka planı beyaza yakın, üstünde ülkeye özgü küçük bir görsel"): perforated edges, near-white paper, the country's photo as the picture (the same Commons photo as its page; its flag when there is none), the flag and name under it, and a round dated postmark over the corner with the year (first-visit year, or the year it was marked) and a small house for "Yaşadım".
    - Newest first. A continent filter sits above the grid (Tümü · Afrika · …) with counts.
    - Tapping a stamp opens the country detail.
-   - The grid fills the width (`auto-fill`, stamps about 7rem wide). Each stamp tilts slightly at random but always the same way for the same country, so the page looks hand-stamped.
+   - The grid fills the width (`auto-fill`, stamps about 9rem wide). Stamps stand straight, so the page stays calm; the frame and postmark take one of five pastel inks, stable per country.
    - Empty state: a dashed stamp outline with "İlk damganı haritadan kazan" and a button to the map.
 4. **Special stamps.**
    - **Antarctica** earns a **"Kutup Damgası"**: a round, shiny stamp shown on its own row above the country stamps. It does not count as a country (§5.4, ADR 0005), so the country count and world % do not change.

@@ -36,5 +36,8 @@ describe('country photo', () => {
     expect(cardPhoto(photo(original, 1800, 260))).toBe(original);
     const small = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/X.jpg/800px-X.jpg';
     expect(cardPhoto(photo(small, 800, 600))).toBe(small);
+    expect(cardPhoto(photo(thumb, 1920, 1280), 500)).toBe(
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/X.jpg/500px-X.jpg',
+    );
   });
 });

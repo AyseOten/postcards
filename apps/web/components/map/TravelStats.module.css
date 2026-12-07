@@ -7,11 +7,30 @@
   margin-block-end: var(--space-md);
 }
 
+/* "Seyahat özetin" with "Kartını paylaş" at its end, over the cards (2026-12-07: the pill beside
+   the cards looked out of place). */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 2.25rem;
+  margin-block-end: var(--space-xs);
+}
+
+.headTitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.head .share {
+  margin-inline-start: auto;
+}
+
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-sm);
 }
 
 .numbers {
@@ -168,9 +187,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: var(--min-tap-size);
-  min-height: var(--min-tap-size);
-  padding: 0;
+  min-height: 2.25rem;
+  padding: 0 var(--space-md) 0 var(--space-sm);
   border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 22%, transparent);
   border-radius: var(--radius-full);
   background: var(--stamp-blush-paper);
@@ -192,13 +210,11 @@
   place-items: center;
 }
 
-.shareText {
+/* 36 px visible, 44 px to tap (the ::after keeps the target). */
+.share::after {
+  content: '';
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  inset: calc((2.25rem - var(--min-tap-size)) / 2) 0;
 }
 
 @media (hover: hover) {
@@ -230,30 +246,10 @@
   }
 }
 
-/* Room enough: bigger numbers, and the share pill says "Kartını paylaş". */
+/* Room enough: bigger numbers. */
 @container (min-width: 520px) {
   .number {
     font-size: var(--text-headline-lg-font-size);
-  }
-
-  /* 36 px visible, 44 px to tap (the ::after keeps the target). */
-  .share {
-    min-height: 2.25rem;
-    padding-inline: var(--space-sm) var(--space-md);
-  }
-
-  .share::after {
-    content: '';
-    position: absolute;
-    inset: calc((2.25rem - var(--min-tap-size)) / 2) 0;
-  }
-
-  .shareText {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
   }
 }
 

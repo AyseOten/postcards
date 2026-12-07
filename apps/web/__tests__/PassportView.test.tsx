@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CountryCode, CountryMark } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
-import { PassportView, stampTilt } from '../components/passport/PassportView';
+import { PassportView } from '../components/passport/PassportView';
 
 const m = getMessages('tr');
 const mark = (
@@ -92,9 +92,21 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(screen.getByRole('link', { name: m.passport.toMap })).toHaveAttribute('href', '/tr');
   });
 
-  it('tilts each stamp the same way every time', () => {
-    expect(stampTilt('JP')).toBe(stampTilt('JP'));
-    expect(Math.abs(stampTilt('FR'))).toBeLessThanOrEqual(5);
+  it('draws the country photo on its stamp, with the flag when there is none', async () => {
+    render(
+      <PassportView
+        repository={repo([
+          mark('JP', 'visited', '2026-01-01T00:00:00.000Z'),
+          mark('FR', 'visited', '2026-01-02T00:00:00.000Z'),
+        ])}
+        photos={{ JP: { src: 'https://example.org/jp.jpg' } }}
+      />,
+    );
+    await act(async () => {});
+    const japan = stamps().getByRole('button', { name: /Japonya/ });
+    expect(japan.querySelector('img[src="https://example.org/jp.jpg"]')).not.toBeNull();
+    const france = stamps().getByRole('button', { name: /Fransa/ });
+    expect(france.querySelector('img[src^="https://example.org"]')).toBeNull();
   });
 });
 
