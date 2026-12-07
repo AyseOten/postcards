@@ -100,7 +100,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(screen.getByRole('button', { name: m.map.zoomReset })).toBeDisabled();
   });
 
-  it('with marks: the legend on the map, the hint below it and updated numbers', async () => {
+  it('with marks: the legend on the map, "Kartını paylaş" below it and updated numbers', async () => {
     const { container } = await renderMap(
       fakeRepository([
         { countryCode: 'FR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },
@@ -110,10 +110,22 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(screen.queryByText(m.map.emptyTitle)).not.toBeInTheDocument();
     const legend = screen.getByRole('list', { name: m.map.legend });
     expect(container.querySelector('svg[role="group"]')?.parentElement).toContainElement(legend);
-    expect(screen.getByText(m.map.hintMouse)).toBeInTheDocument();
+    // Under the map, "Kartını paylaş" takes the hint's place once a country is visited.
+    expect(screen.queryByText(m.map.hintMouse)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.share.open })).toBeInTheDocument();
     const summary = screen.getByRole('region', { name: m.stats.label });
     expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('2');
     expect(within(summary).getByText(m.stats.continents).nextSibling).toHaveTextContent('2/7');
+  });
+
+  it('keeps the hint under the map while only wishlist countries are marked', async () => {
+    await renderMap(
+      fakeRepository([
+        { countryCode: 'IS', status: 'wishlist', createdAt: '2026-01-01T00:00:00.000Z' },
+      ]).repository,
+    );
+    expect(screen.getByText(m.map.hintMouse)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.share.open })).not.toBeInTheDocument();
   });
 
   it('shows countries first visited this year: by first-visit year, else by the year marked', async () => {

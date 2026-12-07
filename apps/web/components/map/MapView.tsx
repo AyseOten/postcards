@@ -9,7 +9,13 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { nextMark, type CountryCode, type CountryMark, type MarkStatus } from '@postcards/core';
+import {
+  isBeenThere,
+  nextMark,
+  type CountryCode,
+  type CountryMark,
+  type MarkStatus,
+} from '@postcards/core';
 import type { MarksRepository, PreferencesRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
@@ -271,7 +277,7 @@ export function MapView({
         }}
       />
       <div className={styles.mapColumn}>
-        <TravelStats marks={marks} loaded={loaded} onShare={() => setShare({ source: 'map' })} />
+        <TravelStats marks={marks} loaded={loaded} />
 
         {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
         <div
@@ -322,10 +328,32 @@ export function MapView({
               <span className={styles.switchTrack} aria-hidden="true" />
               {messages.map.beenOnly}
             </label>
-            <p className={styles.hint}>
-              <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
-              <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
-            </p>
+            {marks.some(isBeenThere) ? (
+              <button
+                type="button"
+                className={styles.share}
+                onClick={() => setShare({ source: 'map' })}
+              >
+                <span className={styles.shareIcon} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="0.95rem" height="0.95rem" focusable="false">
+                    <path
+                      d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                {messages.share.open}
+              </button>
+            ) : (
+              <p className={styles.hint}>
+                <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
+                <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
+              </p>
+            )}
           </div>
         )}
 

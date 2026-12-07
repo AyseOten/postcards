@@ -218,69 +218,79 @@
   color: inherit;
 }
 
-/* 3. Stamps: a grid of tilted postage stamps. */
+/* 3. Stamps: an album page of postage stamps (2026-12-07, product owner: "pul gibi dursun,
+   kenarı tırtıklı, arka planı beyaza yakın, ikon gibi bir görsel"). Each stamp: white paper with
+   perforated edges, the country's outline in its ink on a pastel picture, the name under it and
+   a dated postmark over the corner, all in one terracotta ink (2026-12-07: "tek renk daha
+   güzel"). The page is tinted so the perforation shows. */
 .stamps {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.75rem), 1fr));
   gap: var(--space-md) var(--space-sm);
   margin: 0;
-  padding: var(--space-xs);
+  padding: var(--space-md) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
   list-style: none;
 }
 
+@media (min-width: 480px) {
+  .stamps {
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-lg) var(--space-md);
+    padding: var(--space-lg) var(--space-md);
+  }
+}
+
+/* The mask cuts the shadow too, so the shadow sits on the list item. */
+.stamps > li {
+  position: relative;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.14));
+}
+
 .stamp {
+  --hole: 3.5px;
+  --step: 11px;
+  --ink: var(--stamp-blush-ink);
+  --paper: var(--stamp-blush-paper);
+  position: relative;
   display: grid;
-  justify-items: center;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
-  padding: var(--space-sm) var(--space-xs);
-  border: 1.5px solid currentColor;
-  border-radius: var(--radius-md);
-  outline: 1px dashed currentColor;
-  outline-offset: -6px;
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
+  padding: calc(var(--hole) + 5px) calc(var(--hole) + 5px) calc(var(--hole) + 7px);
+  border: 0;
+  background: var(--color-surface);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
-  transform: rotate(var(--tilt, 0deg));
+  /* Perforation: a grid of round holes, hidden everywhere but along the edges. */
+  -webkit-mask:
+    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2)
+      calc(var(--step) / -2) / var(--step) var(--step),
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
+      no-repeat;
+  mask:
+    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2)
+      calc(var(--step) / -2) / var(--step) var(--step),
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
+      no-repeat;
   transition: transform 180ms ease;
 }
 
-.stamp[data-ink='sage'] {
-  background: var(--stamp-sage-paper);
-  color: var(--stamp-sage-ink);
+@media (hover: hover) {
+  .stamp:hover {
+    transform: translateY(-2px);
+  }
 }
 
-.stamp[data-ink='sky'] {
-  background: var(--stamp-sky-paper);
-  color: var(--stamp-sky-ink);
-}
-
-.stamp[data-ink='lilac'] {
-  background: var(--stamp-lilac-paper);
-  color: var(--stamp-lilac-ink);
-}
-
-.stamp[data-ink='honey'] {
-  background: var(--stamp-honey-paper);
-  color: var(--stamp-honey-ink);
-}
-
-/* Lived: a small house next to the year, so the status never depends on the ink. */
-.stampLived {
-  margin-inline-end: 3px;
-  vertical-align: -2px;
-}
-
-.stamp:hover,
+/* The mask would hide an outline, so focus shows on the picture. */
 .stamp:focus-visible {
-  transform: rotate(0deg) scale(1.05);
+  outline: none;
 }
 
-.stamp:focus-visible {
-  outline-style: solid;
-  outline-color: var(--color-focus-ring);
-  outline-offset: 2px;
+.stamp:focus-visible .stampPicture {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -289,33 +299,101 @@
   }
 }
 
-.stampFlag {
-  width: 2rem;
+/* The picture: pastel paper with a thin ink frame and the outline in the middle. */
+.stampPicture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  background: var(--paper);
 }
 
-/* Long names wrap to two lines ("Kuzey Kıbrıs Türk Cumhuriyeti"), then end with "…". */
+/* The country's outline, painted in the stamp's ink through its SVG as a mask. */
+.silhouette {
+  width: 72%;
+  height: 72%;
+  background: var(--ink);
+  -webkit-mask: var(--shape) center / contain no-repeat;
+  mask: var(--shape) center / contain no-repeat;
+}
+
+.stampBigFlag {
+  width: 55%;
+}
+
+/* A small flag in the picture's top corner, like a stamp's emblem. */
+.stampFlag {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-start: 5px;
+  width: 1.1rem;
+  box-shadow: 0 0 0 1px var(--color-surface);
+}
+
+/* Long names end with "…" on one line ("Kuzey Kıbrıs Türk Cumhuriyeti"). */
 .stampName {
-  display: -webkit-box;
-  max-width: 100%;
   overflow: hidden;
   font-size: var(--text-label-sm-font-size);
-  line-height: 1.25;
+  line-height: 1.3;
   font-weight: var(--font-weight-strong);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-align: center;
+  text-overflow: ellipsis;
   text-transform: uppercase;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  white-space: nowrap;
 }
 
-.stampYear {
-  padding-block-start: 2px;
-  border-block-start: 1px solid currentColor;
-  font-size: var(--text-label-md-font-size);
+/* The dated postmark: a round cancel with wavy lines, over the stamp's top-end corner. */
+.postmark {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 75%, transparent);
+  border-radius: var(--radius-full);
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
+  font-size: 0.58rem;
   font-weight: var(--font-weight-strong);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+@media (min-width: 480px) {
+  .postmark {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 0.68rem;
+  }
+}
+
+/* The cancel's wavy lines, running out of the circle to the start. */
+.postmark::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 100%;
+  width: 2.4rem;
+  height: 0.9rem;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(circle at 50% 0, #0000 3px, currentColor 3.5px 4.5px, #0000 5px) 0 0 / 8px 4px
+      repeat-x,
+    radial-gradient(circle at 50% 0, #0000 3px, currentColor 3.5px 4.5px, #0000 5px) 0 5px / 8px 4px
+      repeat-x;
+  opacity: 0.6;
+}
+
+/* Lived: a small house in the postmark, so the status never depends on color. */
+.stampLived {
+  display: block;
+  margin-block-end: 1px;
 }
 
 /* 4. The polar stamp: round and shiny. */

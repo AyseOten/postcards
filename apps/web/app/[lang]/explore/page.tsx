@@ -1,7 +1,5 @@
-import { listMarkable } from '@postcards/core';
-import { getCountryFacts } from '@postcards/core/facts';
-import { ExploreView, type CardPhoto } from '../../../components/explore/ExploreView';
-import { cardPhoto } from '../../../lib/country-photo';
+import { ExploreView } from '../../../components/explore/ExploreView';
+import { countryPhotos } from '../../../lib/country-photos.server';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
 
 /**
@@ -10,15 +8,5 @@ import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
  */
 export default async function Page(props: LocaleParams) {
   await pageLocale(props);
-  const photos: Record<string, CardPhoto> = {};
-  for (const country of listMarkable()) {
-    const photo = getCountryFacts(country.code).photo;
-    if (photo) {
-      photos[country.code] = {
-        src: cardPhoto(photo),
-        ...(photo.focus ? { focus: photo.focus } : {}),
-      };
-    }
-  }
-  return <ExploreView photos={photos} />;
+  return <ExploreView photos={countryPhotos(960)} />;
 }

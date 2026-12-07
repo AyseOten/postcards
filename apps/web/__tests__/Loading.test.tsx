@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { getMessages } from '@postcards/i18n';
 import Loading from '../app/[lang]/loading';
 import { LoadingMark } from '../components/loading/LoadingMark';
@@ -29,16 +29,16 @@ describe('Loading animations (SPEC.md §5.10)', () => {
     expect(status).toHaveTextContent(m.loading.page);
   });
 
-  it('keeps the numbers hidden until the stored marks are read, without a share button', () => {
+  it('keeps the numbers hidden until the stored marks are read', () => {
     const marks = [
       { countryCode: 'TR', status: 'visited' as const, createdAt: '2024-01-01T00:00:00.000Z' },
     ];
-    const { rerender } = render(<TravelStats marks={[]} loaded={false} onShare={() => {}} />);
+    const { rerender } = render(<TravelStats marks={[]} loaded={false} />);
     const summary = screen.getByRole('region', { name: m.stats.label });
     expect(summary).toHaveAttribute('aria-busy', 'true');
     expect(summary).toHaveAttribute('data-pending');
-    rerender(<TravelStats marks={marks} loaded onShare={() => {}} />);
+    rerender(<TravelStats marks={marks} loaded />);
     expect(summary).not.toHaveAttribute('data-pending');
-    expect(screen.getByRole('button', { name: m.share.open })).toBeInTheDocument();
+    expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('1');
   });
 });

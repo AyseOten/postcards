@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CountryCode, CountryMark } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
-import { PassportView, stampTilt } from '../components/passport/PassportView';
+import { PassportView } from '../components/passport/PassportView';
 
 const m = getMessages('tr');
 const mark = (
@@ -92,9 +92,22 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(screen.getByRole('link', { name: m.passport.toMap })).toHaveAttribute('href', '/tr');
   });
 
-  it('tilts each stamp the same way every time', () => {
-    expect(stampTilt('JP')).toBe(stampTilt('JP'));
-    expect(Math.abs(stampTilt('FR'))).toBeLessThanOrEqual(5);
+  it('draws the country outline on its stamp, and the flag for a tiny place', async () => {
+    render(
+      <PassportView
+        outlines={['JP']}
+        repository={repo([
+          mark('JP', 'visited', '2026-01-01T00:00:00.000Z'),
+          mark('MC', 'visited', '2026-01-02T00:00:00.000Z'),
+        ])}
+      />,
+    );
+    await act(async () => {});
+    const japan = stamps().getByRole('button', { name: /Japonya/ });
+    const outline = japan.querySelector<HTMLElement>('[style*="--shape"]');
+    expect(outline?.style.getPropertyValue('--shape')).toBe('url(/api/stamp/jp)');
+    const monaco = stamps().getByRole('button', { name: /Monako/ });
+    expect(monaco.querySelector('[style*="--shape"]')).toBeNull();
   });
 });
 

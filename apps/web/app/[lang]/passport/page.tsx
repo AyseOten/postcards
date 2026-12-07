@@ -1,3 +1,4 @@
+import { getStampShape, listMarkable } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { PassportView } from '../../../components/passport/PassportView';
@@ -11,7 +12,11 @@ export default async function Page(props: LocaleParams) {
   return (
     <>
       <h1 className="visually-hidden">{messages.nav.passport}</h1>
-      <PassportView>
+      <PassportView
+        outlines={listMarkable()
+          .filter((c) => getStampShape(c.code))
+          .map((c) => c.code)}
+      >
         <section className={styles.settings} aria-labelledby="settings-title">
           <h2 id="settings-title" className={styles.title}>
             {messages.settings.title}

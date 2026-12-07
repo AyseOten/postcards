@@ -49,6 +49,19 @@ describe('Friends tab: create a compare link (SPEC.md §5.12)', () => {
     expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('2');
   });
 
+  it('shows postcards of my latest countries on the hero', async () => {
+    render(
+      <CompareCreate
+        repository={repo([mark('JP'), mark('TR')])}
+        photos={{ JP: { src: 'https://example.org/jp.jpg' } }}
+      />,
+    );
+    await act(async () => {});
+    const hero = screen.getByRole('region', { name: m.compare.title });
+    expect(hero.querySelector('img[src="https://example.org/jp.jpg"]')).not.toBeNull();
+    expect(within(hero).getByText('Japonya')).toBeInTheDocument();
+  });
+
   it('explains the three steps beside the form', async () => {
     await renderCreate([mark('JP')]);
     const steps = screen.getByRole('region', { name: m.compare.steps.title });

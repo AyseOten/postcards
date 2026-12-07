@@ -19,7 +19,6 @@ import {
 } from '@postcards/core';
 import type { MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
-import { STAMP_INKS, type StampInkKey } from '@postcards/tokens';
 import { marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -34,34 +33,21 @@ import { ShareCard } from './ShareCard';
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 5;
 
-function hashCode(code: string): number {
-  let hash = 0;
-  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) % 997;
-  return hash;
-}
-
-/** A small, stable tilt for a stamp (−5°…5°): the same country always lands the same way. */
-export function stampTilt(code: string): number {
-  return (hashCode(code) % 11) - 5;
-}
-
-/**
- * The stamp's pastel ink (tokens STAMP_INKS), stable per country, like ink pads of different
- * colors. Neighbours in the grid rarely share one.
- */
-export function stampInk(code: string): StampInkKey {
-  return STAMP_INKS[(hashCode(code) * 7 + code.charCodeAt(1)) % STAMP_INKS.length] ?? 'blush';
-}
-
 /**
  * The Pasaport tab (SPEC.md §5.5): cover, numbers, stamps, the polar stamp and collections,
  * all computed from marks. Tapping a stamp opens the country detail (§5.2).
  */
 export function PassportView({
+  outlines,
   repository = marksRepository,
   ratingsRepo = ratingsRepository,
   children,
 }: {
+  /**
+   * Codes that have an outline for their stamp (`/api/stamp/[code]`); the others, drawn as dots
+   * on the map, show their flag. Every code when not given.
+   */
+  outlines?: readonly string[];
   repository?: MarksRepository;
   ratingsRepo?: RatingsRepository;
   /** Shown under the left column on wide screens and at the end on phones (the settings). */
@@ -69,6 +55,8 @@ export function PassportView({
 }) {
   const messages = useMessages();
   const locale = useLocale();
+  const outlineSet = useMemo(() => (outlines ? new Set(outlines) : undefined), [outlines]);
+  const hasStampShape = (code: CountryCode) => !outlineSet || outlineSet.has(code);
   const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
   const { ratings } = useRatings(ratingsRepo);
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
@@ -269,14 +257,26 @@ export function PassportView({
                         type="button"
                         className={styles.stamp}
                         data-status={mark?.status}
-                        data-ink={stampInk(stamp.countryCode)}
-                        style={{ ['--tilt' as string]: `${stampTilt(stamp.countryCode)}deg` }}
                         aria-label={`${name(stamp.countryCode)}, ${year}`}
                         onClick={() => setDetail(stamp.countryCode)}
                       >
-                        <Flag code={stamp.countryCode} className={styles.stampFlag} />
+                        <span className={styles.stampPicture}>
+                          {hasStampShape(stamp.countryCode) ? (
+                            <span
+                              className={styles.silhouette}
+                              aria-hidden="true"
+                              style={{
+                                ['--shape' as string]: `url(/api/stamp/${stamp.countryCode.toLowerCase()})`,
+                              }}
+                            />
+                          ) : (
+                            <Flag code={stamp.countryCode} className={styles.stampBigFlag} />
+                          )}
+                          <Flag code={stamp.countryCode} className={styles.stampFlag} />
+                        </span>
                         <span className={styles.stampName}>{name(stamp.countryCode)}</span>
-                        <span className={styles.stampYear}>
+                        {/* The dated postmark over the corner, like a cancelled stamp. */}
+                        <span className={styles.postmark} aria-hidden="true">
                           {mark?.status === 'lived' && (
                             <StatusIcon status="lived" className={styles.stampLived} />
                           )}
