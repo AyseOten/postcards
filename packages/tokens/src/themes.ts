@@ -84,8 +84,8 @@ export interface Theme {
 /*
  * "Modern Explorer" (2026-12-07, ADR 0024): neutral cool surfaces, deep navy for navigation,
  * headings and main actions, teal for visited and done, coral only in small accents. The map
- * statuses: Gittim teal, Yaşadım dark teal, İstiyorum light coral (with stripes on the map, for
- * color blindness). Stamp ink keys keep their old names (blush, sage, sky, lilac, honey); their
+ * statuses: Gittim teal, Yaşadım navy blue (a darker teal was too close to Gittim, product owner
+ * 2026-12-07), İstiyorum light coral (with stripes on the map, for color blindness). Stamp ink keys keep their old names (blush, sage, sky, lilac, honey); their
  * colors are now coral, teal, navy, slate and sand.
  */
 const light: Theme = {
@@ -120,10 +120,10 @@ const light: Theme = {
       chipText: p.tealDeep,
     },
     lived: {
-      mapFill: p.tealDeep,
-      mapStroke: p.tealDarker,
-      chipBackground: mix(p.tealDeep, p.white, 0.12),
-      chipText: p.tealDarker,
+      mapFill: p.livedBlue,
+      mapStroke: p.livedInk,
+      chipBackground: mix(p.livedBlue, p.white, 0.12),
+      chipText: p.livedInk,
     },
     wishlist: {
       mapFill: p.coralLight,
@@ -185,10 +185,10 @@ const dark: Theme = {
       chipText: p.tealPale,
     },
     lived: {
-      mapFill: p.tealNight,
-      mapStroke: p.tealNightLine,
-      chipBackground: mix(p.tealNight, p.nightSurface, 0.3),
-      chipText: p.tealNightLine,
+      mapFill: p.livedBlueNight,
+      mapStroke: p.livedLineNight,
+      chipBackground: mix(p.livedBlueNight, p.nightSurface, 0.25),
+      chipText: p.livedLineNight,
     },
     wishlist: {
       mapFill: p.coralNightFill,

@@ -37,16 +37,15 @@ describe('themes', () => {
     expect(new Set(strokes).size).toBe(STATUS_KEYS.length);
   });
 
-  it('paints Gittim teal, Yaşadım a darker teal, İstiyorum light coral (ADR 0024)', () => {
+  it('paints Gittim teal, Yaşadım navy blue, İstiyorum light coral (ADR 0024)', () => {
     const { visited, lived, wishlist } = themes.light.status;
     expect(visited.mapFill).toBe(palette.teal);
-    expect(lived.mapFill).toBe(palette.tealDeep);
+    expect(lived.mapFill).toBe(palette.livedBlue);
     expect(wishlist.mapFill).toBe(palette.coralLight);
+    // Gittim and Yaşadım must read as two colors, not two shades (product owner, 2026-12-07).
     for (const name of THEMES) {
-      const status = themes[name].status;
-      expect(relativeLuminance(status.lived.mapFill)).toBeLessThan(
-        relativeLuminance(status.visited.mapFill),
-      );
+      const { visited: v, lived: l } = themes[name].status;
+      expect(colorDifference(v.mapFill, l.mapFill, 'normal')).toBeGreaterThan(25);
     }
     expect(relativeLuminance(themes.light.status.wishlist.mapFill)).toBeGreaterThan(
       relativeLuminance(themes.light.status.visited.mapFill),
