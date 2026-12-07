@@ -1,6 +1,6 @@
 # Spec: Postcards Phase 3 – Trips
 
-- **Status:** draft for the product owner (2026-12-07).
+- **Status:** approved by the product owner (2026-12-07), with the answers in §6 and §7.
 - **Earlier phases:** `docs/specs/phase-1-map-and-passport.md`, `docs/specs/phase-2-country-pages-and-lists.md`. Code cites "Phase 3 spec §…".
 - Read `ARCHITECTURE.md` (§2, §9, §13) and ADR 0015, ADR 0023 and ADR 0026 first. Phase 3 is web only, has no sign-up, and keeps all data on the device. It works offline once loaded, except exchange rates (§5.6), which use the last ones saved.
 
@@ -114,7 +114,7 @@ The same travellers as Phases 1–2: they plan the next trip and remember the la
 ### 5.8 Yearly recap
 
 - At the end of each year in the timeline: trips, new countries, flights, km, days away and, privately, total spending in the home currency.
-- A share card for the recap comes later. If built, it leaves out spending and upcoming trips.
+- **"Yılı paylaş"** makes a share card (post and story, like the passport card): the year, trips, countries with flags, flights and km. It never shows spending, dates of upcoming trips or places (product owner, 2026-12-07).
 
 ### 5.9 Analytics
 
@@ -126,18 +126,18 @@ The same travellers as Phases 1–2: they plan the next trip and remember the la
 - Forms work with the keyboard.
 - The countdown and totals are text, not color.
 
-## 6. Decided (proposed, product owner to confirm)
+## 6. Decided (2026-12-07)
 
 1. The status comes from the dates, not a field to keep in sync.
-2. Stops are countries with a free-text place until cities (Phase 5).
+2. Stops are countries picked from the list, with an optional free-text place ("Kyoto, Nara") until cities (Phase 5). The product owner chose this over country-only stops and over pulling a city list forward.
 3. Marking a trip's countries is offered, never automatic.
 4. The ECB is the only rates source (free, no account); currencies it does not cover are shown unconverted.
 5. The home currency starts as TRY in Turkish and EUR in English, and can be changed.
 
-## 7. Open questions
+## 7. Answered
 
-- Should a recap share card come in this phase, or after accounts?
-- Should flights without a trip ("loose" flights) be allowed? Proposed: no. A flight belongs to a trip; a one-flight trip is fine.
+- The yearly recap gets a share card in this phase (§5.8).
+- Flights belong to a trip; a one-flight trip is fine. Loose flights are not supported.
 
 ## 8. Build order (one step per PR)
 
@@ -147,7 +147,7 @@ The same travellers as Phases 1–2: they plan the next trip and remember the la
 4. Seyahatler tab: list, timeline, countdown, trip form and page with stops, "mark as visited" offer.
 5. Flights on a trip: airport search, arcs on the trip map, flight stats.
 6. Spending: expenses, `/api/rates` with the ECB, home currency setting, totals offline.
-7. Takvime ekle (.ics) and yearly recap.
+7. Takvime ekle (.ics) and the yearly recap with its share card.
 
 ## 9. Out of scope
 
