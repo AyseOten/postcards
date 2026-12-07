@@ -11,7 +11,6 @@ import {
   getStamps,
   getTravelStats,
   isBeenThere,
-  visitYear,
   type Collection,
   type Continent,
   type CountryCode,
@@ -23,11 +22,11 @@ import { marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
-import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
 import { RatingIcon } from '../explore/RatingIcon';
 import { useRatings } from '../explore/useRatings';
 import styles from './PassportView.module.css';
+import { PostageStamp } from './PostageStamp';
 import { ShareCard } from './ShareCard';
 
 /** Up to this many flags of countries still missing under a collection. */
@@ -250,38 +249,23 @@ export function PassportView({
               <ul className={styles.stamps}>
                 {shown.map((stamp) => {
                   const mark = byCode.get(stamp.countryCode);
-                  const year = mark ? visitYear(mark) : undefined;
                   return (
                     <li key={stamp.countryCode}>
                       <button
                         type="button"
                         className={styles.stamp}
-                        data-status={mark?.status}
-                        aria-label={`${name(stamp.countryCode)}, ${year}`}
+                        aria-label={[name(stamp.countryCode), mark?.firstVisitYear]
+                          .filter(Boolean)
+                          .join(', ')}
                         onClick={() => setDetail(stamp.countryCode)}
                       >
-                        <span className={styles.stampPicture}>
-                          {hasStampShape(stamp.countryCode) ? (
-                            <span
-                              className={styles.silhouette}
-                              aria-hidden="true"
-                              style={{
-                                ['--shape' as string]: `url(/api/stamp/${stamp.countryCode.toLowerCase()})`,
-                              }}
-                            />
-                          ) : (
-                            <Flag code={stamp.countryCode} className={styles.stampBigFlag} />
-                          )}
-                          <Flag code={stamp.countryCode} className={styles.stampFlag} />
-                        </span>
-                        <span className={styles.stampName}>{name(stamp.countryCode)}</span>
-                        {/* The dated postmark over the corner, like a cancelled stamp. */}
-                        <span className={styles.postmark} aria-hidden="true">
-                          {mark?.status === 'lived' && (
-                            <StatusIcon status="lived" className={styles.stampLived} />
-                          )}
-                          {year}
-                        </span>
+                        <PostageStamp
+                          code={stamp.countryCode}
+                          name={name(stamp.countryCode)}
+                          {...(mark?.firstVisitYear ? { year: mark.firstVisitYear } : {})}
+                          lived={mark?.status === 'lived'}
+                          outline={hasStampShape(stamp.countryCode)}
+                        />
                       </button>
                     </li>
                   );
@@ -371,6 +355,7 @@ export function PassportView({
           onChoose={(status) => choose(detail, status)}
           onSave={(details) => saveDetails(detail, details)}
           onClose={closeDetail}
+          outline={hasStampShape(detail)}
         />
       )}
     </div>

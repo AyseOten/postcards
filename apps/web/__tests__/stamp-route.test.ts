@@ -11,6 +11,9 @@ describe('stamp outline route (Phase 1 spec §5.5)', () => {
     const body = await response.text();
     expect(body).toMatch(/^<svg [^>]*viewBox="[\d. -]+"/);
     expect(body).toContain('<path d="M');
+    // A line drawing, not a filled shape (ADR 0025).
+    expect(body).toContain('fill="none"');
+    expect(body).toMatch(/stroke-width="[\d.]+"/);
   });
 
   it('builds one file per country with a shape, and 404s otherwise', async () => {
