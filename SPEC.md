@@ -54,12 +54,13 @@ Rules:
   - a tap on a country name in the list;
   - search in the Explore tab (§5.6).
 - **Sections, top to bottom:**
-  1. **Header:** a wide photo of the country with its credit (added 2026-12-07, ADR 0022), the flag and name, the user's status as a stamp (or the three status toggles when unmarked), the passport stamp from Phase 1 §5.2, and **"Kısaca"**: capital, population, currency, driving side and calling code from Wikidata.
+  1. **Header:** a photo of the country with its credit, the same shape for every country (ADR 0022), the flag and name, the user's status as a stamp (or the three status toggles when unmarked), the passport stamp from Phase 1 §5.2, **"Kısaca"** and the tips (§5.7a).
+     - **"Kısaca"** (changed 2026-12-07 at the product owner's request): only the **currency** (Wikidata) and the **visa for a Turkish passport** in a few words, from the Postcards visa note with its official source. Without a visa note, Turkish readers get "Dışişleri'nden bak ›" (konsolosluk.gov.tr). Capital, population, driving side and calling code were dropped: less useful than visa and tips.
   2. **Senin puanların** (§5.2).
   3. **Listelerin** (§5.3).
-  4. **Bilmen gerekenler:** tips before going, visa notes for Turkish passports among them (§5.7a).
+  4. **Bilmen gerekenler:** tips before going, inside the header under "Kısaca" (§5.7a).
   5. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
-- **Layout:** phones show one column in this order: header, **lists**, ratings, tips (decided 2026-12-06: lists matter most and work before a visit, when ratings are still locked). From 1024px, the header, ratings and tips sit on the start side and the lists on the other. No fixed sizes, no sideways scroll.
+- **Layout:** phones show one column in this order: header (with tips), **lists**, ratings (decided 2026-12-06: lists matter most and work before a visit, when ratings are still locked). From 1024px the header spans the page, with the name and statuses beside "Kısaca" and the tips; below it the lists and picks sit on one side and the ratings on the other (2026-12-07). No fixed sizes, no sideways scroll.
 - **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
 ### 5.2 Ratings
@@ -184,7 +185,8 @@ Tips:
 
 - **Postcards tips:** written by the product owner, like curated lists (§5.7), stored in the repo in TR and EN.
   - Each tip has a "last checked" month.
-  - Each tip has a topic with a line icon: Vize, Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
+  - Each tip has a topic with a line icon: Vize, **Ne zaman gidilir**, **Kurallar ve cezalar** (e.g. Singapore's chewing gum ban; both added 2026-12-07), Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler. Seasons and rules come first.
+  - A visa note also has a few-word summary for "Kısaca"; it is shown there, not again in the tips.
   - Rules and laws are worded carefully and link to an official source where one exists. Never presented as legal advice.
 - **Visa notes, Turkish passports only:** a "Vize" tip where it matters, e.g. "Türk pasaportuyla Schengen vizesi gerekir. Önceki vizelerini kurallara uygun kullandıysan daha uzun süreli vize alabilirsin (kademeli vize)." Each with the official source and the checked month. Figures such as approval rates appear only with an official source. A visa line for every passport is not planned (§9).
 - **The user's own tips** go in the country's existing note (Phase 1 §5.2), not in a separate list, so there is one place for personal notes.

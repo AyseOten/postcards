@@ -1,11 +1,9 @@
 'use client';
 
-import { useId } from 'react';
 import { getCuratedTips, type CountryCode, type TipTopic } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { useLocale, useMessages } from '../I18nProvider';
 import { checkedMonth } from './CuratedPanel';
-import lists from './ListsPanel.module.css';
 import styles from './CuratedPanel.module.css';
 
 /** 24×24 line icons per tip topic. */
@@ -17,30 +15,32 @@ const ICONS: Record<TipTopic, string> = {
   transport:
     'M7 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 11h14M8 17l-2 3M16 17l2 3',
   customs: 'M4 20h16M6 20V10M18 20V10M3 10h18L12 4zM10 20v-5h4v5',
+  season:
+    'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  laws: 'M12 3l9 16H3zM12 10v4M12 17v.01',
 };
 
 /**
- * "Bilmen gerekenler" (Phase 2 spec §5.7a): short, practical tips written by Postcards, each
- * with its topic, an official source where one exists, and when it was last checked. Visa notes
- * say which passport they are for.
+ * "Bilmen gerekenler" (Phase 2 spec §5.7a), inside the country card under "Kısaca": short,
+ * practical tips written by Postcards, each with its topic, an official source where one
+ * exists, and when it was last checked. The visa note is shown in "Kısaca" instead.
  */
-export function TipsPanel({ code }: { code: CountryCode }) {
+export function TipsPanel({ code, titleClass }: { code: CountryCode; titleClass?: string }) {
   const messages = useMessages();
   const locale = useLocale();
-  const titleId = useId();
-  const tips = getCuratedTips(code);
-  if (tips.length === 0) return null;
+  const all = getCuratedTips(code);
+  const tips = all.filter((t) => t.topic !== 'visa');
+  if (all.length === 0) return null;
   const latest =
-    tips
+    all
       .map((t) => t.checked)
       .sort()
       .at(-1) ?? '';
-  const hasVisa = tips.some((t) => t.topic === 'visa');
+  const hasVisa = all.some((t) => t.topic === 'visa');
   return (
-    <section className={lists.card} aria-labelledby={titleId}>
-      <h2 id={titleId} className={lists.title}>
-        {messages.curated.tipsTitle}
-      </h2>
+    <div className={styles.tipsBlock}>
+      {tips.length > 0 && <h2 className={titleClass}>{messages.curated.tipsTitle}</h2>}
+      {tips.length > 0 && (
       <ul className={styles.tips}>
         {tips.map((tip, index) => (
           <li key={index} className={styles.tip} data-topic={tip.topic}>
@@ -78,10 +78,11 @@ export function TipsPanel({ code }: { code: CountryCode }) {
           </li>
         ))}
       </ul>
+      )}
       <p className={styles.checked}>
         {hasVisa && `${messages.curated.checkBeforeTravel} `}
         {format(messages.curated.checked, { month: checkedMonth(latest, locale) })}
       </p>
-    </section>
+    </div>
   );
 }

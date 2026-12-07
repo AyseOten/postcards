@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   canRate,
+  getVisaTip,
   getMarkable,
   isSchengen,
   MARK_STATUSES,
@@ -14,7 +15,7 @@ import type { CountryFacts } from '@postcards/core/facts';
 import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { photoShape, photoSrcSet } from '../../lib/country-photo';
+import { photoSrcSet } from '../../lib/country-photo';
 import { listsRepository, marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -27,6 +28,9 @@ import { RatingsPanel } from './RatingsPanel';
 import { TipsPanel } from './TipsPanel';
 import { useLists } from './useLists';
 import { useRatings } from './useRatings';
+
+/** The Turkish foreign ministry's consular site, with visa rules by country. */
+const VISA_INFO_URL = 'https://www.konsolosluk.gov.tr/';
 
 interface CountryPageProps {
   code: CountryCode;
@@ -92,18 +96,14 @@ export function CountryPage({
         {messages.countryPage.back}
       </Link>
 
-      <section
-        className={styles.header}
-        data-shape={photoShape(facts.photo)}
-        aria-labelledby="country-title"
-      >
+      <section className={styles.header} aria-labelledby="country-title">
         {facts.photo && (
           <figure className={styles.photo}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a Commons thumbnail; next/image optimisation would cost money on Vercel */}
             <img
               src={facts.photo.url}
               srcSet={photoSrcSet(facts.photo)}
-              sizes="(min-width: 1024px) 60vw, 100vw"
+              sizes="(min-width: 1200px) 1200px, 100vw"
               alt=""
               width={facts.photo.width}
               height={facts.photo.height}
@@ -160,7 +160,10 @@ export function CountryPage({
               </button>
             ))}
           </div>
-          <Facts facts={facts} />
+          <div className={styles.essentials}>
+            <Facts code={code} facts={facts} />
+            <TipsPanel code={code} titleClass={styles.factsTitle} />
+          </div>
         </div>
       </section>
 
@@ -171,9 +174,6 @@ export function CountryPage({
         {listsLoaded && <CuratedPanel code={code} lists={lists} onSave={save} />}
       </div>
 
-      <div className={styles.tips}>
-        <TipsPanel code={code} />
-      </div>
 
       <div className={styles.ratings}>
         <RatingsPanel
@@ -191,48 +191,61 @@ export function CountryPage({
   );
 }
 
-/** "Kısaca": capital, population, currency, traffic side and calling code, from Wikidata. */
-function Facts({ facts }: { facts: CountryFacts }) {
+/**
+ * "Kısaca" (Phase 2 spec §5.1): what matters before going: the currency, from Wikidata, and the
+ * visa for a Turkish passport, from the Postcards tips. Without a visa note, Turkish readers get
+ * a link to the Turkish foreign ministry's travel pages.
+ */
+function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
   const messages = useMessages();
   const locale = useLocale();
-  const population = new Intl.NumberFormat(locale, {
-    notation: 'compact',
-    compactDisplay: 'long',
-    maximumFractionDigits: 1,
-  });
-  const currencyName = (code: string) => {
+  const visa = getVisaTip(code);
+  const currencyName = (currency: string) => {
     try {
-      return new Intl.DisplayNames(locale, { type: 'currency' }).of(code) ?? code;
+      return new Intl.DisplayNames(locale, { type: 'currency' }).of(currency) ?? currency;
     } catch {
-      return code;
+      return currency;
     }
   };
-  const rows = [
-    facts.capital && { label: messages.facts.capital, value: facts.capital[locale] },
-    facts.population !== undefined && {
-      label: messages.facts.population,
-      value: population.format(facts.population),
-    },
-    facts.currencies?.length && {
-      label: messages.facts.currency,
-      value: facts.currencies.map((c) => `${currencyName(c)} (${c})`).join(', '),
-    },
-    facts.drives && { label: messages.facts.drives, value: messages.facts[facts.drives] },
-    facts.callingCode && { label: messages.facts.calling, value: facts.callingCode },
-  ].filter(Boolean) as { label: string; value: string }[];
-  if (rows.length === 0) return null;
+  const currencies = facts.currencies ?? [];
+  if (currencies.length === 0 && !visa && locale !== 'tr') return null;
   return (
     <div className={styles.facts}>
       <h2 className={styles.factsTitle}>{messages.facts.title}</h2>
       <dl className={styles.factList}>
-        {rows.map((row) => (
-          <div key={row.label} className={styles.fact}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
+        {currencies.length > 0 && (
+          <div className={styles.fact}>
+            <dt>{messages.facts.currency}</dt>
+            <dd>{currencies.map((c) => `${currencyName(c)} (${c})`).join(', ')}</dd>
           </div>
-        ))}
+        )}
+        {visa?.summary ? (
+          <div className={styles.fact} data-kind="visa">
+            <dt>{messages.facts.visa}</dt>
+            <dd>
+              {visa.summary[locale]}
+              {visa.link && (
+                <a href={visa.link} target="_blank" rel="noopener noreferrer">
+                  {messages.curated.source}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              )}
+            </dd>
+          </div>
+        ) : (
+          locale === 'tr' && (
+            <div className={styles.fact} data-kind="visa">
+              <dt>{messages.facts.visa}</dt>
+              <dd>
+                <a href={VISA_INFO_URL} target="_blank" rel="noopener noreferrer">
+                  {messages.facts.visaCheck}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              </dd>
+            </div>
+          )
+        )}
       </dl>
-      <p className={styles.source}>{messages.facts.source}</p>
     </div>
   );
 }

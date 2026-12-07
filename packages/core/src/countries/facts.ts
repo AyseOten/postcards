@@ -1,12 +1,6 @@
 import type { CountryCode } from '../types';
 import { COUNTRY_FACTS } from './facts.generated';
 
-/** A place name in both app languages. */
-export interface LocalizedName {
-  tr: string;
-  en: string;
-}
-
 /** A free photo from Wikimedia Commons, with what its licence asks us to show (ADR 0022). */
 export interface CountryPhoto {
   /** A copy up to 1920 px wide on upload.wikimedia.org. */
@@ -22,17 +16,12 @@ export interface CountryPhoto {
 }
 
 /**
- * A short fact sheet for a country page (Phase 2 spec §5.1), from Wikidata. Imported through
- * `@postcards/core/facts` on the server only: the full table is about 100 KB.
+ * What the country page shows from Wikidata (Phase 2 spec §5.1): the currency and a photo.
+ * Imported through `@postcards/core/facts` on the server only.
  */
 export interface CountryFacts {
-  capital?: LocalizedName;
-  population?: number;
   /** ISO 4217 codes, e.g. ["JPY"]. */
   currencies?: string[];
-  drives?: 'left' | 'right';
-  /** e.g. "+81". */
-  callingCode?: string;
   photo?: CountryPhoto;
 }
 

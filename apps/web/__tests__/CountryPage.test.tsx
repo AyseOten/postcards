@@ -144,29 +144,24 @@ describe('ratings (Phase 2 spec §5.2)', () => {
   });
 });
 
-describe('photo and facts (ADR 0022)', () => {
-  it('shows the photo credit and the short fact sheet', async () => {
+describe('photo, "Kısaca" and tips (ADR 0022, Phase 2 spec §5.1, §5.7a)', () => {
+  const photo = {
+    url: 'https://thumb.wikimedia.org/x.jpg',
+    page: 'https://commons.wikimedia.org/wiki/File:x.jpg',
+    author: 'JurriaanH',
+    licence: 'CC BY-SA 3.0',
+    width: 1920,
+    height: 1280,
+  };
+
+  it('shows the photo credit, the currency, the visa for a Turkish passport and the tips', async () => {
     render(
       <CountryPage
         code="JP"
         name="Japonya"
         marks={marksRepo()}
         ratings={ratingsRepo()}
-        facts={{
-          capital: { tr: 'Tokyo', en: 'Tokyo' },
-          population: 123_802_000,
-          currencies: ['JPY'],
-          drives: 'left',
-          callingCode: '+81',
-          photo: {
-            url: 'https://thumb.wikimedia.org/x.jpg',
-            page: 'https://commons.wikimedia.org/wiki/File:x.jpg',
-            author: 'JurriaanH',
-            licence: 'CC BY-SA 3.0',
-            width: 1920,
-            height: 1280,
-          },
-        }}
+        facts={{ currencies: ['JPY'], photo }}
       />,
     );
     await act(async () => {});
@@ -174,16 +169,31 @@ describe('photo and facts (ADR 0022)', () => {
       screen.getByRole('link', { name: 'Fotoğraf: JurriaanH · CC BY-SA 3.0' }),
     ).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:x.jpg');
     const facts = screen.getByRole('heading', { name: m.facts.title }).parentElement as HTMLElement;
-    expect(within(facts).getByText('Tokyo')).toBeInTheDocument();
-    expect(within(facts).getByText(m.facts.left)).toBeInTheDocument();
-    expect(within(facts).getByText('+81')).toBeInTheDocument();
     expect(within(facts).getByText(/JPY/)).toBeInTheDocument();
-    expect(within(facts).getByText(/123,8/)).toBeInTheDocument();
+    expect(within(facts).getByText(m.facts.visa)).toBeInTheDocument();
+    expect(within(facts).getByText('90 güne kadar vize gerekmez')).toBeInTheDocument();
+    expect(within(facts).getByRole('link', { name: /Resmî kaynak/ })).toHaveAttribute(
+      'href',
+      'https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html',
+    );
+    // The visa note is in "Kısaca", not again in the tips below it.
+    expect(screen.getByRole('heading', { name: m.curated.tipsTitle })).toBeInTheDocument();
+    expect(screen.getByText(/Bahşiş verilmez/)).toBeInTheDocument();
+    expect(screen.queryByText(/Türk pasaportuyla turistik/)).not.toBeInTheDocument();
   });
 
-  it('shows no photo and no fact sheet when there is nothing to show', async () => {
+  it('links to the foreign ministry where Postcards has no visa note', async () => {
+    render(<CountryPage code="DE" name="Almanya" marks={marksRepo()} ratings={ratingsRepo()} />);
+    await act(async () => {});
+    expect(screen.getByRole('link', { name: /Dışişleri’nden bak/ })).toHaveAttribute(
+      'href',
+      'https://www.konsolosluk.gov.tr/',
+    );
+    expect(screen.queryByRole('heading', { name: m.curated.tipsTitle })).not.toBeInTheDocument();
+  });
+
+  it('shows no photo when there is none', async () => {
     await open([]);
     expect(screen.queryByRole('figure')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: m.facts.title })).not.toBeInTheDocument();
   });
 });
