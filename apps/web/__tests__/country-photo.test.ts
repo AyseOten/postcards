@@ -1,5 +1,5 @@
 import type { CountryPhoto } from '@postcards/core/facts';
-import { photoShape, photoSrcSet } from '../lib/country-photo';
+import { photoSrcSet } from '../lib/country-photo';
 
 const photo = (url: string, width: number, height: number): CountryPhoto => ({
   url,
@@ -13,12 +13,6 @@ const photo = (url: string, width: number, height: number): CountryPhoto => ({
 const thumb = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/X.jpg/1920px-X.jpg';
 
 describe('country photo', () => {
-  it('puts a landscape photo beside the country and a thin banner across the top', () => {
-    expect(photoShape(photo(thumb, 1920, 1280))).toBe('photo');
-    expect(photoShape(photo(thumb, 1920, 274))).toBe('banner');
-    expect(photoShape(undefined)).toBeUndefined();
-  });
-
   it('offers the smaller Commons thumbnails for phones', () => {
     expect(photoSrcSet(photo(thumb, 1920, 1280))).toBe(
       [

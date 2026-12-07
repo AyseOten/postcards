@@ -28,26 +28,14 @@ describe('country facts and photos (ADR 0022)', () => {
     }
   });
 
-  it('has sensible numbers and codes', () => {
+  it('has currency codes', () => {
     for (const facts of Object.values(COUNTRY_FACTS)) {
-      if (facts.population !== undefined) expect(facts.population).toBeGreaterThan(0);
       for (const currency of facts.currencies ?? []) expect(currency).toMatch(/^[A-Z]{3}$/);
-      if (facts.callingCode) expect(facts.callingCode).toMatch(/^\+\d{1,4}$/);
     }
   });
 
-  it('shows no capital where it is disputed between states', () => {
-    expect(getCountryFacts('IL').capital).toBeUndefined();
-    expect(getCountryFacts('PS').capital).toBeUndefined();
-  });
-
   it('knows Japan', () => {
-    expect(getCountryFacts('JP')).toMatchObject({
-      capital: { tr: 'Tokyo', en: 'Tokyo' },
-      currencies: ['JPY'],
-      drives: 'left',
-      callingCode: '+81',
-    });
+    expect(getCountryFacts('JP')).toMatchObject({ currencies: ['JPY'] });
   });
 
   it('returns an empty sheet for an unknown code', () => {

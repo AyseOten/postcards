@@ -274,6 +274,8 @@ export const tr = {
       money: 'Para ve bahşiş',
       transport: 'Ulaşım',
       customs: 'Gelenekler',
+      season: 'Ne zaman gidilir',
+      laws: 'Kurallar ve cezalar',
     },
   },
   /** The Explore tab (Phase 2 spec §5.6). */
@@ -365,15 +367,10 @@ export const tr = {
   /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */
   facts: {
     title: 'Kısaca',
-    capital: 'Başkent',
-    population: 'Nüfus',
     currency: 'Para birimi',
-    drives: 'Trafik',
-    left: 'Soldan akar',
-    right: 'Sağdan akar',
-    calling: 'Telefon kodu',
+    visa: 'Vize · Türk pasaportu',
+    visaCheck: 'Dışişleri’nden bak',
     photo: 'Fotoğraf: {author} · {licence}',
-    source: 'Bilgiler: Wikidata',
   },
   detail: {
     open: 'Detay',
