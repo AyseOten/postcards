@@ -35,3 +35,35 @@ export async function migrateNotesToPostcards(
   }
   return moved;
 }
+
+/**
+ * The marks and memories repositories, with the notes moved once before the first read of
+ * either (ADR 0023). Both pages that show them load through these, so a note never shows on a
+ * mark while its memory is missing. A failed move is retried on the next app load.
+ */
+export function withNotesMigrated(
+  marks: MarksRepository,
+  postcards: PostcardsRepository,
+): { marks: MarksRepository; postcards: PostcardsRepository } {
+  let done: Promise<unknown> | undefined;
+  const ready = () => (done ??= migrateNotesToPostcards(marks, postcards).catch(() => 0));
+  return {
+    marks: {
+      list: async () => {
+        await ready();
+        return marks.list();
+      },
+      upsert: (mark) => marks.upsert(mark),
+      remove: (code) => marks.remove(code),
+    },
+    postcards: {
+      list: async () => {
+        await ready();
+        return postcards.list();
+      },
+      upsert: (postcard) => postcards.upsert(postcard),
+      remove: (id) => postcards.remove(id),
+      isStored: (id) => postcards.isStored(id),
+    },
+  };
+}

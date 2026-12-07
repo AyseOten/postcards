@@ -28,6 +28,11 @@ describe('withDetails', () => {
     });
   });
 
+  it('keeps the note when only the year changes (ADR 0023)', () => {
+    const result = withDetails(mark, { firstVisitYear: 2018 }, now);
+    expect(result.ok && result.mark).toEqual({ ...mark, firstVisitYear: 2018 });
+  });
+
   it('rejects a future year and a note over 280 characters', () => {
     expect(withDetails(mark, { firstVisitYear: 2027 }, now)).toMatchObject({
       ok: false,

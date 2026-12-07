@@ -1,7 +1,7 @@
 import { noteMemoryId, POSTCARDS_PER_COUNTRY_MAX, type Postcard } from '@postcards/core';
 import { InvalidRecordError } from './local-collection';
 import { LocalMarksRepository, MARKS_STORAGE_KEY } from './local-marks-repository';
-import { migrateNotesToPostcards } from './migrate-notes';
+import { migrateNotesToPostcards, withNotesMigrated } from './migrate-notes';
 import {
   LocalPostcardsRepository,
   POSTCARDS_STORAGE_KEY,
@@ -162,5 +162,41 @@ describe('migrateNotesToPostcards (ADR 0023)', () => {
     const postcards = new LocalPostcardsRepository(() => storage);
     await expect(migrateNotesToPostcards(marksWith(storage), postcards)).resolves.toBe(0);
     await expect(postcards.list()).resolves.toEqual([]);
+  });
+});
+
+describe('withNotesMigrated (ADR 0023)', () => {
+  const now = () => new Date('2026-12-07T12:00:00Z');
+  const jpMark = {
+    countryCode: 'JP',
+    status: 'visited',
+    note: 'Kyoto',
+    createdAt: '2025-05-01T00:00:00.000Z',
+  };
+
+  it('moves the notes once, before the first read of either repository', async () => {
+    const { storage } = memoryStorage({ [MARKS_STORAGE_KEY]: JSON.stringify([jpMark]) });
+    const inner = new LocalPostcardsRepository(() => storage);
+    const upsert = jest.spyOn(inner, 'upsert');
+    const { marks, postcards } = withNotesMigrated(
+      new LocalMarksRepository(() => storage, now),
+      inner,
+    );
+
+    const [memories, marked] = await Promise.all([postcards.list(), marks.list()]);
+    expect(memories.map((p) => p.text)).toEqual(['Kyoto']);
+    expect(marked[0]).not.toHaveProperty('note');
+    await marks.list();
+    expect(upsert).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the note on the mark when the memory is only kept for this session', async () => {
+    const { storage } = memoryStorage({ [MARKS_STORAGE_KEY]: JSON.stringify([jpMark]) });
+    const { marks, postcards } = withNotesMigrated(
+      new LocalMarksRepository(() => storage, now),
+      new LocalPostcardsRepository(() => throwingStorage),
+    );
+    expect((await postcards.list()).map((p) => p.text)).toEqual(['Kyoto']);
+    await expect(marks.list()).resolves.toEqual([jpMark]);
   });
 });

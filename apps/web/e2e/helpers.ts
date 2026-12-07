@@ -7,6 +7,9 @@ export interface StoredMark {
   countryCode: string;
   status: 'visited' | 'lived' | 'wishlist';
   createdAt: string;
+  firstVisitYear?: number;
+  /** The old country note, moved into memories on load (ADR 0023). */
+  note?: string;
 }
 
 /**

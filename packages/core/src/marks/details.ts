@@ -4,7 +4,11 @@ import { checkMark, type MarkCheck } from './validate';
 export interface MarkDetails {
   /** A whole year, or undefined to clear it. */
   firstVisitYear?: number;
-  /** Free text; blank clears it. Trimmed and limited to 280 characters by checkMark. */
+  /**
+   * Free text; blank clears it, undefined keeps the current one. Trimmed and limited to 280
+   * characters by checkMark. The detail no longer writes notes (they became memories, ADR 0023);
+   * keeping it means a note not moved yet (storage full) is not lost when the year changes.
+   */
   note?: string;
 }
 
@@ -25,7 +29,11 @@ export function withDetails(
       status,
       createdAt,
       ...(details.firstVisitYear !== undefined ? { firstVisitYear: details.firstVisitYear } : {}),
-      ...(details.note !== undefined ? { note: details.note } : {}),
+      ...(details.note !== undefined
+        ? { note: details.note }
+        : mark.note !== undefined
+          ? { note: mark.note }
+          : {}),
     },
     now,
   );

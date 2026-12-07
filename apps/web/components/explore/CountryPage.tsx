@@ -7,16 +7,27 @@ import {
   getMarkable,
   isSchengen,
   MARK_STATUSES,
+  postcardsForCountry,
   visitYear,
   type CountryCode,
   type MarkStatus,
 } from '@postcards/core';
 import type { CountryFacts } from '@postcards/core/facts';
-import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
+import type {
+  ListsRepository,
+  MarksRepository,
+  PostcardsRepository,
+  RatingsRepository,
+} from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { photoSrcSet } from '../../lib/country-photo';
-import { listsRepository, marksRepository, ratingsRepository } from '../../lib/repositories';
+import {
+  listsRepository,
+  marksRepository,
+  postcardsRepository,
+  ratingsRepository,
+} from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { StatusIcon } from '../map/StatusIcon';
@@ -24,9 +35,11 @@ import { useMarks } from '../map/useMarks';
 import styles from './CountryPage.module.css';
 import { CuratedPanel } from './CuratedPanel';
 import { ListsPanel } from './ListsPanel';
+import { MemoriesPanel } from './MemoriesPanel';
 import { RatingsPanel } from './RatingsPanel';
 import { TipsPanel } from './TipsPanel';
 import { useLists } from './useLists';
+import { useMemories } from './useMemories';
 import { useRatings } from './useRatings';
 
 /** The Turkish foreign ministry's consular site, with visa rules by country. */
@@ -39,11 +52,12 @@ interface CountryPageProps {
   marks?: MarksRepository;
   ratings?: RatingsRepository;
   lists?: ListsRepository;
+  postcards?: PostcardsRepository;
 }
 
 /**
  * A country's own page in Explore (Phase 2 spec §5.1): the country, the user's status and
- * passport stamp, their ratings and their lists. Routes, tips and curated lists come later.
+ * passport stamp, "Kısaca" and tips, their lists, ratings and memories.
  */
 export function CountryPage({
   code,
@@ -52,12 +66,14 @@ export function CountryPage({
   marks: marksRepo = marksRepository,
   ratings: ratingsRepo = ratingsRepository,
   lists: listsRepo = listsRepository,
+  postcards: postcardsRepo = postcardsRepository,
 }: CountryPageProps) {
   const messages = useMessages();
   const locale = useLocale();
   const { byCode, loaded, setStatus, remove } = useMarks(marksRepo);
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
   const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
+  const memories = useMemories(postcardsRepo);
   const mark = byCode.get(code);
   const rating = ratings.find((r) => r.countryCode === code);
   const continent = getMarkable(code)?.continent;
@@ -80,7 +96,7 @@ export function CountryPage({
   return (
     <div
       className={styles.page}
-      data-loaded={(loaded && ratingsLoaded && listsLoaded) || undefined}
+      data-loaded={(loaded && ratingsLoaded && listsLoaded && memories.loaded) || undefined}
     >
       <Link href={`/${locale}/explore`} className={styles.back}>
         <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
@@ -174,7 +190,6 @@ export function CountryPage({
         {listsLoaded && <CuratedPanel code={code} lists={lists} onSave={save} />}
       </div>
 
-
       <div className={styles.ratings}>
         <RatingsPanel
           rating={beenThere ? rating : undefined}
@@ -186,6 +201,16 @@ export function CountryPage({
             return ok;
           }}
         />
+        {beenThere && memories.loaded && (
+          <MemoriesPanel
+            code={code}
+            memories={postcardsForCountry(memories.memories, code)}
+            firstVisitYear={mark?.firstVisitYear}
+            saveFailed={memories.saveFailed}
+            onSave={memories.save}
+            onRemove={memories.remove}
+          />
+        )}
       </div>
     </div>
   );

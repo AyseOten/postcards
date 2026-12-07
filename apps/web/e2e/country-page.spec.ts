@@ -103,3 +103,38 @@ test.describe('Narrow phones', () => {
     }
   });
 });
+
+test.describe('Memories (Phase 2 spec §5.8, ADR 0023)', () => {
+  test('an old country note becomes the first memory, and a new one stays after a reload', async ({
+    page,
+  }) => {
+    await openWithMarks(page, '/tr/explore/jp', [
+      {
+        countryCode: 'JP',
+        status: 'visited',
+        firstVisitYear: 2019,
+        note: 'Kyoto’da tapınaklar',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+    ]);
+    const memories = page.getByRole('region', { name: 'Anıların' });
+    await expect(memories.getByText('Kyoto’da tapınaklar')).toBeVisible();
+    const marks = await page.evaluate(() => localStorage.getItem('postcards.marks.v1'));
+    expect(JSON.parse(marks ?? '[]')[0]).not.toHaveProperty('note');
+
+    await memories.getByRole('button', { name: 'Anı ekle' }).click();
+    await memories.getByRole('textbox', { name: /Yazı/ }).fill('Nara’da geyikler.\nÇok güzeldi.');
+    await memories.getByRole('textbox', { name: /Kimlerle/ }).fill('Elif, Can');
+    await memories.getByRole('button', { name: 'Kaydet' }).click();
+    await expect(memories.getByText('Elif, Can')).toBeVisible();
+
+    await page.reload();
+    await expect(memories.getByRole('listitem')).toHaveCount(2);
+    await expect(memories.getByText(/Nara’da geyikler/)).toBeVisible();
+    await expectNoSidewaysScroll(page);
+
+    // "Anılarını yaz ›" in the map's country detail jumps to the card.
+    await page.goto('/tr/explore/jp#memories');
+    await expect(memories).toBeInViewport();
+  });
+});

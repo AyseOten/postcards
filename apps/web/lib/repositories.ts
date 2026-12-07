@@ -1,10 +1,13 @@
 import {
   LocalListsRepository,
   LocalMarksRepository,
+  LocalPostcardsRepository,
   LocalPreferencesRepository,
   LocalRatingsRepository,
+  withNotesMigrated,
   type ListsRepository,
   type MarksRepository,
+  type PostcardsRepository,
   type PreferencesRepository,
   type RatingsRepository,
 } from '@postcards/data';
@@ -15,7 +18,15 @@ import {
  */
 export const preferencesRepository: PreferencesRepository = new LocalPreferencesRepository();
 
-export const marksRepository: MarksRepository = new LocalMarksRepository();
+/**
+ * Marks and memories ("Anıların", Phase 2 spec §5.8). Old country notes move into memories once,
+ * before the first read of either (ADR 0023).
+ */
+const migrated = withNotesMigrated(new LocalMarksRepository(), new LocalPostcardsRepository());
+
+export const marksRepository: MarksRepository = migrated.marks;
+
+export const postcardsRepository: PostcardsRepository = migrated.postcards;
 
 /** The user's own country ratings (Phase 2 spec §5.2). */
 export const ratingsRepository: RatingsRepository = new LocalRatingsRepository();
