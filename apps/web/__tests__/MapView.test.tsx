@@ -90,7 +90,8 @@ describe('MapView (SPEC.md §5.1)', () => {
     await renderMap(fakeRepository().repository);
     const summary = screen.getByRole('region', { name: m.stats.label });
     expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('0');
-    expect(within(summary).getByText(m.titles.ready)).toBeInTheDocument();
+    // The traveler title is in the Passport, not repeated here (2026-12-07).
+    expect(within(summary).queryByText(m.titles.ready)).not.toBeInTheDocument();
     expect(screen.getByText(m.map.emptyTitle)).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: m.map.legend })).not.toBeInTheDocument();
     expect(screen.queryByText(m.map.hintMouse)).not.toBeInTheDocument();
@@ -113,7 +114,6 @@ describe('MapView (SPEC.md §5.1)', () => {
     const summary = screen.getByRole('region', { name: m.stats.label });
     expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('2');
     expect(within(summary).getByText(m.stats.continents).nextSibling).toHaveTextContent('2/7');
-    expect(within(summary).getByText(m.titles['weekend-explorer'])).toBeInTheDocument();
   });
 
   it('shows countries first visited this year: by first-visit year, else by the year marked', async () => {

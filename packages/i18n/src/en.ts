@@ -161,7 +161,6 @@ export const en: Messages = {
   },
   stats: {
     label: 'Your travel summary',
-    title: 'Your title',
     countries: 'Countries',
     world: 'World',
     worldValue: '{percent}%',
