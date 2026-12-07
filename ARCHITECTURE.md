@@ -188,7 +188,7 @@ interface CountryMark {                          // Phase 1
   countryCode: CountryCode;
   status: MarkStatus;
   firstVisitYear?: number;
-  note?: string;
+  note?: string;                                 // read only to move it into a Postcard (ADR 0023)
   createdAt: string;
 }
 
@@ -196,8 +196,7 @@ interface CityMark {                             // Phase 5
   cityId: CityId;
   countryCode: CountryCode;
   status: MarkStatus;
-  note?: string;
-  createdAt: string;
+  createdAt: string;                             // no note: memories name a city instead (ADR 0023)
 }
 
 interface PlaceMark {                            // Phase 5: museums, UNESCO sites, national parks
@@ -214,8 +213,7 @@ interface Trip {                                 // Phase 3
   startDate?: string;                            // never in a share link or public page while upcoming (§13)
   endDate?: string;
   status: 'planned' | 'completed';
-  companions?: string;
-  stops: TripStop[];
+  stops: TripStop[];                             // who was there: the companions of its postcards (ADR 0023)
   flights: Flight[];
   visibility: 'private' | 'public';
 }
@@ -226,7 +224,6 @@ interface TripStop {                             // Phase 3: an ordered stop on 
   order: number;
   arrivalDate?: string;
   departureDate?: string;
-  stayNote?: string;
   transportFromPrevious?: 'flight' | 'train' | 'car' | 'bus' | 'boat' | 'other';
 }
 
@@ -239,16 +236,19 @@ interface Flight {                               // Phase 3, entered by hand
   flightNumber?: string;
 }
 
-interface Postcard {                             // Phase 4
+interface Postcard {                             // "Anı": Phase 2 as text on the device (ADR 0023); photos in Phase 4
   id: string;
-  tripId?: string;
   countryCode: CountryCode;
-  cityId?: CityId;
-  date?: string;
-  note?: string;
-  photoKeys: string[];                           // R2 object keys (ADR 0013)
-  visibility: 'private' | 'public';
+  date?: string;                                 // "2024" or "2024-04"
+  text: string;                                  // max 2,000 characters
+  companions?: string[];                         // plain names, max 10 × 30 characters
+  places?: string;                               // max 120 characters, until cities (Phase 5)
   createdAt: string;
+  updatedAt: string;
+  tripId?: string;                               // Phase 3
+  cityId?: CityId;                               // Phase 5
+  photoKeys?: string[];                          // Phase 4: R2 object keys (ADR 0013)
+  visibility?: 'private' | 'public';             // Phase 4; private when missing
 }
 
 interface CountryRating {                        // Phase 2: the user's own, only for visited or lived countries
@@ -326,9 +326,9 @@ interface MarksRepository {
   remove(code: CountryCode): Promise<void>;
 }
 // Phase 1: PreferencesRepository (theme, language)
-// Phase 2: RatingsRepository, ListsRepository
+// Phase 2: RatingsRepository, ListsRepository, PostcardsRepository (text only, ADR 0023)
 // Phase 3: TripsRepository (trips, stops, flights)
-// Phase 4: PostcardsRepository, PhotosRepository (R2 via signed URLs),
+// Phase 4: PhotosRepository (R2 via signed URLs),
 //          FollowsRepository, ProfileRepository (plan → entitlements)
 // Phase 5: CityMarksRepository, PlaceMarksRepository
 ```
@@ -356,8 +356,7 @@ create table country_marks (
   user_id uuid references profiles on delete cascade,
   country_code char(2) not null,
   status text not null check (status in ('visited', 'lived', 'wishlist')),
-  first_visit_year int,
-  note text,
+  first_visit_year int,                 -- no note: notes are postcards (ADR 0023)
   created_at timestamptz default now(),
   primary key (user_id, country_code)
 );
@@ -367,7 +366,6 @@ create table city_marks (
   city_id text not null,                -- stable source ID (ADR 0011)
   country_code char(2) not null,
   status text not null check (status in ('visited', 'lived', 'wishlist')),
-  note text,
   created_at timestamptz default now(),
   primary key (user_id, city_id)
 );
@@ -389,7 +387,6 @@ create table trips (
   start_date date,
   end_date date,
   status text not null check (status in ('planned', 'completed')),
-  companions text,
   visibility text not null default 'private' check (visibility in ('private', 'public')),
   created_at timestamptz default now()
 );
@@ -402,7 +399,6 @@ create table trip_stops (
   stop_order int not null,
   arrival_date date,
   departure_date date,
-  stay_note text,
   transport_from_previous text
 );
 
@@ -422,10 +418,13 @@ create table postcards (
   trip_id uuid references trips on delete set null,
   country_code char(2) not null,
   city_id text,
-  date date,
-  note text,
+  date text check (date ~ '^\d{4}(-\d{2})?$'),   -- a year or a month (ADR 0023)
+  text text not null check (char_length(text) <= 2000),
+  companions text[] not null default '{}',
+  places text,
   visibility text not null default 'private' check (visibility in ('private', 'public')),
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
 );
 
 create table postcard_photos (
@@ -592,7 +591,7 @@ A separate security review (RLS, open endpoints, secrets, dependencies) is done 
 1. Supabase project, migrations, RLS and access tests.
 2. Google and Apple sign-in; sign-in invitation; local data uploaded once; account deletion and data export.
 3. Supabase repositories; plan and entitlements.
-4. Postcards with photo upload to R2.
+4. Photo upload to R2 for postcards (memories, ADR 0023).
 5. Lists synced to the account; short list links that can be revoked; community ratings with the abuse rules from Phase 2's spec.
 6. Following, comments, report and block; privacy pages.
 
