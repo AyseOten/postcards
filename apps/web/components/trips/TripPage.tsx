@@ -709,6 +709,7 @@ function StopForm({
 
 function FlightRow({ flight, onRemove }: { flight: Flight; onRemove: () => void }) {
   const messages = useMessages();
+  const locale = useLocale();
   const range = useDateRange();
   const km = flightKm(flight.from, flight.to);
   const route = `${flight.from} → ${flight.to}`;
@@ -725,7 +726,7 @@ function FlightRow({ flight, onRemove }: { flight: Flight; onRemove: () => void 
         <span className={styles.stopMeta}>
           {[
             km !== undefined
-              ? format(messages.trips.km, { count: km.toLocaleString() })
+              ? format(messages.trips.km, { count: km.toLocaleString(locale) })
               : undefined,
             range(flight.date),
             flight.flightNumber,

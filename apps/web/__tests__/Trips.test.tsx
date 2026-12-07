@@ -228,7 +228,8 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     ]);
     const flights = screen.getByRole('region', { name: m.trips.flights });
     expect(flights).toHaveTextContent('IST → HND');
-    expect(flights).toHaveTextContent(/8[.,]9\d\d km/);
+    // Turkish digit grouping: "8.9xx km".
+    expect(flights).toHaveTextContent(/8\.9\d\d km/);
   });
 
   it('deletes the trip with undo', async () => {
