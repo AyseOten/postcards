@@ -10,31 +10,31 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
-| text / background | `#2D2621` / `#FAF8F5` | 14.04 | ✅ | `#F3EEE8` / `#181614` | 15.64 | ✅ |
-| text / surface | `#2D2621` / `#FFFFFF` | 14.89 | ✅ | `#F3EEE8` / `#221F1C` | 14.21 | ✅ |
-| text / surfaceMuted | `#2D2621` / `#F5F1EB` | 13.23 | ✅ | `#F3EEE8` / `#2B2723` | 12.85 | ✅ |
-| textMuted / background | `#70655B` / `#FAF8F5` | 5.35 | ✅ | `#A3988F` / `#181614` | 6.40 | ✅ |
-| textMuted / surface | `#70655B` / `#FFFFFF` | 5.67 | ✅ | `#A3988F` / `#221F1C` | 5.81 | ✅ |
-| textMuted / surfaceMuted | `#70655B` / `#F5F1EB` | 5.04 | ✅ | `#A3988F` / `#2B2723` | 5.25 | ✅ |
-| textPlaceholder / surface | `#74695F` / `#FFFFFF` | 5.35 | ✅ | `#9C9186` / `#221F1C` | 5.32 | ✅ |
-| textPlaceholder / surfaceMuted | `#74695F` / `#F5F1EB` | 4.75 | ✅ | `#9C9186` / `#2B2723` | 4.80 | ✅ |
-| accentText / background | `#9A442D` / `#FAF8F5` | 6.12 | ✅ | `#FFB4A1` / `#181614` | 10.57 | ✅ |
-| accentText / surface | `#9A442D` / `#FFFFFF` | 6.48 | ✅ | `#FFB4A1` / `#221F1C` | 9.60 | ✅ |
-| secondaryText / background | `#116588` / `#FAF8F5` | 6.11 | ✅ | `#8BCFF6` / `#181614` | 10.62 | ✅ |
-| secondaryText / surface | `#116588` / `#FFFFFF` | 6.48 | ✅ | `#8BCFF6` / `#221F1C` | 9.65 | ✅ |
-| onPrimary / primary | `#FFFFFF` / `#9A442D` | 6.48 | ✅ | `#FFFFFF` / `#9A442D` | 6.48 | ✅ |
-| onSecondary / secondary | `#FFFFFF` / `#116588` | 6.48 | ✅ | `#FFFFFF` / `#116588` | 6.48 | ✅ |
-| visited: chipText / chipBackground | `#9A442D` / `#FBECE9` | 5.64 | ✅ | `#FFB4A1` / `#4C332B` | 6.77 | ✅ |
-| visited: background / mapStroke (selected tile) | `#FAF8F5` / `#9A442D` | 6.12 | ✅ | `#181614` / `#FFB4A1` | 10.57 | ✅ |
-| lived: chipText / chipBackground | `#0F5F57` / `#E2F1EF` | 6.46 | ✅ | `#8FE0D5` / `#253E39` | 7.55 | ✅ |
-| lived: background / mapStroke (selected tile) | `#FAF8F5` / `#0F5F57` | 7.09 | ✅ | `#181614` / `#8FE0D5` | 11.85 | ✅ |
-| wishlist: chipText / chipBackground | `#8A6414` / `#FCF2D8` | 4.81 | ✅ | `#F2CF7A` / `#4C4126` | 6.69 | ✅ |
-| wishlist: background / mapStroke (selected tile) | `#FAF8F5` / `#8A6414` | 5.06 | ✅ | `#181614` / `#F2CF7A` | 12.01 | ✅ |
-| stamp blush: ink / paper | `#9A442D` / `#FCF2EF` | 5.89 | ✅ | `#FFB4A1` / `#3D2C25` | 7.76 | ✅ |
-| stamp sage: ink / paper | `#0F5F57` / `#EAF5F4` | 6.75 | ✅ | `#8FE0D5` / `#24332E` | 8.68 | ✅ |
-| stamp sky: ink / paper | `#116588` / `#ECF3F6` | 5.78 | ✅ | `#8BCFF6` / `#273135` | 7.83 | ✅ |
-| stamp lilac: ink / paper | `#5E3F8F` / `#F4F0F9` | 7.23 | ✅ | `#C9B3F0` / `#352E39` | 6.99 | ✅ |
-| stamp honey: ink / paper | `#8A6414` / `#FCF2D8` | 4.81 | ✅ | `#F2CF7A` / `#423823` | 7.68 | ✅ |
+| text / background | `#243447` / `#F6F8FB` | 11.91 | ✅ | `#E6EDF5` / `#0E1621` | 15.40 | ✅ |
+| text / surface | `#243447` / `#FFFFFF` | 12.67 | ✅ | `#E6EDF5` / `#16212E` | 13.78 | ✅ |
+| text / surfaceMuted | `#243447` / `#E8EEF4` | 10.84 | ✅ | `#E6EDF5` / `#1F2C3B` | 12.01 | ✅ |
+| textMuted / background | `#5A6A7C` / `#F6F8FB` | 5.21 | ✅ | `#A3B1C2` / `#0E1621` | 8.33 | ✅ |
+| textMuted / surface | `#5A6A7C` / `#FFFFFF` | 5.54 | ✅ | `#A3B1C2` / `#16212E` | 7.45 | ✅ |
+| textMuted / surfaceMuted | `#5A6A7C` / `#E8EEF4` | 4.74 | ✅ | `#A3B1C2` / `#1F2C3B` | 6.50 | ✅ |
+| textPlaceholder / surface | `#5A6A7C` / `#FFFFFF` | 5.54 | ✅ | `#A3B1C2` / `#16212E` | 7.45 | ✅ |
+| textPlaceholder / surfaceMuted | `#5A6A7C` / `#E8EEF4` | 4.74 | ✅ | `#A3B1C2` / `#1F2C3B` | 6.50 | ✅ |
+| accentText / background | `#183B56` / `#F6F8FB` | 10.97 | ✅ | `#9CC0E4` / `#0E1621` | 9.58 | ✅ |
+| accentText / surface | `#183B56` / `#FFFFFF` | 11.67 | ✅ | `#9CC0E4` / `#16212E` | 8.58 | ✅ |
+| secondaryText / background | `#147D78` / `#F6F8FB` | 4.66 | ✅ | `#8EDBD4` / `#0E1621` | 11.45 | ✅ |
+| secondaryText / surface | `#147D78` / `#FFFFFF` | 4.96 | ✅ | `#8EDBD4` / `#16212E` | 10.25 | ✅ |
+| onPrimary / primary | `#FFFFFF` / `#183B56` | 11.67 | ✅ | `#FFFFFF` / `#2F6191` | 6.48 | ✅ |
+| onSecondary / secondary | `#FFFFFF` / `#147D78` | 4.96 | ✅ | `#FFFFFF` / `#16706B` | 5.89 | ✅ |
+| visited: chipText / chipBackground | `#0D5552` / `#E3F2F1` | 7.48 | ✅ | `#8EDBD4` / `#1A3C45` | 7.45 | ✅ |
+| visited: background / mapStroke (selected tile) | `#F6F8FB` / `#0D5552` | 8.10 | ✅ | `#0E1621` / `#8EDBD4` | 11.45 | ✅ |
+| lived: chipText / chipBackground | `#132F4A` / `#E5EAF0` | 11.32 | ✅ | `#C9DCF2` / `#20354D` | 8.94 | ✅ |
+| lived: background / mapStroke (selected tile) | `#F6F8FB` / `#132F4A` | 12.87 | ✅ | `#0E1621` / `#C9DCF2` | 12.99 | ✅ |
+| wishlist: chipText / chipBackground | `#243447` / `#FDEEEA` | 11.22 | ✅ | `#E6EDF5` / `#3A353E` | 10.12 | ✅ |
+| wishlist: background / mapStroke (selected tile) | `#F6F8FB` / `#A9402D` | 5.71 | ✅ | `#0E1621` / `#F9B9AC` | 10.87 | ✅ |
+| stamp blush: ink / paper | `#A9402D` / `#FDEEEA` | 5.38 | ✅ | `#F4A090` / `#35333C` | 6.08 | ✅ |
+| stamp sage: ink / paper | `#0D5552` / `#E3F2F1` | 7.48 | ✅ | `#8EDBD4` / `#193640` | 8.05 | ✅ |
+| stamp sky: ink / paper | `#183B56` / `#EDEFF1` | 10.13 | ✅ | `#9CC0E4` / `#263444` | 6.68 | ✅ |
+| stamp lilac: ink / paper | `#345473` / `#E7EDF4` | 6.69 | ✅ | `#A9C0DB` / `#283443` | 6.77 | ✅ |
+| stamp honey: ink / paper | `#8A6414` / `#FBF1D9` | 4.77 | ✅ | `#E8C877` / `#2F3537` | 7.69 | ✅ |
 
 ## Non-text: controls, focus and map outlines
 
@@ -42,26 +42,26 @@ WCAG 2.2 SC 1.4.11, AA: at least 3:1 against adjacent colors. Map status is carr
 
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
-| controlBorder / surface | `#8E8378` / `#FFFFFF` | 3.71 | ✅ | `#857A70` / `#221F1C` | 3.92 | ✅ |
-| controlBorder / surfaceMuted | `#8E8378` / `#F5F1EB` | 3.29 | ✅ | `#857A70` / `#2B2723` | 3.54 | ✅ |
-| controlBorder / background | `#8E8378` / `#FAF8F5` | 3.50 | ✅ | `#857A70` / `#181614` | 4.31 | ✅ |
-| focusRing / background | `#9A442D` / `#FAF8F5` | 6.12 | ✅ | `#FFB4A1` / `#181614` | 10.57 | ✅ |
-| focusRing / surface | `#9A442D` / `#FFFFFF` | 6.48 | ✅ | `#FFB4A1` / `#221F1C` | 9.60 | ✅ |
-| focusRing / mapLand | `#9A442D` / `#F5F0E8` | 5.72 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
-| visited: mapStroke / mapLand | `#9A442D` / `#F5F0E8` | 5.72 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
-| visited: mapStroke / mapOcean | `#9A442D` / `#DCEAEE` | 5.26 | ✅ | `#FFB4A1` / `#14222A` | 9.52 | ✅ |
-| lived: mapStroke / mapLand | `#0F5F57` / `#F5F0E8` | 6.62 | ✅ | `#8FE0D5` / `#3A342D` | 8.07 | ✅ |
-| lived: mapStroke / mapOcean | `#0F5F57` / `#DCEAEE` | 6.10 | ✅ | `#8FE0D5` / `#14222A` | 10.67 | ✅ |
-| wishlist: mapStroke / mapLand | `#8A6414` / `#F5F0E8` | 4.73 | ✅ | `#F2CF7A` / `#3A342D` | 8.18 | ✅ |
-| wishlist: mapStroke / mapOcean | `#8A6414` / `#DCEAEE` | 4.36 | ✅ | `#F2CF7A` / `#14222A` | 10.82 | ✅ |
-| compare both: mapStroke / mapLand | `#0F5F57` / `#F5F0E8` | 6.62 | ✅ | `#8FE0D5` / `#3A342D` | 8.07 | ✅ |
-| compare both: mapStroke / mapOcean | `#0F5F57` / `#DCEAEE` | 6.10 | ✅ | `#8FE0D5` / `#14222A` | 10.67 | ✅ |
-| compare me: mapStroke / mapLand | `#9A442D` / `#F5F0E8` | 5.72 | ✅ | `#FFB4A1` / `#3A342D` | 7.19 | ✅ |
-| compare me: mapStroke / mapOcean | `#9A442D` / `#DCEAEE` | 5.26 | ✅ | `#FFB4A1` / `#14222A` | 9.52 | ✅ |
-| compare them: mapStroke / mapLand | `#5E3F8F` / `#F5F0E8` | 7.17 | ✅ | `#C9B3F0` / `#3A342D` | 6.55 | ✅ |
-| compare them: mapStroke / mapOcean | `#5E3F8F` / `#DCEAEE` | 6.60 | ✅ | `#C9B3F0` / `#14222A` | 8.66 | ✅ |
-| compare together: mapStroke / mapLand | `#8A6414` / `#F5F0E8` | 4.73 | ✅ | `#F2CF7A` / `#3A342D` | 8.18 | ✅ |
-| compare together: mapStroke / mapOcean | `#8A6414` / `#DCEAEE` | 4.36 | ✅ | `#F2CF7A` / `#14222A` | 10.82 | ✅ |
+| controlBorder / surface | `#7A8899` / `#FFFFFF` | 3.61 | ✅ | `#7D8B9C` / `#16212E` | 4.68 | ✅ |
+| controlBorder / surfaceMuted | `#7A8899` / `#E8EEF4` | 3.09 | ✅ | `#7D8B9C` / `#1F2C3B` | 4.08 | ✅ |
+| controlBorder / background | `#7A8899` / `#F6F8FB` | 3.40 | ✅ | `#7D8B9C` / `#0E1621` | 5.23 | ✅ |
+| focusRing / background | `#183B56` / `#F6F8FB` | 10.97 | ✅ | `#9CC0E4` / `#0E1621` | 9.58 | ✅ |
+| focusRing / surface | `#183B56` / `#FFFFFF` | 11.67 | ✅ | `#9CC0E4` / `#16212E` | 8.58 | ✅ |
+| focusRing / mapLand | `#183B56` / `#E8EEF4` | 9.99 | ✅ | `#9CC0E4` / `#243243` | 6.87 | ✅ |
+| visited: mapStroke / mapLand | `#0D5552` / `#E8EEF4` | 7.37 | ✅ | `#8EDBD4` / `#243243` | 8.21 | ✅ |
+| visited: mapStroke / mapOcean | `#0D5552` / `#D6E2EE` | 6.55 | ✅ | `#8EDBD4` / `#0B1622` | 11.49 | ✅ |
+| lived: mapStroke / mapLand | `#132F4A` / `#E8EEF4` | 11.72 | ✅ | `#C9DCF2` / `#243243` | 9.31 | ✅ |
+| lived: mapStroke / mapOcean | `#132F4A` / `#D6E2EE` | 10.42 | ✅ | `#C9DCF2` / `#0B1622` | 13.02 | ✅ |
+| wishlist: mapStroke / mapLand | `#A9402D` / `#E8EEF4` | 5.20 | ✅ | `#F9B9AC` / `#243243` | 7.79 | ✅ |
+| wishlist: mapStroke / mapOcean | `#A9402D` / `#D6E2EE` | 4.62 | ✅ | `#F9B9AC` / `#0B1622` | 10.90 | ✅ |
+| compare both: mapStroke / mapLand | `#0D5552` / `#E8EEF4` | 7.37 | ✅ | `#8EDBD4` / `#243243` | 8.21 | ✅ |
+| compare both: mapStroke / mapOcean | `#0D5552` / `#D6E2EE` | 6.55 | ✅ | `#8EDBD4` / `#0B1622` | 11.49 | ✅ |
+| compare me: mapStroke / mapLand | `#183B56` / `#E8EEF4` | 9.99 | ✅ | `#A9C0DB` / `#243243` | 6.98 | ✅ |
+| compare me: mapStroke / mapOcean | `#183B56` / `#D6E2EE` | 8.88 | ✅ | `#A9C0DB` / `#0B1622` | 9.76 | ✅ |
+| compare them: mapStroke / mapLand | `#8A6414` / `#E8EEF4` | 4.59 | ✅ | `#E8C877` / `#243243` | 8.04 | ✅ |
+| compare them: mapStroke / mapOcean | `#8A6414` / `#D6E2EE` | 4.08 | ✅ | `#E8C877` / `#0B1622` | 11.25 | ✅ |
+| compare together: mapStroke / mapLand | `#A9402D` / `#E8EEF4` | 5.20 | ✅ | `#F9B9AC` / `#243243` | 7.79 | ✅ |
+| compare together: mapStroke / mapOcean | `#A9402D` / `#D6E2EE` | 4.62 | ✅ | `#F9B9AC` / `#0B1622` | 10.90 | ✅ |
 
 ## Informative (not required)
 
@@ -69,11 +69,11 @@ Shown for design decisions only. Status is also shown as text (legend, panel, li
 
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
-| visited: mapFill / mapLand | `#E07A5F` / `#F5F0E8` | 2.60 | – | `#E07A5F` / `#3A342D` | 4.17 | – |
-| lived: mapFill / mapLand | `#2E9A8E` / `#F5F0E8` | 3.02 | – | `#2E9A8E` / `#3A342D` | 3.59 | – |
-| wishlist: mapFill / mapLand | `#F6D57E` / `#F5F0E8` | 1.26 | – | `#8C7334` / `#3A342D` | 2.70 | – |
-| mapUnavailable / mapLand | `#CFC8BE` / `#F5F0E8` | 1.46 | – | `#2A2622` / `#3A342D` | 1.22 | – |
-| mapLand / mapOcean | `#F5F0E8` / `#DCEAEE` | 1.09 | – | `#3A342D` / `#14222A` | 1.32 | – |
+| visited: mapFill / mapLand | `#147D78` / `#E8EEF4` | 4.24 | – | `#2AA79F` / `#243243` | 4.42 | – |
+| lived: mapFill / mapLand | `#264F80` / `#E8EEF4` | 7.15 | – | `#3F6FA8` / `#243243` | 2.51 | – |
+| wishlist: mapFill / mapLand | `#F9B9AC` / `#E8EEF4` | 1.43 | – | `#E98D7C` / `#243243` | 5.31 | – |
+| mapUnavailable / mapLand | `#C5CED9` / `#E8EEF4` | 1.36 | – | `#1B2633` / `#243243` | 1.18 | – |
+| mapLand / mapOcean | `#E8EEF4` / `#D6E2EE` | 1.12 | – | `#243243` / `#0B1622` | 1.40 | – |
 
 ## Status fills and color blindness
 
@@ -81,12 +81,12 @@ CIE76 ΔE between map fills as seen with each vision type (Machado et al. 2009, 
 
 | Theme | Vision | visited / lived | visited / wishlist | lived / wishlist | lowest status / land |
 | --- | --- | --- | --- | --- | --- |
-| light | normal | 78.2 | 46.1 | 66.3 | 43.4 |
-| light | protanopia | 23.6 | 35.4 | 51.9 | 34.5 |
-| light | deuteranopia | 42.5 | 25.0 | 61.4 | 40.5 |
-| light | tritanopia | 94.1 | 43.8 | 62.9 | 20.8 |
-| dark | normal | 78.2 | 37.6 | 53.9 | 42.5 |
-| dark | protanopia | 23.6 | 16.2 | 38.9 | 38.6 |
-| dark | deuteranopia | 42.5 | 14.7 | 43.5 | 35.4 |
-| dark | tritanopia | 94.1 | 40.6 | 56.2 | 31.3 |
+| light | normal | 43.6 | 63.7 | 69.7 | 32.3 |
+| light | protanopia | 32.4 | 31.2 | 59.9 | 22.2 |
+| light | deuteranopia | 29.6 | 45.1 | 72.7 | 24.6 |
+| light | tritanopia | 18.0 | 69.1 | 69.7 | 36.9 |
+| dark | normal | 49.9 | 74.1 | 70.6 | 34.5 |
+| dark | protanopia | 36.9 | 18.5 | 53.6 | 34.8 |
+| dark | deuteranopia | 33.1 | 37.7 | 70.4 | 34.9 |
+| dark | tritanopia | 21.0 | 89.2 | 82.0 | 31.8 |
 
