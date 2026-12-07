@@ -15,6 +15,7 @@ Every country gets its own page. On it, people:
 
 - rate a country they have been to in nine categories;
 - read and keep the things worth knowing before going ("Vatikan'a omuzlar ve dizler kapalı gir");
+- write down their memories of a country they have been to, like a diary (§5.8, added 2026-12-07);
 - keep their own "what to buy, eat, see, do" lists for it;
 - share a list with anyone in one tap, as a link or as an Instagram card.
 
@@ -36,13 +37,14 @@ The same people as Phase 1, and the friends they send lists to. The app is globa
 | ------------------------------------------ | ------------------------------------- | -------------------- |
 | Ratings (`CountryRating`)                  | On the device, `postcards.ratings.v1` | `ARCHITECTURE.md` §9 |
 | Lists and items (`TravelList`, `ListItem`) | On the device, `postcards.lists.v1`   | `ARCHITECTURE.md` §9 |
+| Memories (`Postcard`, text only)           | On the device, `postcards.postcards.v1` | §5.8, ADR 0023     |
 | Curated lists                              | Checked-in content files, TR/EN       | §5.7                 |
 
 Rules:
 
-- Repositories in `packages/data` (`RatingsRepository`, `ListsRepository`): validation in one place, every storage access in try/catch, and the app keeps working for the session when storage is blocked (Phase 1 §5.7).
+- Repositories in `packages/data` (`RatingsRepository`, `ListsRepository`, `PostcardsRepository`): validation in one place, every storage access in try/catch, and the app keeps working for the session when storage is blocked (Phase 1 §5.7).
 - Pure rules in `packages/core`.
-- The first-sign-in upload in Phase 4 covers ratings and lists too.
+- The first-sign-in upload in Phase 4 covers ratings, lists and memories too.
 
 ## 5. Features
 
@@ -59,6 +61,7 @@ Rules:
   3. **Listelerin** (§5.3).
   4. **Bilmen gerekenler:** tips before going, visa notes for Turkish passports among them (§5.7a).
   5. **Postcards önerileri:** curated lists, only when the country has them (§5.7).
+  6. **Anıların:** the user's memories, only for a visited or lived country (§5.8).
 - **Layout:** phones show one column in this order: header, **lists**, ratings, tips (decided 2026-12-06: lists matter most and work before a visit, when ratings are still locked). From 1024px, the header, ratings and tips sit on the start side and the lists on the other. No fixed sizes, no sideways scroll.
 - **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
@@ -187,8 +190,32 @@ Tips:
   - Each tip has a topic with a line icon: Vize, Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
   - Rules and laws are worded carefully and link to an official source where one exists. Never presented as legal advice.
 - **Visa notes, Turkish passports only:** a "Vize" tip where it matters, e.g. "Türk pasaportuyla Schengen vizesi gerekir. Önceki vizelerini kurallara uygun kullandıysan daha uzun süreli vize alabilirsin (kademeli vize)." Each with the official source and the checked month. Figures such as approval rates appear only with an official source. A visa line for every passport is not planned (§9).
-- **The user's own tips** go in the country's existing note (Phase 1 §5.2), not in a separate list, so there is one place for personal notes.
+- **The user's own tips** go as notes on their list items ("Elhamra" with "biletini önceden al"), not in a separate list. (Until 2026-12-07 this said "in the country note"; that note became a memory, §5.8.)
 - **First:** tips for the 5 starting countries of §5.7, plus Vatican, Spain and the United Arab Emirates.
+
+### 5.8 Memories ("Anıların", added 2026-12-07, ADR 0023)
+
+The product owner: "the note is really a diary: we went here and there, it was lovely, these friends were with us." One short note per country is too small for that, and it overlaps with the postcards planned for Phase 4. So the note becomes a list of memories now, as text, and Phase 4 adds photos to the same memories.
+
+- **Where:** a card on the country page, only for a visited or lived country (like ratings, §5.2). Unmarked and wishlist countries show no card: nothing to remember yet. Removing the mark hides the memories; marking the country again, or undo, shows them again. They are deleted only one by one, by the user.
+- **A memory has:**
+  - **Ne zaman** (optional): a month and year ("Nisan 2024") or only a year. Not in the future. The form starts with the country's first-visit year when there is one.
+  - **Yazı** (required): free text, up to 2,000 characters (an emoji counts as one), line breaks kept.
+  - **Kimlerle** (optional): up to 10 names, each up to 30 characters, typed with commas ("Elif, Can"). Plain names, not accounts.
+  - **Nereler** (optional): a short line, up to 120 characters ("Kyoto, Nara"). Free text until cities come (Phase 5).
+- **Up to 50 memories per country.**
+- **Order:** newest first by "Ne zaman"; memories without a date after them, newest written first.
+- **Reading:** a long text shows its first 6 lines and "Devamını oku".
+- **Writing:** "Anı ekle" opens a form inside the card (Ne zaman, Yazı, Kimlerle, Nereler) with Kaydet and Vazgeç. "…" on a memory offers Düzenle and Sil; Sil shows the undo toast.
+- **The old country note becomes the first memory.**
+  - Once, on load: every mark with a note gets a memory with that text, dated with the first-visit year when there is one, and the note is removed from the mark. The memory is saved before the note is removed, so nothing can be lost; running it twice adds nothing twice.
+  - The note field leaves the country detail (Phase 1 §5.2). For a visited or lived country, the detail shows "Anılarını yaz ›", linking to the country page's memories, instead.
+- **Privacy:** memories and companion names stay on the device. They never go into a share link, a card, a link preview or analytics. Sharing a memory is a Phase 4 choice, private by default (`ARCHITECTURE.md` §13).
+- **Overlaps removed (2026-12-07, ADR 0023):**
+  - the country note (above);
+  - "companions" on a trip (Phase 3): who was there is kept on memories only; a trip shows the names from its memories;
+  - a stop's "stay note" (Phase 3): it is a memory linked to the trip;
+  - notes on city and place marks (Phase 5): a memory can name a city instead.
 
 ### 5.9 Analytics
 
@@ -197,8 +224,9 @@ Tips:
   - `list_item_added` (kind, source: own | curated | shared | text);
   - `list_shared` (kind, method: link | card);
   - `list_opened` (from a shared link);
-  - `list_copied`.
-- No list text, item names or country-level scores are sent.
+  - `list_copied`;
+  - `memory_added` (no text, names, places or date).
+- No list text, item names, memory text or country-level scores are sent.
 
 ### 5.10 Layout and accessibility
 
@@ -237,6 +265,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 - The Explore tab has no "Gitmek istediklerin" section: the map's wishlist filter already does it.
 - The nine rating categories stay; analytics shows which ones testers leave empty, and those can be removed later.
 - The Passport "Favorilerin" tiles are the last step.
+- (2026-12-07) The country note becomes "Anıların", a list of text memories (§5.8, ADR 0023); photos join them in Phase 4.
 
 ## 7. Open questions (decide before the step that needs them)
 
@@ -255,6 +284,7 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 5. List card (§5.5).
 6. Curated lists and Postcards tips, with Turkish visa notes (§5.7, §5.7a).
 7. The Passport "Favorilerin" tiles (§5.2).
+8. Memories (§5.8): this spec and ADR 0023; then `Postcard` rules, the note migration and `PostcardsRepository` with tests; then the "Anıların" card and the country detail link.
 
 ## 9. Out of scope for Phase 2
 
@@ -279,4 +309,6 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 - [ ] The list card is 1080×1350 or 1080×1920 and shows no ticks, ratings or dates.
 - [ ] Curated lists show their "checked" month and contain no exact prices.
 - [ ] Everything works at 360px with no sideways scroll, in the Android, iPhone (WebKit) and desktop end-to-end runs, in light and dark mode, in Turkish and English.
+- [ ] A visited country's page lets the user add, edit and remove memories (with undo); they survive a reload. An old country note shows up as a memory and is no longer on the mark.
+- [ ] No memory text, name or place appears in a share link, card, preview or analytics event. A test checks the share link.
 - [ ] Unit tests cover every new function in `packages/core` and the new repositories.

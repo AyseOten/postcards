@@ -86,6 +86,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - **Passport stamp** for visited/lived countries: a tilted frame in the status color with the flag, the name and the first-visit year (or the year it was marked). Wishlist: an empty dashed frame "Gittiğinde damgan burada olacak".
 - **First visit year** (visited/lived only): a list from this year back to 1900, or "Seçilmedi". Saved as soon as it is picked.
 - **Note** (max 280 characters, an emoji counts as one): a counter "12/280"; saved after a short pause in typing and when the detail closes. Over the limit, the counter turns red, a message explains why and nothing is saved.
+  - **Replaced 2026-12-07** by memories on the country page (Phase 2 spec §5.8, ADR 0023). Existing notes become memories; the detail links to them.
 - No save button: "Kaydedildi" appears briefly after each save.
 
 ### 5.3 Search and country list
