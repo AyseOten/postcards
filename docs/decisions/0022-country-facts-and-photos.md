@@ -14,10 +14,11 @@ The product owner found the country page empty: "there should be a photo and at 
    - **Official languages are left out.** Wikidata mixes national, regional and minority languages; the United States, for example, would show Spanish, Carolinian and Chamorro.
    - **No capital for Israel and Palestine.** Their capitals are disputed between states, and the app stays neutral, as with Northern Cyprus and Kosovo (ADR 0005).
 2. **One photo per country from Wikimedia Commons.**
-   - The Wikivoyage banner (property P948) comes first: a wide travel photo chosen by Wikivoyage editors. When it is missing, or its licence is not on the list, the main image (P18) is used.
+   - **Amended 2026-12-07:** the product owner found the 7:1 banner too thin; the photo is now a full-width hero. So the country's main image (P18) comes first, but only when it is a large landscape JPEG (at least 1600 px wide, 1.3:1 to 2.6:1) and its file name does not look like a map, flag, satellite image or stamp. Four main images that are not travel photos are skipped by hand (KM, MM, PE, XK). Otherwise the Wikivoyage banner (P948) is used, cropped less on wide screens. About a third of the countries get a main image; the rest keep their banner.
+   - Each photo records its pixel size, so the page can reserve the right space and pick the crop.
    - Only CC0, public domain, CC BY and CC BY-SA photos are kept. GFDL-only and Free Art License photos are skipped: their terms are harder to follow on a small credit line.
    - **Credit:** each photo shows "Fotoğraf: author · licence" on the image, linked to its Commons page, which has the full licence. That meets the attribution terms of CC BY and CC BY-SA, because we show the photo unchanged.
-   - **Hosting:** the 1280 px copy is loaded from Wikimedia's servers (`thumb.wikimedia.org`), so no images are stored in the repo. Plain `<img>`: `next/image` optimisation would count against Vercel's paid image quota. The viewer's browser contacts Wikimedia, like any linked image; no user data is sent.
+   - **Hosting:** a copy up to 1920 px wide is loaded from Wikimedia's servers (`thumb.wikimedia.org`), so no images are stored in the repo. Plain `<img>`: `next/image` optimisation would count against Vercel's paid image quota. The viewer's browser contacts Wikimedia, like any linked image; no user data is sent.
 3. **Generated, checked-in file**, as for countries and the map (ADR 0002, 0006):
    - `pnpm --filter @postcards/core generate:facts` writes `src/countries/facts.generated.ts` with the source date.
    - The script needs the network, so tests do not run it. They check the file instead: every markable place has an entry, photos are free and credited, and the numbers and codes have the right shape.

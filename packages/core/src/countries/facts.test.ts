@@ -23,6 +23,8 @@ describe('country facts and photos (ADR 0022)', () => {
       expect(url).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
       expect(page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       expect(author.length).toBeGreaterThan(0);
+      expect(facts.photo.width).toBeGreaterThanOrEqual(facts.photo.height);
+      expect(facts.photo.height).toBeGreaterThan(0);
     }
   });
 

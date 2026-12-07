@@ -335,6 +335,7 @@ export const en: Messages = {
     create: 'Create',
     summary: '{stops} stops · {days} days',
     summaryNoDays: '{stops} stops',
+    noStops: 'No stops yet',
     stopLabel: 'Add a stop to {route}',
     stopPlaceholder: 'e.g. Granada',
     days: 'Days',

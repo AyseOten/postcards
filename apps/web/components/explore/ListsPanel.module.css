@@ -19,24 +19,36 @@
   font-weight: var(--text-title-md-font-weight);
 }
 
-/* Three compact list switches (radius-md, not pills), wrapping on small phones. */
+/* The four lists as one segmented switch: a soft track, the chosen list raised on it.
+   Phones: two by two, so every list stays in view. */
 .kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
   margin-block: var(--space-sm) var(--space-md);
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+@media (min-width: 480px) {
+  .kinds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .kind {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 2.25rem;
-  padding: 0 var(--space-sm);
-  border: 1.5px dashed var(--color-control-border);
+  padding: 0 var(--space-md);
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: none;
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
@@ -49,11 +61,21 @@
   }
 }
 
+@media (hover: hover) {
+  .kind:not([aria-pressed='true']):hover {
+    color: var(--color-text);
+  }
+}
+
+.kind:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
 .kind[aria-pressed='true'] {
-  border-style: solid;
-  border-color: var(--stamp-blush-ink);
-  background: var(--stamp-blush-paper);
+  background: var(--color-surface);
   color: var(--stamp-blush-ink);
+  box-shadow: var(--elevation-level1);
 }
 
 .count {
@@ -234,11 +256,22 @@
   border-style: dashed;
 }
 
-/* Add: one field and a compact filled pill (32 px visible, 44 px to tap). */
+/* Add: one bar holding the field, any extra control and the button, all the same height.
+   The bar shows focus for the field inside it. */
 .add {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.add:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent);
 }
 
 .input,
@@ -253,6 +286,22 @@
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-body-md-font-size);
+}
+
+/* Inside the bar the field has no frame of its own. */
+.add .input {
+  min-height: 2.25rem;
+  padding: 0 var(--space-sm);
+  border: 0;
+  outline: none;
+  background: none;
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-focus-ring) 40%, transparent);
+  outline-offset: 0;
 }
 
 .textarea {
@@ -270,19 +319,23 @@
   border-color: var(--status-visited-map-stroke);
 }
 
+.add:has(.input[aria-invalid='true']) {
+  border-color: var(--status-visited-map-stroke);
+}
+
 .addButton {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 2rem;
+  min-height: 2.25rem;
   padding: 0 var(--space-md) 0 var(--space-sm);
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: var(--elevation-level1);
   font: inherit;
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
@@ -290,25 +343,31 @@
   cursor: pointer;
 }
 
+/* 36 px visible, 44 px to tap. */
 .addButton::after {
   content: '';
   position: absolute;
-  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+  inset: calc((2.25rem - var(--min-tap-size)) / 2) 0;
+}
+
+.addButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 .addButton:disabled {
   cursor: default;
-  opacity: 0.5;
-  box-shadow: none;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
 .plus {
   display: grid;
   place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+  background: color-mix(in srgb, currentColor 18%, transparent);
   font-size: 1rem;
 }
 

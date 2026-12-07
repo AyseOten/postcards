@@ -163,6 +163,8 @@ describe('photo and facts (ADR 0022)', () => {
             page: 'https://commons.wikimedia.org/wiki/File:x.jpg',
             author: 'JurriaanH',
             licence: 'CC BY-SA 3.0',
+            width: 1920,
+            height: 1280,
           },
         }}
       />,

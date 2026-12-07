@@ -9,13 +9,16 @@ export interface LocalizedName {
 
 /** A free photo from Wikimedia Commons, with what its licence asks us to show (ADR 0022). */
 export interface CountryPhoto {
-  /** A 1280 px wide copy on upload.wikimedia.org. */
+  /** A copy up to 1920 px wide on upload.wikimedia.org. */
   url: string;
   /** The file's page on Commons, linked from the credit. */
   page: string;
   author: string;
   /** e.g. "CC BY-SA 4.0" or "Public domain". */
   licence: string;
+  /** Size of that copy in pixels; a wide Wikivoyage banner is about 7:1. */
+  width: number;
+  height: number;
 }
 
 /**
