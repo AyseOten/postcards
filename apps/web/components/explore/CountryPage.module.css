@@ -180,22 +180,25 @@
   cursor: progress;
 }
 
+/* Chosen status: a pastel chip with a solid outline, not a heavy filled block (2026-12-07). */
 .status[aria-pressed='true'] {
   border-style: solid;
-  color: var(--color-background);
 }
 
 .status[data-status='visited'][aria-pressed='true'] {
   border-color: var(--status-visited-map-stroke);
-  background: var(--status-visited-map-stroke);
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
 }
 
 .status[data-status='lived'][aria-pressed='true'] {
   border-color: var(--status-lived-map-stroke);
-  background: var(--status-lived-map-stroke);
+  background: var(--status-lived-chip-background);
+  color: var(--status-lived-chip-text);
 }
 
 .status[data-status='wishlist'][aria-pressed='true'] {
   border-color: var(--status-wishlist-map-stroke);
-  background: var(--status-wishlist-map-stroke);
+  background: var(--status-wishlist-chip-background);
+  color: var(--status-wishlist-chip-text);
 }

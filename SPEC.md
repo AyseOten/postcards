@@ -83,7 +83,7 @@ Rules:
 - **Three kinds, one list of each per country** (plus routes, §5.3a):
   - Alınacaklar (`buy`), e.g. "Shiseido güneş kremi", "Onitsuka Tiger";
   - Yenecekler (`eat`);
-  - Görülecek ve yapılacaklar (`see`): one list, because people cannot tell whether the Alhambra is "to see" or "to do".
+  - Gezilecekler (`see`): places to see and things to do in one list, because people cannot tell whether the Alhambra is "to see" or "to do". Named "Görülecek ve yapılacaklar" at first; shortened on 2026-12-07 because it was too long for the list switches.
 - **Item fields:**
   - a name (max 80 characters);
   - an optional note (max 140 characters, e.g. "Don Quijote'de daha ucuz");
