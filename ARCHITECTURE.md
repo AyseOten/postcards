@@ -37,11 +37,11 @@ Each phase ends in a working state. Business rules written in the web phases liv
 | **Phase 3 – Trips** | Trips, routes, flights and airport data, timeline, "add to calendar" (.ics), countdown, yearly recap, spending per trip in the local currency with its value in the user's currency (idea from the product owner, 2026-12-07; free daily ECB rates, no account). Stored on the device first, moved to the account in Phase 4. | Web |
 | **Phase 4 – Account & sharing** | Supabase, Google and Apple sign-in, sync, sign-in invitation, account deletion and data export, postcards and photo upload (R2), lists synced to the account with short links that can be revoked, community ratings with abuse rules, following and comments, report and block, privacy pages | Web |
 | **Phase 5 – Cities & places** | City data, cities in the list, pin view with clustering, country progress, regions of a country (Türkiye's 81 provinces first), UNESCO sites and museums, new collections (ADR 0011, ADR 0021) | Web |
-| **Phase 6 – Mobile app** | Expo app with the web features plus foldable and large-screen layouts, push, location welcome, haptics, offline lists, widget, finding trips in the photo gallery | Mobile |
+| **Phase 6 – Mobile app** | Expo app with the web features, fully usable offline without an account (ADR 0026), plus foldable and large-screen layouts, push, location welcome, haptics, offline lists, widget, finding trips in the photo gallery | Mobile |
 | **Phase 7 – Content & polish** | Curated content and lists, email digests, analytics, design and celebration polish, English copy, store pages and screenshots | Both |
 | **Closed beta** | 10–20 people: web link, TestFlight and Google Play closed testing | Both |
 | **Launch** | App Store and Google Play release | Both |
-| **After launch** | Paid features (AI trip plan, unlimited photos), province and region painting, automatic flight data, boarding-pass scan, groups and rankings | Both |
+| **After launch** | Paid features (AI trip plan from "Yeni seyahat planı oluştur" at the top of Seyahatlerim: destination and departure/return dates in, an editable day-by-day trip draft out, ADR 0026; unlimited photos), province and region painting, automatic flight data, boarding-pass scan, groups and rankings | Both |
 
 Until launch, the web app is shared only with a small test group (ADR 0010).
 
@@ -336,8 +336,8 @@ interface MarksRepository {
 | Phase | Implementation |
 | --- | --- |
 | 1–3 | Local repositories (on-device storage) |
-| 4 | Supabase repositories; on first sign-in, local data is uploaded once |
-| 6 | Same Supabase repositories on mobile; on-device storage as offline cache |
+| 4 | Guests keep the local repositories. With an account: synced repositories, a full local copy plus a sync queue to Supabase; on first sign-in, local data is uploaded once |
+| 6 | The same on mobile: guests work fully offline; with an account the device keeps a full copy, edits offline and syncs later (ADR 0026) |
 
 ## 11. Database (from Phase 4)
 
@@ -510,7 +510,7 @@ Row Level Security on every table: users read and write only their own rows. Fol
   - `GET /api/og/[username]` → link preview for public profiles
   - `POST /api/photos/upload-url` → short-lived signed upload URL for R2, after checking the user, entitlements, type and size
   - `GET /api/photos/[id]` → short-lived signed read URL, only if the viewer may see the postcard
-  - `POST /api/ai/trip-plan` → AI trip plan (after launch); checks the entitlement and monthly limit; the AI key stays on the server
+  - `POST /api/ai/trip-plan` → AI trip plan (after launch, ADR 0026): destination, departure and return dates, optional interests → a day-by-day trip draft; checks the account, the entitlement and the monthly limit; the AI key stays on the server; never receives memories, companions or notes
   - scheduled functions → countdown reminders, email digests, database export (backup)
 - `.ics` calendar files are generated on the device; no server needed.
 - Endpoints are documented in `docs/api.md`.
