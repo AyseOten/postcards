@@ -12,6 +12,7 @@ The map shows where someone has been, but not what each place was like. Traveler
 ## 2. Goal
 
 Every country gets its own page. On it, people:
+
 - rate a country they have been to in nine categories;
 - read and keep the things worth knowing before going ("Vatikan'a omuzlar ve dizler kapalı gir");
 - keep their own "what to buy, eat, see, do" lists for it;
@@ -20,6 +21,7 @@ Every country gets its own page. On it, people:
 A friend who opens a shared list can copy it into their own lists, so the list keeps travelling.
 
 Success, measured with analytics (§5.9):
+
 - At least a third of testers who have visited a country rate it.
 - At least a third of list creators share a list.
 - Shared list links are opened.
@@ -30,13 +32,14 @@ The same people as Phase 1, and the friends they send lists to. The app is globa
 
 ## 4. Data
 
-| Data | Stored where | Notes |
-| --- | --- | --- |
-| Ratings (`CountryRating`) | On the device, `postcards.ratings.v1` | `ARCHITECTURE.md` §9 |
-| Lists and items (`TravelList`, `ListItem`) | On the device, `postcards.lists.v1` | `ARCHITECTURE.md` §9 |
-| Curated lists | Checked-in content files, TR/EN | §5.7 |
+| Data                                       | Stored where                          | Notes                |
+| ------------------------------------------ | ------------------------------------- | -------------------- |
+| Ratings (`CountryRating`)                  | On the device, `postcards.ratings.v1` | `ARCHITECTURE.md` §9 |
+| Lists and items (`TravelList`, `ListItem`) | On the device, `postcards.lists.v1`   | `ARCHITECTURE.md` §9 |
+| Curated lists                              | Checked-in content files, TR/EN       | §5.7                 |
 
 Rules:
+
 - Repositories in `packages/data` (`RatingsRepository`, `ListsRepository`): validation in one place, every storage access in try/catch, and the app keeps working for the session when storage is blocked (Phase 1 §5.7).
 - Pure rules in `packages/core`.
 - The first-sign-in upload in Phase 4 covers ratings and lists too.
@@ -44,13 +47,14 @@ Rules:
 ## 5. Features
 
 ### 5.1 Country page
+
 - **Route:** `/[lang]/explore/[code]`, e.g. `/tr/explore/jp`, so it can be linked and the back button works.
 - **Ways in:**
   - "Ülke sayfası ›" in the status menu and in the country detail;
   - a tap on a country name in the list;
   - search in the Explore tab (§5.6).
 - **Sections, top to bottom:**
-  1. **Header:** the flag and name, the user's status as a stamp (or the three status toggles when unmarked), and the passport stamp from Phase 1 §5.2.
+  1. **Header:** a wide photo of the country with its credit (added 2026-12-07, ADR 0022), the flag and name, the user's status as a stamp (or the three status toggles when unmarked), the passport stamp from Phase 1 §5.2, and **"Kısaca"**: capital, population, currency, driving side and calling code from Wikidata.
   2. **Senin puanların** (§5.2).
   3. **Listelerin** (§5.3).
   4. **Bilmen gerekenler:** tips before going, visa notes for Turkish passports among them (§5.7a).
@@ -59,6 +63,7 @@ Rules:
 - **Unmarked countries** also have a page: lists work, ratings show a short invitation (§5.2).
 
 ### 5.2 Ratings
+
 - **Nine categories,** each with a line icon:
   - Alışveriş (`shopping`)
   - Doğa (`nature`)
@@ -80,6 +85,7 @@ Rules:
 - **Compare:** not in this phase (§7).
 
 ### 5.3 Lists
+
 - **Three kinds, one list of each per country** (plus routes, §5.3a):
   - Alınacaklar (`buy`), e.g. "Shiseido güneş kremi", "Onitsuka Tiger";
   - Yenecekler (`eat`);
@@ -102,7 +108,9 @@ Rules:
   - Instagram gives no access to saved posts, so this is the way in for now. "Instagram → Paylaş → Postcards" comes with the mobile app (Phase 6).
 
 ### 5.3a Routes
+
 A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Madrid → Granada → Córdoba → Sevilla · 7 gün".
+
 - A country can have several routes, each with its own name ("Endülüs", "Kuzey İspanya"). Every other kind has one list per country.
 - **Stops, in order:**
   - a name (max 80 characters; typed freely until city data exists in Phase 5);
@@ -117,6 +125,7 @@ A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Mad
   - Phase 5: stops link to cities, and the route is drawn on the map.
 
 ### 5.4 Sharing a list
+
 - **"Paylaş"** on a list that has at least one item gives a link, the share sheet on phones (WhatsApp, Instagram…), and "Kartı indir" (§5.5).
 - **The link carries the list itself:**
   - It holds a format version, the nickname (optional, max 20 characters, as in compare), the country code, the list kind, and the item names and notes.
@@ -136,6 +145,7 @@ A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Mad
   - not indexed by search engines.
 
 ### 5.5 List card
+
 - A 1080×1350 (post) and a 1080×1920 (story) PNG, drawn on the device, like the Phase 1 share card (Phase 1 §5.6).
 - **Content:**
   - the flag and the title: "Japonya'dan neler aldım" for a buy list, "Japonya'da ne yenir" for an eat list, the route name for a route ("Endülüs · 7 gün");
@@ -146,11 +156,14 @@ A fourth kind of list for a country: **Rotalar** (`route`), e.g. "Endülüs: Mad
 - Opens from the list's "Paylaş" sheet.
 
 ### 5.6 Explore tab
+
 The tab stops being "coming soon":
+
 - Search for any country, which opens its page.
 - **"Listelerim":** every country that has a list or ratings, newest first, with item counts.
 
 ### 5.7 Curated lists ("Postcards önerileri")
+
 - Hand-written lists for chosen countries, starting with about 5 (e.g. Japonya, Güney Kore, İtalya, ABD, BAE). The content comes from the product owner and is reviewed in its PR.
 - **Storage:** content files in the repo, TR and EN, each with a "last checked" month.
 - **Showing:** a curated list shows its month: "Aralık 2026'da kontrol edildi".
@@ -159,13 +172,16 @@ The tab stops being "coming soon":
 - Countries without curated content simply do not show this section.
 
 ### 5.7a Things to know ("Bilmen gerekenler")
+
 Short, practical tips for before and during the visit, e.g.:
+
 - "Vatikan'a omuzlar ve dizler kapalı gir; şort ve askılı ile alınmıyorsun."
 - "Elhamra biletleri haftalar önce tükeniyor, önceden al."
 - "Japonya'da bahşiş verilmez."
 - "Dubai'de Ramazan'da gündüz sokakta yemek içmek yasak."
 
 Tips:
+
 - **Postcards tips:** written by the product owner, like curated lists (§5.7), stored in the repo in TR and EN.
   - Each tip has a "last checked" month.
   - Each tip has a topic with a line icon: Vize, Kıyafet, Biletler, Para ve bahşiş, Ulaşım, Gelenekler, Sağlık.
@@ -175,6 +191,7 @@ Tips:
 - **First:** tips for the 5 starting countries of §5.7, plus Vatican, Spain and the United Arab Emirates.
 
 ### 5.9 Analytics
+
 - **New events:**
   - `country_rated` (category, no score);
   - `list_item_added` (kind, source: own | curated | shared | text);
@@ -184,7 +201,9 @@ Tips:
 - No list text, item names or country-level scores are sent.
 
 ### 5.10 Layout and accessibility
+
 Same rules as Phase 1 §5.16:
+
 - no fixed device sizes;
 - tap targets at least 44 px;
 - visible focus;
@@ -196,6 +215,7 @@ Same rules as Phase 1 §5.16:
 ## 6. Community ratings: rules written now, built in Phase 4
 
 Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts. Someone could mark every country visited and give every one a 1, so these rules are decided now:
+
 1. Only signed-in accounts count. One rating per account, per country and category; a new rating replaces the old one.
 2. An average is shown only after at least 20 accounts have rated that country in that category. Before that: "Henüz yeterli puan yok".
 3. The middle of the ratings counts, not the extremes: a trimmed mean that drops the top and bottom 10%.
@@ -220,11 +240,11 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 
 ## 7. Open questions (decide before the step that needs them)
 
-| Question | Proposal | Needed by |
-| --- | --- | --- |
-| Who checks Postcards tips that mention rules (dress codes, alcohol, photography)? | The product owner, with an official link where one exists | Step 6 |
-| Who writes the curated lists, and for which countries first? | The product owner writes; Claude can prepare drafts to edit | Step 6 |
-| Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2` | After Phase 2 |
+| Question                                                                              | Proposal                                                    | Needed by     |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------- |
+| Who checks Postcards tips that mention rules (dress codes, alcohol, photography)?     | The product owner, with an official link where one exists   | Step 6        |
+| Who writes the curated lists, and for which countries first?                          | The product owner writes; Claude can prepare drafts to edit | Step 6        |
+| Should the compare link show ratings ("İkiniz de Japonya'ya alışverişte 5 verdiniz")? | Later, as compare `v=2`                                     | After Phase 2 |
 
 ## 8. Build order (one step per PR)
 
@@ -238,13 +258,13 @@ Community averages ("Japonya · Alışveriş 4,8 · 1.240 kişi") need accounts.
 
 ## 9. Out of scope for Phase 2
 
-| Not in Phase 2 | Phase |
-| --- | --- |
-| Countdown, trips, timeline, flights, yearly recap | 3 |
-| Community ratings (rules in §6), synced lists, revocable short links, photos in lists | 4 |
-| Cities and places, regions of a country (81 provinces first) | 5 |
-| Visa information for every passport | Phase 7 at the earliest: changes often, must be exact |
-| Prices, customs allowances, tax-free refunds | Not planned: changes often and must be exact |
+| Not in Phase 2                                                                        | Phase                                                 |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Countdown, trips, timeline, flights, yearly recap                                     | 3                                                     |
+| Community ratings (rules in §6), synced lists, revocable short links, photos in lists | 4                                                     |
+| Cities and places, regions of a country (81 provinces first)                          | 5                                                     |
+| Visa information for every passport                                                   | Phase 7 at the earliest: changes often, must be exact |
+| Prices, customs allowances, tax-free refunds                                          | Not planned: changes often and must be exact          |
 
 ## 10. Acceptance criteria
 

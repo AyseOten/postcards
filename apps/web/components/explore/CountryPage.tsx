@@ -10,7 +10,9 @@ import {
   type CountryCode,
   type MarkStatus,
 } from '@postcards/core';
+import type { CountryFacts } from '@postcards/core/facts';
 import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
+import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { listsRepository, marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
@@ -26,6 +28,7 @@ import { useRatings } from './useRatings';
 interface CountryPageProps {
   code: CountryCode;
   name: string;
+  facts?: CountryFacts;
   marks?: MarksRepository;
   ratings?: RatingsRepository;
   lists?: ListsRepository;
@@ -38,6 +41,7 @@ interface CountryPageProps {
 export function CountryPage({
   code,
   name,
+  facts = {},
   marks: marksRepo = marksRepository,
   ratings: ratingsRepo = ratingsRepository,
   lists: listsRepo = listsRepository,
@@ -86,6 +90,27 @@ export function CountryPage({
       </Link>
 
       <section className={styles.header} aria-labelledby="country-title">
+        {facts.photo && (
+          <figure className={styles.photo}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a Commons thumbnail; next/image optimisation would cost money on Vercel */}
+            <img
+              src={facts.photo.url}
+              alt=""
+              width={1280}
+              height={183}
+              decoding="async"
+              fetchPriority="high"
+            />
+            <figcaption>
+              <a href={facts.photo.page} target="_blank" rel="noopener noreferrer">
+                {format(messages.facts.photo, {
+                  author: facts.photo.author,
+                  licence: facts.photo.licence,
+                })}
+              </a>
+            </figcaption>
+          </figure>
+        )}
         <div className={styles.identity}>
           <span className={styles.flag} aria-hidden="true">
             <Flag code={code} />
@@ -123,6 +148,7 @@ export function CountryPage({
             </button>
           ))}
         </div>
+        <Facts facts={facts} />
       </section>
 
       <div className={styles.lists}>
@@ -143,6 +169,52 @@ export function CountryPage({
           }}
         />
       </div>
+    </div>
+  );
+}
+
+/** "Kısaca": capital, population, currency, traffic side and calling code, from Wikidata. */
+function Facts({ facts }: { facts: CountryFacts }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const population = new Intl.NumberFormat(locale, {
+    notation: 'compact',
+    compactDisplay: 'long',
+    maximumFractionDigits: 1,
+  });
+  const currencyName = (code: string) => {
+    try {
+      return new Intl.DisplayNames(locale, { type: 'currency' }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  const rows = [
+    facts.capital && { label: messages.facts.capital, value: facts.capital[locale] },
+    facts.population !== undefined && {
+      label: messages.facts.population,
+      value: population.format(facts.population),
+    },
+    facts.currencies?.length && {
+      label: messages.facts.currency,
+      value: facts.currencies.map((c) => `${currencyName(c)} (${c})`).join(', '),
+    },
+    facts.drives && { label: messages.facts.drives, value: messages.facts[facts.drives] },
+    facts.callingCode && { label: messages.facts.calling, value: facts.callingCode },
+  ].filter(Boolean) as { label: string; value: string }[];
+  if (rows.length === 0) return null;
+  return (
+    <div className={styles.facts}>
+      <h2 className={styles.factsTitle}>{messages.facts.title}</h2>
+      <dl className={styles.factList}>
+        {rows.map((row) => (
+          <div key={row.label} className={styles.fact}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className={styles.source}>{messages.facts.source}</p>
     </div>
   );
 }

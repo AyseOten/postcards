@@ -202,3 +202,102 @@
   background: var(--status-wishlist-chip-background);
   color: var(--status-wishlist-chip-text);
 }
+
+/* The country's photo: a wide Wikivoyage banner across the top of the card (ADR 0022). */
+.photo {
+  position: relative;
+  margin: calc(var(--space-md) * -1) calc(var(--space-lg) * -1) var(--space-md);
+  overflow: hidden;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface-muted);
+}
+
+@media (max-width: 479px) {
+  .photo {
+    margin-inline: calc(var(--space-md) * -1);
+  }
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 6;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  .photo img {
+    aspect-ratio: 5 / 1;
+  }
+}
+
+/* The credit the licence asks for, small and quiet on the photo. */
+.photo figcaption {
+  position: absolute;
+  inset-inline-end: var(--space-xs);
+  inset-block-end: var(--space-xs);
+  max-width: calc(100% - var(--space-md));
+  overflow: hidden;
+  padding: 1px var(--space-xs);
+  border-radius: var(--radius-base);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  font-size: var(--text-label-sm-font-size);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo figcaption a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.facts {
+  margin-block-start: var(--space-md);
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.factsTitle {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.factList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.fact dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.source {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}

@@ -284,6 +284,19 @@ export const en: Messages = {
     full: 'This route is full: {max} stops at most.',
     titleTooLong: 'A route name can be {max} characters at most.',
   },
+  /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */
+  facts: {
+    title: 'At a glance',
+    capital: 'Capital',
+    population: 'Population',
+    currency: 'Currency',
+    drives: 'Traffic',
+    left: 'Drives on the left',
+    right: 'Drives on the right',
+    calling: 'Calling code',
+    photo: 'Photo: {author} · {licence}',
+    source: 'Facts: Wikidata',
+  },
   detail: {
     open: 'Details',
     close: 'Close',

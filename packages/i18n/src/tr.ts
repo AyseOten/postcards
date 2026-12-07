@@ -291,6 +291,19 @@ export const tr = {
     full: 'Bu rota dolu: en fazla {max} durak.',
     titleTooLong: 'Rota adı en fazla {max} karakter olabilir.',
   },
+  /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */
+  facts: {
+    title: 'Kısaca',
+    capital: 'Başkent',
+    population: 'Nüfus',
+    currency: 'Para birimi',
+    drives: 'Trafik',
+    left: 'Soldan akar',
+    right: 'Sağdan akar',
+    calling: 'Telefon kodu',
+    photo: 'Fotoğraf: {author} · {licence}',
+    source: 'Bilgiler: Wikidata',
+  },
   detail: {
     open: 'Detay',
     close: 'Kapat',

@@ -141,3 +141,45 @@ describe('ratings (Phase 2 spec §5.2)', () => {
     expect(repos.ratings.remove).not.toHaveBeenCalled();
   });
 });
+
+describe('photo and facts (ADR 0022)', () => {
+  it('shows the photo credit and the short fact sheet', async () => {
+    render(
+      <CountryPage
+        code="JP"
+        name="Japonya"
+        marks={marksRepo()}
+        ratings={ratingsRepo()}
+        facts={{
+          capital: { tr: 'Tokyo', en: 'Tokyo' },
+          population: 123_802_000,
+          currencies: ['JPY'],
+          drives: 'left',
+          callingCode: '+81',
+          photo: {
+            url: 'https://thumb.wikimedia.org/x.jpg',
+            page: 'https://commons.wikimedia.org/wiki/File:x.jpg',
+            author: 'JurriaanH',
+            licence: 'CC BY-SA 3.0',
+          },
+        }}
+      />,
+    );
+    await act(async () => {});
+    expect(
+      screen.getByRole('link', { name: 'Fotoğraf: JurriaanH · CC BY-SA 3.0' }),
+    ).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:x.jpg');
+    const facts = screen.getByRole('heading', { name: m.facts.title }).parentElement as HTMLElement;
+    expect(within(facts).getByText('Tokyo')).toBeInTheDocument();
+    expect(within(facts).getByText(m.facts.left)).toBeInTheDocument();
+    expect(within(facts).getByText('+81')).toBeInTheDocument();
+    expect(within(facts).getByText(/JPY/)).toBeInTheDocument();
+    expect(within(facts).getByText(/123,8/)).toBeInTheDocument();
+  });
+
+  it('shows no photo and no fact sheet when there is nothing to show', async () => {
+    await open([]);
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: m.facts.title })).not.toBeInTheDocument();
+  });
+});
