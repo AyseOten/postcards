@@ -109,7 +109,9 @@ export function RoutesEditor({
           />
           <button type="submit" className={lists.addButton} disabled={!cleanText(title) || tooLong}>
             <span className={lists.plus} aria-hidden="true">
-              +
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M8 3.5v9M3.5 8h9" />
+              </svg>
             </span>
             {messages.routes.create}
           </button>
@@ -170,7 +172,13 @@ function RouteCard({
                 {name}
               </h3>
               <p className={styles.summary}>
-                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                  focusable="false"
+                >
                   <path
                     d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"
                     fill="none"
@@ -417,7 +425,9 @@ function StopForm({
         {daysSelect}
         <button type="submit" className={lists.addButton} disabled={!name.trim() || nameTooLong}>
           <span className={lists.plus} aria-hidden="true">
-            +
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
           </span>
           {submitLabel}
         </button>

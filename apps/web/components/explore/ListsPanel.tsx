@@ -307,7 +307,9 @@ function ListEditor({
           disabled={full || !name.trim() || tooLong}
         >
           <span className={styles.plus} aria-hidden="true">
-            +
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
           </span>
           {messages.lists.add}
         </button>
