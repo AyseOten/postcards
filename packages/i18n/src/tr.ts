@@ -79,6 +79,28 @@ export const tr = {
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Arkadaşınla karşılaştır',
+    /** Your own summary on the Friends tab: what the friend will see. */
+    yourMap: 'Senin haritan',
+    yourMapHint: 'Arkadaşın linki açınca bunları görecek.',
+    /** Side by side on a compare page (2026-12-07). */
+    sideBySide: 'Yan yana',
+    rows: {
+      countries: 'Gezdiği ülke',
+      world: 'Dünya',
+      continents: 'Kıta',
+      favourite: 'En çok gezdiği kıta',
+      wishlist: 'Gitmek istediği',
+    },
+    none: '—',
+    steps: {
+      title: 'Nasıl çalışır?',
+      create: 'Linkini oluştur',
+      createText: 'Takma adını yaz; link bu cihazda hazırlanır, hiçbir yere kaydedilmez.',
+      send: 'Arkadaşına gönder',
+      sendText: 'WhatsApp, Instagram ya da istediğin yerden.',
+      compare: 'Haritalarınızı karşılaştırın',
+      compareText: 'Ortak ülkelerinizi ve birlikte gidebileceğiniz yerleri görün.',
+    },
     intro:
       'Haritanı bir linkle gönder. Arkadaşın kendi ülkelerini işaretlesin; ortak ülkelerinizi ve birlikte gidebileceğiniz yerleri görün.',
     nickname: 'Takma adın',

@@ -42,6 +42,27 @@ describe('Friends tab: create a compare link (SPEC.md §5.12)', () => {
     await act(async () => {});
   }
 
+  it('shows my own map summary on top, as the friend will see it', async () => {
+    await renderCreate([mark('JP'), mark('TR')]);
+    const mine = screen.getByRole('region', { name: m.compare.yourMap });
+    const summary = within(mine).getByRole('region', { name: m.stats.label });
+    expect(within(summary).getByText(m.stats.countries).nextSibling).toHaveTextContent('2');
+  });
+
+  it('explains the three steps beside the form', async () => {
+    await renderCreate([mark('JP')]);
+    const steps = screen.getByRole('region', { name: m.compare.steps.title });
+    expect(
+      within(steps)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      expect.stringContaining(m.compare.steps.create),
+      expect.stringContaining(m.compare.steps.send),
+      expect.stringContaining(m.compare.steps.compare),
+    ]);
+  });
+
   it('asks for a few marks first when the map is empty', async () => {
     await renderCreate([]);
     expect(screen.getByText(m.compare.needMarks)).toBeInTheDocument();
@@ -115,6 +136,21 @@ describe('Compare page (SPEC.md §5.12)', () => {
     );
     expect(repository.upsert).not.toHaveBeenCalled();
     expect(events).toEqual([{ name: 'compare_opened', hasMarks: false }]);
+  });
+
+  it('puts both maps side by side, the one ahead in bold', async () => {
+    await renderCompare([mark('TR'), mark('FR'), mark('IS', 'wishlist')]);
+    const table = screen.getByRole('table', { name: m.compare.sideBySide });
+    expect(within(table).getByRole('columnheader', { name: 'Ayşe' })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: m.compare.you })).toBeInTheDocument();
+    const row = within(table).getByRole('row', { name: new RegExp(m.compare.rows.countries) });
+    const [them, me] = within(row).getAllByRole('cell');
+    expect(them).toHaveTextContent('3');
+    expect(them).toHaveAttribute('data-lead');
+    expect(me).toHaveTextContent('2');
+    expect(me).not.toHaveAttribute('data-lead');
+    const common = within(table).getByRole('row', { name: new RegExp(m.compare.inCommon) });
+    expect(common).toHaveTextContent('1');
   });
 
   it('splits both maps into four groups with counts and lists the places to go together', async () => {

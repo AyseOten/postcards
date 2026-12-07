@@ -1,4 +1,4 @@
-export { compareMaps, type CompareSide, type Comparison } from './compare';
+export { compareMaps, profileStats, type CompareSide, type Comparison } from './compare';
 export {
   COMPARE_LINK_VERSION,
   NICKNAME_MAX_LENGTH,

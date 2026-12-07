@@ -75,6 +75,26 @@ export const en: Messages = {
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Compare with a friend',
+    yourMap: 'Your map',
+    yourMapHint: 'This is what your friend sees when they open the link.',
+    sideBySide: 'Side by side',
+    rows: {
+      countries: 'Countries',
+      world: 'World',
+      continents: 'Continents',
+      favourite: 'Most visited continent',
+      wishlist: 'Wants to go',
+    },
+    none: '—',
+    steps: {
+      title: 'How it works',
+      create: 'Create your link',
+      createText: 'Type a nickname; the link is made on this device and stored nowhere.',
+      send: 'Send it to a friend',
+      sendText: 'On WhatsApp, Instagram or anywhere you like.',
+      compare: 'Compare your maps',
+      compareText: 'See the countries you share and where you could go together.',
+    },
     intro:
       'Send your map as a link. Your friend marks their own countries, and you both see what you share and where you could go together.',
     nickname: 'Your nickname',
