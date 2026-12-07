@@ -36,6 +36,22 @@ export class LocalCollection<T> {
     this.save(records);
   }
 
+  /**
+   * True when the record with this key is in storage itself, not only in memory for this
+   * session (storage can be blocked or full). Reads storage again.
+   */
+  isStored(key: string): boolean {
+    let raw: string | null | undefined;
+    try {
+      raw = this.getStorage()?.getItem(this.key);
+    } catch {
+      return false;
+    }
+    return parseArray(raw)
+      .map(this.parse)
+      .some((record) => record !== undefined && this.keyOf(record) === key);
+  }
+
   delete(key: string): void {
     const records = this.load();
     if (records.delete(key)) this.save(records);
