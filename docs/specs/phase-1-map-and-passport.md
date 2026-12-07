@@ -124,6 +124,7 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
    - One postage stamp per visited or lived country, drawn only in code (ADR 0025): a perforated rectangular stamp, the country's outline as a one-color line drawing in one of five token inks chosen from its code, wavy lines under it, the name, and a round wavy postmark with the first-visit year (or the country code when there is none) and a small house for "Yaşadım". Rare countries get a thin gold edge. Places drawn as dots show their code.
    - Newest first. A continent filter sits above the grid (Tümü · Afrika · …) with counts.
    - Tapping a stamp opens the country detail.
+   - After the Stitch album (2026-12-08): each stamp carries the country's own name on top ("ITALIA", "日本", from the browser's locale data) and a line under it ("Gittim · 2019"); "Pullarım" and "Kilitli" switch between the earned stamps and the countries marked "İstiyorum", shown as faded stamps waiting to be earned.
    - Three stamps across a phone; from 480px the grid fills the width (`auto-fill`, about 7rem wide). The album first shows the newest ten (nine on a phone) and "Tüm damgaları göster (n)" opens the rest, so the collections stay close (product owner, 2026-12-07: "pullar çok büyük, çok scroll"). Stamps stand straight. Tapping one opens the country detail, which shows the same stamp (faded grey before a visit).
    - Empty state: a dashed stamp outline with "İlk damganı haritadan kazan" and a button to the map.
 4. **Special stamps.**

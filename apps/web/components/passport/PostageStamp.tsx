@@ -1,6 +1,7 @@
 import { isRareCountry, type CountryCode } from '@postcards/core';
 import { STAMP_INKS, type StampInkKey } from '@postcards/tokens';
 import { StatusIcon } from '../map/StatusIcon';
+import { nativeCountryName } from '../../lib/native-name';
 import styles from './PostageStamp.module.css';
 import { STAMP_ILLUSTRATIONS } from './stamp-illustrations';
 
@@ -32,7 +33,8 @@ interface PostageStampProps {
 
 /**
  * A passport stamp (Phase 1 spec §5.5, ADR 0025), drawn only in code: a perforated rectangular
- * stamp in one ink, with the country's outline as a line drawing (or its picture from
+ * stamp in one ink, its name in its own language on top ("ITALIA"), the country's outline as a
+ * line drawing (or its picture from
  * STAMP_ILLUSTRATIONS), the name, wavy lines under the picture and a round, wavy postmark in the
  * corner. Rare countries get a thin gold edge.
  */
@@ -45,6 +47,7 @@ export function PostageStamp({
   outline = true,
 }: PostageStampProps) {
   const Illustration = STAMP_ILLUSTRATIONS[code];
+  const native = nativeCountryName(code);
   return (
     <span
       className={styles.stamp}
@@ -52,6 +55,11 @@ export function PostageStamp({
       data-state={state}
       data-rare={(state === 'visited' && isRareCountry(code)) || undefined}
     >
+      {native && (
+        <span className={styles.native} lang={native.lang} dir="auto" aria-hidden="true">
+          {native.name}
+        </span>
+      )}
       <span className={styles.picture} aria-hidden="true">
         {Illustration ? (
           <span className={styles.illustration}>
