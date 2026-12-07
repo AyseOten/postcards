@@ -40,3 +40,4 @@ export {
   TripLimitError,
   type TripsRepository,
 } from './trips-repository';
+export { LocalRatesRepository, RATES_STORAGE_KEY, type RatesRepository } from './rates-repository';

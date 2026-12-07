@@ -1,5 +1,6 @@
 import { getStampShape, listMarkable } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
+import { HomeCurrencySelect } from '../../../components/HomeCurrencySelect';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { PassportView } from '../../../components/passport/PassportView';
 import { ThemeToggle } from '../../../components/ThemeToggle';
@@ -33,6 +34,12 @@ export default async function Page(props: LocaleParams) {
               {messages.theme.label}
             </span>
             <ThemeToggle />
+          </div>
+          <div className={styles.row}>
+            <span className={styles.label} aria-hidden="true">
+              {messages.settings.homeCurrency}
+            </span>
+            <HomeCurrencySelect />
           </div>
         </section>
       </PassportView>

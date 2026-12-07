@@ -49,6 +49,8 @@ export const en: Messages = {
   },
   settings: {
     title: 'Settings',
+    homeCurrency: 'Home currency',
+    homeCurrencyHint: 'Trip spending is converted to this currency.',
   },
   /** Share card (SPEC.md §5.6): made on the device. */
   share: {
@@ -463,6 +465,28 @@ export const en: Messages = {
     summaryFlights: 'Flights',
     summaryKm: 'km',
     sameAirport: 'Departure and arrival cannot be the same.',
+    spending: 'Spending',
+    spendingPrivate: 'Spending stays on this device; it never goes into a share.',
+    noExpenses: 'No spending yet.',
+    addExpense: 'Add spending',
+    amount: 'Amount',
+    currency: 'Currency',
+    category: 'Category',
+    categories: {
+      stay: 'Stay',
+      transport: 'Transport',
+      food: 'Food',
+      shopping: 'Shopping',
+      activity: 'Activities',
+      other: 'Other',
+    },
+    note: 'Note',
+    notePlaceholder: 'e.g. Ryokan',
+    total: 'Total',
+    rateDate: 'Rates: {date}',
+    ratesMissing: 'Rates could not be loaded; amounts are shown in their own currency.',
+    notConverted: '{codes} could not be converted.',
+    removedExpense: 'Spending deleted',
     saveFailed: 'Could not save. The browser storage may be full.',
   },
   memories: {

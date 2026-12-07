@@ -20,6 +20,7 @@ export type AnalyticsEvent =
   | { name: 'trip_created' }
   | { name: 'trip_marked_visited' }
   | { name: 'flight_added' }
+  | { name: 'expense_added' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }

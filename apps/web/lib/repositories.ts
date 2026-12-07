@@ -3,6 +3,7 @@ import {
   LocalMarksRepository,
   LocalPostcardsRepository,
   LocalPreferencesRepository,
+  LocalRatesRepository,
   LocalRatingsRepository,
   LocalTripsRepository,
   withNotesMigrated,
@@ -10,6 +11,7 @@ import {
   type MarksRepository,
   type PostcardsRepository,
   type PreferencesRepository,
+  type RatesRepository,
   type RatingsRepository,
   type TripsRepository,
 } from '@postcards/data';
@@ -38,3 +40,6 @@ export const listsRepository: ListsRepository = new LocalListsRepository();
 
 /** The user's trips, with stops, flights and spending (Phase 3 spec §4). */
 export const tripsRepository: TripsRepository = new LocalTripsRepository();
+
+/** The last ECB exchange rates, for spending totals offline (Phase 3 spec §5.6). */
+export const ratesRepository: RatesRepository = new LocalRatesRepository();
