@@ -27,3 +27,10 @@ export {
   LocalListsRepository,
   type ListsRepository,
 } from './lists-repository';
+export {
+  LocalPostcardsRepository,
+  POSTCARDS_STORAGE_KEY,
+  PostcardLimitError,
+  type PostcardsRepository,
+} from './postcards-repository';
+export { migrateNotesToPostcards } from './migrate-notes';

@@ -9,6 +9,7 @@ export * from './compare';
 export * from './ratings';
 export * from './lists';
 export * from './curated';
+export * from './postcards';
 export {
   base64url,
   fromBase64url,
