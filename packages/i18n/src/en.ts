@@ -261,6 +261,40 @@ export const en: Messages = {
     rated: 'Rated',
     suggestions: 'To get started',
   },
+  /** Sharing a list or route by link (Phase 2 spec §5.4). */
+  share_list: {
+    open: 'Share',
+    title: 'Share your list',
+    nickname: 'Your name (optional)',
+    nicknamePlaceholder: 'e.g. Alex',
+    privacy:
+      'Anyone with the link can see this list. Your ticks, ratings and dates are never in the link. The link cannot be taken back.',
+    create: 'Create link',
+    link: 'Share link',
+    copy: 'Copy',
+    copied: 'Copied',
+    share: 'Share',
+    close: 'Close',
+    tooLong: 'This list is too long for one link. Shorten a few items and try again.',
+    shareText: 'My list for {country}: {list}',
+  },
+  /** A shared list, opened from a link (Phase 2 spec §5.4). */
+  shared_list: {
+    byName: 'Shared by {name}',
+    byFriend: 'Shared by a friend',
+    items: '{count} items',
+    stops: '{count} stops',
+    addToMine: 'Add to my list',
+    added: '{count} items added to your list',
+    addedRoute: 'Route added to your lists',
+    allThere: 'All of these are already in your list.',
+    openMine: 'Go to my list',
+    hint: 'Adding copies the items into your own list; change them as you like afterwards.',
+    broken: 'This link could not be opened',
+    brokenText: 'The link may be cut or broken. Ask the person who shared it to send it again.',
+    toExplore: 'Go to Explore',
+    previewAlt: 'A list shared for {country}: {list}',
+  },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Routes',

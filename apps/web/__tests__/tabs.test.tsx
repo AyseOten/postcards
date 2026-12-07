@@ -30,6 +30,7 @@ describe('tabs (SPEC.md §5.13)', () => {
   it('maps paths to tabs and back', () => {
     expect(tabFromPath('/tr')).toBe('map');
     expect(tabFromPath('/en/passport')).toBe('passport');
+    expect(tabFromPath('/tr/l')).toBe('friends');
     expect(tabFromPath('/en/trips/2026')).toBe('trips');
     expect(tabFromPath('/en/unknown')).toBe('map');
     expect(tabHref('en', 'map')).toBe('/en');
