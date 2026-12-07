@@ -64,6 +64,8 @@ export interface ThemeColors {
   mapGraticule: Hex;
   /** Territories and disputed areas: drawn, but not markable (ADR 0005). */
   mapUnavailable: Hex;
+  /** The thin gold edge of a rare country's stamp (ADR 0025). Decorative. */
+  rareEdge: Hex;
 }
 
 export interface Theme {
@@ -108,6 +110,7 @@ const light: Theme = {
     mapLandBorder: p.mapLandLine,
     mapGraticule: p.mapSeaLine,
     mapUnavailable: p.mapUnavailable,
+    rareEdge: p.gold,
   },
   status: {
     visited: {
@@ -172,6 +175,7 @@ const dark: Theme = {
     mapLandBorder: p.nightBg,
     mapGraticule: p.nightSeaLine,
     mapUnavailable: p.nightUnavailable,
+    rareEdge: p.goldLight,
   },
   status: {
     visited: {

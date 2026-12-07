@@ -32,22 +32,20 @@ async function renderPassport(marks: CountryMark[]) {
 const stamps = () => within(screen.getByRole('region', { name: new RegExp(m.passport.stamps) }));
 
 describe('Pasaport tab (SPEC.md §5.5)', () => {
-  it('shows one stamp per visited or lived country, newest first, with its year', async () => {
+  it('shows one stamp per visited or lived country, newest first, with its first-visit year', async () => {
     await renderPassport([
       mark('FR', 'visited', '2024-01-01T00:00:00.000Z', { firstVisitYear: 2015 }),
       mark('JP', 'lived', '2025-01-01T00:00:00.000Z'),
       mark('IS', 'wishlist', '2025-06-01T00:00:00.000Z'),
     ]);
-    const list = stamps().getAllByRole('button', { name: /, \d{4}$/ });
-    expect(list.map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Japonya, 2025',
-      'Fransa, 2015',
-    ]);
+    const list = stamps().getAllByRole('button', { name: /^(Japonya|Fransa|İzlanda)/ });
+    // The year is the first-visit year; without one, none is shown (ADR 0025).
+    expect(list.map((b) => b.getAttribute('aria-label'))).toEqual(['Japonya', 'Fransa, 2015']);
   });
 
   it('opens the country detail from a stamp', async () => {
     await renderPassport([mark('JP', 'lived', '2025-01-01T00:00:00.000Z')]);
-    fireEvent.click(stamps().getByRole('button', { name: 'Japonya, 2025' }));
+    fireEvent.click(stamps().getByRole('button', { name: 'Japonya' }));
     expect(screen.getByRole('dialog', { name: 'Japonya' })).toBeInTheDocument();
   });
 
@@ -57,8 +55,8 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
       mark('JP', 'visited', '2025-01-01T00:00:00.000Z'),
     ]);
     fireEvent.click(stamps().getByRole('button', { name: `${m.continents.EU} 1` }));
-    expect(stamps().getByRole('button', { name: 'Fransa, 2024' })).toBeInTheDocument();
-    expect(stamps().queryByRole('button', { name: 'Japonya, 2025' })).not.toBeInTheDocument();
+    expect(stamps().getByRole('button', { name: 'Fransa' })).toBeInTheDocument();
+    expect(stamps().queryByRole('button', { name: 'Japonya' })).not.toBeInTheDocument();
   });
 
   it('gives Antarctica a polar stamp without counting it as a country', async () => {
@@ -66,7 +64,8 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(screen.getByText(m.passport.polar)).toBeInTheDocument();
     const cover = screen.getByRole('region', { name: m.passport.title });
     expect(within(cover).getByText(m.stats.countries).nextSibling).toHaveTextContent('0');
-    expect(stamps().queryByRole('button', { name: /, \d{4}$/ })).not.toBeInTheDocument();
+    // Only the polar stamp: no ordinary postage stamp for Antarctica.
+    expect(stamps().queryByRole('button', { name: /^Antarktika/ })).not.toBeInTheDocument();
   });
 
   it('lists collections with progress, completed ones first, and missing flags', async () => {

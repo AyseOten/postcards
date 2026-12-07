@@ -15,6 +15,7 @@ import {
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './CountryDetail.module.css';
+import { PostageStamp } from '../passport/PostageStamp';
 import { StatusIcon } from './StatusIcon';
 
 interface CountryDetailProps {
@@ -25,6 +26,8 @@ interface CountryDetailProps {
   onChoose: (status: MarkStatus) => void;
   onSave: (details: MarkDetails) => Promise<boolean>;
   onClose: () => void;
+  /** False for places drawn as dots: their stamp shows the code instead of an outline. */
+  outline?: boolean;
 }
 
 /**
@@ -33,7 +36,15 @@ interface CountryDetailProps {
  * country links to them. A sheet from the bottom on phones and a centred card on wide screens.
  * Changes save as you go; there is no save button.
  */
-export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: CountryDetailProps) {
+export function CountryDetail({
+  code,
+  name,
+  mark,
+  onChoose,
+  onSave,
+  onClose,
+  outline = true,
+}: CountryDetailProps) {
   const messages = useMessages();
   const locale = useLocale();
   const titleId = useId();
@@ -165,22 +176,17 @@ export function CountryDetail({ code, name, mark, onChoose, onSave, onClose }: C
         </div>
 
         <section className={styles.stampArea} aria-label={messages.detail.stamp}>
-          {beenThere ? (
-            <div className={styles.stamp} data-status={mark?.status}>
-              <span className={styles.stampFlag} aria-hidden="true">
-                <Flag code={code} />
-              </span>
-              <span className={styles.stampName}>{name}</span>
-              <span className={styles.stampYear}>{year || mark?.createdAt.slice(0, 4)}</span>
-            </div>
-          ) : (
-            <div className={styles.stampEmpty}>
-              <span aria-hidden="true">
-                <Flag code={code} />
-              </span>
-              <span>{messages.detail.noStamp}</span>
-            </div>
-          )}
+          <span className={styles.stampWrap}>
+            <PostageStamp
+              code={code}
+              name={name}
+              state={beenThere ? 'visited' : 'unvisited'}
+              {...(year ? { year: Number(year) } : {})}
+              lived={mark?.status === 'lived'}
+              outline={outline}
+            />
+          </span>
+          {!beenThere && <p className={styles.noStamp}>{messages.detail.noStamp}</p>}
         </section>
 
         {beenThere && (

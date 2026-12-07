@@ -428,6 +428,7 @@ export function MapView({
           }}
           onSave={(details) => saveDetails(detail, details)}
           onClose={closeDetail}
+          outline={!places[detail]?.dot}
         />
       )}
       {celebrations.moments.length > 0 && (
