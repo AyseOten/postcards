@@ -92,21 +92,22 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(screen.getByRole('link', { name: m.passport.toMap })).toHaveAttribute('href', '/tr');
   });
 
-  it('draws the country photo on its stamp, with the flag when there is none', async () => {
+  it('draws the country outline on its stamp, and the flag for a tiny place', async () => {
     render(
       <PassportView
+        outlines={['JP']}
         repository={repo([
           mark('JP', 'visited', '2026-01-01T00:00:00.000Z'),
-          mark('FR', 'visited', '2026-01-02T00:00:00.000Z'),
+          mark('MC', 'visited', '2026-01-02T00:00:00.000Z'),
         ])}
-        photos={{ JP: { src: 'https://example.org/jp.jpg' } }}
       />,
     );
     await act(async () => {});
     const japan = stamps().getByRole('button', { name: /Japonya/ });
-    expect(japan.querySelector('img[src="https://example.org/jp.jpg"]')).not.toBeNull();
-    const france = stamps().getByRole('button', { name: /Fransa/ });
-    expect(france.querySelector('img[src^="https://example.org"]')).toBeNull();
+    const outline = japan.querySelector<HTMLElement>('[style*="--shape"]');
+    expect(outline?.style.getPropertyValue('--shape')).toBe('url(/api/stamp/jp)');
+    const monaco = stamps().getByRole('button', { name: /Monako/ });
+    expect(monaco.querySelector('[style*="--shape"]')).toBeNull();
   });
 });
 

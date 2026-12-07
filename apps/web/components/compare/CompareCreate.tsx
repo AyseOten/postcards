@@ -91,7 +91,7 @@ export function CompareCreate({
             </h2>
             <p className={styles.hint}>{messages.compare.yourMapHint}</p>
           </div>
-          <TravelStats marks={marks} loaded={loaded} heading={false} />
+          <TravelStats marks={marks} loaded={loaded} />
         </section>
       )}
       <section className={styles.card} aria-labelledby="compare-form-title">

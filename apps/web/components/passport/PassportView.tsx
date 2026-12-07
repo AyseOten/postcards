@@ -26,7 +26,6 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
-import type { CardPhoto } from '../explore/ExploreView';
 import { RatingIcon } from '../explore/RatingIcon';
 import { useRatings } from '../explore/useRatings';
 import styles from './PassportView.module.css';
@@ -54,13 +53,16 @@ export function stampInk(code: string): StampInkKey {
  * all computed from marks. Tapping a stamp opens the country detail (§5.2).
  */
 export function PassportView({
-  photos = {},
+  outlines,
   repository = marksRepository,
   ratingsRepo = ratingsRepository,
   children,
 }: {
-  /** A small photo per country, drawn on its stamp (2026-12-07). */
-  photos?: Readonly<Record<string, CardPhoto>>;
+  /**
+   * Codes that have an outline for their stamp (`/api/stamp/[code]`); the others, drawn as dots
+   * on the map, show their flag. Every code when not given.
+   */
+  outlines?: readonly string[];
   repository?: MarksRepository;
   ratingsRepo?: RatingsRepository;
   /** Shown under the left column on wide screens and at the end on phones (the settings). */
@@ -68,6 +70,8 @@ export function PassportView({
 }) {
   const messages = useMessages();
   const locale = useLocale();
+  const outlineSet = useMemo(() => (outlines ? new Set(outlines) : undefined), [outlines]);
+  const hasStampShape = (code: CountryCode) => !outlineSet || outlineSet.has(code);
   const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
   const { ratings } = useRatings(ratingsRepo);
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
@@ -273,29 +277,26 @@ export function PassportView({
                         onClick={() => setDetail(stamp.countryCode)}
                       >
                         <span className={styles.stampPicture}>
-                          {photos[stamp.countryCode] ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- a Commons thumbnail; next/image optimisation would cost money on Vercel
-                            <img
-                              src={photos[stamp.countryCode]?.src}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              style={{ objectPosition: photos[stamp.countryCode]?.focus }}
+                          {hasStampShape(stamp.countryCode) ? (
+                            <span
+                              className={styles.silhouette}
+                              aria-hidden="true"
+                              style={{
+                                ['--shape' as string]: `url(/api/stamp/${stamp.countryCode.toLowerCase()})`,
+                              }}
                             />
                           ) : (
                             <Flag code={stamp.countryCode} className={styles.stampBigFlag} />
                           )}
-                          {/* The dated postmark over the corner, like a cancelled stamp. */}
-                          <span className={styles.postmark} aria-hidden="true">
-                            {mark?.status === 'lived' && (
-                              <StatusIcon status="lived" className={styles.stampLived} />
-                            )}
-                            {year}
-                          </span>
-                        </span>
-                        <span className={styles.stampCaption}>
                           <Flag code={stamp.countryCode} className={styles.stampFlag} />
-                          <span className={styles.stampName}>{name(stamp.countryCode)}</span>
+                        </span>
+                        <span className={styles.stampName}>{name(stamp.countryCode)}</span>
+                        {/* The dated postmark over the corner, like a cancelled stamp. */}
+                        <span className={styles.postmark} aria-hidden="true">
+                          {mark?.status === 'lived' && (
+                            <StatusIcon status="lived" className={styles.stampLived} />
+                          )}
+                          {year}
                         </span>
                       </button>
                     </li>

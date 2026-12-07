@@ -7,28 +7,6 @@
   margin-block-end: var(--space-md);
 }
 
-/* "Seyahat özetin" with "Kartını paylaş" at its end, over the cards (2026-12-07: the pill beside
-   the cards looked out of place). */
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  min-height: 2.25rem;
-  margin-block-end: var(--space-xs);
-}
-
-.headTitle {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-}
-
-.head .share {
-  margin-inline-start: auto;
-}
-
 .layout {
   display: grid;
 }
@@ -177,66 +155,6 @@
 
 .dots > span[data-on] {
   background: var(--ink);
-}
-
-/* "Kartını paylaş" (SPEC.md §5.6): a slim blush pill beside the cards (2026-12-07: "çok kalın,
-   büyük"). Narrow rows show a round icon button; the text stays for screen readers. */
-.share {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 2.25rem;
-  padding: 0 var(--space-md) 0 var(--space-sm);
-  border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 22%, transparent);
-  border-radius: var(--radius-full);
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
-  font: inherit;
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease;
-}
-
-.shareIcon {
-  display: grid;
-  place-items: center;
-}
-
-/* 36 px visible, 44 px to tap (the ::after keeps the target). */
-.share::after {
-  content: '';
-  position: absolute;
-  inset: calc((2.25rem - var(--min-tap-size)) / 2) 0;
-}
-
-@media (hover: hover) {
-  .share:hover {
-    background: color-mix(in srgb, var(--stamp-blush-paper) 85%, var(--stamp-blush-ink));
-    transform: translateY(-1px);
-  }
-}
-
-.share:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.share:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .share {
-    transition: none;
-  }
 }
 
 /* Phones: the cards are narrow, so the status split hides (the list below shows it). */

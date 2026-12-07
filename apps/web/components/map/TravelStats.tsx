@@ -8,23 +8,17 @@ import styles from './TravelStats.module.css';
 
 /**
  * The travel summary above the map (SPEC.md §5.4): countries (with the split by status), share
- * of the world (with a bar) and continents (one dot each) as three small cards, and
- * "Kartını paylaş". The traveler title lives in the Passport and the
+ * of the world (with a bar) and continents (one dot each) as three small cards. "Kartını
+ * paylaş" sits under the map (MapView). The traveler title lives in the Passport and the
  * celebrations (2026-12-07: it repeated here and took room). Numbers "bump" when they change.
  */
 export function TravelStats({
   marks,
   loaded = true,
-  onShare,
-  heading = true,
 }: {
   marks: readonly CountryMark[];
   /** False until the stored marks are read: the numbers wait instead of flashing "0". */
   loaded?: boolean;
-  /** Opens the share card (SPEC.md §5.6); shown once there is a country to share. */
-  onShare?: () => void;
-  /** "Seyahat özetin" over the cards; off where the page has its own heading. */
-  heading?: boolean;
 }) {
   const messages = useMessages();
   const locale = useLocale();
@@ -43,28 +37,6 @@ export function TravelStats({
       aria-busy={!loaded || undefined}
       data-pending={!loaded || undefined}
     >
-      {(heading || onShare) && (
-        <div className={styles.head}>
-          {heading && <h2 className={styles.headTitle}>{messages.stats.label}</h2>}
-          {onShare && loaded && stats.countriesVisited > 0 && (
-            <button type="button" className={styles.share} onClick={onShare}>
-              <span className={styles.shareIcon} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="0.95rem" height="0.95rem" focusable="false">
-                  <path
-                    d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <span className={styles.shareText}>{messages.share.open}</span>
-            </button>
-          )}
-        </div>
-      )}
       <div className={styles.layout}>
         <dl className={styles.numbers}>
           <Stat
