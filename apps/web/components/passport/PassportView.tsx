@@ -19,7 +19,6 @@ import {
 } from '@postcards/core';
 import type { MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
-import { STAMP_INKS, type StampInkKey } from '@postcards/tokens';
 import { marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -33,20 +32,6 @@ import { ShareCard } from './ShareCard';
 
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 5;
-
-function hashCode(code: string): number {
-  let hash = 0;
-  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) % 997;
-  return hash;
-}
-
-/**
- * The stamp's pastel ink (tokens STAMP_INKS), stable per country, like ink pads of different
- * colors. Neighbours in the grid rarely share one.
- */
-export function stampInk(code: string): StampInkKey {
-  return STAMP_INKS[(hashCode(code) * 7 + code.charCodeAt(1)) % STAMP_INKS.length] ?? 'blush';
-}
 
 /**
  * The Pasaport tab (SPEC.md §5.5): cover, numbers, stamps, the polar stamp and collections,
@@ -272,7 +257,6 @@ export function PassportView({
                         type="button"
                         className={styles.stamp}
                         data-status={mark?.status}
-                        data-ink={stampInk(stamp.countryCode)}
                         aria-label={`${name(stamp.countryCode)}, ${year}`}
                         onClick={() => setDetail(stamp.countryCode)}
                       >

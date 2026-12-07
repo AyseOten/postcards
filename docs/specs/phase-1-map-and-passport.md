@@ -121,10 +121,10 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 
    A tile with no data is hidden, not shown empty.
 3. **Stamps.**
-   - One postage stamp per visited or lived country (changed 2026-12-07, product owner: "pul gibi dursun, kenarı tırtıklı, arka planı beyaza yakın, ikon gibi bir görsel"): white paper with perforated edges on a tinted album page; the picture is the country's outline in one of five pastel inks (from the map shapes, `getStampShape`, served as `/api/stamp/[code]`), with the flag in its corner and the name under it; a round dated postmark with wavy cancel lines over the corner gives the year (first-visit year, or the year it was marked) and a small house for "Yaşadım". Places drawn as dots on the map show their flag instead of an outline.
+   - One postage stamp per visited or lived country (changed 2026-12-07, product owner: "pul gibi dursun, kenarı tırtıklı, arka planı beyaza yakın, ikon gibi bir görsel"): white paper with perforated edges on a tinted album page; the picture is the country's outline in terracotta ink on blush paper, the same for every stamp (one color looks tidier, product owner 2026-12-07) (from the map shapes, `getStampShape`, served as `/api/stamp/[code]`), with the flag in its corner and the name under it; a round dated postmark with wavy cancel lines over the corner gives the year (first-visit year, or the year it was marked) and a small house for "Yaşadım". Places drawn as dots on the map show their flag instead of an outline.
    - Newest first. A continent filter sits above the grid (Tümü · Afrika · …) with counts.
    - Tapping a stamp opens the country detail.
-   - The grid fills the width (`auto-fill`; three stamps across a phone, about 7rem wide from 480px). Stamps stand straight, so the page stays calm; the ink is stable per country.
+   - The grid fills the width (`auto-fill`; three stamps across a phone, about 7rem wide from 480px). Stamps stand straight, so the page stays calm.
    - Empty state: a dashed stamp outline with "İlk damganı haritadan kazan" and a button to the map.
 4. **Special stamps.**
    - **Antarctica** earns a **"Kutup Damgası"**: a round, shiny stamp shown on its own row above the country stamps. It does not count as a country (§5.4, ADR 0005), so the country count and world % do not change.

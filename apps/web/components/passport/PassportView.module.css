@@ -221,7 +221,8 @@
 /* 3. Stamps: an album page of postage stamps (2026-12-07, product owner: "pul gibi dursun,
    kenarı tırtıklı, arka planı beyaza yakın, ikon gibi bir görsel"). Each stamp: white paper with
    perforated edges, the country's outline in its ink on a pastel picture, the name under it and
-   a dated postmark over the corner. The page is tinted so the perforation shows. */
+   a dated postmark over the corner, all in one terracotta ink (2026-12-07: "tek renk daha
+   güzel"). The page is tinted so the perforation shows. */
 .stamps {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.75rem), 1fr));
@@ -274,26 +275,6 @@
     linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
       no-repeat;
   transition: transform 180ms ease;
-}
-
-.stamp[data-ink='sage'] {
-  --ink: var(--stamp-sage-ink);
-  --paper: var(--stamp-sage-paper);
-}
-
-.stamp[data-ink='sky'] {
-  --ink: var(--stamp-sky-ink);
-  --paper: var(--stamp-sky-paper);
-}
-
-.stamp[data-ink='lilac'] {
-  --ink: var(--stamp-lilac-ink);
-  --paper: var(--stamp-lilac-paper);
-}
-
-.stamp[data-ink='honey'] {
-  --ink: var(--stamp-honey-ink);
-  --paper: var(--stamp-honey-paper);
 }
 
 @media (hover: hover) {
