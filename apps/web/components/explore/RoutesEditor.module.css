@@ -6,9 +6,9 @@
   gap: var(--space-sm);
   padding: var(--space-md);
   border: 1px solid var(--color-border);
-  border-inline-start: 4px solid var(--stamp-blush-ink);
+  border-inline-start: 4px solid var(--stamp-sky-ink);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--stamp-blush-paper) 45%, var(--color-surface));
+  background: color-mix(in srgb, var(--stamp-sky-paper) 45%, var(--color-surface));
 }
 
 .header {
@@ -78,17 +78,17 @@
   width: 1.75rem;
   height: 1.75rem;
   margin-block-start: calc((var(--min-tap-size) - 1.75rem) / 2 + var(--space-xs));
-  border: 1.5px solid var(--stamp-blush-ink);
+  border: 1.5px solid var(--stamp-sky-ink);
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  color: var(--stamp-blush-ink);
+  color: var(--stamp-sky-ink);
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--font-weight-strong);
 }
 
 .stop:first-child .number,
 .stop:last-child .number {
-  background: var(--stamp-blush-paper);
+  background: var(--stamp-sky-paper);
 }
 
 .stopBody {

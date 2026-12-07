@@ -130,8 +130,8 @@
   line-height: var(--text-label-md-line-height);
 }
 
-/* "Kartını paylaş" (SPEC.md §5.6): a slim blush pill under the map, where the hint was
-   (2026-12-07, product owner); the hint stays while nothing is visited yet. */
+/* "Kartını paylaş" (SPEC.md §5.6): a slim navy pill under the map, where the hint was (2026-12-07,
+   product owner); navy as a main action (ADR 0024). The hint stays while nothing is visited. */
 .share {
   position: relative;
   display: inline-flex;
@@ -140,10 +140,10 @@
   gap: 6px;
   min-height: 2.25rem;
   padding: 0 var(--space-md) 0 var(--space-sm);
-  border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 22%, transparent);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font: inherit;
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
@@ -170,7 +170,7 @@
 
 @media (hover: hover) {
   .share:hover {
-    background: color-mix(in srgb, var(--stamp-blush-paper) 85%, var(--stamp-blush-ink));
+    background: color-mix(in srgb, var(--color-primary) 88%, var(--color-text));
     transform: translateY(-1px);
   }
 }

@@ -561,9 +561,9 @@
 .favouriteScore {
   flex-shrink: 0;
   padding: 1px var(--space-sm);
-  border: 1.5px solid var(--stamp-blush-ink);
+  border: 1.5px solid var(--stamp-sky-ink);
   border-radius: var(--radius-full);
-  color: var(--stamp-blush-ink);
+  color: var(--stamp-sky-ink);
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--font-weight-strong);
   transform: rotate(-6deg);

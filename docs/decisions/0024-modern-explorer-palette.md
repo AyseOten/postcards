@@ -25,7 +25,7 @@ All values live in `packages/tokens` (web now, mobile later); components never h
 - **Map:**
   - Gittim is teal `#147D78`;
   - Yaşadım is navy blue `#264F80` (dark `#3F6FA8`). The brief asked for a darker teal, but on the map it was too close to Gittim (product owner, 2026-12-07); the blue differs in hue and lightness, so it also stays apart under tritanopia;
-  - İstiyorum is light coral with a stripe pattern on the map, so it never depends on color alone;
+  - İstiyorum is light coral. The brief asked for a stripe pattern too; the product owner did not want stripes on the map (2026-12-07). Color is still not the only signal: the legend, the filter chips and the status menu name each status, and the three fills stay apart under color blindness (tested);
   - unvisited countries use surface secondary.
   - The legend and filters use the same tokens.
 - **Compare map:** both of you are teal, only you slate, only them sand, and both want to go light coral.
@@ -42,3 +42,14 @@ The results are in `docs/design/tokens-contrast.md`.
 
 - One token PR first, then one PR per screen to fix hierarchy, spacing and component consistency (product owner's request).
 - The share cards, link previews, app icon and manifest follow the tokens automatically.
+
+## Screens (2026-12-07)
+
+The old pastel "blush" tone (now coral) was still used as text and wide backgrounds:
+- the share pill;
+- the list tab count;
+- the route card;
+- the "+ Ekle" pills;
+- the badges.
+
+These now use navy (`--stamp-sky-*`, or the primary for the share action). Coral stays in icons only (rules and fines, favourites).

@@ -74,7 +74,7 @@
 
 .kind[aria-pressed='true'] {
   background: var(--color-surface);
-  color: var(--stamp-blush-ink);
+  color: var(--stamp-sky-ink);
   box-shadow: var(--elevation-level1);
 }
 
