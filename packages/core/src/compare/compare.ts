@@ -1,3 +1,4 @@
+import { getTravelStats, type TravelStats } from '../rules';
 import type { CountryCode } from '../types';
 
 /** One side of a comparison: been there (visited or lived) and wishlist codes. */
@@ -35,4 +36,25 @@ export function compareMaps(me: CompareSide, them: CompareSide): Comparison {
       me.wishlist.filter((code) => themWant.has(code) && !meBeen.has(code) && !themBeen.has(code)),
     ),
   };
+}
+
+/**
+ * The map summary of one side of a compare link (countries, share of the world, continents,
+ * most visited continent), counted like the user's own map. A link keeps no dates or
+ * lived/visited split, so every place in `been` counts as visited.
+ */
+export function profileStats(profile: CompareSide): TravelStats {
+  const at = '2000-01-01T00:00:00.000Z';
+  return getTravelStats([
+    ...profile.been.map((countryCode) => ({
+      countryCode,
+      status: 'visited' as const,
+      createdAt: at,
+    })),
+    ...profile.wishlist.map((countryCode) => ({
+      countryCode,
+      status: 'wishlist' as const,
+      createdAt: at,
+    })),
+  ]);
 }

@@ -4,13 +4,15 @@ import Link from 'next/link';
 import type { MarksRepository } from '@postcards/data';
 import { marksRepository } from '../../lib/repositories';
 import { useLocale, useMessages } from '../I18nProvider';
+import { TravelStats } from '../map/TravelStats';
 import { useMarks } from '../map/useMarks';
 import { CompareLinkForm } from './CompareLinkForm';
 import styles from './Compare.module.css';
 
 /**
- * The Friends tab (SPEC.md §5.12): create a compare link, with "Nasıl çalışır?" beside it on wide
- * screens and under it on phones (2026-12-07: the page looked empty).
+ * The Friends tab (SPEC.md §5.12): "Senin haritan" on top (what the friend will see), then the
+ * compare link form, with "Nasıl çalışır?" beside it on wide screens and under it on phones
+ * (2026-12-07: the page looked empty).
  */
 export function CompareCreate({ repository = marksRepository }: { repository?: MarksRepository }) {
   const messages = useMessages();
@@ -26,6 +28,17 @@ export function CompareCreate({ repository = marksRepository }: { repository?: M
 
   return (
     <div className={styles.createLayout}>
+      {hasMarks && (
+        <section className={styles.yourMap} aria-labelledby="compare-your-map">
+          <div className={styles.yourMapHead}>
+            <h2 id="compare-your-map" className={styles.title}>
+              {messages.compare.yourMap}
+            </h2>
+            <p className={styles.hint}>{messages.compare.yourMapHint}</p>
+          </div>
+          <TravelStats marks={marks} loaded={loaded} />
+        </section>
+      )}
       <section className={styles.card} aria-labelledby="compare-create-title">
         <div className={styles.cardHead}>
           <span className={styles.badge} aria-hidden="true">
