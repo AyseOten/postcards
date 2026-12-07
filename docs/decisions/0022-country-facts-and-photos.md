@@ -11,11 +11,13 @@ The product owner found the country page empty: "there should be a photo and at 
 
 1. **Facts from Wikidata (CC0).**
    - Shown: capital, population, currency, driving side and calling code. These are useful when planning a trip, stable, and well kept in Wikidata.
+   - **Amended 2026-12-07:** only the currency is kept. The product owner wants "Kısaca" to hold what matters before going: the currency and the visa (from the Postcards visa notes), with the tips right under it. The script no longer fetches the other facts, so the "no capital for Israel and Palestine" rule below no longer applies.
    - **Official languages are left out.** Wikidata mixes national, regional and minority languages; the United States, for example, would show Spanish, Carolinian and Chamorro.
    - **No capital for Israel and Palestine.** Their capitals are disputed between states, and the app stays neutral, as with Northern Cyprus and Kosovo (ADR 0005).
 2. **One photo per country from Wikimedia Commons.**
    - **Amended 2026-12-07:** the product owner found the 7:1 banner too thin; the photo is now a full-width hero. So the country's main image (P18) comes first, but only when it is a large landscape JPEG (at least 1600 px wide, 1.3:1 to 2.6:1) and its file name does not look like a map, flag, satellite image or stamp. Four main images that are not travel photos are skipped by hand (KM, MM, PE, XK). Otherwise the Wikivoyage banner (P948) is used, cropped less on wide screens. About a third of the countries get a main image; the rest keep their banner.
    - Each photo records its pixel size, so the page can reserve the right space and pick the crop.
+   - **Amended again 2026-12-07:** the product owner noticed that a big photo beside the name for some countries and a thin strip for others looked inconsistent. Every country now has the photo across the top in one shape (2:1 on phones, 3:1 from 768 px, 4:1 from 1200 px); banners are cropped a little at the sides.
    - Only CC0, public domain, CC BY and CC BY-SA photos are kept. GFDL-only and Free Art License photos are skipped: their terms are harder to follow on a small credit line.
    - **Credit:** each photo shows "Fotoğraf: author · licence" on the image, linked to its Commons page, which has the full licence. That meets the attribution terms of CC BY and CC BY-SA, because we show the photo unchanged.
    - **Hosting:** a copy up to 1920 px wide is loaded from Wikimedia's servers (`thumb.wikimedia.org`), so no images are stored in the repo. Plain `<img>`: `next/image` optimisation would count against Vercel's paid image quota. The viewer's browser contacts Wikimedia, like any linked image; no user data is sent.

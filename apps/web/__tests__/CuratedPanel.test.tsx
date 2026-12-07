@@ -77,18 +77,19 @@ describe('Postcards picks (Phase 2 spec §5.7)', () => {
 });
 
 describe('Good to know (Phase 2 spec §5.7a)', () => {
-  it('shows tips with their topic, the visa note for Turkish passports and its source', () => {
+  it('shows tips with their topic, leaving the visa note to "Kısaca"', () => {
     render(<TipsPanel code="JP" />);
     expect(screen.getByRole('heading', { name: m.curated.tipsTitle })).toBeInTheDocument();
-    expect(
-      screen.getByText((_, el) => el?.textContent === 'Vize · Türk pasaportu için'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Resmî kaynak/ })).toHaveAttribute(
-      'href',
-      'https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html',
-    );
+    expect(screen.getByText(m.curated.topics.season)).toBeInTheDocument();
     expect(screen.getByText(/Bahşiş verilmez/)).toBeInTheDocument();
+    expect(screen.queryByText(/Türk pasaportuyla/)).not.toBeInTheDocument();
     expect(screen.getByText(/Seyahatten önce resmî kaynaktan kontrol et/)).toBeInTheDocument();
+  });
+
+  it('shows Singapore’s rules and fines', () => {
+    render(<TipsPanel code="SG" />);
+    expect(screen.getByText(m.curated.topics.laws)).toBeInTheDocument();
+    expect(screen.getByText(/Sakız satmak/)).toBeInTheDocument();
   });
 
   it('shows the Vatican dress code', () => {

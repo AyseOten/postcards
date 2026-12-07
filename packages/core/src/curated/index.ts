@@ -13,6 +13,18 @@ export function getCuratedLists(code: CountryCode): CuratedList[] {
   );
 }
 
+/**
+ * The visa note for a passport (Turkish only for now, Phase 2 spec §5.7a), shown in "Kısaca".
+ */
+export function getVisaTip(
+  code: CountryCode,
+  passport: CountryCode = 'TR',
+): CuratedTip | undefined {
+  return CURATED_TIPS.find(
+    (t) => t.countryCode === code && t.topic === 'visa' && t.passport === passport,
+  );
+}
+
 /** A country's tips, visa first, then by topic. */
 export function getCuratedTips(code: CountryCode): CuratedTip[] {
   return CURATED_TIPS.filter((t) => t.countryCode === code).sort(

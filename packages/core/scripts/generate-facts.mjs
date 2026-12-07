@@ -1,7 +1,8 @@
 /**
  * Generates src/countries/facts.generated.ts: a short fact sheet and a photo for each markable
  * place (ADR 0022).
- * - Facts from Wikidata (CC0): capital, population, currency, driving side, calling code.
+ * - The currency from Wikidata (CC0). Capital, population, driving side and calling code were
+ *   shown until 2026-12-07; the product owner found them less useful than visa and tips.
  *   Official languages are left out: Wikidata mixes national, regional and minority languages.
  * - Photo: the main image (P18) when it is a wide, large photo, else the Wikivoyage banner (P948),
  *   from Wikimedia Commons with its author and licence (ADR 0022, amended 2026-12-07). Only free licences are kept (CC0, public domain, CC BY, CC BY-SA).
@@ -22,8 +23,6 @@ const SPARQL = 'https://query.wikidata.org/sparql';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 /** Codes that are not ISO 3166-1 in Wikidata: our code → Wikidata item. */
 const ITEMS_BY_HAND = { XK: 'Q1246', XN: 'Q23681' };
-/** Capitals that are disputed between states: not shown, to stay neutral (ADR 0022). */
-const NO_CAPITAL = new Set(['IL', 'PS']);
 /** The largest copy we load: Commons serves 960, 1280, 1920 and 3840 px thumbnails. */
 const PHOTO_WIDTH = 1920;
 /** A main image is used only when it is landscape and big enough for the hero. */
@@ -131,29 +130,15 @@ async function commons(files) {
   return info;
 }
 
-/** The shortest of the calling codes ("+378" rather than "+39 0549" for San Marino). */
-function callingCode(rows = []) {
-  const codes = rows
-    .map((r) => r.value.split(/[,;/]/)[0].replace(/[\s-]/g, ''))
-    .filter((c) => /^\+\d{1,4}$/.test(c))
-    .sort((a, b) => a.length - b.length || a.localeCompare(b));
-  return codes[0];
-}
-
 const fileOf = (uri) => decodeURIComponent(uri.split('/Special:FilePath/').pop());
 
 const codes = listMarkable().map((c) => c.code);
 const byCode = await items(codes);
 const qids = Object.values(byCode);
-const [capital, population, currency, driving, calling, banner, image] = await Promise.all([
-  property(qids, 'P36', { labels: true }),
-  sparql(`SELECT ?item ?value WHERE { VALUES ?item { ${qids.map((q) => `wd:${q}`).join(' ')} }
-      ?item wdt:P1082 ?value . }`),
+const [currency, banner, image] = await Promise.all([
   sparql(`SELECT ?item ?code WHERE { VALUES ?item { ${qids.map((q) => `wd:${q}`).join(' ')} }
       ?item p:P38 ?s . ?s ps:P38 ?c . ?c wdt:P498 ?code .
       FILTER NOT EXISTS { ?s pq:P582 ?end } FILTER NOT EXISTS { ?s wikibase:rank wikibase:DeprecatedRank } }`),
-  property(qids, 'P1622', { labels: true }),
-  property(qids, 'P474'),
   property(qids, 'P948'),
   property(qids, 'P18'),
 ]);
@@ -177,11 +162,6 @@ const candidates = new Map(
   qids.map((q) => [q, [...new Set([...mainFiles.get(q), ...bannerFiles.get(q)])]]),
 );
 const photos = await commons([...new Set([...candidates.values()].flat())]);
-const populations = new Map();
-for (const row of population) {
-  const key = qid(row.item);
-  populations.set(key, Math.max(populations.get(key) ?? 0, Number(row.value)));
-}
 
 const facts = {};
 const skipped = [];
@@ -191,11 +171,6 @@ for (const code of codes) {
     skipped.push(`${code}: no Wikidata item`);
     continue;
   }
-  const label = (row) => ({ tr: row.tr ?? row.en, en: row.en ?? row.tr });
-  const capitalRow = NO_CAPITAL.has(code) ? undefined : capital.get(q)?.[0];
-  // wdt: gives the best-ranked (current) population only.
-  const pop = populations.get(q);
-  const side = driving.get(q)?.map((r) => (r.en ?? '').toLowerCase());
   const found = (candidates.get(q) ?? []).map((f) => photos.get(f)).filter(Boolean);
   const free = (p) => p && FREE_LICENCE.test(p.licence);
   const main = MAIN_IMAGE_SKIP.has(code)
@@ -215,15 +190,7 @@ for (const code of codes) {
     );
   const hasPhoto = Boolean(photo);
   facts[code] = {
-    ...(capitalRow?.en ? { capital: label(capitalRow) } : {}),
-    ...(pop && Number.isFinite(pop) ? { population: pop } : {}),
     ...(currencies.get(q)?.size ? { currencies: [...currencies.get(q)].sort().slice(0, 3) } : {}),
-    ...(side?.some((s) => s.includes('left'))
-      ? { drives: 'left' }
-      : side?.some((s) => s.includes('right'))
-        ? { drives: 'right' }
-        : {}),
-    ...(callingCode(calling.get(q)) ? { callingCode: callingCode(calling.get(q)) } : {}),
     ...(hasPhoto
       ? {
           photo: {

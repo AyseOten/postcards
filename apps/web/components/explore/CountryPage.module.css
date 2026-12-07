@@ -8,18 +8,17 @@
 }
 
 /* Phones: country, lists and picks, tips, ratings (lists matter most, and work before a visit).
-   From 1024px: the country across the whole width, then the lists (with picks) on one side and
-   the ratings and tips on the other, so neither side runs on alone (2026-12-07). */
+   From 1024px: the country across the whole width (with its tips), then the lists and picks on
+   one side and the ratings on the other (2026-12-07). */
 @media (min-width: 1024px) {
   .page {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     row-gap: var(--space-md);
     grid-template-areas:
       'back back'
       'header header'
-      'lists ratings'
-      'lists tips';
+      'lists ratings';
   }
 
   .back {
@@ -37,26 +36,16 @@
   .ratings {
     grid-area: ratings;
   }
-
-  .tips {
-    grid-area: tips;
-  }
 }
 
 .lists,
-.ratings,
-.tips {
+.ratings {
   display: grid;
   /* minmax(0, …): a card never grows past the column on narrow phones. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   align-content: start;
   min-width: 0;
-}
-
-/* No tips for this country: no empty grid cell. */
-.tips:empty {
-  display: none;
 }
 
 .back {
@@ -103,39 +92,28 @@
   }
 }
 
-/* Wide screens with a banner or no photo: the name and statuses beside the facts, so the
-   status buttons do not stretch across the whole page. */
+/* Wide screens: the name and statuses on the start side, "Kısaca" and the tips beside them. */
 @media (min-width: 1024px) {
-  .header:not([data-shape='photo']) .body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    grid-template-rows: auto 1fr;
+  .body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     align-items: start;
     column-gap: var(--space-xl);
   }
 
-  .header:not([data-shape='photo']) .identity,
-  .header:not([data-shape='photo']) .statuses {
+  .identity,
+  .statuses {
     grid-column: 1;
   }
 
-  .header:not([data-shape='photo']) .facts {
+  .essentials {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
+  }
+
+  .essentials .facts {
     margin-block-start: 0;
     padding-block-start: 0;
     border-block-start: 0;
-  }
-}
-
-/* Wide screens, landscape photo: a large picture on the start side, the country beside it. */
-@media (min-width: 768px) {
-  .header[data-shape='photo'] {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
-
-  .header[data-shape='photo'] .body {
-    align-content: center;
-    padding: var(--space-lg) var(--space-xl);
   }
 }
 
@@ -276,7 +254,7 @@
   color: var(--status-wishlist-chip-text);
 }
 
-/* The country's photo (ADR 0022): a large rectangle, or a wide Wikivoyage banner on top. */
+/* The country's photo across the top of the card (ADR 0022). */
 .photo {
   position: relative;
   min-width: 0;
@@ -285,42 +263,25 @@
   background: var(--color-surface-muted);
 }
 
+/* One shape for every country, so pages look alike whatever photo Commons has: wide on phones,
+   a broad strip on large screens. Thin Wikivoyage banners are cropped a little at the sides. */
 .photo img {
   display: block;
   width: 100%;
-  height: 100%;
-  aspect-ratio: 4 / 3;
+  height: auto;
+  aspect-ratio: 2 / 1;
   object-fit: cover;
 }
 
-@media (min-width: 480px) {
-  .photo img {
-    aspect-ratio: 16 / 9;
-  }
-}
-
-/* Beside the country the photo fills the card's height, never shorter than 3:2. */
 @media (min-width: 768px) {
-  .header[data-shape='photo'] .photo img {
-    min-height: 100%;
-    aspect-ratio: 3 / 2;
+  .photo img {
+    aspect-ratio: 3 / 1;
   }
 }
 
-/* A banner is about 7:1: cropped only a little, so its scene stays whole. */
-.header[data-shape='banner'] .photo img {
-  aspect-ratio: 5 / 2;
-}
-
-@media (min-width: 480px) {
-  .header[data-shape='banner'] .photo img {
+@media (min-width: 1200px) {
+  .photo img {
     aspect-ratio: 4 / 1;
-  }
-}
-
-@media (min-width: 1024px) {
-  .header[data-shape='banner'] .photo img {
-    aspect-ratio: 5 / 1;
   }
 }
 
@@ -362,7 +323,7 @@
 
 .factList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: var(--space-xs);
   margin: 0;
 }
@@ -370,6 +331,8 @@
 .fact {
   display: flex;
   flex-direction: column-reverse;
+  /* Reversed column: flex-end keeps the value at the top when a tile is taller than it. */
+  justify-content: flex-end;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
@@ -381,6 +344,9 @@
 }
 
 .fact dd {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
   margin: 0;
   color: var(--color-text);
   font-size: var(--text-body-md-font-size);
@@ -388,8 +354,16 @@
   overflow-wrap: anywhere;
 }
 
-.source {
-  margin: var(--space-xs) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-label-sm-font-size);
+/* The visa tile in lilac, like visa tips; its source link small under the answer. */
+.fact[data-kind='visa'] {
+  background: var(--stamp-lilac-paper);
+}
+
+.fact[data-kind='visa'] dt {
+  color: var(--stamp-lilac-ink);
+}
+
+.fact dd a {
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
 }

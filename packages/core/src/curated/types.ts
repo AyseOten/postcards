@@ -17,7 +17,17 @@ export interface CuratedList {
   checked: CheckedMonth;
 }
 
-export const TIP_TOPICS = ['visa', 'dress', 'tickets', 'money', 'transport', 'customs'] as const;
+/** In screen order: when to go and the rules with fines come first, as they matter most. */
+export const TIP_TOPICS = [
+  'visa',
+  'season',
+  'laws',
+  'dress',
+  'tickets',
+  'money',
+  'transport',
+  'customs',
+] as const;
 export type TipTopic = (typeof TIP_TOPICS)[number];
 
 /** A "Bilmen gerekenler" tip (Phase 2 spec §5.7a). */
@@ -29,5 +39,7 @@ export interface CuratedTip {
   link?: string;
   /** Visa notes are written for one passport; none means the tip is for everyone. */
   passport?: CountryCode;
+  /** Visa notes only: a few words for the "Kısaca" tile, e.g. "Schengen vizesi gerekir". */
+  summary?: CuratedText;
   checked: CheckedMonth;
 }

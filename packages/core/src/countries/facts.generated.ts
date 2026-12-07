@@ -6,14 +6,7 @@ export const FACTS_SOURCE_DATE = '2026-12-07';
 
 export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   AD: {
-    capital: {
-      tr: 'Andorra la Vella',
-      en: 'Andorra la Vella',
-    },
-    population: 89752,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+376',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Andorra_banner.jpg/1920px-Andorra_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Andorra_banner.jpg',
@@ -24,14 +17,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AE: {
-    capital: {
-      tr: 'Abu Dabi',
-      en: 'Abu Dhabi',
-    },
-    population: 9890400,
     currencies: ['AED'],
-    drives: 'right',
-    callingCode: '+971',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Souq_Al_Bahar_From_Burj_Khalifa%2C_Dubai_%287997597156%29.jpg/1920px-Souq_Al_Bahar_From_Burj_Khalifa%2C_Dubai_%287997597156%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Souq_Al_Bahar_From_Burj_Khalifa,_Dubai_(7997597156).jpg',
@@ -42,14 +28,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AF: {
-    capital: {
-      tr: 'Kabil',
-      en: 'Kabul',
-    },
-    population: 41454761,
     currencies: ['AFN'],
-    drives: 'right',
-    callingCode: '+93',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Band_Amir_banner.jpg/1920px-Band_Amir_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Band_Amir_banner.jpg',
@@ -60,14 +39,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AG: {
-    capital: {
-      tr: "St. John's",
-      en: "St. John's",
-    },
-    population: 101489,
     currencies: ['XCD'],
-    drives: 'left',
-    callingCode: '+1268',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Antigua_banner_beach.jpg/1920px-Antigua_banner_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Antigua_banner_beach.jpg',
@@ -78,14 +50,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AL: {
-    capital: {
-      tr: 'Tiran',
-      en: 'Tirana',
-    },
-    population: 2811655,
     currencies: ['ALL'],
-    drives: 'right',
-    callingCode: '+355',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Albania_banner.jpg/1920px-Albania_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Albania_banner.jpg',
@@ -96,14 +61,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AM: {
-    capital: {
-      tr: 'Erivan',
-      en: 'Yerevan',
-    },
-    population: 2930450,
     currencies: ['AMD'],
-    drives: 'right',
-    callingCode: '+374',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Noravank_banner.jpg/1920px-Noravank_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Noravank_banner.jpg',
@@ -114,14 +72,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AO: {
-    capital: {
-      tr: 'Luanda',
-      en: 'Luanda',
-    },
-    population: 36749906,
     currencies: ['AOA'],
-    drives: 'right',
-    callingCode: '+244',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Malange_%28Angola%29_banner_Kalandula_waterfalls_of_the_Lucala_River.jpg/1920px-Malange_%28Angola%29_banner_Kalandula_waterfalls_of_the_Lucala_River.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Malange_(Angola)_banner_Kalandula_waterfalls_of_the_Lucala_River.jpg',
@@ -132,8 +83,6 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AQ: {
-    population: 5000,
-    callingCode: '+672',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/1_Almirante_Brown_-_Antarktische_Halbinsel.jpg/1920px-1_Almirante_Brown_-_Antarktische_Halbinsel.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:1_Almirante_Brown_-_Antarktische_Halbinsel.jpg',
@@ -144,14 +93,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AR: {
-    capital: {
-      tr: 'Buenos Aires',
-      en: 'Buenos Aires',
-    },
-    population: 47327407,
     currencies: ['ARS'],
-    drives: 'right',
-    callingCode: '+54',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Argentina_Banner_5.jpg/1920px-Argentina_Banner_5.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Argentina_Banner_5.jpg',
@@ -162,14 +104,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AT: {
-    capital: {
-      tr: 'Viyana',
-      en: 'Vienna',
-    },
-    population: 8979894,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+43',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Austria-banner1.jpg/1920px-Austria-banner1.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Austria-banner1.jpg',
@@ -180,14 +115,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AU: {
-    capital: {
-      tr: 'Canberra',
-      en: 'Canberra',
-    },
-    population: 27614411,
     currencies: ['AUD'],
-    drives: 'left',
-    callingCode: '+61',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Uluru-Kata_Tjuta_banner_Uluru_Sunset.jpg/1920px-Uluru-Kata_Tjuta_banner_Uluru_Sunset.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Uluru-Kata_Tjuta_banner_Uluru_Sunset.jpg',
@@ -198,14 +126,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   AZ: {
-    capital: {
-      tr: 'Bakü',
-      en: 'Baku',
-    },
-    population: 10180770,
     currencies: ['AZN'],
-    drives: 'right',
-    callingCode: '+994',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Azerbajiani_landscape_banner.jpg/1920px-Azerbajiani_landscape_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Azerbajiani_landscape_banner.jpg',
@@ -216,14 +137,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BA: {
-    capital: {
-      tr: 'Saraybosna',
-      en: 'Sarajevo',
-    },
-    population: 3816459,
     currencies: ['BAM'],
-    drives: 'right',
-    callingCode: '+387',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Trebinje_banner.jpg/1920px-Trebinje_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Trebinje_banner.jpg',
@@ -234,14 +148,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BB: {
-    capital: {
-      tr: 'Bridgetown',
-      en: 'Bridgetown',
-    },
-    population: 303431,
     currencies: ['BBD'],
-    drives: 'left',
-    callingCode: '+1246',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Barbados_%2850%29.jpg/1920px-Barbados_%2850%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Barbados_(50).jpg',
@@ -252,14 +159,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BD: {
-    capital: {
-      tr: 'Dakka',
-      en: 'Dhaka',
-    },
-    population: 171466990,
     currencies: ['BDT'],
-    drives: 'left',
-    callingCode: '+880',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%A8-%E0%A6%89%E0%A6%87%E0%A6%95%E0%A6%BF%E0%A6%AD%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3_%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%B0.jpg/1920px-%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%A8-%E0%A6%89%E0%A6%87%E0%A6%95%E0%A6%BF%E0%A6%AD%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3_%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%B0.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%9F%E0%A6%AE%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%A8-%E0%A6%89%E0%A6%87%E0%A6%95%E0%A6%BF%E0%A6%AD%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%A3_%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%A8%E0%A6%BE%E0%A6%B0.jpg',
@@ -270,14 +170,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BE: {
-    capital: {
-      tr: 'Brüksel Şehri',
-      en: 'Brussels',
-    },
-    population: 11825551,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+32',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Belgique_-_Bruxelles_-_Grand-Place_-_C%C3%B4t%C3%A9_nord-est.jpg/1920px-Belgique_-_Bruxelles_-_Grand-Place_-_C%C3%B4t%C3%A9_nord-est.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Belgique_-_Bruxelles_-_Grand-Place_-_C%C3%B4t%C3%A9_nord-est.jpg',
@@ -288,14 +181,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BF: {
-    capital: {
-      tr: 'Ouagadougou',
-      en: 'Ouagadougou',
-    },
-    population: 23025776,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+226',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Burkina_Faso_Wikivoyage_banner.jpg/1920px-Burkina_Faso_Wikivoyage_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Burkina_Faso_Wikivoyage_banner.jpg',
@@ -306,14 +192,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BG: {
-    capital: {
-      tr: 'Sofya',
-      en: 'Sofia',
-    },
-    population: 6423207,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+359',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Rila_Monastery%2C_August_2013.jpg/1920px-Rila_Monastery%2C_August_2013.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Rila_Monastery,_August_2013.jpg',
@@ -324,14 +203,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BH: {
-    capital: {
-      tr: 'Mename',
-      en: 'Manama',
-    },
-    population: 1569666,
     currencies: ['BHD'],
-    drives: 'right',
-    callingCode: '+973',
     photo: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/2/2d/Manama%2C_Bahrain_Decembre_2014.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Manama,_Bahrain_Decembre_2014.jpg',
@@ -342,14 +214,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BI: {
-    capital: {
-      tr: 'Gietaga',
-      en: 'Gitega',
-    },
-    population: 13689450,
     currencies: ['BIF'],
-    drives: 'right',
-    callingCode: '+257',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Bujumbura_%28Burundi%29_Coconut_beach.jpg/1920px-Bujumbura_%28Burundi%29_Coconut_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bujumbura_(Burundi)_Coconut_beach.jpg',
@@ -360,14 +225,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BJ: {
-    capital: {
-      tr: 'Cotonou',
-      en: 'Cotonou',
-    },
-    population: 14111034,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+229',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Benin_Wikivoyage_banner.jpg/1920px-Benin_Wikivoyage_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Benin_Wikivoyage_banner.jpg',
@@ -378,14 +236,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BN: {
-    capital: {
-      tr: 'Bandar Seri Begavan',
-      en: 'Bandar Seri Begawan',
-    },
-    population: 458949,
     currencies: ['BND'],
-    drives: 'left',
-    callingCode: '+673',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/BN-bsb-jame-asr-hassanil-m-2.jpg/1920px-BN-bsb-jame-asr-hassanil-m-2.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:BN-bsb-jame-asr-hassanil-m-2.jpg',
@@ -396,14 +247,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BO: {
-    capital: {
-      tr: 'La Paz',
-      en: 'La Paz',
-    },
-    population: 12244159,
     currencies: ['BOB'],
-    drives: 'right',
-    callingCode: '+591',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/LagunaChiarKhota2013.jpg/1920px-LagunaChiarKhota2013.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:LagunaChiarKhota2013.jpg',
@@ -414,14 +258,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BR: {
-    capital: {
-      tr: 'Brasília',
-      en: 'Brasília',
-    },
-    population: 214211951,
     currencies: ['BRL'],
-    drives: 'right',
-    callingCode: '+55',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cidade_Maravilhosa.jpg/1920px-Cidade_Maravilhosa.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg',
@@ -432,14 +269,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BS: {
-    capital: {
-      tr: 'Nassau',
-      en: 'Nassau',
-    },
-    population: 399440,
     currencies: ['BSD'],
-    drives: 'left',
-    callingCode: '+1242',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Jaws_Beach%2C_Bahamas_banner.jpg/1920px-Jaws_Beach%2C_Bahamas_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Jaws_Beach,_Bahamas_banner.jpg',
@@ -450,14 +280,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BT: {
-    capital: {
-      tr: 'Thimphu',
-      en: 'Thimphu',
-    },
-    population: 787424,
     currencies: ['BTN'],
-    drives: 'left',
-    callingCode: '+975',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Bhutan_Wikivoyage_banner.jpg/1920px-Bhutan_Wikivoyage_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bhutan_Wikivoyage_banner.jpg',
@@ -468,14 +291,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BW: {
-    capital: {
-      tr: 'Gaborone',
-      en: 'Gaborone',
-    },
-    population: 2480244,
     currencies: ['BWP'],
-    drives: 'left',
-    callingCode: '+267',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Okavango_Delta%2C_Botswana_%282674364913%29.jpg/1920px-Okavango_Delta%2C_Botswana_%282674364913%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Okavango_Delta,_Botswana_(2674364913).jpg',
@@ -486,14 +302,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BY: {
-    capital: {
-      tr: 'Minsk',
-      en: 'Minsk',
-    },
-    population: 9056080,
     currencies: ['BYN'],
-    drives: 'right',
-    callingCode: '+375',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Strusta_Lake_banner.jpg/1920px-Strusta_Lake_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Strusta_Lake_banner.jpg',
@@ -504,14 +313,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   BZ: {
-    capital: {
-      tr: 'Belmopán',
-      en: 'Belmopan',
-    },
-    population: 411106,
     currencies: ['BZD'],
-    drives: 'right',
-    callingCode: '+501',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Belize_banner_Caye_with_beach_huts_and_palm_trees.jpg/1920px-Belize_banner_Caye_with_beach_huts_and_palm_trees.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Belize_banner_Caye_with_beach_huts_and_palm_trees.jpg',
@@ -522,14 +324,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CA: {
-    capital: {
-      tr: 'Ottawa',
-      en: 'Ottawa',
-    },
-    population: 36991981,
     currencies: ['CAD'],
-    drives: 'right',
-    callingCode: '+1',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/NASA_astronaut_Scott_Kelly_took_this_aurora_image_over_Canada_on_Jan._21%2C_2016_01.jpg/1920px-NASA_astronaut_Scott_Kelly_took_this_aurora_image_over_Canada_on_Jan._21%2C_2016_01.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:NASA_astronaut_Scott_Kelly_took_this_aurora_image_over_Canada_on_Jan._21,_2016_01.jpg',
@@ -540,14 +335,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CD: {
-    capital: {
-      tr: 'Kinşasa',
-      en: 'Kinshasa',
-    },
-    population: 105789731,
     currencies: ['CDF'],
-    drives: 'right',
-    callingCode: '+243',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Democratic_Republic_of_the_Congo_banner_Katopa_Camp_on_the_Lomami_river.jpg/1920px-Democratic_Republic_of_the_Congo_banner_Katopa_Camp_on_the_Lomami_river.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Democratic_Republic_of_the_Congo_banner_Katopa_Camp_on_the_Lomami_river.jpg',
@@ -558,14 +346,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CF: {
-    capital: {
-      tr: 'Bangui',
-      en: 'Bangui',
-    },
-    population: 5152421,
     currencies: ['XAF'],
-    drives: 'right',
-    callingCode: '+236',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Central-African-Republic-Dzanga-Sangha-National-Park-Bayanga-elephants-banner.jpg/1920px-Central-African-Republic-Dzanga-Sangha-National-Park-Bayanga-elephants-banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Central-African-Republic-Dzanga-Sangha-National-Park-Bayanga-elephants-banner.jpg',
@@ -576,14 +357,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CG: {
-    capital: {
-      tr: 'Brazzaville',
-      en: 'Brazzaville',
-    },
-    population: 6142180,
     currencies: ['XAF'],
-    drives: 'right',
-    callingCode: '+242',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Congo_banner_Congo_River.JPG/1920px-Congo_banner_Congo_River.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:Congo_banner_Congo_River.JPG',
@@ -594,14 +368,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CH: {
-    capital: {
-      tr: 'Bern',
-      en: 'Bern',
-    },
-    population: 9104063,
     currencies: ['CHF'],
-    drives: 'right',
-    callingCode: '+41',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/S%C3%B6renberg_banner.jpg/1920px-S%C3%B6renberg_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:S%C3%B6renberg_banner.jpg',
@@ -612,14 +379,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CI: {
-    capital: {
-      tr: 'Yamoussoukro',
-      en: 'Yamoussoukro',
-    },
-    population: 31165654,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+225',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/San_P%C3%A9dro_banner_Beach.jpg/1920px-San_P%C3%A9dro_banner_Beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:San_P%C3%A9dro_banner_Beach.jpg',
@@ -630,14 +390,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CL: {
-    capital: {
-      tr: 'Santiago',
-      en: 'Santiago',
-    },
-    population: 19458000,
     currencies: ['CLF', 'CLP'],
-    drives: 'right',
-    callingCode: '+56',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Macizo_Paine_al_Amanecer_Torres_del_Paine.jpg/1920px-Macizo_Paine_al_Amanecer_Torres_del_Paine.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Macizo_Paine_al_Amanecer_Torres_del_Paine.jpg',
@@ -648,14 +401,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CM: {
-    capital: {
-      tr: 'Yaunde',
-      en: 'Yaoundé',
-    },
-    population: 28372687,
     currencies: ['XAF'],
-    drives: 'right',
-    callingCode: '+237',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Cameroon_banner_Kribi_beach_with_boats.jpg/1920px-Cameroon_banner_Kribi_beach_with_boats.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Cameroon_banner_Kribi_beach_with_boats.jpg',
@@ -666,14 +412,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CN: {
-    capital: {
-      tr: 'Pekin',
-      en: 'Beijing',
-    },
-    population: 1404890000,
     currencies: ['CNY'],
-    drives: 'right',
-    callingCode: '+86',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Badaling_China_Great-Wall-of-China-01.jpg/1920px-Badaling_China_Great-Wall-of-China-01.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Badaling_China_Great-Wall-of-China-01.jpg',
@@ -684,14 +423,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CO: {
-    capital: {
-      tr: 'Bogotá',
-      en: 'Bogotá',
-    },
-    population: 52321152,
     currencies: ['COP'],
-    drives: 'right',
-    callingCode: '+57',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/El_Desierto_de_Tatacoah_%28Colombia%29_banner.jpg/1920px-El_Desierto_de_Tatacoah_%28Colombia%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:El_Desierto_de_Tatacoah_(Colombia)_banner.jpg',
@@ -702,14 +434,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CR: {
-    capital: {
-      tr: 'San José',
-      en: 'San José',
-    },
-    population: 5265575,
     currencies: ['CRC'],
-    drives: 'right',
-    callingCode: '+506',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Costa_Rica_WV_banner.jpg/1920px-Costa_Rica_WV_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Costa_Rica_WV_banner.jpg',
@@ -720,14 +445,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CU: {
-    capital: {
-      tr: 'Havana',
-      en: 'Havana',
-    },
-    population: 10985974,
     currencies: ['CUP'],
-    drives: 'right',
-    callingCode: '+53',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Santa_Clara_%28Cuba%29.jpg/1920px-Santa_Clara_%28Cuba%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Santa_Clara_(Cuba).jpg',
@@ -738,14 +456,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CV: {
-    capital: {
-      tr: 'Praia',
-      en: 'Praia',
-    },
-    population: 555988,
     currencies: ['CVE'],
-    drives: 'right',
-    callingCode: '+238',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Pico_de_Fogo_banner.jpg/1920px-Pico_de_Fogo_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Pico_de_Fogo_banner.jpg',
@@ -756,14 +467,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CY: {
-    capital: {
-      tr: 'Lefkoşa',
-      en: 'Nicosia',
-    },
-    population: 1344976,
     currencies: ['EUR'],
-    drives: 'left',
-    callingCode: '+357',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Vouni_%28Cyprus%29_banner.jpg/1920px-Vouni_%28Cyprus%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Vouni_(Cyprus)_banner.jpg',
@@ -774,14 +478,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   CZ: {
-    capital: {
-      tr: 'Prag',
-      en: 'Prague',
-    },
-    population: 10909500,
     currencies: ['CZK'],
-    drives: 'right',
-    callingCode: '+420',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Czech_Republic_WV_banner.jpg/1920px-Czech_Republic_WV_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Czech_Republic_WV_banner.jpg',
@@ -792,14 +489,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   DE: {
-    capital: {
-      tr: 'Berlin',
-      en: 'Berlin',
-    },
-    population: 83467117,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+49',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aerial_view_of_Berlin_%2832881394137%29.jpg/1920px-Aerial_view_of_Berlin_%2832881394137%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Aerial_view_of_Berlin_(32881394137).jpg',
@@ -810,14 +500,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   DJ: {
-    capital: {
-      tr: 'Cibuti',
-      en: 'Djibouti',
-    },
-    population: 1152944,
     currencies: ['DJF'],
-    drives: 'right',
-    callingCode: '+253',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Djibouti_banner_Lake_Assal.jpg/1920px-Djibouti_banner_Lake_Assal.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Djibouti_banner_Lake_Assal.jpg',
@@ -828,14 +511,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   DK: {
-    capital: {
-      tr: 'Kopenhag',
-      en: 'Copenhagen',
-    },
-    population: 5822863,
     currencies: ['DKK'],
-    drives: 'right',
-    callingCode: '+45',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Denmark_Wikivoyage_banner.png/1920px-Denmark_Wikivoyage_banner.png',
       page: 'https://commons.wikimedia.org/wiki/File:Denmark_Wikivoyage_banner.png',
@@ -846,14 +522,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   DM: {
-    capital: {
-      tr: 'Roseau',
-      en: 'Roseau',
-    },
-    population: 74656,
     currencies: ['XCD'],
-    drives: 'left',
-    callingCode: '+1767',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Dominica_from_ISS.jpg/1920px-Dominica_from_ISS.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Dominica_from_ISS.jpg',
@@ -864,14 +533,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   DO: {
-    capital: {
-      tr: 'Santo Domingo',
-      en: 'Santo Domingo',
-    },
-    population: 10760028,
     currencies: ['DOP'],
-    drives: 'right',
-    callingCode: '+1809',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Isla_Saona_banner.jpg/1920px-Isla_Saona_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Isla_Saona_banner.jpg',
@@ -882,14 +544,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   DZ: {
-    capital: {
-      tr: 'Cezayir',
-      en: 'Algiers',
-    },
-    population: 46164219,
     currencies: ['DZD'],
-    drives: 'right',
-    callingCode: '+213',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/M%27zab_valley_%28Algeria%29_banner.jpg/1920px-M%27zab_valley_%28Algeria%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:M%27zab_valley_(Algeria)_banner.jpg',
@@ -900,14 +555,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   EC: {
-    capital: {
-      tr: 'Quito',
-      en: 'Quito',
-    },
-    population: 16938986,
     currencies: ['USD'],
-    drives: 'right',
-    callingCode: '+593',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Ecuador_banner.jpg/1920px-Ecuador_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Ecuador_banner.jpg',
@@ -918,14 +566,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   EE: {
-    capital: {
-      tr: 'Tallinn',
-      en: 'Tallinn',
-    },
-    population: 1369995,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+372',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Karksi_banner.jpg/1920px-Karksi_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Karksi_banner.jpg',
@@ -936,14 +577,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   EG: {
-    capital: {
-      tr: 'Kahire',
-      en: 'Cairo',
-    },
-    population: 114535772,
     currencies: ['EGP'],
-    drives: 'right',
-    callingCode: '+20',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/1920px-All_Gizah_Pyramids.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg',
@@ -954,14 +588,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ER: {
-    capital: {
-      tr: 'Asmara',
-      en: 'Asmara',
-    },
-    population: 3497000,
     currencies: ['ERN'],
-    drives: 'right',
-    callingCode: '+291',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Eritrea_banner_Eritrean_railway_bridge.jpg/1920px-Eritrea_banner_Eritrean_railway_bridge.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Eritrea_banner_Eritrean_railway_bridge.jpg',
@@ -972,14 +599,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ES: {
-    capital: {
-      tr: 'Madrid',
-      en: 'Madrid',
-    },
-    population: 48592909,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+34',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Cardej%C3%B3n_banner1.jpg/1920px-Cardej%C3%B3n_banner1.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Cardej%C3%B3n_banner1.jpg',
@@ -990,14 +610,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ET: {
-    capital: {
-      tr: 'Addis Ababa',
-      en: 'Addis Ababa',
-    },
-    population: 128691692,
     currencies: ['ETB'],
-    drives: 'right',
-    callingCode: '+251',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Lalibela_Banner.jpg/1920px-Lalibela_Banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Lalibela_Banner.jpg',
@@ -1008,14 +621,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   FI: {
-    capital: {
-      tr: 'Helsinki',
-      en: 'Helsinki',
-    },
-    population: 5652881,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+358',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Finland_Wikivoyage_Banner.png/1920px-Finland_Wikivoyage_Banner.png',
       page: 'https://commons.wikimedia.org/wiki/File:Finland_Wikivoyage_Banner.png',
@@ -1026,14 +632,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   FJ: {
-    capital: {
-      tr: 'Suva',
-      en: 'Suva',
-    },
-    population: 926276,
     currencies: ['FJD'],
-    drives: 'left',
-    callingCode: '+679',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Fiji_banner_Shangri-La_Fijian_Resort.jpg/1920px-Fiji_banner_Shangri-La_Fijian_Resort.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Fiji_banner_Shangri-La_Fijian_Resort.jpg',
@@ -1044,14 +643,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   FM: {
-    capital: {
-      tr: 'Palikir',
-      en: 'Palikir',
-    },
-    population: 75817,
     currencies: ['USD'],
-    drives: 'right',
-    callingCode: '+691',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Falalop_Island_%28Ulithi_atoll%2C_Federated_States_of_Micronesia%29_banner_Aerial_view_of_airfield.jpg/1920px-Falalop_Island_%28Ulithi_atoll%2C_Federated_States_of_Micronesia%29_banner_Aerial_view_of_airfield.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Falalop_Island_(Ulithi_atoll,_Federated_States_of_Micronesia)_banner_Aerial_view_of_airfield.jpg',
@@ -1062,14 +654,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   FR: {
-    capital: {
-      tr: 'Paris',
-      en: 'Paris',
-    },
-    population: 68605616,
     currencies: ['EUR', 'XPF'],
-    drives: 'right',
-    callingCode: '+33',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Paris_from_the_Arc_de_Triomphe%2C_17_October_2019.jpg/1920px-Paris_from_the_Arc_de_Triomphe%2C_17_October_2019.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Paris_from_the_Arc_de_Triomphe,_17_October_2019.jpg',
@@ -1080,14 +665,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GA: {
-    capital: {
-      tr: 'Libreville',
-      en: 'Libreville',
-    },
-    population: 2025137,
     currencies: ['XAF'],
-    drives: 'right',
-    callingCode: '+241',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Gabon_banner_Lop%C3%A9_National_Park.jpg/1920px-Gabon_banner_Lop%C3%A9_National_Park.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Gabon_banner_Lop%C3%A9_National_Park.jpg',
@@ -1098,14 +676,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GB: {
-    capital: {
-      tr: 'Londra',
-      en: 'London',
-    },
-    population: 67326569,
     currencies: ['GBP'],
-    drives: 'left',
-    callingCode: '+44',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg/1920px-Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg',
@@ -1116,14 +687,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GD: {
-    capital: {
-      tr: "Saint George's",
-      en: "St. George's",
-    },
-    population: 114299,
     currencies: ['XCD'],
-    drives: 'left',
-    callingCode: '+1473',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Grenada_banner.jpg/1920px-Grenada_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Grenada_banner.jpg',
@@ -1134,14 +698,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GE: {
-    capital: {
-      tr: 'Tiflis',
-      en: 'Tbilisi',
-    },
-    population: 3929581,
     currencies: ['GEL'],
-    drives: 'right',
-    callingCode: '+995',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Kazbeg_banner.jpg/1920px-Kazbeg_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kazbeg_banner.jpg',
@@ -1152,14 +709,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GH: {
-    capital: {
-      tr: 'Akra',
-      en: 'Accra',
-    },
-    population: 32833031,
     currencies: ['GHS'],
-    drives: 'right',
-    callingCode: '+233',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Plage_du_Ghana.jpg/1920px-Plage_du_Ghana.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Plage_du_Ghana.jpg',
@@ -1170,14 +720,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GM: {
-    capital: {
-      tr: 'Banjul',
-      en: 'Banjul',
-    },
-    population: 2639916,
     currencies: ['GMD'],
-    drives: 'right',
-    callingCode: '+220',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Fishing_boat%2C_Gunjur_Gambia_banner.jpg/1920px-Fishing_boat%2C_Gunjur_Gambia_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Fishing_boat,_Gunjur_Gambia_banner.jpg',
@@ -1188,14 +731,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GN: {
-    capital: {
-      tr: 'Konakri',
-      en: 'Conakry',
-    },
-    population: 17521167,
     currencies: ['GNF'],
-    drives: 'right',
-    callingCode: '+224',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Guinea_banner.jpg/1920px-Guinea_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Guinea_banner.jpg',
@@ -1206,14 +742,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GQ: {
-    capital: {
-      tr: 'Ciudad de la Paz',
-      en: 'Ciudad de la Paz',
-    },
-    population: 1847549,
     currencies: ['XAF'],
-    drives: 'right',
-    callingCode: '+240',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Jungle-near-Oyala%2C-Equatorial-Guinea-banner.jpg/1920px-Jungle-near-Oyala%2C-Equatorial-Guinea-banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Jungle-near-Oyala,-Equatorial-Guinea-banner.jpg',
@@ -1224,14 +753,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GR: {
-    capital: {
-      tr: 'Atina',
-      en: 'Athens',
-    },
-    population: 10482487,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+30',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/The_Acropolis_and_Mount_Hymettus_from_Philopappos_Hill_on_July_18%2C_2019.jpg/1920px-The_Acropolis_and_Mount_Hymettus_from_Philopappos_Hill_on_July_18%2C_2019.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:The_Acropolis_and_Mount_Hymettus_from_Philopappos_Hill_on_July_18,_2019.jpg',
@@ -1242,14 +764,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GT: {
-    capital: {
-      tr: 'Guatemala',
-      en: 'Guatemala City',
-    },
-    population: 17263239,
     currencies: ['GTQ'],
-    drives: 'right',
-    callingCode: '+502',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Guatemala_banner_Volcanes_de_Guatemala.jpg/1920px-Guatemala_banner_Volcanes_de_Guatemala.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Guatemala_banner_Volcanes_de_Guatemala.jpg',
@@ -1260,14 +775,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GW: {
-    capital: {
-      tr: 'Bissau',
-      en: 'Bissau',
-    },
-    population: 1861283,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+245',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Caravela_Island_%28Guinea-Bissau%29_banner_Thatched_houses.jpg/1920px-Caravela_Island_%28Guinea-Bissau%29_banner_Thatched_houses.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Caravela_Island_(Guinea-Bissau)_banner_Thatched_houses.jpg',
@@ -1278,14 +786,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   GY: {
-    capital: {
-      tr: 'Georgetown',
-      en: 'Georgetown',
-    },
-    population: 878674,
     currencies: ['GYD'],
-    drives: 'left',
-    callingCode: '+592',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Guyana_banner.jpg/1920px-Guyana_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Guyana_banner.jpg',
@@ -1296,14 +797,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   HN: {
-    capital: {
-      tr: 'Tegucigalpa',
-      en: 'Tegucigalpa',
-    },
-    population: 8303771,
     currencies: ['HNL'],
-    drives: 'right',
-    callingCode: '+504',
     photo: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/1/15/Copan_sculpture.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Copan_sculpture.jpg',
@@ -1314,14 +808,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   HR: {
-    capital: {
-      tr: 'Zagreb',
-      en: 'Zagreb',
-    },
-    population: 3871833,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+385',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Dubrovnik_june_2011..JPG/1920px-Dubrovnik_june_2011..JPG',
       page: 'https://commons.wikimedia.org/wiki/File:Dubrovnik_june_2011..JPG',
@@ -1332,14 +819,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   HT: {
-    capital: {
-      tr: 'Port-au-Prince',
-      en: 'Port-au-Prince',
-    },
-    population: 10981229,
     currencies: ['HTG', 'USD'],
-    drives: 'right',
-    callingCode: '+509',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Canaan_%28Haiti%29_banner.jpg/1920px-Canaan_%28Haiti%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Canaan_(Haiti)_banner.jpg',
@@ -1350,14 +830,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   HU: {
-    capital: {
-      tr: 'Budapeşte',
-      en: 'Budapest',
-    },
-    population: 9603634,
     currencies: ['HUF'],
-    drives: 'right',
-    callingCode: '+36',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/20190502_Widok_na_Budapeszt_z_G%C3%B3ry_Gellerta_1651_2150_DxO.jpg/1920px-20190502_Widok_na_Budapeszt_z_G%C3%B3ry_Gellerta_1651_2150_DxO.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:20190502_Widok_na_Budapeszt_z_G%C3%B3ry_Gellerta_1651_2150_DxO.jpg',
@@ -1368,14 +841,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ID: {
-    capital: {
-      tr: 'Cakarta',
-      en: 'Jakarta',
-    },
-    population: 275439000,
     currencies: ['IDR'],
-    drives: 'left',
-    callingCode: '+62',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Bali_banner_Sunset.jpg/1920px-Bali_banner_Sunset.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bali_banner_Sunset.jpg',
@@ -1386,14 +852,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IE: {
-    capital: {
-      tr: 'Dublin',
-      en: 'Dublin',
-    },
-    population: 5149139,
     currencies: ['EUR'],
-    drives: 'left',
-    callingCode: '+353',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Cruaighpadraigh_banner.jpg/1920px-Cruaighpadraigh_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Cruaighpadraigh_banner.jpg',
@@ -1404,10 +863,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IL: {
-    population: 9840000,
     currencies: ['ILS'],
-    drives: 'right',
-    callingCode: '+972',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Jerusalem_banner_Panorama.jpg/1920px-Jerusalem_banner_Panorama.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Jerusalem_banner_Panorama.jpg',
@@ -1418,14 +874,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IN: {
-    capital: {
-      tr: 'Yeni Delhi',
-      en: 'New Delhi',
-    },
-    population: 1326093247,
     currencies: ['INR'],
-    drives: 'left',
-    callingCode: '+91',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/TajMahal_Banner.jpg/1920px-TajMahal_Banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:TajMahal_Banner.jpg',
@@ -1436,14 +885,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IQ: {
-    capital: {
-      tr: 'Bağdat',
-      en: 'Baghdad',
-    },
-    population: 38274618,
     currencies: ['IQD'],
-    drives: 'right',
-    callingCode: '+964',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/View_of_Sulaymaniyah_%28Slemani%29_City_in_Winter_-_Snow_2015.JPG/1920px-View_of_Sulaymaniyah_%28Slemani%29_City_in_Winter_-_Snow_2015.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:View_of_Sulaymaniyah_(Slemani)_City_in_Winter_-_Snow_2015.JPG',
@@ -1454,14 +896,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IR: {
-    capital: {
-      tr: 'Tahran',
-      en: 'Tehran',
-    },
-    population: 92417700,
     currencies: ['IRR'],
-    drives: 'right',
-    callingCode: '+98',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Iran_-_Location_Map_%282013%29_-_IRN_-_UNOCHA.svg/1920px-Iran_-_Location_Map_%282013%29_-_IRN_-_UNOCHA.svg.png',
       page: 'https://commons.wikimedia.org/wiki/File:Iran_-_Location_Map_(2013)_-_IRN_-_UNOCHA.svg',
@@ -1472,14 +907,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IS: {
-    capital: {
-      tr: 'Reykjavík',
-      en: 'Reykjavík',
-    },
-    population: 364260,
     currencies: ['ISK'],
-    drives: 'right',
-    callingCode: '+354',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/2005-05-29_J%C3%B6kuls%C3%A1rl%C3%B3n_banner.jpg/1920px-2005-05-29_J%C3%B6kuls%C3%A1rl%C3%B3n_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:2005-05-29_J%C3%B6kuls%C3%A1rl%C3%B3n_banner.jpg',
@@ -1490,14 +918,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   IT: {
-    capital: {
-      tr: 'Roma',
-      en: 'Rome',
-    },
-    population: 58850717,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+39',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Italy_banner_3_Florence.jpg/1920px-Italy_banner_3_Florence.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Italy_banner_3_Florence.jpg',
@@ -1508,14 +929,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   JM: {
-    capital: {
-      tr: 'Kingston',
-      en: 'Kingston',
-    },
-    population: 2697983,
     currencies: ['JMD'],
-    drives: 'left',
-    callingCode: '+1876',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Jamaica_banner.jpg/1920px-Jamaica_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Jamaica_banner.jpg',
@@ -1526,14 +940,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   JO: {
-    capital: {
-      tr: 'Amman',
-      en: 'Amman',
-    },
-    population: 10428241,
     currencies: ['JOD'],
-    drives: 'right',
-    callingCode: '+962',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/17_Dead_Sea_%2813%29_%2813252089754%29.jpg/1920px-17_Dead_Sea_%2813%29_%2813252089754%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:17_Dead_Sea_(13)_(13252089754).jpg',
@@ -1544,14 +951,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   JP: {
-    capital: {
-      tr: 'Tokyo',
-      en: 'Tokyo',
-    },
-    population: 123802000,
     currencies: ['JPY'],
-    drives: 'left',
-    callingCode: '+81',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Japanese_lanterns_banner.jpg/1920px-Japanese_lanterns_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Japanese_lanterns_banner.jpg',
@@ -1562,14 +962,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KE: {
-    capital: {
-      tr: 'Nairobi',
-      en: 'Nairobi',
-    },
-    population: 48468138,
     currencies: ['KES'],
-    drives: 'left',
-    callingCode: '+254',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Kenya_banner_Lioness_and_cub.jpg/1920px-Kenya_banner_Lioness_and_cub.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kenya_banner_Lioness_and_cub.jpg',
@@ -1580,14 +973,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KG: {
-    capital: {
-      tr: 'Bişkek',
-      en: 'Bishkek',
-    },
-    population: 7281800,
     currencies: ['KGS'],
-    drives: 'right',
-    callingCode: '+996',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Kichi_Ak_Suu_Sanctuary%2C_Issyk_Kul_Region%2C_Kyrgyzstan_001.jpg/1920px-Kichi_Ak_Suu_Sanctuary%2C_Issyk_Kul_Region%2C_Kyrgyzstan_001.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kichi_Ak_Suu_Sanctuary,_Issyk_Kul_Region,_Kyrgyzstan_001.jpg',
@@ -1598,14 +984,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KH: {
-    capital: {
-      tr: 'Phnom Penh',
-      en: 'Phnom Penh',
-    },
-    population: 17423880,
     currencies: ['KHR'],
-    drives: 'right',
-    callingCode: '+855',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Angkor_panorama_banner.jpg/1920px-Angkor_panorama_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Angkor_panorama_banner.jpg',
@@ -1616,14 +995,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KI: {
-    capital: {
-      tr: 'Güney Tarava',
-      en: 'South Tarawa',
-    },
-    population: 134518,
     currencies: ['AUD'],
-    drives: 'left',
-    callingCode: '+686',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Kiribati_banner_South_Tarawa_from_the_air.jpg/1920px-Kiribati_banner_South_Tarawa_from_the_air.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kiribati_banner_South_Tarawa_from_the_air.jpg',
@@ -1634,14 +1006,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KM: {
-    capital: {
-      tr: 'Moroni',
-      en: 'Moroni',
-    },
-    population: 902348,
     currencies: ['KMF'],
-    drives: 'right',
-    callingCode: '+269',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Grande_Comore_banner.jpg/1920px-Grande_Comore_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Grande_Comore_banner.jpg',
@@ -1652,14 +1017,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KN: {
-    capital: {
-      tr: 'Basseterre',
-      en: 'Basseterre',
-    },
-    population: 46922,
     currencies: ['XCD'],
-    drives: 'left',
-    callingCode: '+1869',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Approaching_St_Kitts_and_Nevis_-_southern_tip_of_St._Kitts_-_panoramio.jpg/1920px-Approaching_St_Kitts_and_Nevis_-_southern_tip_of_St._Kitts_-_panoramio.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Approaching_St_Kitts_and_Nevis_-_southern_tip_of_St._Kitts_-_panoramio.jpg',
@@ -1670,14 +1028,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KP: {
-    capital: {
-      tr: 'Pyongyang',
-      en: 'Pyongyang',
-    },
-    population: 26418204,
     currencies: ['KPW'],
-    drives: 'right',
-    callingCode: '+850',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Jinrichengsquare.JPG/1920px-Jinrichengsquare.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:Jinrichengsquare.JPG',
@@ -1688,14 +1039,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KR: {
-    capital: {
-      tr: 'Seul',
-      en: 'Seoul',
-    },
-    population: 51466201,
     currencies: ['KRW'],
-    drives: 'right',
-    callingCode: '+82',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Seoul_%28175734251%29.jpeg/1920px-Seoul_%28175734251%29.jpeg',
       page: 'https://commons.wikimedia.org/wiki/File:Seoul_(175734251).jpeg',
@@ -1706,14 +1050,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KW: {
-    capital: {
-      tr: 'Kuveyt',
-      en: 'Kuwait City',
-    },
-    population: 4464000,
     currencies: ['KWD'],
-    drives: 'right',
-    callingCode: '+965',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Kuwait_sunset_banner.jpg/1920px-Kuwait_sunset_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kuwait_sunset_banner.jpg',
@@ -1724,14 +1061,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   KZ: {
-    capital: {
-      tr: 'Astana',
-      en: 'Astana',
-    },
-    population: 20139914,
     currencies: ['KZT'],
-    drives: 'right',
-    callingCode: '+7',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Kazakhstan_banner_2.jpg/1920px-Kazakhstan_banner_2.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kazakhstan_banner_2.jpg',
@@ -1742,14 +1072,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LA: {
-    capital: {
-      tr: 'Vientiane',
-      en: 'Vientiane',
-    },
-    population: 6858160,
     currencies: ['LAK'],
-    drives: 'right',
-    callingCode: '+856',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Karst_peaks_and_green_paddy_fields_under_a_stormy_sky%2C_South_view_from_Mount_Nam_Xay%2C_Vang_Vieng%2C_Laos.jpg/1920px-Karst_peaks_and_green_paddy_fields_under_a_stormy_sky%2C_South_view_from_Mount_Nam_Xay%2C_Vang_Vieng%2C_Laos.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Karst_peaks_and_green_paddy_fields_under_a_stormy_sky,_South_view_from_Mount_Nam_Xay,_Vang_Vieng,_Laos.jpg',
@@ -1760,14 +1083,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LB: {
-    capital: {
-      tr: 'Beyrut',
-      en: 'Beirut',
-    },
-    population: 6100075,
     currencies: ['LBP'],
-    drives: 'right',
-    callingCode: '+961',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Beirut_skyline%2C_Beirut%2C_Lebanon.jpg/1920px-Beirut_skyline%2C_Beirut%2C_Lebanon.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Beirut_skyline,_Beirut,_Lebanon.jpg',
@@ -1778,14 +1094,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LC: {
-    capital: {
-      tr: 'Castries',
-      en: 'Castries',
-    },
-    population: 167591,
     currencies: ['XCD'],
-    drives: 'left',
-    callingCode: '+1758',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Anse_la_Reye_%28Saint_Lucia%29_banner.jpg/1920px-Anse_la_Reye_%28Saint_Lucia%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Anse_la_Reye_(Saint_Lucia)_banner.jpg',
@@ -1796,14 +1105,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LI: {
-    capital: {
-      tr: 'Vaduz',
-      en: 'Vaduz',
-    },
-    population: 37922,
     currencies: ['CHF'],
-    drives: 'right',
-    callingCode: '+423',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Liechtenstein_banner.jpg/1920px-Liechtenstein_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Liechtenstein_banner.jpg',
@@ -1814,14 +1116,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LK: {
-    capital: {
-      tr: 'Sri Jayawardenapura-Kotte',
-      en: 'Sri Jayawardenepura Kotte',
-    },
-    population: 21444000,
     currencies: ['LKR'],
-    drives: 'left',
-    callingCode: '+94',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Matale_%28Sri_Lanka%29_banner.jpg/1920px-Matale_%28Sri_Lanka%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Matale_(Sri_Lanka)_banner.jpg',
@@ -1832,14 +1127,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LR: {
-    capital: {
-      tr: 'Monrovia',
-      en: 'Monrovia',
-    },
-    population: 5214030,
     currencies: ['LRD', 'USD'],
-    drives: 'right',
-    callingCode: '+231',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Bomi_lake_banner1.jpg/1920px-Bomi_lake_banner1.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bomi_lake_banner1.jpg',
@@ -1850,14 +1138,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LS: {
-    capital: {
-      tr: 'Maseru',
-      en: 'Maseru',
-    },
-    population: 2007201,
     currencies: ['LSL', 'ZAR'],
-    drives: 'left',
-    callingCode: '+266',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Lesotho_banner.jpg/1920px-Lesotho_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Lesotho_banner.jpg',
@@ -1868,14 +1149,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LT: {
-    capital: {
-      tr: 'Vilnius',
-      en: 'Vilnius',
-    },
-    population: 2860002,
     currencies: ['EUR', 'LTT'],
-    drives: 'right',
-    callingCode: '+370',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Vilnius_old_town_banner.jpg/1920px-Vilnius_old_town_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Vilnius_old_town_banner.jpg',
@@ -1886,14 +1160,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LU: {
-    capital: {
-      tr: 'Lüksemburg',
-      en: 'Luxembourg',
-    },
-    population: 690959,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+352',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Luxemburg.jpg/1920px-Luxemburg.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Luxemburg.jpg',
@@ -1904,14 +1171,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LV: {
-    capital: {
-      tr: 'Riga',
-      en: 'Riga',
-    },
-    population: 1845096,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+371',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Riga_and_Daugava_banner.jpg/1920px-Riga_and_Daugava_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Riga_and_Daugava_banner.jpg',
@@ -1922,14 +1182,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   LY: {
-    capital: {
-      tr: 'Trablus',
-      en: 'Tripoli',
-    },
-    population: 7381023,
     currencies: ['LYD'],
-    drives: 'right',
-    callingCode: '+218',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Bomba_%28Libya%29_banner_Mosque.jpg/1920px-Bomba_%28Libya%29_banner_Mosque.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bomba_(Libya)_banner_Mosque.jpg',
@@ -1940,14 +1193,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MA: {
-    capital: {
-      tr: 'Rabat',
-      en: 'Rabat',
-    },
-    population: 36828330,
     currencies: ['MAD'],
-    drives: 'right',
-    callingCode: '+212',
     photo: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/e/e7/Volubilis_Longshot_II.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Volubilis_Longshot_II.jpg',
@@ -1958,14 +1204,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MC: {
-    capital: {
-      tr: 'Monako',
-      en: 'Monaco',
-    },
-    population: 38857,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+377',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Panorama_von_Monaco-La_Turbie.jpg/1920px-Panorama_von_Monaco-La_Turbie.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Panorama_von_Monaco-La_Turbie.jpg',
@@ -1976,14 +1215,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MD: {
-    capital: {
-      tr: 'Kişinev',
-      en: 'Chișinău',
-    },
-    population: 2409207,
     currencies: ['MDL'],
-    drives: 'right',
-    callingCode: '+373',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Republic_of_Moldova_banner.jpg/1920px-Republic_of_Moldova_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Republic_of_Moldova_banner.jpg',
@@ -1994,14 +1226,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ME: {
-    capital: {
-      tr: 'Podgorica',
-      en: 'Podgorica',
-    },
-    population: 617213,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+382',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/R-1_regional_road_%28Montenegro%29_07.jpg/1920px-R-1_regional_road_%28Montenegro%29_07.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:R-1_regional_road_(Montenegro)_07.jpg',
@@ -2012,14 +1237,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MG: {
-    capital: {
-      tr: 'Antananarivo',
-      en: 'Antananarivo',
-    },
-    population: 31964956,
     currencies: ['MGA'],
-    drives: 'right',
-    callingCode: '+261',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Madagascar_banner.jpg/1920px-Madagascar_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Madagascar_banner.jpg',
@@ -2030,14 +1248,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MH: {
-    capital: {
-      tr: 'Majuro',
-      en: 'Majuro',
-    },
-    population: 53127,
     currencies: ['USD'],
-    drives: 'right',
-    callingCode: '+692',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Marshall_Islands_banner.jpg/1920px-Marshall_Islands_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Marshall_Islands_banner.jpg',
@@ -2048,14 +1259,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MK: {
-    capital: {
-      tr: 'Üsküp',
-      en: 'Skopje',
-    },
-    population: 1836713,
     currencies: ['MKD'],
-    drives: 'right',
-    callingCode: '+389',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Museum_on_Water%2C_Ohrid_banner.jpg/1920px-Museum_on_Water%2C_Ohrid_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Museum_on_Water,_Ohrid_banner.jpg',
@@ -2066,14 +1270,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ML: {
-    capital: {
-      tr: 'Bamako',
-      en: 'Bamako',
-    },
-    population: 22395489,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+223',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Bamako_%28Mali%29_banner.jpg/1920px-Bamako_%28Mali%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bamako_(Mali)_banner.jpg',
@@ -2084,14 +1281,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MM: {
-    capital: {
-      tr: 'Naypyidaw',
-      en: 'Naypyidaw',
-    },
-    population: 53370609,
     currencies: ['MMK'],
-    drives: 'right',
-    callingCode: '+95',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Bagan_%28Myanmar%29_banner_Sunset.jpg/1920px-Bagan_%28Myanmar%29_banner_Sunset.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Bagan_(Myanmar)_banner_Sunset.jpg',
@@ -2102,14 +1292,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MN: {
-    capital: {
-      tr: 'Ulan Batur',
-      en: 'Ulaanbaatar',
-    },
-    population: 3409939,
     currencies: ['MNT'],
-    drives: 'right',
-    callingCode: '+976',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Mongolian_landscape_banner.jpg/1920px-Mongolian_landscape_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Mongolian_landscape_banner.jpg',
@@ -2120,14 +1303,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MR: {
-    capital: {
-      tr: 'Nuakşot',
-      en: 'Nouakchott',
-    },
-    population: 4736139,
     currencies: ['MRU'],
-    drives: 'right',
-    callingCode: '+222',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Nouakchott_%28Mauritania%29_banner_Minaret.jpg/1920px-Nouakchott_%28Mauritania%29_banner_Minaret.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Nouakchott_(Mauritania)_banner_Minaret.jpg',
@@ -2138,14 +1314,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MT: {
-    capital: {
-      tr: 'Valletta',
-      en: 'Valletta',
-    },
-    population: 553214,
     currencies: ['EUR'],
-    drives: 'left',
-    callingCode: '+356',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Malta%2C_2010_-_panoramio_-_Bengt_Nyman_%2823%29.jpg/1920px-Malta%2C_2010_-_panoramio_-_Bengt_Nyman_%2823%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Malta,_2010_-_panoramio_-_Bengt_Nyman_(23).jpg',
@@ -2156,14 +1325,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MU: {
-    capital: {
-      tr: 'Port Louis',
-      en: 'Port Louis',
-    },
-    population: 1264613,
     currencies: ['MUR'],
-    drives: 'left',
-    callingCode: '+230',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Mauritius_23.08.2009_11-42-31.jpg/1920px-Mauritius_23.08.2009_11-42-31.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Mauritius_23.08.2009_11-42-31.jpg',
@@ -2174,14 +1336,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MV: {
-    capital: {
-      tr: 'Malé',
-      en: 'Malé',
-    },
-    population: 436330,
     currencies: ['MVR'],
-    drives: 'left',
-    callingCode: '+960',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Maldives_banner_Small_island_shoreline_with_beach.jpg/1920px-Maldives_banner_Small_island_shoreline_with_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Maldives_banner_Small_island_shoreline_with_beach.jpg',
@@ -2192,14 +1347,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MW: {
-    capital: {
-      tr: 'Lilongwe',
-      en: 'Lilongwe',
-    },
-    population: 17563749,
     currencies: ['MWK'],
-    drives: 'left',
-    callingCode: '+265',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Zomba_Plateau_banner.jpg/1920px-Zomba_Plateau_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Zomba_Plateau_banner.jpg',
@@ -2210,14 +1358,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MX: {
-    capital: {
-      tr: 'Meksiko',
-      en: 'Mexico City',
-    },
-    population: 132274416,
     currencies: ['MXN'],
-    drives: 'right',
-    callingCode: '+52',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ciudad.de.Mexico.City.Distrito.Federal.DF.Paseo.Reforma.Skyline.jpg/1920px-Ciudad.de.Mexico.City.Distrito.Federal.DF.Paseo.Reforma.Skyline.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Ciudad.de.Mexico.City.Distrito.Federal.DF.Paseo.Reforma.Skyline.jpg',
@@ -2228,14 +1369,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MY: {
-    capital: {
-      tr: 'Kuala Lumpur',
-      en: 'Kuala Lumpur',
-    },
-    population: 34231700,
     currencies: ['MYR'],
-    drives: 'left',
-    callingCode: '+60',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Cameron_Highlands_Tea_Plantation_banner.jpg/1920px-Cameron_Highlands_Tea_Plantation_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Cameron_Highlands_Tea_Plantation_banner.jpg',
@@ -2246,14 +1380,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   MZ: {
-    capital: {
-      tr: 'Maputo',
-      en: 'Maputo',
-    },
-    population: 29668834,
     currencies: ['MZN'],
-    drives: 'left',
-    callingCode: '+258',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Island_of_Mozambique_banner_Small_boats.jpg/1920px-Island_of_Mozambique_banner_Small_boats.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Island_of_Mozambique_banner_Small_boats.jpg',
@@ -2264,14 +1391,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NA: {
-    capital: {
-      tr: 'Windhoek',
-      en: 'Windhoek',
-    },
-    population: 2533794,
     currencies: ['NAD', 'ZAR'],
-    drives: 'left',
-    callingCode: '+264',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Duna_en_Sossusvlei%2C_Namibia%2C_2018-08-06%2C_DD_002.jpg/1920px-Duna_en_Sossusvlei%2C_Namibia%2C_2018-08-06%2C_DD_002.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Duna_en_Sossusvlei,_Namibia,_2018-08-06,_DD_002.jpg',
@@ -2282,14 +1402,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NE: {
-    capital: {
-      tr: 'Niamey',
-      en: 'Niamey',
-    },
-    population: 21477348,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+227',
     photo: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/0/08/Niger_banner_Bagzane.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Niger_banner_Bagzane.jpg',
@@ -2300,14 +1413,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NG: {
-    capital: {
-      tr: 'Abuja',
-      en: 'Abuja',
-    },
-    population: 211400708,
     currencies: ['NGN'],
-    drives: 'right',
-    callingCode: '+234',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/The_City_Gate_of_Abuja.jpg/1920px-The_City_Gate_of_Abuja.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:The_City_Gate_of_Abuja.jpg',
@@ -2318,14 +1424,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NI: {
-    capital: {
-      tr: 'Managua',
-      en: 'Managua',
-    },
-    population: 5142098,
     currencies: ['NIO'],
-    drives: 'right',
-    callingCode: '+505',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Cattle_in_dry_season%2C_Nicaragua_banner.jpg/1920px-Cattle_in_dry_season%2C_Nicaragua_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Cattle_in_dry_season,_Nicaragua_banner.jpg',
@@ -2336,14 +1435,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NL: {
-    capital: {
-      tr: 'Amsterdam',
-      en: 'Amsterdam',
-    },
-    population: 17100715,
     currencies: ['AWG', 'EUR', 'USD'],
-    drives: 'right',
-    callingCode: '+31',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Leiden-NL-Banner-2.jpg/1920px-Leiden-NL-Banner-2.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Leiden-NL-Banner-2.jpg',
@@ -2354,10 +1446,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NO: {
-    population: 5627400,
     currencies: ['NOK'],
-    drives: 'right',
-    callingCode: '+47',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Raftsundet_%28Lofoten%29_banner_Panorama.jpg/1920px-Raftsundet_%28Lofoten%29_banner_Panorama.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Raftsundet_(Lofoten)_banner_Panorama.jpg',
@@ -2368,14 +1457,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NP: {
-    capital: {
-      tr: 'Katmandu',
-      en: 'Kathmandu',
-    },
-    population: 29164578,
     currencies: ['NPR'],
-    drives: 'left',
-    callingCode: '+977',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Nepal_banner2.jpg/1920px-Nepal_banner2.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Nepal_banner2.jpg',
@@ -2386,14 +1468,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NR: {
-    capital: {
-      tr: 'Yaren',
-      en: 'Yaren District',
-    },
-    population: 13650,
     currencies: ['AUD'],
-    drives: 'left',
-    callingCode: '+674',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Rocks_by_the_Beach_Nauru_banner.jpg/1920px-Rocks_by_the_Beach_Nauru_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Rocks_by_the_Beach_Nauru_banner.jpg',
@@ -2404,14 +1479,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   NZ: {
-    capital: {
-      tr: 'Wellington',
-      en: 'Wellington',
-    },
-    population: 5307800,
     currencies: ['NZD'],
-    drives: 'left',
-    callingCode: '+64',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Maori_dancers_performing_Haka.jpg/1920px-Maori_dancers_performing_Haka.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Maori_dancers_performing_Haka.jpg',
@@ -2422,14 +1490,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   OM: {
-    capital: {
-      tr: 'Maskat',
-      en: 'Muscat',
-    },
-    population: 4829480,
     currencies: ['OMR'],
-    drives: 'right',
-    callingCode: '+968',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Nakhal_Fort_Sultanate_of_Oman_001.jpg/1920px-Nakhal_Fort_Sultanate_of_Oman_001.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Nakhal_Fort_Sultanate_of_Oman_001.jpg',
@@ -2440,14 +1501,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PA: {
-    capital: {
-      tr: 'Panama',
-      en: 'Panama City',
-    },
-    population: 4570133,
     currencies: ['PAB', 'USD'],
-    drives: 'right',
-    callingCode: '+507',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Panama_canal_banner.jpg/1920px-Panama_canal_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Panama_canal_banner.jpg',
@@ -2458,14 +1512,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PE: {
-    capital: {
-      tr: 'Lima',
-      en: 'Lima',
-    },
-    population: 34157732,
     currencies: ['PEN'],
-    drives: 'right',
-    callingCode: '+51',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Peru_banner.jpg/1920px-Peru_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Peru_banner.jpg',
@@ -2476,14 +1523,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PG: {
-    capital: {
-      tr: 'Port Moresby',
-      en: 'Port Moresby',
-    },
-    population: 8935000,
     currencies: ['PGK'],
-    drives: 'left',
-    callingCode: '+675',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Papua-New-Guinea-Koroba-people-banner.jpg/1920px-Papua-New-Guinea-Koroba-people-banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Papua-New-Guinea-Koroba-people-banner.jpg',
@@ -2494,14 +1534,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PH: {
-    capital: {
-      tr: 'Manila',
-      en: 'Manila',
-    },
-    population: 112729484,
     currencies: ['PHP'],
-    drives: 'right',
-    callingCode: '+63',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Manila_Bay%2C_Roxas_Boulevard_buildings_with_navy_fleet_%28Ermita_and_Malate%2C_Manila%29%282017-12-31%29.jpg/1920px-Manila_Bay%2C_Roxas_Boulevard_buildings_with_navy_fleet_%28Ermita_and_Malate%2C_Manila%29%282017-12-31%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Manila_Bay,_Roxas_Boulevard_buildings_with_navy_fleet_(Ermita_and_Malate,_Manila)(2017-12-31).jpg',
@@ -2512,14 +1545,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PK: {
-    capital: {
-      tr: 'İslamabad',
-      en: 'Islamabad',
-    },
-    population: 223773700,
     currencies: ['PKR'],
-    drives: 'left',
-    callingCode: '+92',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Blue_Hour_at_Pakistan_Monument.jpg/1920px-Blue_Hour_at_Pakistan_Monument.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Blue_Hour_at_Pakistan_Monument.jpg',
@@ -2530,14 +1556,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PL: {
-    capital: {
-      tr: 'Varşova',
-      en: 'Warsaw',
-    },
-    population: 37563071,
     currencies: ['PLN', 'PLZ'],
-    drives: 'right',
-    callingCode: '+48',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Warsaw_Old_Town_Market_Square_10.JPG/1920px-Warsaw_Old_Town_Market_Square_10.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:Warsaw_Old_Town_Market_Square_10.JPG',
@@ -2548,10 +1567,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PS: {
-    population: 5227193,
     currencies: ['EGP', 'ILS', 'JOD'],
-    drives: 'right',
-    callingCode: '+970',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Palestine_-_20190204-DSC_0007.jpg/1920px-Palestine_-_20190204-DSC_0007.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Palestine_-_20190204-DSC_0007.jpg',
@@ -2562,14 +1578,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PT: {
-    capital: {
-      tr: 'Lizbon',
-      en: 'Lisbon',
-    },
-    population: 10347892,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+351',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Capela_Das_Almas_Oporto_Banner.jpg/1920px-Capela_Das_Almas_Oporto_Banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Capela_Das_Almas_Oporto_Banner.jpg',
@@ -2580,14 +1589,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PW: {
-    capital: {
-      tr: 'Ngerulmud',
-      en: 'Ngerulmud',
-    },
-    population: 21729,
     currencies: ['USD'],
-    drives: 'right',
-    callingCode: '+680',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Jellyfish_Lake_banner.jpg/1920px-Jellyfish_Lake_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Jellyfish_Lake_banner.jpg',
@@ -2598,14 +1600,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   PY: {
-    capital: {
-      tr: 'Asunción',
-      en: 'Asunción',
-    },
-    population: 6811297,
     currencies: ['PYG'],
-    drives: 'right',
-    callingCode: '+595',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Paraguay_Jesuit_Banner.jpg/1920px-Paraguay_Jesuit_Banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Paraguay_Jesuit_Banner.jpg',
@@ -2616,14 +1611,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   QA: {
-    capital: {
-      tr: 'Doha',
-      en: 'Doha',
-    },
-    population: 2639211,
     currencies: ['QAR'],
-    drives: 'right',
-    callingCode: '+974',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Skyline_of_Doha_West_Bay.jpg/1920px-Skyline_of_Doha_West_Bay.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Skyline_of_Doha_West_Bay.jpg',
@@ -2634,14 +1622,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   RO: {
-    capital: {
-      tr: 'Bükreş',
-      en: 'Bucharest',
-    },
-    population: 19053815,
     currencies: ['RON'],
-    drives: 'right',
-    callingCode: '+40',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Romania_banner.jpg/1920px-Romania_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Romania_banner.jpg',
@@ -2652,14 +1633,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   RS: {
-    capital: {
-      tr: 'Belgrad',
-      en: 'Belgrade',
-    },
-    population: 6605168,
     currencies: ['RSD'],
-    drives: 'right',
-    callingCode: '+381',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Danube_in_Ritopek%2C_Serbia_banner.jpg/1920px-Danube_in_Ritopek%2C_Serbia_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Danube_in_Ritopek,_Serbia_banner.jpg',
@@ -2670,14 +1644,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   RU: {
-    capital: {
-      tr: 'Moskova',
-      en: 'Moscow',
-    },
-    population: 146119928,
     currencies: ['RUB'],
-    drives: 'right',
-    callingCode: '+7',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Kremlin_Moscow.jpg/1920px-Kremlin_Moscow.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Kremlin_Moscow.jpg',
@@ -2688,14 +1655,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   RW: {
-    capital: {
-      tr: 'Kigali',
-      en: 'Kigali',
-    },
-    population: 14569341,
     currencies: ['RWF'],
-    drives: 'right',
-    callingCode: '+250',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/An_aerial_of_Kigali_Convention_Center_on_June_19%2C_2019._Photo_by_Emmanuel_Kwizera.jpg/1920px-An_aerial_of_Kigali_Convention_Center_on_June_19%2C_2019._Photo_by_Emmanuel_Kwizera.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:An_aerial_of_Kigali_Convention_Center_on_June_19,_2019._Photo_by_Emmanuel_Kwizera.jpg',
@@ -2706,14 +1666,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SA: {
-    capital: {
-      tr: 'Riyad',
-      en: 'Riyadh',
-    },
-    population: 33000000,
     currencies: ['SAR'],
-    drives: 'right',
-    callingCode: '+966',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Mecca_banner_Kaaba_1.jpg/1920px-Mecca_banner_Kaaba_1.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Mecca_banner_Kaaba_1.jpg',
@@ -2724,14 +1677,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SB: {
-    capital: {
-      tr: 'Honiara',
-      en: 'Honiara',
-    },
-    population: 611343,
     currencies: ['SBD'],
-    drives: 'left',
-    callingCode: '+677',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Solomon_Islands_banner_Kennedy_Island.JPG/1920px-Solomon_Islands_banner_Kennedy_Island.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:Solomon_Islands_banner_Kennedy_Island.JPG',
@@ -2742,14 +1688,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SC: {
-    capital: {
-      tr: 'Victoria',
-      en: 'Victoria',
-    },
-    population: 119773,
     currencies: ['SCR'],
-    drives: 'left',
-    callingCode: '+248',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/2005-03-13_08-55-02_Seychelles_-_Misere.jpg/1920px-2005-03-13_08-55-02_Seychelles_-_Misere.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:2005-03-13_08-55-02_Seychelles_-_Misere.jpg',
@@ -2760,14 +1699,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SD: {
-    capital: {
-      tr: 'Hartum',
-      en: 'Khartoum',
-    },
-    population: 40533330,
     currencies: ['SDG'],
-    drives: 'right',
-    callingCode: '+249',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Western_Deffufa_-_Kerma.jpg/1920px-Western_Deffufa_-_Kerma.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Western_Deffufa_-_Kerma.jpg',
@@ -2778,14 +1710,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SE: {
-    capital: {
-      tr: 'Stockholm',
-      en: 'Stockholm',
-    },
-    population: 10609460,
     currencies: ['SEK'],
-    drives: 'right',
-    callingCode: '+46',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Nykulla_banner.JPG/1920px-Nykulla_banner.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:Nykulla_banner.JPG',
@@ -2796,14 +1721,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SG: {
-    capital: {
-      tr: 'Singapur',
-      en: 'Singapore',
-    },
-    population: 5866139,
     currencies: ['SGD'],
-    drives: 'left',
-    callingCode: '+65',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Chinese_Garden_Bridge.jpg/1920px-Chinese_Garden_Bridge.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Chinese_Garden_Bridge.jpg',
@@ -2814,14 +1732,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SI: {
-    capital: {
-      tr: 'Ljubljana',
-      en: 'Ljubljana',
-    },
-    population: 2066880,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+386',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Izlake_banner.jpg/1920px-Izlake_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Izlake_banner.jpg',
@@ -2832,14 +1743,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SK: {
-    capital: {
-      tr: 'Bratislava',
-      en: 'Bratislava',
-    },
-    population: 5409407,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+421',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Spis_Castle_banner.jpg/1920px-Spis_Castle_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Spis_Castle_banner.jpg',
@@ -2850,14 +1754,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SL: {
-    capital: {
-      tr: 'Freetown',
-      en: 'Freetown',
-    },
-    population: 7557212,
     currencies: ['SLE'],
-    drives: 'right',
-    callingCode: '+232',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Sierra_Leone_banner_Village_beach.jpg/1920px-Sierra_Leone_banner_Village_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Sierra_Leone_banner_Village_beach.jpg',
@@ -2868,14 +1765,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SM: {
-    capital: {
-      tr: 'San Marino',
-      en: 'San Marino',
-    },
-    population: 34167,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+378',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/View_of_Mount_Titano_-_San_Marino.jpg/1920px-View_of_Mount_Titano_-_San_Marino.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:View_of_Mount_Titano_-_San_Marino.jpg',
@@ -2886,14 +1776,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SN: {
-    capital: {
-      tr: 'Dakar',
-      en: 'Dakar',
-    },
-    population: 16876720,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+221',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Dakar_banner_Skyline.jpg/1920px-Dakar_banner_Skyline.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Dakar_banner_Skyline.jpg',
@@ -2904,14 +1787,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SO: {
-    capital: {
-      tr: 'Mogadişu',
-      en: 'Mogadishu',
-    },
-    population: 11031386,
     currencies: ['SOS'],
-    drives: 'right',
-    callingCode: '+252',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Mogadishu_banner_Lido_Beach.jpg/1920px-Mogadishu_banner_Lido_Beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Mogadishu_banner_Lido_Beach.jpg',
@@ -2922,14 +1798,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SR: {
-    capital: {
-      tr: 'Paramaribo',
-      en: 'Paramaribo',
-    },
-    population: 563402,
     currencies: ['SRD'],
-    drives: 'left',
-    callingCode: '+597',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Suriname_banner.png/1920px-Suriname_banner.png',
       page: 'https://commons.wikimedia.org/wiki/File:Suriname_banner.png',
@@ -2940,14 +1809,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SS: {
-    capital: {
-      tr: 'Cuba',
-      en: 'Juba',
-    },
-    population: 12575714,
     currencies: ['SSP'],
-    drives: 'right',
-    callingCode: '+211',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Yei_township_%28South_Sudan%29_banner.jpg/1920px-Yei_township_%28South_Sudan%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Yei_township_(South_Sudan)_banner.jpg',
@@ -2958,14 +1820,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ST: {
-    capital: {
-      tr: 'São Tomé',
-      en: 'São Tomé',
-    },
-    population: 204327,
     currencies: ['STN'],
-    drives: 'right',
-    callingCode: '+239',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Sao_Tome_banner_Eggs_of_Prinia_molleri.jpg/1920px-Sao_Tome_banner_Eggs_of_Prinia_molleri.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Sao_Tome_banner_Eggs_of_Prinia_molleri.jpg',
@@ -2976,14 +1831,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SV: {
-    capital: {
-      tr: 'San Salvador',
-      en: 'San Salvador',
-    },
-    population: 6029976,
     currencies: ['USD'],
-    drives: 'right',
-    callingCode: '+503',
     photo: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/7/7a/ES_JoyadeCeren_06_2011_Estructura_9_Area_2_Tamazcal_2106_zoom_out.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:ES_JoyadeCeren_06_2011_Estructura_9_Area_2_Tamazcal_2106_zoom_out.jpg',
@@ -2994,14 +1842,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SY: {
-    capital: {
-      tr: 'Şam',
-      en: 'Damascus',
-    },
-    population: 23865423,
     currencies: ['SYP'],
-    drives: 'right',
-    callingCode: '+963',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Damascus%2C_Syria%2C_Panoramic_view_of_Damascus.jpg/1920px-Damascus%2C_Syria%2C_Panoramic_view_of_Damascus.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Damascus,_Syria,_Panoramic_view_of_Damascus.jpg',
@@ -3012,14 +1853,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   SZ: {
-    capital: {
-      tr: 'Mbabane',
-      en: 'Mbabane',
-    },
-    population: 1230506,
     currencies: ['SZL'],
-    drives: 'left',
-    callingCode: '+268',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Eswatini_banner_Traditional_houses.jpg/1920px-Eswatini_banner_Traditional_houses.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Eswatini_banner_Traditional_houses.jpg',
@@ -3030,14 +1864,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TD: {
-    capital: {
-      tr: 'Encemine',
-      en: "N'Djamena",
-    },
-    population: 19319064,
     currencies: ['XAF'],
-    drives: 'right',
-    callingCode: '+235',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Ouara_banner.jpg/1920px-Ouara_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Ouara_banner.jpg',
@@ -3048,14 +1875,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TG: {
-    capital: {
-      tr: 'Lomé',
-      en: 'Lomé',
-    },
-    population: 7797694,
     currencies: ['XOF'],
-    drives: 'right',
-    callingCode: '+228',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Togo_banner_Fishermen_with_net.jpg/1920px-Togo_banner_Fishermen_with_net.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Togo_banner_Fishermen_with_net.jpg',
@@ -3066,14 +1886,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TH: {
-    capital: {
-      tr: 'Bangkok',
-      en: 'Bangkok',
-    },
-    population: 66188503,
     currencies: ['THB'],
-    drives: 'left',
-    callingCode: '+66',
     photo: {
       url: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Temple_of_the_Emerald_of_buddha_or_Wat_Phra_Kaew_%28cropped%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Temple_of_the_Emerald_of_buddha_or_Wat_Phra_Kaew_(cropped).jpg',
@@ -3084,14 +1897,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TJ: {
-    capital: {
-      tr: 'Duşanbe',
-      en: 'Dushanbe',
-    },
-    population: 9504000,
     currencies: ['TJS'],
-    drives: 'right',
-    callingCode: '+992',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Tajikistan_wikivoyage_banner.jpg/1920px-Tajikistan_wikivoyage_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Tajikistan_wikivoyage_banner.jpg',
@@ -3102,14 +1908,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TL: {
-    capital: {
-      tr: 'Dili',
-      en: 'Dili',
-    },
-    population: 1400638,
     currencies: ['USD'],
-    drives: 'left',
-    callingCode: '+670',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/East_Timor_banner_Reef_Tube_sponge.jpg/1920px-East_Timor_banner_Reef_Tube_sponge.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:East_Timor_banner_Reef_Tube_sponge.jpg',
@@ -3120,14 +1919,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TM: {
-    capital: {
-      tr: 'Aşkabat',
-      en: 'Ashgabat',
-    },
-    population: 6117933,
     currencies: ['TMT'],
-    drives: 'right',
-    callingCode: '+993',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/View_of_Ashgabat_from_Arch_of_Neutrality_%2841652998734%29.jpg/1920px-View_of_Ashgabat_from_Arch_of_Neutrality_%2841652998734%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:View_of_Ashgabat_from_Arch_of_Neutrality_(41652998734).jpg',
@@ -3138,14 +1930,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TN: {
-    capital: {
-      tr: 'Tunus',
-      en: 'Tunis',
-    },
-    population: 11565204,
     currencies: ['TND'],
-    drives: 'right',
-    callingCode: '+216',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Carthage_Palace_from_Sidi_Bou_Said.jpg/1920px-Carthage_Palace_from_Sidi_Bou_Said.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Carthage_Palace_from_Sidi_Bou_Said.jpg',
@@ -3156,14 +1941,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TO: {
-    capital: {
-      tr: "Nuku'alofa",
-      en: 'Nukuʻalofa',
-    },
-    population: 108020,
     currencies: ['TOP'],
-    drives: 'left',
-    callingCode: '+676',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Tonga_banner_Beach_with_palms.jpg/1920px-Tonga_banner_Beach_with_palms.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Tonga_banner_Beach_with_palms.jpg',
@@ -3174,14 +1952,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TR: {
-    capital: {
-      tr: 'Ankara',
-      en: 'Ankara',
-    },
-    population: 85372377,
     currencies: ['TRY'],
-    drives: 'right',
-    callingCode: '+90',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Historical_peninsula_and_modern_skyline_of_Istanbul.jpg/1920px-Historical_peninsula_and_modern_skyline_of_Istanbul.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg',
@@ -3192,14 +1963,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TT: {
-    capital: {
-      tr: 'Port of Spain',
-      en: 'Port of Spain',
-    },
-    population: 1369125,
     currencies: ['TTD'],
-    drives: 'left',
-    callingCode: '+1868',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Pigeon_Point_beach.jpg/1920px-Pigeon_Point_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Pigeon_Point_beach.jpg',
@@ -3210,14 +1974,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TV: {
-    capital: {
-      tr: 'Funafuti',
-      en: 'Funafuti',
-    },
-    population: 10643,
     currencies: ['AUD'],
-    drives: 'left',
-    callingCode: '+688',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Tuvalu_banner_Funafuti_beach.jpg/1920px-Tuvalu_banner_Funafuti_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Tuvalu_banner_Funafuti_beach.jpg',
@@ -3228,14 +1985,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TW: {
-    capital: {
-      tr: 'Taipei',
-      en: 'Taipei',
-    },
-    population: 23262544,
     currencies: ['TWD'],
-    drives: 'right',
-    callingCode: '+886',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Taipei_Night_Skyline_from_Hongludi_20240113.jpg/1920px-Taipei_Night_Skyline_from_Hongludi_20240113.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Taipei_Night_Skyline_from_Hongludi_20240113.jpg',
@@ -3246,14 +1996,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   TZ: {
-    capital: {
-      tr: 'Dodoma',
-      en: 'Dodoma',
-    },
-    population: 57310019,
     currencies: ['TZS'],
-    drives: 'left',
-    callingCode: '+255',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Tanzania_-_Location_Map_%282013%29_-_TZA_-_UNOCHA.svg/1920px-Tanzania_-_Location_Map_%282013%29_-_TZA_-_UNOCHA.svg.png',
       page: 'https://commons.wikimedia.org/wiki/File:Tanzania_-_Location_Map_(2013)_-_TZA_-_UNOCHA.svg',
@@ -3264,14 +2007,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   UA: {
-    capital: {
-      tr: 'Kiev',
-      en: 'Kyiv',
-    },
-    population: 41167335,
     currencies: ['UAH'],
-    drives: 'right',
-    callingCode: '+380',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Rusanivka_Canal_and_Hotel_Slavutych._Kyiv%2C_Ukraine.jpg/1920px-Rusanivka_Canal_and_Hotel_Slavutych._Kyiv%2C_Ukraine.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Rusanivka_Canal_and_Hotel_Slavutych._Kyiv,_Ukraine.jpg',
@@ -3282,14 +2018,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   UG: {
-    capital: {
-      tr: 'Kampala',
-      en: 'Kampala',
-    },
-    population: 47123531,
     currencies: ['UGX'],
-    drives: 'left',
-    callingCode: '+256',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Uganda_Wikivoyage_banner.jpg/1920px-Uganda_Wikivoyage_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Uganda_Wikivoyage_banner.jpg',
@@ -3300,14 +2029,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   US: {
-    capital: {
-      tr: 'Washington',
-      en: 'Washington, D.C.',
-    },
-    population: 340110988,
     currencies: ['USD'],
-    drives: 'right',
-    callingCode: '+1',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Statue_of_Liberty_light_banner.jpg/1920px-Statue_of_Liberty_light_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_light_banner.jpg',
@@ -3318,14 +2040,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   UY: {
-    capital: {
-      tr: 'Montevideo',
-      en: 'Montevideo',
-    },
-    population: 3444263,
     currencies: ['UYU'],
-    drives: 'right',
-    callingCode: '+598',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Playa_Pocitos_Pano_banner_2.jpg/1920px-Playa_Pocitos_Pano_banner_2.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Playa_Pocitos_Pano_banner_2.jpg',
@@ -3336,14 +2051,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   UZ: {
-    capital: {
-      tr: 'Taşkent',
-      en: 'Tashkent',
-    },
-    population: 34915100,
     currencies: ['UZS'],
-    drives: 'right',
-    callingCode: '+998',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Registan_banner.jpg/1920px-Registan_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Registan_banner.jpg',
@@ -3354,14 +2062,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   VA: {
-    capital: {
-      tr: 'Vatikan',
-      en: 'Vatican City',
-    },
-    population: 949,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+379',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Vatican_City_%28VA%29%2C_Petersplatz_--_2013_--_3895.jpg/1920px-Vatican_City_%28VA%29%2C_Petersplatz_--_2013_--_3895.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Vatican_City_(VA),_Petersplatz_--_2013_--_3895.jpg',
@@ -3372,14 +2073,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   VC: {
-    capital: {
-      tr: 'Kingstown',
-      en: 'Kingstown',
-    },
-    population: 109296,
     currencies: ['XCD'],
-    drives: 'left',
-    callingCode: '+1784',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Grenadines_banner_Palm_Island_beach.jpg/1920px-Grenadines_banner_Palm_Island_beach.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Grenadines_banner_Palm_Island_beach.jpg',
@@ -3390,14 +2084,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   VE: {
-    capital: {
-      tr: 'Caracas',
-      en: 'Caracas',
-    },
-    population: 31250306,
     currencies: ['VED', 'VES'],
-    drives: 'right',
-    callingCode: '+58',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Venezuela_banner_Canaima_lagoon.jpg/1920px-Venezuela_banner_Canaima_lagoon.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Venezuela_banner_Canaima_lagoon.jpg',
@@ -3408,14 +2095,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   VN: {
-    capital: {
-      tr: 'Hanoi',
-      en: 'Hanoi',
-    },
-    population: 96208984,
     currencies: ['VND'],
-    drives: 'right',
-    callingCode: '+84',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/R%C3%ADo_Saig%C3%B3n%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_29.JPG/1920px-R%C3%ADo_Saig%C3%B3n%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_29.JPG',
       page: 'https://commons.wikimedia.org/wiki/File:R%C3%ADo_Saig%C3%B3n,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_29.JPG',
@@ -3426,14 +2106,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   VU: {
-    capital: {
-      tr: 'Port Vila',
-      en: 'Port Vila',
-    },
-    population: 300019,
     currencies: ['VUV'],
-    drives: 'right',
-    callingCode: '+678',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Eratap%2C_Efate_banner.jpg/1920px-Eratap%2C_Efate_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Eratap,_Efate_banner.jpg',
@@ -3444,14 +2117,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   WS: {
-    capital: {
-      tr: 'Apia',
-      en: 'Apia',
-    },
-    population: 200010,
     currencies: ['WST'],
-    drives: 'left',
-    callingCode: '+685',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Beach_on_Upolu_Island%2C_Samoa%2C_2009.jpg/1920px-Beach_on_Upolu_Island%2C_Samoa%2C_2009.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Beach_on_Upolu_Island,_Samoa,_2009.jpg',
@@ -3462,14 +2128,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   XK: {
-    capital: {
-      tr: 'Priştine',
-      en: 'Pristina',
-    },
-    population: 1586659,
     currencies: ['EUR'],
-    drives: 'right',
-    callingCode: '+383',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Velika_Livada_banner.jpg/1920px-Velika_Livada_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Velika_Livada_banner.jpg',
@@ -3480,14 +2139,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   XN: {
-    capital: {
-      tr: 'Kuzey Lefkoşa',
-      en: 'North Nicosia',
-    },
-    population: 489308,
     currencies: ['TRY'],
-    drives: 'left',
-    callingCode: '+90',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/FileNorthern_Cyprus_banner_Panorama_of_northern_coast.jpg/1920px-FileNorthern_Cyprus_banner_Panorama_of_northern_coast.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:FileNorthern_Cyprus_banner_Panorama_of_northern_coast.jpg',
@@ -3498,14 +2150,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   YE: {
-    capital: {
-      tr: "Sana'a",
-      en: 'Sanaa',
-    },
-    population: 28250420,
     currencies: ['YER'],
-    drives: 'right',
-    callingCode: '+967',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Sanaa_HDR_%2816482367935%29.jpg/1920px-Sanaa_HDR_%2816482367935%29.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Sanaa_HDR_(16482367935).jpg',
@@ -3516,14 +2161,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ZA: {
-    capital: {
-      tr: 'Kap Şehri',
-      en: 'Cape Town',
-    },
-    population: 62027503,
     currencies: ['ZAR'],
-    drives: 'left',
-    callingCode: '+27',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Ciudad_del_Cabo_desde_Cabeza_de_Le%C3%B3n%2C_Sud%C3%A1frica%2C_2018-07-22%2C_DD_34.jpg/1920px-Ciudad_del_Cabo_desde_Cabeza_de_Le%C3%B3n%2C_Sud%C3%A1frica%2C_2018-07-22%2C_DD_34.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Ciudad_del_Cabo_desde_Cabeza_de_Le%C3%B3n,_Sud%C3%A1frica,_2018-07-22,_DD_34.jpg',
@@ -3534,14 +2172,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ZM: {
-    capital: {
-      tr: 'Lusaka',
-      en: 'Lusaka',
-    },
-    population: 19610769,
     currencies: ['ZMW'],
-    drives: 'left',
-    callingCode: '+260',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Serenje_district_%28Zambia%29_banner.jpg/1920px-Serenje_district_%28Zambia%29_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Serenje_district_(Zambia)_banner.jpg',
@@ -3552,14 +2183,7 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
     },
   },
   ZW: {
-    capital: {
-      tr: 'Harare',
-      en: 'Harare',
-    },
-    population: 15178979,
     currencies: ['AUD', 'CNY', 'EUR'],
-    drives: 'left',
-    callingCode: '+263',
     photo: {
       url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Zimbabwe_banner.jpg/1920px-Zimbabwe_banner.jpg',
       page: 'https://commons.wikimedia.org/wiki/File:Zimbabwe_banner.jpg',

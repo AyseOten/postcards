@@ -186,6 +186,7 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       tr: 'Türk pasaportuyla turistik ziyarette 90 güne kadar vize gerekmez.',
       en: 'With a Turkish passport, no visa is needed for tourist visits of up to 90 days.',
     },
+    summary: { tr: '90 güne kadar vize gerekmez', en: 'No visa for up to 90 days' },
     link: 'https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html',
   },
   {
@@ -224,6 +225,7 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       tr: 'Türk pasaportuyla Schengen vizesi gerekir.',
       en: 'A Schengen visa is needed with a Turkish passport.',
     },
+    summary: { tr: 'Schengen vizesi gerekir', en: 'Schengen visa needed' },
     link: 'https://vistoperitalia.esteri.it',
   },
   {
@@ -253,6 +255,7 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       tr: 'Türk pasaportuyla Schengen vizesi gerekir.',
       en: 'A Schengen visa is needed with a Turkish passport.',
     },
+    summary: { tr: 'Schengen vizesi gerekir', en: 'Schengen visa needed' },
   },
   {
     countryCode: 'ES',
@@ -289,6 +292,77 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
     text: {
       tr: 'Vatikan’a İtalya üzerinden girilir; Türk pasaportuyla Schengen vizesi gerekir.',
       en: 'Vatican City is entered through Italy; a Schengen visa is needed with a Turkish passport.',
+    },
+    summary: {
+      tr: 'Schengen vizesi gerekir (İtalya üzerinden)',
+      en: 'Schengen visa needed (through Italy)',
+    },
+  },
+  // Draft content (2026-12-07), for the product owner to check: seasons and Singapore.
+  {
+    countryCode: 'JP',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'En güzel zamanlar ilkbahar (mart sonu–nisan, sakura) ve sonbahar (ekim–kasım). Haziran yağışlı, temmuz–ağustos sıcak ve nemli.',
+      en: 'Spring (late March–April, cherry blossom) and autumn (October–November) are best. June is rainy, July–August hot and humid.',
+    },
+  },
+  {
+    countryCode: 'IT',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan–haziran ve eylül–ekim ideal. Ağustos çok sıcak ve kalabalık; birçok yerel dükkân tatile kapanır.',
+      en: 'April–June and September–October are ideal. August is hot and crowded, and many local shops close for holidays.',
+    },
+  },
+  {
+    countryCode: 'ES',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'İlkbahar ve sonbahar ideal. Endülüs’te temmuz–ağustos 40 °C’yi geçebilir.',
+      en: 'Spring and autumn are ideal. In Andalusia, July–August can pass 40 °C.',
+    },
+  },
+  {
+    countryCode: 'SG',
+    topic: 'visa',
+    passport: 'TR',
+    checked: '2026-12',
+    text: {
+      tr: 'Türk pasaportuyla turistik ziyarette 30 güne kadar vize gerekmez. Gelmeden önce çevrim içi SG Arrival Card doldurulur.',
+      en: 'With a Turkish passport, no visa is needed for tourist visits of up to 30 days. Fill in the online SG Arrival Card before arriving.',
+    },
+    summary: { tr: '30 güne kadar vize gerekmez', en: 'No visa for up to 30 days' },
+    link: 'https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements',
+  },
+  {
+    countryCode: 'SG',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Sakız satmak ve satış için ülkeye sokmak yasak. Yere çöp atmanın, metroda yiyip içmenin cezası yüksektir.',
+      en: 'Selling chewing gum, or bringing it in to sell, is banned. Littering and eating or drinking on the metro bring heavy fines.',
+    },
+  },
+  {
+    countryCode: 'SG',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Metro ve otobüslere durian ile binilmez.',
+      en: 'Durian is not allowed on trains and buses.',
+    },
+  },
+  {
+    countryCode: 'SG',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Yıl boyu sıcak ve nemli. En yağışlı dönem kasım–ocak; sağanaklar kısa sürer.',
+      en: 'Hot and humid all year. November–January is the wettest; showers are short.',
     },
   },
 ];
