@@ -52,3 +52,20 @@ test.describe('Sharing a list (Phase 2 spec §5.4)', () => {
     expect(response.headers()['content-type']).toBe('image/png');
   });
 });
+
+test.describe('List card (Phase 2 spec §5.5)', () => {
+  test('a list can be shared as a post or a story picture', async ({ page }) => {
+    await page.goto('/tr/explore/jp');
+    const input = page.getByRole('textbox', { name: /Alınacaklar listesine ekle/ });
+    await input.fill('Matcha KitKat');
+    await input.press('Enter');
+    await page.getByRole('button', { name: 'Paylaş' }).click();
+    await page.getByRole('button', { name: 'Kart olarak paylaş' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Paylaşım kartı' });
+    const card = dialog.getByRole('img');
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    expect(await card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080);
+    await dialog.getByRole('button', { name: 'Hikâye' }).click();
+    await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(1920);
+  });
+});
