@@ -202,7 +202,9 @@ export function SharedListView({
               onClick={() => void addToMine()}
             >
               <span className={lists.plus} aria-hidden="true">
-                +
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M8 3.5v9M3.5 8h9" />
+                </svg>
               </span>
               {messages.shared_list.addToMine}
             </button>
