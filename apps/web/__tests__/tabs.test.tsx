@@ -10,6 +10,7 @@ import { tabFromPath, tabHref } from '../lib/tabs';
 let pathname = '/tr';
 jest.mock('next/navigation', () => ({
   usePathname: () => pathname,
+  useRouter: () => ({ push: jest.fn() }),
   notFound: () => {
     throw new Error('notFound');
   },
@@ -69,19 +70,17 @@ describe('tabs (SPEC.md §5.13)', () => {
     expect(screen.getByRole('link', { name: 'Passport' })).toHaveAttribute('href', '/en/passport');
   });
 
-  it('trips shows a "coming soon" screen', async () => {
+  it('trips is built: it opens with "Yeni seyahat" (Phase 3 spec §5.1)', async () => {
     const m = getMessages('tr');
     render(await TripsPage(params('tr')));
-    expect(screen.getByRole('heading', { level: 1, name: m.nav.trips })).toBeInTheDocument();
-    expect(screen.getByText(m.comingSoon.badge)).toBeInTheDocument();
-    expect(screen.getByText(m.comingSoon.trips)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: m.trips.title })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.trips.new })).toBeInTheDocument();
   });
 
   it('explore is built: it opens with the country search (Phase 2 spec §5.6)', async () => {
     const m = getMessages('tr');
     render(await ExplorePage(params('tr')));
     expect(screen.getByRole('heading', { level: 1, name: m.explore.title })).toBeInTheDocument();
-    expect(screen.queryByText(m.comingSoon.badge)).not.toBeInTheDocument();
   });
 
   it('has the language and theme settings in Pasaport', async () => {

@@ -4,12 +4,14 @@ import {
   LocalPostcardsRepository,
   LocalPreferencesRepository,
   LocalRatingsRepository,
+  LocalTripsRepository,
   withNotesMigrated,
   type ListsRepository,
   type MarksRepository,
   type PostcardsRepository,
   type PreferencesRepository,
   type RatingsRepository,
+  type TripsRepository,
 } from '@postcards/data';
 
 /**
@@ -33,3 +35,6 @@ export const ratingsRepository: RatingsRepository = new LocalRatingsRepository()
 
 /** The user's lists and routes (Phase 2 spec §5.3). */
 export const listsRepository: ListsRepository = new LocalListsRepository();
+
+/** The user's trips, with stops, flights and spending (Phase 3 spec §4). */
+export const tripsRepository: TripsRepository = new LocalTripsRepository();

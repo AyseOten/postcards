@@ -1,0 +1,220 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import type { CountryMark, Postcard, Trip } from '@postcards/core';
+import type { MarksRepository, PostcardsRepository, TripsRepository } from '@postcards/data';
+import { getMessages } from '@postcards/i18n';
+import { TripPage } from '../components/trips/TripPage';
+import { TripsView } from '../components/trips/TripsView';
+import { setAnalyticsSink, type AnalyticsEvent } from '../lib/analytics';
+
+const push = jest.fn();
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+
+const m = getMessages('tr');
+const at = '2026-01-01T00:00:00.000Z';
+const trip = (extra: Partial<Trip> = {}): Trip => ({
+  id: 't1',
+  title: 'Japonya baharı',
+  stops: [],
+  flights: [],
+  expenses: [],
+  createdAt: at,
+  updatedAt: at,
+  ...extra,
+});
+
+function tripsRepo(initial: Trip[] = []) {
+  const stored = new Map(initial.map((t) => [t.id, t]));
+  const repository: TripsRepository & { stored: typeof stored } = {
+    stored,
+    list: jest.fn(async () => [...stored.values()]),
+    upsert: jest.fn(async (t: Trip) => void stored.set(t.id, t)),
+    remove: jest.fn(async (id: string) => void stored.delete(id)),
+  };
+  return repository;
+}
+
+function marksRepo(initial: CountryMark[] = []) {
+  const stored = new Map(initial.map((x) => [x.countryCode, x]));
+  const repository: MarksRepository = {
+    list: async () => [...stored.values()],
+    upsert: jest.fn(async (x: CountryMark) => void stored.set(x.countryCode, x)),
+    remove: jest.fn(async (code: string) => void stored.delete(code)),
+  };
+  return repository;
+}
+
+const postcardsRepo = (list: Postcard[] = []): PostcardsRepository => ({
+  list: async () => list,
+  upsert: async () => {},
+  remove: async () => {},
+  isStored: async () => true,
+});
+
+const day = (offset: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
+  const events: AnalyticsEvent[] = [];
+  beforeEach(() => {
+    events.length = 0;
+    push.mockClear();
+    setAnalyticsSink((e) => events.push(e));
+  });
+  afterEach(() => setAnalyticsSink(undefined));
+
+  it('creates a trip with a first stop and opens it, counting it without details', async () => {
+    const repository = tripsRepo();
+    render(<TripsView repository={repository} marks={marksRepo()} />);
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: m.trips.new }));
+    const form = screen.getByRole('form', { name: m.trips.newTitle });
+    fireEvent.change(within(form).getByRole('combobox', { name: m.trips.firstStop }), {
+      target: { value: 'japon' },
+    });
+    fireEvent.pointerDown(within(form).getByRole('option', { name: /Japonya/ }));
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.create }));
+    });
+    const [saved] = [...repository.stored.values()];
+    expect(saved).toMatchObject({ title: 'Japonya', stops: [{ countryCode: 'JP' }] });
+    expect(push).toHaveBeenCalledWith(`/tr/trips/${saved?.id}`);
+    expect(events).toEqual([{ name: 'trip_created' }]);
+  });
+
+  it('shows upcoming trips with a countdown, past ones by year, undated ones last', async () => {
+    render(
+      <TripsView
+        repository={tripsRepo([
+          trip({ id: 'a', title: 'Yakında', start: day(12) }),
+          trip({ id: 'b', title: 'Geçen', start: '2024-05-01', end: '2024-05-04' }),
+          trip({ id: 'c', title: 'Bir gün' }),
+        ])}
+        marks={marksRepo()}
+      />,
+    );
+    await act(async () => {});
+    const upcoming = screen.getByRole('region', { name: m.trips.upcoming });
+    expect(within(upcoming).getByRole('link', { name: /Yakında/ })).toHaveTextContent(
+      '12 gün kaldı',
+    );
+    expect(screen.getByRole('region', { name: '2024' })).toHaveTextContent('Geçen');
+    expect(screen.getByRole('region', { name: m.trips.undated })).toHaveTextContent('Bir gün');
+  });
+
+  it('suggests the last visited country as a first trip', async () => {
+    render(
+      <TripsView
+        repository={tripsRepo()}
+        marks={marksRepo([{ countryCode: 'IT', status: 'visited', createdAt: at }])}
+      />,
+    );
+    await act(async () => {});
+    expect(screen.getByText(/İtalya/)).toBeInTheDocument();
+  });
+});
+
+describe('a trip (Phase 3 spec §5.2)', () => {
+  async function open(t: Trip, marks: CountryMark[] = [], memories: Postcard[] = []) {
+    const repository = tripsRepo([t]);
+    const markRepository = marksRepo(marks);
+    render(
+      <TripPage
+        id={t.id}
+        repository={repository}
+        marks={markRepository}
+        postcards={postcardsRepo(memories)}
+      />,
+    );
+    await act(async () => {});
+    return { repository, markRepository };
+  }
+
+  it('adds, moves and removes stops, with undo', async () => {
+    const { repository } = await open(trip({ stops: [{ id: 's1', countryCode: 'JP' }] }));
+    fireEvent.click(screen.getByRole('button', { name: m.trips.addStop }));
+    const form = screen.getByRole('form', { name: m.trips.addStop });
+    fireEvent.change(within(form).getByRole('combobox', { name: m.trips.country }), {
+      target: { value: 'kore' },
+    });
+    fireEvent.pointerDown(within(form).getAllByRole('option')[0] as Element);
+    fireEvent.change(within(form).getByRole('textbox', { name: m.trips.place }), {
+      target: { value: 'Seul' },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(repository.stored.get('t1')?.stops.map((s) => s.countryCode)).toEqual(['JP', 'KR']);
+
+    fireEvent.click(screen.getByRole('button', { name: /Japonya için seçenekler/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.trips.remove }));
+    });
+    expect(repository.stored.get('t1')?.stops.map((s) => s.countryCode)).toEqual(['KR']);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(repository.stored.get('t1')?.stops.map((s) => s.countryCode)).toEqual(['JP', 'KR']);
+  });
+
+  it('offers to mark a past trip’s new countries as visited, never on its own', async () => {
+    const { markRepository } = await open(
+      trip({
+        start: '2025-04-01',
+        end: '2025-04-10',
+        stops: [
+          { id: 'a', countryCode: 'JP' },
+          { id: 'b', countryCode: 'KR' },
+        ],
+      }),
+      [{ countryCode: 'JP', status: 'visited', createdAt: at }],
+    );
+    expect(markRepository.upsert).not.toHaveBeenCalled();
+    const offer = screen.getByRole('region', { name: m.trips.markTitle });
+    expect(offer).toHaveTextContent('Güney Kore');
+    expect(offer).not.toHaveTextContent('Japonya');
+    await act(async () => {
+      fireEvent.click(within(offer).getByRole('button', { name: m.trips.markAction }));
+    });
+    expect(markRepository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ countryCode: 'KR', status: 'visited' }),
+    );
+  });
+
+  it('shows the memories from its countries and dates', async () => {
+    await open(
+      trip({ start: '2025-04-01', end: '2025-04-10', stops: [{ id: 'a', countryCode: 'JP' }] }),
+      [],
+      [
+        {
+          id: 'in',
+          countryCode: 'JP',
+          date: '2025-04',
+          text: 'Sakura',
+          createdAt: at,
+          updatedAt: at,
+        },
+        { id: 'out', countryCode: 'JP', date: '2019', text: 'Eski', createdAt: at, updatedAt: at },
+      ],
+    );
+    const section = screen.getByRole('region', { name: m.trips.memories });
+    expect(section).toHaveTextContent('Sakura');
+    expect(section).not.toHaveTextContent('Eski');
+  });
+
+  it('deletes the trip with undo', async () => {
+    const { repository } = await open(trip());
+    fireEvent.click(screen.getByRole('button', { name: /Japonya baharı için seçenekler/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.trips.deleteTrip }));
+    });
+    expect(repository.stored.has('t1')).toBe(false);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(repository.stored.has('t1')).toBe(true);
+  });
+});
