@@ -494,6 +494,15 @@ export const en: Messages = {
     shareYear: 'Share the year',
     cardKicker: 'My travel year',
     cardShareText: 'My travel year {year}',
+    seasons: {
+      winter: 'Winter',
+      spring: 'Spring',
+      summer: 'Summer',
+      autumn: 'Autumn',
+    },
+    firstTrip: 'First trip',
+    lastTrip: 'Latest trip',
+    memoryCount: '{count} memories',
     saveFailed: 'Could not save. The browser storage may be full.',
   },
   memories: {

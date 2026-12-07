@@ -1,4 +1,5 @@
 import { isMarkable } from '../countries';
+import { sortPostcards, type Postcard } from '../postcards';
 import type { CountryCode, CountryMark } from '../types';
 
 /**
@@ -443,3 +444,32 @@ export function totalIn(
   return { total, missing: [...missing].sort() };
 }
 export * from './calendar';
+
+/**
+ * The memories that belong to a trip (Phase 3 spec §5.2): their country is a stop and their
+ * date ("2025" or "2025-04") falls within the trip. Newest first, as on the country page.
+ */
+export function memoriesOfTrip(trip: Trip, memories: readonly Postcard[]): Postcard[] {
+  const { start, end } = tripSpan(trip);
+  if (!start) return [];
+  const countries = new Set(tripCountries(trip));
+  return sortPostcards(
+    memories.filter((m) => {
+      if (!m.date || !countries.has(m.countryCode)) return false;
+      const from = start.slice(0, m.date.length);
+      const to = (end ?? start).slice(0, m.date.length);
+      return m.date >= from && m.date <= to;
+    }),
+  );
+}
+
+export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+
+/** The season of a day "YYYY-MM-DD" in the northern hemisphere's calendar (for the timeline). */
+export function seasonOf(day: string): Season {
+  const month = Number(day.slice(5, 7));
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'autumn';
+  return 'winter';
+}
