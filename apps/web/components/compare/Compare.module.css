@@ -38,8 +38,8 @@
   height: 2.25rem;
   flex-shrink: 0;
   border-radius: var(--radius-md);
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
+  background: var(--stamp-sky-paper);
+  color: var(--stamp-sky-ink);
 }
 
 .title {
@@ -232,8 +232,8 @@
 
 /* Each step: a number on its pastel circle, a title and a line under it. */
 .step {
-  --paper: var(--stamp-blush-paper);
-  --ink: var(--stamp-blush-ink);
+  --paper: var(--stamp-sky-paper);
+  --ink: var(--stamp-sky-ink);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;

@@ -92,25 +92,40 @@
   }
 }
 
-/* Wide screens: the name and statuses on the start side, "Kısaca" and the tips beside them. */
+/* Wide screens: the name with the statuses beside it, then "Kısaca" and the tips side by side
+   under a thin line, so no column is left empty (2026-12-07). */
 @media (min-width: 1024px) {
   .body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+    align-items: center;
     column-gap: var(--space-xl);
   }
 
-  .identity,
-  .statuses {
+  .identity {
     grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* .body raises the weight over the base .statuses rule further down. */
+  .body .statuses {
+    grid-column: 2;
+    grid-row: 1;
+    margin-block-start: 0;
   }
 
   .essentials {
-    grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: start;
+    column-gap: var(--space-xl);
+    margin-block-start: var(--space-md);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--color-border);
   }
 
-  .essentials .facts {
+  .essentials .facts,
+  .essentials > :nth-child(2) {
     margin-block-start: 0;
     padding-block-start: 0;
     border-block-start: 0;

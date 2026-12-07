@@ -37,7 +37,7 @@
 
 .kicker {
   margin: 0;
-  color: var(--stamp-blush-ink);
+  color: var(--stamp-sky-ink);
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }
@@ -81,10 +81,10 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 1px solid color-mix(in srgb, var(--stamp-blush-ink) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stamp-sky-ink) 30%, transparent);
   border-radius: var(--radius-full);
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
+  background: var(--stamp-sky-paper);
+  color: var(--stamp-sky-ink);
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--font-weight-strong);
 }
