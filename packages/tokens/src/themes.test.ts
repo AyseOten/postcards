@@ -37,11 +37,16 @@ describe('themes', () => {
     expect(new Set(strokes).size).toBe(STATUS_KEYS.length);
   });
 
-  it('gives each status its own hue; wishlist is the lightest (ADR 0018)', () => {
+  it('paints Gittim teal, Yaşadım a darker teal, İstiyorum light coral (ADR 0024)', () => {
+    const { visited, lived, wishlist } = themes.light.status;
+    expect(visited.mapFill).toBe(palette.teal);
+    expect(lived.mapFill).toBe(palette.tealDeep);
+    expect(wishlist.mapFill).toBe(palette.coralLight);
     for (const name of THEMES) {
-      const { visited, lived } = themes[name].status;
-      expect(visited.mapFill).toBe(palette.terracotta);
-      expect(lived.mapFill).toBe(palette.seaTeal);
+      const status = themes[name].status;
+      expect(relativeLuminance(status.lived.mapFill)).toBeLessThan(
+        relativeLuminance(status.visited.mapFill),
+      );
     }
     expect(relativeLuminance(themes.light.status.wishlist.mapFill)).toBeGreaterThan(
       relativeLuminance(themes.light.status.visited.mapFill),
@@ -84,10 +89,23 @@ describe('themes', () => {
     },
   );
 
-  it('uses the dark tones for buttons (ADR 0003)', () => {
+  it('uses deep navy for buttons and text accents (ADR 0024)', () => {
+    expect(themes.light.colors.primary).toBe(palette.deepNavy);
+    expect(themes.light.colors.accentText).toBe(palette.deepNavy);
+    expect(themes.light.colors.textMuted).toBe('#5A6A7C');
+  });
+
+  it('never uses coral for text or as the ground of white text (ADR 0024)', () => {
+    const corals: string[] = [palette.coral, palette.coralLight, palette.coralSoft];
     for (const name of THEMES) {
-      expect(themes[name].colors.primary).toBe(palette.terracottaDeep);
-      expect(themes[name].colors.secondary).toBe(palette.aegeanDeep);
+      const { colors, status, stamp } = themes[name];
+      for (const text of [colors.text, colors.textMuted, colors.accentText, colors.secondaryText]) {
+        expect(corals).not.toContain(text);
+      }
+      for (const key of STATUS_KEYS) expect(corals).not.toContain(status[key].chipText);
+      for (const ink of Object.values(stamp)) expect(corals.slice(0, 2)).not.toContain(ink.ink);
+      expect(corals).not.toContain(colors.primary);
+      expect(corals).not.toContain(colors.secondary);
     }
   });
 });

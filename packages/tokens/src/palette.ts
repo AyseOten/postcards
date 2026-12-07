@@ -69,4 +69,53 @@ export const palette = {
   creamIvory: '#F3EEE8',
   softHaze: '#A3988F',
   hazePlaceholder: '#9C9186',
+
+  // "Modern Explorer" (2026-12-07, product owner's brief, ADR 0024). Light theme.
+  deepNavy: '#183B56', // primary: navigation, headings, main actions
+  explorerBg: '#F6F8FB', // page background
+  surfaceSecondary: '#E8EEF4', // muted surfaces; unvisited countries on the map
+  explorerBorder: '#E2E8F0',
+  explorerText: '#243447', // text primary
+  explorerTextSecondary: '#5A6A7C', // text secondary (#687789 in the brief fails AA on light grounds)
+  explorerControl: '#7A8899', // form control outline, 3:1 on white
+  coral: '#F27A65', // accent: icons, dots, lines, small highlights; never text or a white-text ground
+  coralLight: '#F9B9AC', // "İstiyorum" fill (with stripes on the map)
+  coralInk: '#A9402D', // coral lines that must reach 3:1 (map outline); not used for text
+  coralPaper: '#FDEEEA', // coral-tinted surface
+  teal: '#147D78', // success / visited
+  tealDeep: '#0D5552', // visited outline; "Yaşadım" fill
+  tealDarker: '#073735', // "Yaşadım" outline
+  tealPaper: '#E3F2F1',
+  slate: '#4F6D8F', // extra tone 1: compare "only you", stamp ink
+  slatePaper: '#E7EDF4',
+  sandPaper: '#FBF1D9',
+  mapSea: '#D6E2EE', // ocean
+  mapSeaLine: '#C3D3E3', // 10° grid
+  mapLandLine: '#B9C6D4', // borders between unvisited countries
+  mapUnavailable: '#C5CED9', // territories and disputed areas
+  gold: '#B8912F', // thin edge of a rare stamp
+
+  // "Modern Explorer", dark theme.
+  nightBg: '#0E1621',
+  nightSurface: '#16212E',
+  nightSurfaceSecondary: '#1F2C3B',
+  nightBorder: '#2A3848',
+  nightControl: '#7D8B9C',
+  nightText: '#E6EDF5',
+  nightTextSecondary: '#A3B1C2',
+  navyLight: '#9CC0E4', // navy on dark grounds (accent text, focus)
+  navyButton: '#2F6191', // buttons on dark grounds, white text
+  coralSoft: '#F4A090', // coral on dark grounds (lines, dots)
+  coralNightFill: '#E98D7C',
+  tealBright: '#2AA79F', // visited fill on dark
+  tealPale: '#8EDBD4', // visited outline / text on dark
+  tealNight: '#16706B', // "Yaşadım" fill on dark
+  tealNightLine: '#C4EEEA', // "Yaşadım" outline on dark
+  slateLight: '#A9C0DB',
+  sandSoft: '#E8C877',
+  nightSea: '#0B1622',
+  nightSeaLine: '#172636',
+  nightLand: '#243243',
+  nightUnavailable: '#1B2633',
+  goldLight: '#D9B85C',
 } as const satisfies Record<string, Hex>;
