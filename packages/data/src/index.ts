@@ -34,3 +34,9 @@ export {
   type PostcardsRepository,
 } from './postcards-repository';
 export { migrateNotesToPostcards, withNotesMigrated } from './migrate-notes';
+export {
+  LocalTripsRepository,
+  TRIPS_STORAGE_KEY,
+  TripLimitError,
+  type TripsRepository,
+} from './trips-repository';

@@ -21,3 +21,4 @@ export {
   type ListLinkResult,
   type SharedList,
 } from './lists/share';
+export * from './trips';

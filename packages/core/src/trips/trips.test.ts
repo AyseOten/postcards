@@ -1,0 +1,170 @@
+import {
+  checkTrip,
+  convert,
+  countriesToMark,
+  daysBetween,
+  editTrip,
+  expenseTotals,
+  isTripDate,
+  newTrip,
+  pastTripsByYear,
+  sortTrips,
+  totalIn,
+  tripDays,
+  tripStatus,
+  type Trip,
+} from './index';
+
+const now = new Date('2026-12-07T10:00:00.000Z');
+const trip = (extra: Partial<Trip> = {}): Trip => ({
+  id: 't1',
+  title: 'Japonya',
+  stops: [],
+  flights: [],
+  expenses: [],
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...extra,
+});
+
+describe('trip checks (Phase 3 spec §4)', () => {
+  it('accepts a full trip and cleans it', () => {
+    const result = checkTrip(
+      trip({
+        title: '  Japonya   turu ',
+        start: '2026-04-01',
+        end: '2026-04-12',
+        stops: [{ id: 's1', countryCode: 'jp', place: ' Kyoto, Nara ', transport: 'flight' }],
+        flights: [{ id: 'f1', from: 'ist', to: 'hnd', date: '2026-04-01', flightNumber: 'tk 198' }],
+        expenses: [
+          { id: 'e1', amount: 12000.456, currency: 'jpy', category: 'food', note: 'Ramen' },
+        ],
+      }),
+    );
+    expect(result.ok && result.trip).toMatchObject({
+      title: 'Japonya turu',
+      stops: [{ countryCode: 'JP', place: 'Kyoto, Nara', transport: 'flight' }],
+      flights: [{ from: 'IST', to: 'HND', flightNumber: 'TK198' }],
+      expenses: [{ amount: 12000.46, currency: 'JPY', category: 'food' }],
+    });
+  });
+
+  it('rejects bad dates, an end before the start, unknown countries and bad flights', () => {
+    expect(isTripDate('2026-02-30')).toBe(false);
+    expect(checkTrip(trip({ start: '2026-04-10', end: '2026-04-01' }))).toMatchObject({
+      ok: false,
+      errors: ['end-before-start'],
+    });
+    expect(checkTrip(trip({ stops: [{ id: 's', countryCode: 'ZZ' }] }))).toMatchObject({
+      ok: false,
+      errors: ['invalid-stop'],
+    });
+    expect(checkTrip(trip({ flights: [{ id: 'f', from: 'IST', to: 'IST' }] }))).toMatchObject({
+      ok: false,
+      errors: ['invalid-flight'],
+    });
+    expect(
+      checkTrip(trip({ expenses: [{ id: 'e', amount: -5, currency: 'EUR', category: 'food' }] })),
+    ).toMatchObject({ ok: false, errors: ['invalid-expense'] });
+    expect(checkTrip(trip({ title: '  ' }))).toMatchObject({ ok: false, errors: ['empty-title'] });
+  });
+
+  it('makes and edits trips, keeping id and createdAt', () => {
+    const made = newTrip('t9', { title: 'İtalya', start: '2025-06-01' }, now);
+    expect(made.ok && made.trip.createdAt).toBe(now.toISOString());
+    if (!made.ok) return;
+    const later = new Date('2026-12-08T00:00:00.000Z');
+    const edited = editTrip(made.trip, { end: '2025-06-10' }, later);
+    expect(edited.ok && edited.trip).toMatchObject({
+      id: 't9',
+      createdAt: now.toISOString(),
+      updatedAt: later.toISOString(),
+      end: '2025-06-10',
+    });
+  });
+});
+
+describe('status, countdown and order (Phase 3 spec §5.1, §5.4)', () => {
+  const today = '2026-12-07';
+
+  it('follows the dates, or the stops when the trip has none', () => {
+    expect(tripStatus(trip({ start: '2026-12-20' }), today)).toBe('upcoming');
+    expect(tripStatus(trip({ start: '2026-12-01', end: '2026-12-09' }), today)).toBe('ongoing');
+    expect(tripStatus(trip({ start: '2026-11-01', end: '2026-11-05' }), today)).toBe('past');
+    expect(tripStatus(trip(), today)).toBe('undated');
+    expect(
+      tripStatus(trip({ stops: [{ id: 's', countryCode: 'JP', arrival: '2025-01-02' }] }), today),
+    ).toBe('past');
+  });
+
+  it('counts days to go and days away', () => {
+    expect(daysBetween(today, '2026-12-20')).toBe(13);
+    expect(daysBetween(today, '2026-12-07')).toBe(0);
+    expect(tripDays(trip({ start: '2026-05-03', end: '2026-05-05' }))).toBe(3);
+    expect(tripDays(trip())).toBeUndefined();
+  });
+
+  it('puts ongoing and upcoming first (soonest first), then past (newest), then undated', () => {
+    const list = [
+      trip({ id: 'past-old', start: '2024-03-01' }),
+      trip({ id: 'undated' }),
+      trip({ id: 'soon', start: '2026-12-20' }),
+      trip({ id: 'later', start: '2027-02-01' }),
+      trip({ id: 'now', start: '2026-12-05', end: '2026-12-10' }),
+      trip({ id: 'past-new', start: '2026-10-01' }),
+    ];
+    expect(sortTrips(list, today).map((t) => t.id)).toEqual([
+      'now',
+      'soon',
+      'later',
+      'past-new',
+      'past-old',
+      'undated',
+    ]);
+    expect(
+      pastTripsByYear(list, today).map(([year, trips]) => [year, trips.map((t) => t.id)]),
+    ).toEqual([
+      [2026, ['past-new']],
+      [2024, ['past-old']],
+    ]);
+  });
+
+  it('offers only the countries not yet visited or lived', () => {
+    const t = trip({
+      stops: [
+        { id: 'a', countryCode: 'JP' },
+        { id: 'b', countryCode: 'KR' },
+        { id: 'c', countryCode: 'JP' },
+      ],
+    });
+    expect(
+      countriesToMark(t, [
+        { countryCode: 'JP', status: 'visited', createdAt: '2026-01-01T00:00:00Z' },
+      ]),
+    ).toEqual(['KR']);
+  });
+});
+
+describe('spending (Phase 3 spec §5.6)', () => {
+  const rates = { date: '2026-12-05', perEuro: { JPY: 160, TRY: 36, USD: 1.1 } };
+  const expenses = [
+    { id: '1', amount: 16000, currency: 'JPY', category: 'food' as const },
+    { id: '2', amount: 100, currency: 'EUR', category: 'stay' as const },
+    { id: '3', amount: 50, currency: 'XYZ', category: 'other' as const },
+  ];
+
+  it('totals by currency and category as entered', () => {
+    const totals = expenseTotals(expenses);
+    expect(totals.byCurrency).toEqual({ JPY: 16000, EUR: 100, XYZ: 50 });
+    expect(totals.byCategory.food).toEqual({ JPY: 16000 });
+  });
+
+  it('converts through the euro and names currencies it cannot convert', () => {
+    expect(convert(16000, 'JPY', 'TRY', rates)).toBeCloseTo(3600);
+    expect(convert(1, 'XYZ', 'TRY', rates)).toBeUndefined();
+    const home = totalIn(expenses, 'TRY', rates);
+    expect(home.total).toBeCloseTo(3600 + 3600);
+    expect(home.missing).toEqual(['XYZ']);
+    expect(totalIn(expenses, 'EUR', undefined)).toEqual({ total: 100, missing: ['JPY', 'XYZ'] });
+  });
+});
