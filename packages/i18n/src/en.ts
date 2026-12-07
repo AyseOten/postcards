@@ -3,7 +3,7 @@ import type { Messages } from './types';
 export const en: Messages = {
   app: {
     tagline: 'Your travel world in one place',
-    slogan: 'Color your world',
+    slogan: 'Color your world!',
   },
   status: {
     visited: 'Visited',
