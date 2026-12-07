@@ -69,4 +69,40 @@ export const palette = {
   creamIvory: '#F3EEE8',
   softHaze: '#A3988F',
   hazePlaceholder: '#9C9186',
+
+  // "Airmail" (2026-12-07 trial, ADR 0024): postcard cream, stamp-ink blue, post-box red.
+  inkBlue: '#1F3F78', // primary: old stamp and postmark ink
+  inkBlueLight: '#9DBAF2', // ink blue on dark surfaces
+  airmailBlue: '#4A78C2', // lived fill (airmail stripe)
+  airmailMid: '#3B67B0', // buttons on dark surfaces (white text 4.5:1)
+  airmailInk: '#1F3F78', // lived outline and chip text (light)
+  airmailLight: '#A9C4F5', // lived outline and chip text (dark)
+  postRed: '#E0574A', // visited fill (post-box red)
+  postRedDeep: '#B02E25', // visited outline, accent text (light)
+  postRedLight: '#FFA79C', // visited outline, accent text (dark)
+  mustard: '#EFC24F', // wishlist fill (light)
+  mustardInk: '#7E5B0B', // wishlist outline and chip text (light)
+  postcardCream: '#F8F5EE', // page background
+  creamCard: '#F2EEE5', // muted surface
+  paperBorder: '#E6E1D6',
+  paperLine: '#CBC4B6', // borders between unmarked countries
+  paperLand: '#F5F1E8', // unmarked land
+  airmailSea: '#DDE7F2', // ocean
+  airmailSeaLine: '#C6D5E6', // ocean grid lines
+  slateControl: '#80868F', // form control outline, 3:1
+  inkNavy: '#1C2230', // text
+  inkSlate: '#5A6170', // muted text
+  inkSlatePlaceholder: '#5F6674',
+  nightNavy: '#12161F', // dark background
+  nightCard: '#1A1F2B', // dark surface
+  nightMuted: '#222837', // dark muted surface
+  nightBorder: '#2D3445',
+  nightLand: '#323A4B',
+  nightSea: '#0F1A2B',
+  nightSeaLine: '#1B2A40',
+  nightUnavailable: '#262C39',
+  nightControl: '#7E8696',
+  paperWhite: '#EEF1F6', // dark text
+  nightHaze: '#9CA4B4', // dark muted text
+  nightPlaceholder: '#959DAD',
 } as const satisfies Record<string, Hex>;

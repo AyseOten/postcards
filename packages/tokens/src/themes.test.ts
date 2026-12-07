@@ -37,11 +37,11 @@ describe('themes', () => {
     expect(new Set(strokes).size).toBe(STATUS_KEYS.length);
   });
 
-  it('gives each status its own hue; wishlist is the lightest (ADR 0018)', () => {
+  it('gives each status its own hue; wishlist is the lightest (ADR 0018, ADR 0024)', () => {
     for (const name of THEMES) {
       const { visited, lived } = themes[name].status;
-      expect(visited.mapFill).toBe(palette.terracotta);
-      expect(lived.mapFill).toBe(palette.seaTeal);
+      expect(visited.mapFill).toBe(palette.postRed);
+      expect(lived.mapFill).toBe(palette.airmailBlue);
     }
     expect(relativeLuminance(themes.light.status.wishlist.mapFill)).toBeGreaterThan(
       relativeLuminance(themes.light.status.visited.mapFill),
@@ -84,10 +84,9 @@ describe('themes', () => {
     },
   );
 
-  it('uses the dark tones for buttons (ADR 0003)', () => {
-    for (const name of THEMES) {
-      expect(themes[name].colors.primary).toBe(palette.terracottaDeep);
-      expect(themes[name].colors.secondary).toBe(palette.aegeanDeep);
-    }
+  it('uses stamp-ink blue for buttons and post-box red for accents (ADR 0024)', () => {
+    expect(themes.light.colors.primary).toBe(palette.inkBlue);
+    expect(themes.dark.colors.primary).toBe(palette.airmailMid);
+    for (const name of THEMES) expect(themes[name].colors.secondary).toBe(palette.postRedDeep);
   });
 });

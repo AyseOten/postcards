@@ -41,7 +41,7 @@ Each phase ends in a working state. Business rules written in the web phases liv
 | **Phase 7 – Content & polish** | Curated content and lists, email digests, analytics, design and celebration polish, English copy, store pages and screenshots | Both |
 | **Closed beta** | 10–20 people: web link, TestFlight and Google Play closed testing | Both |
 | **Launch** | App Store and Google Play release | Both |
-| **After launch** | Paid features (AI trip plan, unlimited photos), province and region painting, automatic flight data, boarding-pass scan, groups and rankings | Both |
+| **After launch** | Paid features (AI trip plan: the user gives the number of days and the destination, or picks cities, and gets a day-by-day plan; unlimited photos), province and region painting, automatic flight data, boarding-pass scan, groups and rankings | Both |
 
 Until launch, the web app is shared only with a small test group (ADR 0010).
 
