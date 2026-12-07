@@ -1,6 +1,7 @@
 /**
  * App identity in one place (ARCHITECTURE.md §5, SPEC.md §5.15). The name is a working name;
- * renaming the app changes this file and the i18n strings only. Components never hard-code
+ * renaming the app changes this file and the i18n strings only. The slogan ("Dünyanı
+ * renklendir!" / "Color your world!") is in i18n as `app.slogan`, kept for later use. Components never hard-code
  * these values (enforced by eslint.ui-rules.mjs).
  */
 export const BRAND = {
