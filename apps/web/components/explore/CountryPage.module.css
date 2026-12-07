@@ -7,15 +7,16 @@
   margin-block-end: var(--space-lg);
 }
 
-/* Phones: country, lists, ratings (lists matter most, and work before a visit).
-   From 1024px: the country and ratings on the start side, the lists on the other. */
+/* Phones: country, lists and picks, tips, ratings (lists matter most, and work before a visit).
+   From 1024px: the country, tips and ratings on the start side, the lists on the other. */
 @media (min-width: 1024px) {
   .page {
     grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.4fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       'back back'
       'header lists'
+      'tips lists'
       'ratings lists';
   }
 
@@ -34,11 +35,26 @@
   .ratings {
     grid-area: ratings;
   }
+
+  .tips {
+    grid-area: tips;
+  }
 }
 
 .lists,
-.ratings {
+.ratings,
+.tips {
+  display: grid;
+  /* minmax(0, …): a card never grows past the column on narrow phones. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-content: start;
   min-width: 0;
+}
+
+/* No tips for this country: no empty grid cell. */
+.tips:empty {
+  display: none;
 }
 
 .back {

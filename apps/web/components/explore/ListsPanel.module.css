@@ -68,6 +68,8 @@
 
 .editor {
   display: grid;
+  /* minmax(0, …): forms and long names never widen the card on narrow phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
 }
 
@@ -347,6 +349,7 @@
 .edit,
 .fromText {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
   padding: var(--space-md);
   margin-block: var(--space-xs);

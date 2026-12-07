@@ -254,6 +254,28 @@ export const tr = {
       overLimit: '{count} madde sığmadı',
     },
   },
+  /** Postcards suggestions and tips on a country page (Phase 2 spec §5.7, §5.7a). */
+  curated: {
+    title: 'Postcards önerileri',
+    add: 'Ekle',
+    addItem: '{item} listene ekle',
+    addAll: 'Hepsini ekle',
+    inList: 'Listende',
+    added: '{count} öneri listene eklendi',
+    checked: 'Son kontrol: {month}',
+    tipsTitle: 'Bilmen gerekenler',
+    source: 'Resmî kaynak',
+    forPassport: 'Türk pasaportu için',
+    checkBeforeTravel: 'Seyahatten önce resmî kaynaktan kontrol et.',
+    topics: {
+      visa: 'Vize',
+      dress: 'Kıyafet',
+      tickets: 'Biletler',
+      money: 'Para ve bahşiş',
+      transport: 'Ulaşım',
+      customs: 'Gelenekler',
+    },
+  },
   /** The Explore tab (Phase 2 spec §5.6). */
   explore: {
     title: 'Keşfet',

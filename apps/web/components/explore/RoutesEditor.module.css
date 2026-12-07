@@ -1,6 +1,7 @@
 /* Routes (Phase 2 spec §5.3a): a dashed route with numbered stamps. All values from tokens. */
 .route {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding: var(--space-md);
   border: 1px solid var(--color-border);
@@ -136,6 +137,7 @@
 
 .create {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   margin-block-start: var(--space-xs);
 }

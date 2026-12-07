@@ -87,7 +87,9 @@ describe('ratings (Phase 2 spec §5.2)', () => {
       'aria-checked',
       'true',
     );
-    expect(screen.getByRole('status')).toHaveTextContent(m.ratings.saved);
+    expect(
+      within(screen.getByRole('region', { name: m.ratings.title })).getByRole('status'),
+    ).toHaveTextContent(m.ratings.saved);
   });
 
   it('tapping the current score clears it', async () => {
