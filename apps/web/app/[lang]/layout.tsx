@@ -7,6 +7,7 @@ import { LOCALES, getDirection, getMessages, isLocale } from '@postcards/i18n';
 import { THEME_ATTRIBUTE, themes, toCssVariables } from '@postcards/tokens';
 import { I18nProvider } from '../../components/I18nProvider';
 import { AppShell } from '../../components/shell/AppShell';
+import { ThemeKeeper } from '../../components/ThemeKeeper';
 import { VercelAnalytics } from '../../components/VercelAnalytics';
 import { brandFont } from '../fonts';
 import '../globals.css';
@@ -71,6 +72,7 @@ export default async function RootLayout({
         <I18nProvider locale={lang} messages={getMessages(lang)}>
           <AppShell locale={lang}>{children}</AppShell>
         </I18nProvider>
+        <ThemeKeeper locale={lang} />
         <VercelAnalytics />
       </body>
     </html>
