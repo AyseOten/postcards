@@ -125,6 +125,7 @@ export function CountryPage({
               height={facts.photo.height}
               decoding="async"
               fetchPriority="high"
+              style={{ objectPosition: facts.photo.focus }}
             />
             <figcaption>
               <a href={facts.photo.page} target="_blank" rel="noopener noreferrer">

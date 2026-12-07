@@ -1,64 +1,73 @@
-/* The summary above the map. All values from tokens. */
+/* The summary above the map (2026-12-07, after the product owner's screenshots): three small
+   cards in one row (countries, world, continents), each with a label, a corner icon, the number
+   and a detail, and "Kartını paylaş" as a slim pill. Low, so the map stays close. The traveler title is in the
+   Passport. Sizes follow the row's own width (container query). From tokens. */
 .stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
+  container-type: inline-size;
   margin-block-end: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
+}
+
+.layout {
+  display: grid;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+/* A card: label on top with the icon in the corner, the number, and a detail line. */
+.item {
+  --paper: var(--stamp-blush-paper);
+  --ink: var(--stamp-blush-ink);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--elevation-level1);
 }
 
-.numbers {
-  display: flex;
-  gap: var(--space-lg);
-  margin: 0;
+.item[data-ink='sage'] {
+  --paper: var(--stamp-sage-paper);
+  --ink: var(--stamp-sage-ink);
 }
 
-.item {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
+.item[data-ink='sky'] {
+  --paper: var(--stamp-sky-paper);
+  --ink: var(--stamp-sky-ink);
 }
 
-/* Thin dividers between the numbers. */
-.item + .item {
-  padding-inline-start: var(--space-lg);
-  border-inline-start: 1px solid var(--color-border);
-}
-
+/* Calm, sentence-case label; room on the end for the icon. */
 .label {
+  padding-inline-end: 2.25rem;
   color: var(--color-text-muted);
-  font-size: var(--text-label-sm-font-size);
-  line-height: var(--text-label-sm-line-height);
-  font-weight: var(--text-label-sm-font-weight);
-  letter-spacing: var(--text-label-sm-letter-spacing);
-  text-transform: uppercase;
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+  font-weight: var(--font-weight-strong);
 }
 
 .value {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+  display: grid;
+  gap: var(--space-sm);
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--text-headline-lg-font-size);
-  line-height: var(--text-headline-lg-line-height);
-  font-weight: 800;
-  letter-spacing: var(--text-headline-lg-letter-spacing);
-  font-variant-numeric: tabular-nums;
-}
-
-.item:first-child .value {
-  color: var(--color-accent-text);
 }
 
 .number {
-  display: inline-block;
+  display: block;
+  color: var(--color-text);
+  font-size: var(--text-headline-sm-font-size);
+  line-height: 1.15;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -78,158 +87,107 @@
   }
 }
 
-/* A small donut for the share of the world. */
-.ring {
-  width: 1.1em;
-  height: 1.1em;
-  transform: rotate(-90deg);
-}
-
-.ringTrack,
-.ringValue {
-  fill: none;
-  stroke-width: 6;
-}
-
-.ringTrack {
-  stroke: color-mix(in srgb, var(--color-text) 12%, transparent);
-}
-
-.ringValue {
-  stroke: var(--status-lived-map-stroke);
-  stroke-linecap: round;
-  transition: stroke-dasharray 400ms ease;
-}
-
-/* "Unvanın" over the stamp, aligned with the number labels. */
-.titleBox {
+/* The icon in its stamp ink on a small pastel square, in the card's top corner. */
+.icon {
+  position: absolute;
+  inset-block-start: var(--space-sm);
+  inset-inline-end: var(--space-sm);
   display: grid;
-  justify-items: start;
-  gap: var(--space-xs);
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
 }
 
-.titleLabel {
-  margin: 0;
+.glyph {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Details: "Gittim 5 · Yaşadım 6", the share of the world as a bar, a dot per continent. */
+.sub {
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
   line-height: var(--text-label-sm-line-height);
-  font-weight: var(--text-label-sm-font-weight);
-  letter-spacing: var(--text-label-sm-letter-spacing);
-  text-transform: uppercase;
-}
-
-/* The traveler title as a rubber stamp: dashed double edge, slightly tilted. */
-.title {
-  margin: 0;
-  padding: 3px;
-  border: 1.5px solid var(--color-accent-text);
-  border-radius: var(--radius-md);
-  color: var(--color-accent-text);
-  transform: rotate(-2deg);
-}
-
-.titleText {
-  display: block;
-  padding: var(--space-xs) var(--space-sm);
-  border: 1.5px dashed var(--color-accent-text);
-  border-radius: var(--radius-base);
-  font-size: var(--text-label-md-font-size);
-  line-height: var(--text-label-md-line-height);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 479px) {
-  .stats {
-    padding: var(--space-md);
-  }
-
-  .numbers {
-    flex: 1;
-    justify-content: space-between;
-    gap: var(--space-sm);
-  }
-
-  .item + .item {
-    padding-inline-start: var(--space-sm);
-  }
-
-  .value {
-    font-size: var(--text-headline-sm-font-size);
-    line-height: var(--text-headline-sm-line-height);
-  }
-}
-
-/* "Kartını paylaş": always within reach, next to the title (SPEC.md §5.6). */
-.share {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  /* Compact on screen; the ::after below keeps a 44 px tap target (SPEC.md §5.16). */
-  min-height: 2rem;
-  margin-block-start: var(--space-sm);
-  padding: 0 var(--space-md) 0 var(--space-sm);
-  border: 0;
+.bar {
+  display: block;
+  height: 6px;
+  margin-block: 4px;
   border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  box-shadow: var(--elevation-level1);
-  font: inherit;
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease;
+  background: var(--paper);
+  overflow: hidden;
 }
 
-.share::after {
-  content: '';
-  position: absolute;
-  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transition: inline-size 400ms ease;
 }
 
-/* The icon sits in a small paper circle, like a stamp on the pill. */
-.shareIcon {
-  display: grid;
-  place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
+.dots {
+  display: flex;
+  gap: clamp(2px, 1.2cqi, 4px);
+  margin-block: 3px;
+}
+
+.dots > span {
+  /* 8 px, shrinking on the narrowest phones so all seven fit. */
+  flex: 0 1 8px;
+  min-width: 4px;
+  aspect-ratio: 1;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
+  background: var(--paper);
 }
 
-@media (hover: hover) {
-  .share:hover {
-    background: color-mix(in srgb, var(--color-primary) 88%, var(--color-text));
-    box-shadow: var(--elevation-level2);
-    transform: translateY(-1px);
+.dots > span[data-on] {
+  background: var(--ink);
+}
+
+/* Phones: the cards are narrow, so the status split hides (the list below shows it). */
+@container (max-width: 519px) {
+  .sub {
+    display: none;
   }
 }
 
-.share:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: var(--elevation-level1);
+/* Room enough: bigger numbers. */
+@container (min-width: 520px) {
+  .number {
+    font-size: var(--text-headline-lg-font-size);
+  }
 }
 
-.share:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
+/* Very narrow phones: no corner icons, so "%100" still fits. */
+@container (max-width: 359px) {
+  .icon {
+    display: none;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .share {
-    transition: none;
+  .label {
+    padding-inline-end: 0;
+  }
+
+  .item {
+    padding-inline: var(--space-sm);
   }
 }
 
 /* Until the stored marks are read, the numbers and title keep their place but stay hidden,
    so the page never flashes "0 ülke" before the real count. */
-.stats[data-pending] :where(.number, .ring, .title) {
+.stats[data-pending] :where(.number, .bar, .dots, .sub) {
   visibility: hidden;
 }

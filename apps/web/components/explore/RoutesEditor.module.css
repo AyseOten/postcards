@@ -1,5 +1,5 @@
-/* Routes (Phase 2 spec §5.3a): a dashed route with numbered stamps. All values from tokens. */
-/* A route is a ticket-like card: a blush strip on the start edge, the stops on a dashed line. */
+/* Routes (Phase 2 spec §5.3a): a route line with numbered stamps. All values from tokens. */
+/* A route is a ticket-like card: a blush strip on the start edge, the stops on a faint line. */
 .route {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -45,7 +45,7 @@
   padding-inline-start: 0;
 }
 
-/* The stops hang on one dashed line, each on a numbered round stamp. */
+/* The stops hang on one faint line, each on a numbered round stamp. */
 .stops {
   position: relative;
   display: grid;
@@ -59,7 +59,7 @@
   position: absolute;
   inset-block: 1.25rem;
   inset-inline-start: calc(1.75rem / 2 - 1px);
-  border-inline-start: 2px dashed var(--color-control-border);
+  border-inline-start: 1px solid var(--color-border);
 }
 
 .stop {
@@ -155,7 +155,7 @@
   gap: var(--space-xs);
   margin-block-start: var(--space-sm);
   padding-block-start: var(--space-md);
-  border-block-start: 1px dashed var(--color-border);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .createLabel {

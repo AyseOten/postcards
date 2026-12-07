@@ -75,6 +75,26 @@ export const en: Messages = {
   /** Compare with a friend (SPEC.md §5.12). */
   compare: {
     title: 'Compare with a friend',
+    yourMap: 'Your map',
+    yourMapHint: 'This is what your friend sees when they open the link.',
+    sideBySide: 'Side by side',
+    rows: {
+      countries: 'Countries',
+      world: 'World',
+      continents: 'Continents',
+      favourite: 'Most visited continent',
+      wishlist: 'Wants to go',
+    },
+    none: '—',
+    steps: {
+      title: 'How it works',
+      create: 'Create your link',
+      createText: 'Type a nickname; the link is made on this device and stored nowhere.',
+      send: 'Send it to a friend',
+      sendText: 'On WhatsApp, Instagram or anywhere you like.',
+      compare: 'Compare your maps',
+      compareText: 'See the countries you share and where you could go together.',
+    },
     intro:
       'Send your map as a link. Your friend marks their own countries, and you both see what you share and where you could go together.',
     nickname: 'Your nickname',
@@ -161,7 +181,6 @@ export const en: Messages = {
   },
   stats: {
     label: 'Your travel summary',
-    title: 'Your title',
     countries: 'Countries',
     world: 'World',
     worldValue: '{percent}%',
@@ -274,16 +293,19 @@ export const en: Messages = {
   /** The Explore tab (Phase 2 spec §5.6). */
   explore: {
     title: 'Explore',
-    intro: 'Every country has its own page: your ratings, your shopping list and your routes.',
+    intro: 'Pick a country: what to know, your shopping list, your ratings and your memories.',
     search: 'Search for a country',
     searchPlaceholder: 'e.g. Japan',
     noResults: 'We found no country with that name.',
+    continents: 'By continent',
+    allContinents: 'All',
+    all: 'All countries',
+    results: 'Results',
+    count: '{count} countries',
     mine: 'My lists',
-    mineEmpty: 'No lists or ratings yet. Pick a country to start:',
     lists: '{count} lists',
     items: '{count} items',
     rated: 'Rated',
-    suggestions: 'To get started',
   },
   /** Sharing a list or route by link (Phase 2 spec §5.4). */
   share_list: {

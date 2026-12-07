@@ -11,7 +11,6 @@ import {
   getStamps,
   getTravelStats,
   isBeenThere,
-  visitYear,
   type Collection,
   type Continent,
   type CountryCode,
@@ -19,49 +18,35 @@ import {
 } from '@postcards/core';
 import type { MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
-import { STAMP_INKS, type StampInkKey } from '@postcards/tokens';
 import { marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
-import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
 import { RatingIcon } from '../explore/RatingIcon';
 import { useRatings } from '../explore/useRatings';
 import styles from './PassportView.module.css';
+import { PostageStamp } from './PostageStamp';
 import { ShareCard } from './ShareCard';
 
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 5;
-
-function hashCode(code: string): number {
-  let hash = 0;
-  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) % 997;
-  return hash;
-}
-
-/** A small, stable tilt for a stamp (−5°…5°): the same country always lands the same way. */
-export function stampTilt(code: string): number {
-  return (hashCode(code) % 11) - 5;
-}
-
-/**
- * The stamp's pastel ink (tokens STAMP_INKS), stable per country, like ink pads of different
- * colors. Neighbours in the grid rarely share one.
- */
-export function stampInk(code: string): StampInkKey {
-  return STAMP_INKS[(hashCode(code) * 7 + code.charCodeAt(1)) % STAMP_INKS.length] ?? 'blush';
-}
 
 /**
  * The Pasaport tab (SPEC.md §5.5): cover, numbers, stamps, the polar stamp and collections,
  * all computed from marks. Tapping a stamp opens the country detail (§5.2).
  */
 export function PassportView({
+  outlines,
   repository = marksRepository,
   ratingsRepo = ratingsRepository,
   children,
 }: {
+  /**
+   * Codes that have an outline for their stamp (`/api/stamp/[code]`); the others, drawn as dots
+   * on the map, show their flag. Every code when not given.
+   */
+  outlines?: readonly string[];
   repository?: MarksRepository;
   ratingsRepo?: RatingsRepository;
   /** Shown under the left column on wide screens and at the end on phones (the settings). */
@@ -69,6 +54,8 @@ export function PassportView({
 }) {
   const messages = useMessages();
   const locale = useLocale();
+  const outlineSet = useMemo(() => (outlines ? new Set(outlines) : undefined), [outlines]);
+  const hasStampShape = (code: CountryCode) => !outlineSet || outlineSet.has(code);
   const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
   const { ratings } = useRatings(ratingsRepo);
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
@@ -262,26 +249,23 @@ export function PassportView({
               <ul className={styles.stamps}>
                 {shown.map((stamp) => {
                   const mark = byCode.get(stamp.countryCode);
-                  const year = mark ? visitYear(mark) : undefined;
                   return (
                     <li key={stamp.countryCode}>
                       <button
                         type="button"
                         className={styles.stamp}
-                        data-status={mark?.status}
-                        data-ink={stampInk(stamp.countryCode)}
-                        style={{ ['--tilt' as string]: `${stampTilt(stamp.countryCode)}deg` }}
-                        aria-label={`${name(stamp.countryCode)}, ${year}`}
+                        aria-label={[name(stamp.countryCode), mark?.firstVisitYear]
+                          .filter(Boolean)
+                          .join(', ')}
                         onClick={() => setDetail(stamp.countryCode)}
                       >
-                        <Flag code={stamp.countryCode} className={styles.stampFlag} />
-                        <span className={styles.stampName}>{name(stamp.countryCode)}</span>
-                        <span className={styles.stampYear}>
-                          {mark?.status === 'lived' && (
-                            <StatusIcon status="lived" className={styles.stampLived} />
-                          )}
-                          {year}
-                        </span>
+                        <PostageStamp
+                          code={stamp.countryCode}
+                          name={name(stamp.countryCode)}
+                          {...(mark?.firstVisitYear ? { year: mark.firstVisitYear } : {})}
+                          lived={mark?.status === 'lived'}
+                          outline={hasStampShape(stamp.countryCode)}
+                        />
                       </button>
                     </li>
                   );
@@ -371,6 +355,7 @@ export function PassportView({
           onChoose={(status) => choose(detail, status)}
           onSave={(details) => saveDetails(detail, details)}
           onClose={closeDetail}
+          outline={hasStampShape(detail)}
         />
       )}
     </div>

@@ -70,7 +70,7 @@ The Map tab (§5.13) opens on the world map. Phase 1 has the **painted view** on
 - Status colors (ADR 0018): **Gittim** coral (the strongest), **Yaşadım** deep teal, **İstiyorum** light sand. Each has its own outline; small islands and countries get a thinner one. A compact legend in the map's bottom corner shows the colors (the counts are in the list filters).
 - **"Sadece gezdiklerim"** switch under the map: when on, the map (flat and globe) paints only Gittim and Yaşadım, **both in Gittim's color**, and the legend shows a single "Gezdiklerim" item. The list and the numbers do not change. It is off when the page opens.
 - Under the map, a **"Bu yıl"** card shows the countries first visited this calendar year, by the **first-visit year** entered in the detail (§5.2), or, when no year was entered, by the year the country was marked (the same year its passport stamp shows), as flags and a count. If some were counted by the year marked, a short note says so and where to change the year. Wishlist marks are not counted. Return trips come with trips (Phase 3).
-- Above the map, a travel summary card shows big numbers: countries, share of the world (with a small ring) and continents ("4/7"), plus the traveler title as a tilted rubber stamp under the label "Unvanın" (§5.4). The numbers bump when they change.
+- Above the map, a travel summary shows three small cards: countries (with the Gittim/Yaşadım split), share of the world (with a bar) and continents ("4/7", one dot each), each with a pastel icon. "Kartını paylaş" sits under the map, beside "Sadece gezdiklerim", where the "Bir ülkeye tıkla, durumunu seç" hint was; the hint stays while no country is visited yet (2026-12-07, product owner). The numbers bump when they change. (Changed 2026-12-07: the traveler title was dropped here; it is shown in the Passport and the celebrations, §5.4, and repeating it on the map took room.)
 - **Country names** appear as the map is zoomed in (asked by a tester, 2026-12-06): none at the start view; a name shows once its country is wide enough on screen for it, so big countries come first and dot countries last. Same text size at every zoom, with a halo so it reads on any color. Names are decorative for screen readers (every place already has its name as an aria-label). No hover tooltips: the labels replace them. The globe follows the same rule; names near its edge are left out.
 - A newly marked country pops onto the map, and a round postmark is pressed where the country was tapped, then fades (no animation with reduced motion).
 - Zoom feels quick: one wheel notch or a trackpad pinch zooms noticeably, and zooming never re-renders the page.
@@ -121,10 +121,10 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 
    A tile with no data is hidden, not shown empty.
 3. **Stamps.**
-   - One postage stamp per visited or lived country, in the same style as the country detail (§5.2): tilted frame in the status color, flag, name, and the year (first-visit year, or the year it was marked).
+   - One postage stamp per visited or lived country, drawn only in code (ADR 0025): a perforated rectangular stamp, the country's outline as a one-color line drawing in one of five token inks chosen from its code, wavy lines under it, the name, and a round wavy postmark with the first-visit year (or the country code when there is none) and a small house for "Yaşadım". Rare countries get a thin gold edge. Places drawn as dots show their code.
    - Newest first. A continent filter sits above the grid (Tümü · Afrika · …) with counts.
    - Tapping a stamp opens the country detail.
-   - The grid fills the width (`auto-fill`, stamps about 7rem wide). Each stamp tilts slightly at random but always the same way for the same country, so the page looks hand-stamped.
+   - Two stamps across a phone; from 480px the grid fills the width (`auto-fill`, about 8rem wide). Stamps stand straight. Tapping one opens the country detail, which shows the same stamp (faded grey before a visit).
    - Empty state: a dashed stamp outline with "İlk damganı haritadan kazan" and a button to the map.
 4. **Special stamps.**
    - **Antarctica** earns a **"Kutup Damgası"**: a round, shiny stamp shown on its own row above the country stamps. It does not count as a country (§5.4, ADR 0005), so the country count and world % do not change.
@@ -150,7 +150,7 @@ The Pasaport tab is where marks turn into a collection: who you are as a travele
 - Made on the device (canvas), not on a server: the marks never leave the phone and it costs nothing to run (ADR 0014). The map and drawing code load only when the card is opened.
 - Shows only been-there places and counts: no notes, years, dates, wishlist or upcoming trips. Newest stamps first (up to 6; "+N" for the rest).
 - The story keeps everything between Instagram's top and bottom controls (about 250 px and 340 px).
-- Opens from three places: "Kartını paylaş" on the map's summary card (always, once a country is marked), the Pasaport tab, and "Paylaş" on a celebration (§5.10). From a celebration the card's heading is the moment ("İlk 5 Ülke tamamlandı", "Yeni unvan", "3. kıta açıldı") instead of "Pasaportum".
+- Opens from three places: "Kartını paylaş" under the map (always, once a country is visited), the Pasaport tab, and "Paylaş" on a celebration (§5.10). From a celebration the card's heading is the moment ("İlk 5 Ülke tamamlandı", "Yeni unvan", "3. kıta açıldı") instead of "Pasaportum".
 - On phones that can share files, "Paylaş" opens the share sheet with the image (Instagram, WhatsApp…). Event: `card_downloaded` (format, download or share).
 
 ### 5.7 Persistence
@@ -208,6 +208,8 @@ Rules:
 - The data is in the query string, e.g. `/compare?v=1&n=Ayşe&c=TR,JP,PE&w=IS,NO`, so WhatsApp and Instagram can show a preview with the nickname and the count (`/api/og/compare`). The user is told before sharing that the link shows their countries to anyone who has it. This link has no server copy, so it cannot be revoked; it carries no personal data beyond the nickname (`ARCHITECTURE.md` §13).
 - `v` lets cities be added later without breaking old links. Unknown codes are ignored; a broken link shows a friendly message, not an error.
 - Reading a link (decided when building it): `v` must be a whole number ≥ 1, otherwise the link is broken. A newer `v` is still read for the fields this version knows. Codes are case-insensitive, repeats are dropped, and a code in both `c` and `w` counts as been there. The nickname is cleaned (control characters removed, spaces collapsed, cut to 20 characters); an empty nickname is allowed and shown as "Arkadaşın".
+- **Side by side** (2026-12-07, product owner: "Ayşe ve sen gibi yan yana"): under the heading, a table with the friend's column and "Sen": countries, share of the world, continents, most visited continent and wishlist count, counted like the map summary (`profileStats`); the side ahead is shown in bold on a soft tint, and "Ortak" gives the countries in common. A link has no lived/visited split, so every place in it counts as visited.
+- **The Friends tab** shows "Senin haritan" on top (the same summary as on the map: what the friend will see), then the link form with "Nasıl çalışır?" in three steps.
 - Groups: a place one person has been to and the other wants is "only you" / "only them", not "both want to go". Antarctica can be in the groups but is not counted in "23 ülke".
 - The comparison is a pure function in `packages/core`.
 - Opening a compare link never changes the friend's own marks until they mark something themselves.

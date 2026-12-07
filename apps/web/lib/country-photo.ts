@@ -9,3 +9,10 @@ export function photoSrcSet(photo: CountryPhoto): string | undefined {
     .map((width) => `${photo.url.replace(`/${match[1]}px-`, `/${width}px-`)} ${width}w`)
     .join(', ');
 }
+
+/** A Commons copy `width` px wide (or the original when smaller): 960 for cards, 500 for stamps. */
+export function cardPhoto(photo: CountryPhoto, width: 960 | 500 = 960): string {
+  const match = /\/(\d+)px-[^/]+$/.exec(photo.url);
+  if (!match || photo.width <= width) return photo.url;
+  return photo.url.replace(`/${match[1]}px-`, `/${width}px-`);
+}

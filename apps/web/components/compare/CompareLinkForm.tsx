@@ -134,10 +134,17 @@ export function CompareLinkForm({ marks, event, action }: CompareLinkFormProps) 
           </label>
           <div className={styles.actions}>
             <button type="button" className={styles.primary} onClick={copy}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
+                <path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
+              </svg>
               {messages.compare.copy}
             </button>
             {canShare && (
               <button type="button" className={styles.secondary} onClick={share}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                </svg>
                 {messages.compare.share}
               </button>
             )}
@@ -148,6 +155,10 @@ export function CompareLinkForm({ marks, event, action }: CompareLinkFormProps) 
         </div>
       ) : (
         <button type="button" className={styles.primary} onClick={create}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+            <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+          </svg>
           {action}
         </button>
       )}

@@ -31,15 +31,47 @@ async function open(lists: TravelList[] = [], ratings: CountryRating[] = []) {
 }
 
 describe('Explore tab (Phase 2 spec §5.6)', () => {
+  it('shows every country as a card with its photo and name, A to Z', async () => {
+    render(
+      <ExploreView
+        photos={{ JP: { src: 'https://example.org/jp.jpg' } }}
+        lists={listsRepo([])}
+        ratings={ratingsRepo([])}
+      />,
+    );
+    await act(async () => {});
+    const all = screen.getByRole('region', { name: m.explore.all });
+    const links = within(all).getAllByRole('link');
+    expect(links.length).toBeGreaterThan(190);
+    expect(links[0]).toHaveTextContent('Afganistan');
+    const japan = within(all).getByRole('link', { name: /Japonya/ });
+    expect(japan).toHaveAttribute('href', '/tr/explore/jp');
+    expect(japan.querySelector('img')).toHaveAttribute('src', 'https://example.org/jp.jpg');
+    // No lists yet: no empty "Listelerim" card.
+    expect(screen.queryByRole('region', { name: m.explore.mine })).not.toBeInTheDocument();
+  });
+
   it('finds a country in any language and links to its page', async () => {
     await open();
     fireEvent.change(screen.getByRole('searchbox', { name: m.explore.search }), {
       target: { value: 'japan' },
     });
-    const search = screen.getByRole('region', { name: m.explore.search });
-    expect(within(search).getByRole('link', { name: /Japonya/ })).toHaveAttribute(
+    const results = screen.getByRole('region', { name: m.explore.results });
+    expect(within(results).getByRole('link', { name: /Japonya/ })).toHaveAttribute(
       'href',
       '/tr/explore/jp',
+    );
+  });
+
+  it('filters by continent', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: m.continents.OC }));
+    const all = screen.getByRole('region', { name: m.explore.all });
+    expect(within(all).getByRole('link', { name: /Avustralya/ })).toBeInTheDocument();
+    expect(within(all).queryByRole('link', { name: /Japonya/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.continents.OC })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     );
   });
 
@@ -49,16 +81,6 @@ describe('Explore tab (Phase 2 spec §5.6)', () => {
       target: { value: 'atlantis' },
     });
     expect(screen.getByText(m.explore.noResults)).toBeInTheDocument();
-  });
-
-  it('suggests countries to start with when there are no lists yet', async () => {
-    await open();
-    const mine = screen.getByRole('region', { name: m.explore.mine });
-    expect(within(mine).getByText(m.explore.mineEmpty)).toBeInTheDocument();
-    expect(within(mine).getByRole('link', { name: /İtalya/ })).toHaveAttribute(
-      'href',
-      '/tr/explore/it',
-    );
   });
 
   it('lists my countries, most recently changed first, with counts', async () => {

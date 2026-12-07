@@ -6,6 +6,8 @@ export interface PlaceInfo {
   kind: MapShapeKind;
   /** For territories: name of the country they belong to. */
   owner?: string;
+  /** Too small for a shape: drawn as a dot, and its stamp has no outline. */
+  dot?: true;
 }
 
 /**
@@ -23,7 +25,7 @@ export function buildPlaces(locale: Locale): Record<string, PlaceInfo> {
     };
   }
   for (const dot of getMapDots()) {
-    places[dot.code] = { name: name(dot.code), kind: 'markable' };
+    places[dot.code] = { name: name(dot.code), kind: 'markable', dot: true };
   }
   return places;
 }

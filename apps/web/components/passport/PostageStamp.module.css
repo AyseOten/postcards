@@ -1,0 +1,181 @@
+/* A passport stamp (ADR 0025): a white, perforated rectangular stamp; the picture is a one-color
+   line drawing in the stamp's ink, with wavy lines under it; the name in the text color (coral is
+   never text, ADR 0024); a round, wavy postmark in the corner. All values from tokens. */
+.stamp {
+  --hole: 3.5px;
+  --step: 11px;
+  --ink: var(--stamp-sky-ink);
+  position: relative;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: calc(var(--hole) + 6px) calc(var(--hole) + 6px) calc(var(--hole) + 8px);
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* Perforation: a grid of round holes, hidden everywhere but along the edges. */
+  -webkit-mask:
+    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2)
+      calc(var(--step) / -2) / var(--step) var(--step),
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
+      no-repeat;
+  mask:
+    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2)
+      calc(var(--step) / -2) / var(--step) var(--step),
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
+      no-repeat;
+}
+
+.stamp[data-ink='blush'] {
+  --ink: var(--stamp-blush-ink);
+}
+
+.stamp[data-ink='sage'] {
+  --ink: var(--stamp-sage-ink);
+}
+
+.stamp[data-ink='lilac'] {
+  --ink: var(--stamp-lilac-ink);
+}
+
+.stamp[data-ink='honey'] {
+  --ink: var(--stamp-honey-ink);
+}
+
+/* Rare country: a thin gold line just inside the perforation. */
+.stamp[data-rare]::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--hole) + 2px);
+  border: 1.5px solid var(--color-rare-edge);
+  pointer-events: none;
+}
+
+/* Not been there yet: a faded grey stamp, no postmark. */
+.stamp[data-state='unvisited'] {
+  --ink: var(--color-text-muted);
+  opacity: 0.55;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, var(--color-surface));
+}
+
+/* The outline: the country's SVG line drawing as a mask, painted in the ink. */
+.outline {
+  width: 70%;
+  height: 70%;
+  margin-block-end: 12%;
+  background: var(--ink);
+  -webkit-mask: var(--shape) center / contain no-repeat;
+  mask: var(--shape) center / contain no-repeat;
+}
+
+.illustration {
+  display: grid;
+  width: 70%;
+  height: 70%;
+  margin-block-end: 12%;
+  color: var(--ink);
+}
+
+.illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Places too small for an outline: their code, in the ink. */
+.code {
+  margin-block-end: 12%;
+  color: var(--ink);
+  font-size: var(--text-headline-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.08em;
+}
+
+/* Wavy lines along the bottom of the picture, like on an engraved stamp. */
+.waves {
+  position: absolute;
+  inset-inline: 10%;
+  inset-block-end: 7%;
+  height: 10px;
+  background:
+    radial-gradient(circle at 50% 0, #0000 3px, var(--ink) 3.5px 4.25px, #0000 4.75px) 0 0 / 8px 4px
+      repeat-x,
+    radial-gradient(circle at 50% 0, #0000 3px, var(--ink) 3.5px 4.25px, #0000 4.75px) 0 5px / 8px
+      4px repeat-x;
+  opacity: 0.45;
+}
+
+/* Long names end with "…" on one line. */
+.name {
+  overflow: hidden;
+  font-size: var(--text-label-sm-font-size);
+  line-height: 1.3;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The round postmark with the first-visit year (or the code), and its wavy cancel lines. */
+.postmark {
+  position: absolute;
+  inset-block-start: calc(var(--hole) + 2px);
+  inset-inline-end: calc(var(--hole) + 2px);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  color: var(--ink);
+  font-size: 0.62rem;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: rotate(-14deg);
+  box-shadow:
+    inset 0 0 0 2.5px color-mix(in srgb, var(--color-surface) 70%, transparent),
+    inset 0 0 0 3.5px color-mix(in srgb, var(--ink) 55%, transparent);
+  pointer-events: none;
+}
+
+.postmark::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 100%;
+  width: 2rem;
+  height: 9px;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(circle at 50% 0, #0000 3px, currentColor 3.5px 4.25px, #0000 4.75px) 0 0 / 8px
+      4px repeat-x,
+    radial-gradient(circle at 50% 0, #0000 3px, currentColor 3.5px 4.25px, #0000 4.75px) 0 5px / 8px
+      4px repeat-x;
+  opacity: 0.55;
+}
+
+.lived {
+  display: block;
+  margin-block-end: 1px;
+}
+
+@media (min-width: 480px) {
+  .postmark {
+    width: 2.7rem;
+    height: 2.7rem;
+    font-size: 0.68rem;
+  }
+}

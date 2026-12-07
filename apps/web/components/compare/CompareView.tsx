@@ -13,6 +13,8 @@ import {
 import {
   compareMaps,
   countCountries,
+  getTravelStats,
+  profileStats,
   toCompareProfile,
   type CompareProfile,
   type CountryCode,
@@ -119,6 +121,55 @@ export function CompareView({
   const styleBlock = useMemo(() => groupStyles(groups, menu?.code), [groups, menu?.code]);
   const theirCount = countCountries(them.been);
   const myCount = countCountries(me.been);
+  const theirStats = useMemo(() => profileStats(them), [them]);
+  const myStats = useMemo(() => getTravelStats(marks), [marks]);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  /** Side by side (2026-12-07): each row with the friend's value, then the viewer's. */
+  const rows: { key: string; label: string; them: string; me: string; lead?: 'them' | 'me' }[] = [
+    {
+      key: 'countries',
+      label: messages.compare.rows.countries,
+      them: number.format(theirStats.countriesVisited),
+      me: number.format(myStats.countriesVisited),
+      lead: leader(theirStats.countriesVisited, myStats.countriesVisited),
+    },
+    {
+      key: 'world',
+      label: messages.compare.rows.world,
+      them: format(messages.stats.worldValue, { percent: number.format(theirStats.worldPercent) }),
+      me: format(messages.stats.worldValue, { percent: number.format(myStats.worldPercent) }),
+      lead: leader(theirStats.worldPercent, myStats.worldPercent),
+    },
+    {
+      key: 'continents',
+      label: messages.compare.rows.continents,
+      them: format(messages.stats.continentsValue, {
+        count: theirStats.continentsVisited.length,
+        total: theirStats.continentTotal,
+      }),
+      me: format(messages.stats.continentsValue, {
+        count: myStats.continentsVisited.length,
+        total: myStats.continentTotal,
+      }),
+      lead: leader(theirStats.continentsVisited.length, myStats.continentsVisited.length),
+    },
+    {
+      key: 'favourite',
+      label: messages.compare.rows.favourite,
+      them: theirStats.mostVisitedContinent
+        ? messages.continents[theirStats.mostVisitedContinent]
+        : messages.compare.none,
+      me: myStats.mostVisitedContinent
+        ? messages.continents[myStats.mostVisitedContinent]
+        : messages.compare.none,
+    },
+    {
+      key: 'wishlist',
+      label: messages.compare.rows.wishlist,
+      them: number.format(them.wishlist.length),
+      me: number.format(me.wishlist.length),
+    },
+  ];
 
   function choose(code: CountryCode, status: MarkStatus) {
     const previous = byCode.get(code);
@@ -163,20 +214,37 @@ export function CompareView({
             ? format(messages.compare.heading, { name, count: theirCount })
             : format(messages.compare.headingMarked, { name })}
         </h2>
-        <dl className={styles.score}>
-          <div className={styles.scoreItem} data-group="me">
-            <dt>{messages.compare.you}</dt>
-            <dd>{myCount}</dd>
-          </div>
-          <div className={styles.scoreItem} data-group="them">
-            <dt>{name}</dt>
-            <dd>{theirCount}</dd>
-          </div>
-          <div className={styles.scoreItem} data-group="both">
-            <dt>{messages.compare.inCommon}</dt>
-            <dd>{countCountries(groups.both)}</dd>
-          </div>
-        </dl>
+        <table className={styles.sideBySide}>
+          <caption className="visually-hidden">{messages.compare.sideBySide}</caption>
+          <thead>
+            <tr>
+              <td />
+              <th scope="col" data-side="them">
+                <span className={styles.who}>{name}</span>
+              </th>
+              <th scope="col" data-side="me">
+                <span className={styles.who}>{messages.compare.you}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">{row.label}</th>
+                <td data-side="them" data-lead={row.lead === 'them' || undefined}>
+                  {row.them}
+                </td>
+                <td data-side="me" data-lead={row.lead === 'me' || undefined}>
+                  {row.me}
+                </td>
+              </tr>
+            ))}
+            <tr className={styles.common}>
+              <th scope="row">{messages.compare.inCommon}</th>
+              <td colSpan={2}>{number.format(countCountries(groups.both))}</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       <div
@@ -280,4 +348,10 @@ export function CompareView({
       )}
     </div>
   );
+}
+
+/** Which side is ahead on a row, so it can be shown in bold; nobody on a tie. */
+function leader(them: number, me: number): 'them' | 'me' | undefined {
+  if (them === me) return undefined;
+  return them > me ? 'them' : 'me';
 }
