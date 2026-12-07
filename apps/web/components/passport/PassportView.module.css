@@ -72,19 +72,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 1. Cover: a white card with deep navy type and a thin line inside the edge, like a passport's
-   embossing (2026-12-07, ADR 0024: neutral surfaces, navy for headings). */
+/* 1. Cover: like a real passport, deep navy with light type and a thin gold line inside the
+   edge; the title stamp in gold (2026-12-07: "daha renkli olabilir"). */
 .cover {
   position: relative;
   display: grid;
   justify-items: center;
   gap: var(--space-md);
   padding: var(--space-lg) var(--space-md);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  color: var(--color-accent-text);
-  box-shadow: var(--elevation-level1);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--elevation-level2);
   text-align: center;
 }
 
@@ -92,14 +91,14 @@
   content: '';
   position: absolute;
   inset: var(--space-sm);
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in srgb, var(--color-rare-edge) 70%, transparent);
   border-radius: var(--radius-lg);
   pointer-events: none;
 }
 
 .coverTitle {
   margin: 0;
-  color: var(--color-text-muted);
+  color: color-mix(in srgb, var(--color-on-primary) 80%, transparent);
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
   letter-spacing: 0.2em;
@@ -109,7 +108,7 @@
 .titleStamp {
   margin: 0;
   padding: 3px;
-  border: 1.5px solid currentColor;
+  border: 1.5px solid var(--color-rare-edge);
   border-radius: var(--radius-md);
   transform: rotate(-3deg);
 }
@@ -117,7 +116,7 @@
 .titleStamp > span {
   display: block;
   padding: var(--space-xs) var(--space-md);
-  border: 1.5px dashed currentColor;
+  border: 1.5px dashed var(--color-rare-edge);
   border-radius: var(--radius-base);
   font-size: var(--text-body-md-font-size);
   font-weight: var(--font-weight-strong);
@@ -137,7 +136,7 @@
 }
 
 .coverNumbers dt {
-  color: var(--color-text-muted);
+  color: color-mix(in srgb, var(--color-on-primary) 80%, transparent);
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--text-label-sm-font-weight);
   letter-spacing: var(--text-label-sm-letter-spacing);
@@ -219,25 +218,56 @@
   color: inherit;
 }
 
-/* 3. Stamps: an album page of postage stamps (PostageStamp, ADR 0025). Two across a phone; the
-   page is tinted so the perforation shows. */
+/* 3. Stamps: an album page of postage stamps (PostageStamp, ADR 0025). Three across a phone,
+   about 7rem wide from 480px; the page is tinted so the perforation shows. Collapsed, it shows
+   two rows (three on phones) and "Tüm damgaları göster" (2026-12-07: smaller, less scrolling). */
 .stamps {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
   margin: 0;
-  padding: var(--space-md);
+  padding: var(--space-sm);
   border-radius: var(--radius-lg);
   background: var(--color-surface-muted);
   list-style: none;
 }
 
+@media (max-width: 479px) {
+  .stamps[data-collapsed] > li:nth-child(n + 10) {
+    display: none;
+  }
+}
+
 @media (min-width: 480px) {
   .stamps {
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: var(--space-lg) var(--space-md);
-    padding: var(--space-lg);
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: var(--space-md);
+    padding: var(--space-md);
   }
+
+  .showAll[data-phone-only] {
+    display: none;
+  }
+}
+
+.showAll {
+  justify-self: center;
+  min-height: var(--min-tap-size);
+  margin-block-start: var(--space-xs);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.showAll:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 /* The mask cuts the shadow too, so the shadow sits on the list item. */

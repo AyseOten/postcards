@@ -178,6 +178,8 @@ export const en: Messages = {
     completedOn: 'Completed {date}',
     missing: 'Up next',
     more: '+{count}',
+    showAll: 'Show all stamps ({count})',
+    showLess: 'Show fewer',
   },
   stats: {
     label: 'Your travel summary',

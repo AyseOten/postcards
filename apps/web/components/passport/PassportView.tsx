@@ -29,6 +29,12 @@ import styles from './PassportView.module.css';
 import { PostageStamp } from './PostageStamp';
 import { ShareCard } from './ShareCard';
 
+/**
+ * Stamps shown before "Tüm damgaları göster" (2026-12-07: the album pushed the collections far
+ * down): two rows of five on wide screens; phones hide the tenth, three rows of three.
+ */
+const STAMPS_PREVIEW = 10;
+
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 5;
 
@@ -60,6 +66,7 @@ export function PassportView({
   const { ratings } = useRatings(ratingsRepo);
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
   const [continent, setContinent] = useState<Continent | 'all'>('all');
+  const [allStamps, setAllStamps] = useState(false);
   const [detail, setDetail] = useState<CountryCode>();
   const closeDetail = useCallback(() => setDetail(undefined), []);
 
@@ -246,8 +253,11 @@ export function PassportView({
                   </button>
                 ))}
               </div>
-              <ul className={styles.stamps}>
-                {shown.map((stamp) => {
+              <ul
+                className={styles.stamps}
+                data-collapsed={(!allStamps && shown.length >= STAMPS_PREVIEW) || undefined}
+              >
+                {(allStamps ? shown : shown.slice(0, STAMPS_PREVIEW)).map((stamp) => {
                   const mark = byCode.get(stamp.countryCode);
                   return (
                     <li key={stamp.countryCode}>
@@ -271,6 +281,19 @@ export function PassportView({
                   );
                 })}
               </ul>
+              {shown.length > STAMPS_PREVIEW - 1 && (
+                <button
+                  type="button"
+                  className={styles.showAll}
+                  data-phone-only={(shown.length === STAMPS_PREVIEW && !allStamps) || undefined}
+                  aria-expanded={allStamps}
+                  onClick={() => setAllStamps((value) => !value)}
+                >
+                  {allStamps
+                    ? messages.passport.showLess
+                    : format(messages.passport.showAll, { count: shown.length })}
+                </button>
+              )}
             </>
           ) : (
             loaded && (

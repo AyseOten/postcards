@@ -17,7 +17,7 @@ A passport stamp is drawn only in code (`PostageStamp`), with no outside images:
   - visited: in color;
   - rare country: a thin gold edge (`rareEdge` token).
   - Rare countries are a hand-made draft list in core (`RARE_COUNTRIES`: small, remote island states and hard-to-reach countries), to be checked against UN Tourism arrival figures before launch.
-- **Layout:** tapping a stamp opens the country detail; two stamps across a phone.
+- **Layout:** tapping a stamp opens the country detail. Three stamps across a phone (the brief said two; the product owner found them too big, 2026-12-07). The album shows the newest ten first (nine on a phone), with "Tüm damgaları göster".
 - **Later drawings:** `STAMP_ILLUSTRATIONS` maps a country code to a hand-made one-color SVG. A country without one gets the outline.
 
 ## No religious or political symbols
