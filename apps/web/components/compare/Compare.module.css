@@ -37,7 +37,7 @@
   width: 2.5rem;
   height: 2.5rem;
   flex-shrink: 0;
-  border: 1.5px dashed var(--color-accent-text);
+  border: 1px solid color-mix(in srgb, var(--color-accent-text) 35%, transparent);
   border-radius: var(--radius-full);
   color: var(--color-accent-text);
 }

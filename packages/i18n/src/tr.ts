@@ -167,7 +167,6 @@ export const tr = {
   /** Travel summary above the map (SPEC.md §5.4). Labels sit under big numbers. */
   stats: {
     label: 'Seyahat özetin',
-    title: 'Unvanın',
     countries: 'Ülke',
     world: 'Dünya',
     worldValue: '%{percent}',

@@ -40,7 +40,7 @@
   gap: 2px;
   margin: var(--space-sm) 0 0;
   padding: var(--space-sm) var(--space-md);
-  border: 1.5px dashed var(--color-control-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
   font-size: var(--text-label-md-font-size);
@@ -145,7 +145,7 @@
   width: calc(var(--min-tap-size) - var(--space-sm));
   height: calc(var(--min-tap-size) - var(--space-sm));
   padding: 0;
-  border: 1.5px dashed var(--color-control-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -162,7 +162,7 @@
 }
 
 .stamp[data-filled] {
-  border-style: solid;
+  border-width: 1.5px;
   border-color: var(--ink);
   background: var(--paper);
   color: var(--ink);
