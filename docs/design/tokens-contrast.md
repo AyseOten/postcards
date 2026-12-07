@@ -26,8 +26,8 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 | onSecondary / secondary | `#FFFFFF` / `#147D78` | 4.96 | ✅ | `#FFFFFF` / `#16706B` | 5.89 | ✅ |
 | visited: chipText / chipBackground | `#0D5552` / `#E3F2F1` | 7.48 | ✅ | `#8EDBD4` / `#1A3C45` | 7.45 | ✅ |
 | visited: background / mapStroke (selected tile) | `#F6F8FB` / `#0D5552` | 8.10 | ✅ | `#0E1621` / `#8EDBD4` | 11.45 | ✅ |
-| lived: chipText / chipBackground | `#073735` / `#E2EBEA` | 10.77 | ✅ | `#C4EEEA` / `#163940` | 9.90 | ✅ |
-| lived: background / mapStroke (selected tile) | `#F6F8FB` / `#073735` | 12.28 | ✅ | `#0E1621` / `#C4EEEA` | 14.51 | ✅ |
+| lived: chipText / chipBackground | `#132F4A` / `#E5EAF0` | 11.32 | ✅ | `#C9DCF2` / `#20354D` | 8.94 | ✅ |
+| lived: background / mapStroke (selected tile) | `#F6F8FB` / `#132F4A` | 12.87 | ✅ | `#0E1621` / `#C9DCF2` | 12.99 | ✅ |
 | wishlist: chipText / chipBackground | `#243447` / `#FDEEEA` | 11.22 | ✅ | `#E6EDF5` / `#3A353E` | 10.12 | ✅ |
 | wishlist: background / mapStroke (selected tile) | `#F6F8FB` / `#A9402D` | 5.71 | ✅ | `#0E1621` / `#F9B9AC` | 10.87 | ✅ |
 | stamp blush: ink / paper | `#A9402D` / `#FDEEEA` | 5.38 | ✅ | `#F4A090` / `#35333C` | 6.08 | ✅ |
@@ -50,8 +50,8 @@ WCAG 2.2 SC 1.4.11, AA: at least 3:1 against adjacent colors. Map status is carr
 | focusRing / mapLand | `#183B56` / `#E8EEF4` | 9.99 | ✅ | `#9CC0E4` / `#243243` | 6.87 | ✅ |
 | visited: mapStroke / mapLand | `#0D5552` / `#E8EEF4` | 7.37 | ✅ | `#8EDBD4` / `#243243` | 8.21 | ✅ |
 | visited: mapStroke / mapOcean | `#0D5552` / `#D6E2EE` | 6.55 | ✅ | `#8EDBD4` / `#0B1622` | 11.49 | ✅ |
-| lived: mapStroke / mapLand | `#073735` / `#E8EEF4` | 11.18 | ✅ | `#C4EEEA` / `#243243` | 10.40 | ✅ |
-| lived: mapStroke / mapOcean | `#073735` / `#D6E2EE` | 9.94 | ✅ | `#C4EEEA` / `#0B1622` | 14.55 | ✅ |
+| lived: mapStroke / mapLand | `#132F4A` / `#E8EEF4` | 11.72 | ✅ | `#C9DCF2` / `#243243` | 9.31 | ✅ |
+| lived: mapStroke / mapOcean | `#132F4A` / `#D6E2EE` | 10.42 | ✅ | `#C9DCF2` / `#0B1622` | 13.02 | ✅ |
 | wishlist: mapStroke / mapLand | `#A9402D` / `#E8EEF4` | 5.20 | ✅ | `#F9B9AC` / `#243243` | 7.79 | ✅ |
 | wishlist: mapStroke / mapOcean | `#A9402D` / `#D6E2EE` | 4.62 | ✅ | `#F9B9AC` / `#0B1622` | 10.90 | ✅ |
 | compare both: mapStroke / mapLand | `#0D5552` / `#E8EEF4` | 7.37 | ✅ | `#8EDBD4` / `#243243` | 8.21 | ✅ |
@@ -70,7 +70,7 @@ Shown for design decisions only. Status is also shown as text (legend, panel, li
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
 | visited: mapFill / mapLand | `#147D78` / `#E8EEF4` | 4.24 | – | `#2AA79F` / `#243243` | 4.42 | – |
-| lived: mapFill / mapLand | `#0D5552` / `#E8EEF4` | 7.37 | – | `#16706B` / `#243243` | 2.21 | – |
+| lived: mapFill / mapLand | `#264F80` / `#E8EEF4` | 7.15 | – | `#3F6FA8` / `#243243` | 2.51 | – |
 | wishlist: mapFill / mapLand | `#F9B9AC` / `#E8EEF4` | 1.43 | – | `#E98D7C` / `#243243` | 5.31 | – |
 | mapUnavailable / mapLand | `#C5CED9` / `#E8EEF4` | 1.36 | – | `#1B2633` / `#243243` | 1.18 | – |
 | mapLand / mapOcean | `#E8EEF4` / `#D6E2EE` | 1.12 | – | `#243243` / `#0B1622` | 1.40 | – |
@@ -81,12 +81,12 @@ CIE76 ΔE between map fills as seen with each vision type (Machado et al. 2009, 
 
 | Theme | Vision | visited / lived | visited / wishlist | lived / wishlist | lowest status / land |
 | --- | --- | --- | --- | --- | --- |
-| light | normal | 16.7 | 63.7 | 67.6 | 32.3 |
-| light | protanopia | 15.5 | 31.2 | 45.8 | 22.2 |
-| light | deuteranopia | 14.6 | 45.1 | 56.9 | 24.6 |
-| light | tritanopia | 17.0 | 69.1 | 71.5 | 36.9 |
-| dark | normal | 21.5 | 74.1 | 70.5 | 34.8 |
-| dark | protanopia | 20.4 | 18.5 | 26.5 | 26.0 |
-| dark | deuteranopia | 19.3 | 37.7 | 45.4 | 22.1 |
-| dark | tritanopia | 22.1 | 89.2 | 83.1 | 29.3 |
+| light | normal | 43.6 | 63.7 | 69.7 | 32.3 |
+| light | protanopia | 32.4 | 31.2 | 59.9 | 22.2 |
+| light | deuteranopia | 29.6 | 45.1 | 72.7 | 24.6 |
+| light | tritanopia | 18.0 | 69.1 | 69.7 | 36.9 |
+| dark | normal | 49.9 | 74.1 | 70.6 | 34.5 |
+| dark | protanopia | 36.9 | 18.5 | 53.6 | 34.8 |
+| dark | deuteranopia | 33.1 | 37.7 | 70.4 | 34.9 |
+| dark | tritanopia | 21.0 | 89.2 | 82.0 | 31.8 |
 

@@ -24,7 +24,7 @@ All values live in `packages/tokens` (web now, mobile later); components never h
 - **Coral is never text, and never the ground of white text.** It is only used for icons, dots, lines and small highlights. A coral-ground element uses `#243447` text. A test enforces this.
 - **Map:**
   - Gittim is teal `#147D78`;
-  - Yaşadım is a darker teal;
+  - Yaşadım is navy blue `#264F80` (dark `#3F6FA8`). The brief asked for a darker teal, but on the map it was too close to Gittim (product owner, 2026-12-07); the blue differs in hue and lightness, so it also stays apart under tritanopia;
   - İstiyorum is light coral with a stripe pattern on the map, so it never depends on color alone;
   - unvisited countries use surface secondary.
   - The legend and filters use the same tokens.

@@ -87,6 +87,10 @@ export const palette = {
   tealDarker: '#073735', // "Yaşadım" outline
   tealPaper: '#E3F2F1',
   slate: '#4F6D8F', // extra tone 1: compare "only you", stamp ink
+  livedBlue: '#264F80', // "Yaşadım" fill: navy blue, far from teal in hue and lightness (2026-12-07)
+  livedInk: '#132F4A', // "Yaşadım" outline and chip text
+  livedBlueNight: '#3F6FA8', // "Yaşadım" fill on dark
+  livedLineNight: '#C9DCF2', // "Yaşadım" outline on dark
   slatePaper: '#E7EDF4',
   sandPaper: '#FBF1D9',
   mapSea: '#D6E2EE', // ocean
