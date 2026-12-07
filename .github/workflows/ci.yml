@@ -38,5 +38,23 @@ jobs:
       - run: pnpm build
 
       # End-to-end tests in real browsers: Android phone, iPhone (WebKit) and desktop (ADR 0020).
-      - run: pnpm --filter @postcards/web exec playwright install --with-deps chromium webkit
+      # The browsers are cached by Playwright version. Their system packages come from apt, which
+      # sometimes hangs on the runner (2026-12-07: three runs stuck for over 15 minutes), so each
+      # try is cut after 5 minutes and tried up to three times.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm --filter @postcards/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: pnpm --filter @postcards/web exec playwright install chromium webkit
+      - name: Playwright system packages
+        timeout-minutes: 16
+        run: |
+          for try in 1 2 3; do
+            timeout 300 pnpm --filter @postcards/web exec playwright install-deps chromium webkit && exit 0
+            echo "apt try $try did not finish; trying again"
+          done
+          exit 1
       - run: pnpm --filter @postcards/web e2e
