@@ -110,7 +110,8 @@
 .titleStamp {
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-secondary);
+  /* Light coral (the İstiyorum fill), readable as a thin line on the navy cover. */
+  border: 1px solid var(--compare-together-map-fill);
   border-radius: var(--radius-md);
 }
 
