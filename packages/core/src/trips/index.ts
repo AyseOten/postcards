@@ -463,6 +463,43 @@ export function memoriesOfTrip(trip: Trip, memories: readonly Postcard[]): Postc
   );
 }
 
+/** One row of a trip's route: a stop (with its place in the stop order) or a flight. */
+export type RouteEntry =
+  | { kind: 'stop'; stop: TripStop; index: number }
+  | { kind: 'flight'; flight: Flight };
+
+/**
+ * The trip's route as one timeline (2026-12-08 design): the stops in the user's order, each dated
+ * flight placed before the first stop that starts on or after its day (you fly, then arrive).
+ * Flights after the last stop's arrival, like the way home, come last; undated flights after them.
+ * Stops without dates never move a flight: they keep their place among the stops.
+ */
+export function tripRoute(trip: Trip): RouteEntry[] {
+  const flights = trip.flights
+    .map((flight, order) => ({ flight, order }))
+    .sort((a, b) => {
+      if (a.flight.date && b.flight.date && a.flight.date !== b.flight.date)
+        return a.flight.date < b.flight.date ? -1 : 1;
+      if (Boolean(a.flight.date) !== Boolean(b.flight.date)) return a.flight.date ? -1 : 1;
+      return a.order - b.order;
+    })
+    .map((f) => f.flight);
+  const route: RouteEntry[] = [];
+  let next = 0;
+  trip.stops.forEach((stop, index) => {
+    while (next < flights.length) {
+      const date = flights[next]?.date;
+      if (!date || !stop.arrival || stop.arrival < date) break;
+      route.push({ kind: 'flight', flight: flights[next] as Flight });
+      next += 1;
+    }
+    route.push({ kind: 'stop', stop, index });
+  });
+  for (; next < flights.length; next += 1)
+    route.push({ kind: 'flight', flight: flights[next] as Flight });
+  return route;
+}
+
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 
 /** The season of a day "YYYY-MM-DD" in the northern hemisphere's calendar (for the timeline). */

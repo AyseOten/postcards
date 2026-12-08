@@ -236,6 +236,21 @@ export function TripsView({
   );
 }
 
+/** "12 gün kaldı", "Yarın başlıyor", "Şu an seyahattesin" or nothing, for a trip and a day. */
+export function useCountdown() {
+  const messages = useMessages();
+  return (trip: Trip, today: string): string | undefined => {
+    const { start } = tripSpan(trip);
+    const status = tripStatus(trip, today);
+    const until = start ? daysBetween(today, start) : undefined;
+    if (status === 'ongoing') return messages.trips.ongoing;
+    if (status === 'upcoming' && until !== undefined)
+      return until === 1 ? messages.trips.tomorrow : format(messages.trips.countdown, { count: until });
+    if (status !== 'past' && until === 0) return messages.trips.today;
+    return undefined;
+  };
+}
+
 /** A trip in the list: flags, title, dates, length and, when ahead, the countdown. */
 function TripCard({ trip, today }: { trip: Trip; today: string }) {
   const messages = useMessages();
@@ -245,17 +260,7 @@ function TripCard({ trip, today }: { trip: Trip; today: string }) {
   const status = tripStatus(trip, today);
   const days = tripDays(trip);
   const countries = tripCountries(trip);
-  const until = start ? daysBetween(today, start) : undefined;
-  const countdown =
-    status === 'ongoing'
-      ? messages.trips.ongoing
-      : status === 'upcoming' && until !== undefined
-        ? until === 1
-          ? messages.trips.tomorrow
-          : format(messages.trips.countdown, { count: until })
-        : status !== 'past' && until === 0
-          ? messages.trips.today
-          : undefined;
+  const countdown = useCountdown()(trip, today);
 
   return (
     <Link href={`/${locale}/trips/${trip.id}`} className={styles.card} data-status={status}>

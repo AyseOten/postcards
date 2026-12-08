@@ -12,6 +12,7 @@ import {
   pastTripsByYear,
   sortTrips,
   totalIn,
+  tripRoute,
   tripDays,
   tripStatus,
   type Trip,
@@ -207,5 +208,75 @@ describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', ()
     expect(
       ['2025-01-10', '2025-04-01', '2025-07-01', '2025-10-01', '2025-12-25'].map(seasonOf),
     ).toEqual(['winter', 'spring', 'summer', 'autumn', 'winter']);
+  });
+});
+
+describe('tripRoute: stops and flights as one timeline (2026-12-08 design)', () => {
+  const base = {
+    id: 't',
+    title: 'Rota',
+    expenses: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+  const kinds = (t: Parameters<typeof tripRoute>[0]) =>
+    tripRoute(t).map((e) => (e.kind === 'stop' ? e.stop.id : e.flight.id));
+
+  it('puts the flight out before the stop it lands at, and the way home last', () => {
+    expect(
+      kinds({
+        ...base,
+        stops: [{ id: 'mv', countryCode: 'MV', arrival: '2027-03-12', departure: '2027-03-19' }],
+        flights: [
+          { id: 'home', from: 'MLE', to: 'IST', date: '2027-03-19' },
+          { id: 'out', from: 'IST', to: 'MLE', date: '2027-03-12' },
+        ],
+      }),
+    ).toEqual(['out', 'mv', 'home']);
+  });
+
+  it('threads flights between several stops by day, keeping the stop order', () => {
+    expect(
+      kinds({
+        ...base,
+        stops: [
+          { id: 'jp', countryCode: 'JP', arrival: '2027-04-01' },
+          { id: 'kr', countryCode: 'KR', arrival: '2027-04-08' },
+        ],
+        flights: [
+          { id: 'jp-kr', from: 'HND', to: 'ICN', date: '2027-04-08' },
+          { id: 'out', from: 'IST', to: 'HND', date: '2027-03-31' },
+        ],
+      }),
+    ).toEqual(['out', 'jp', 'jp-kr', 'kr']);
+  });
+
+  it('keeps undated stops in place and puts undated flights at the end', () => {
+    expect(
+      kinds({
+        ...base,
+        stops: [
+          { id: 'a', countryCode: 'JP' },
+          { id: 'b', countryCode: 'KR', arrival: '2027-04-08' },
+        ],
+        flights: [
+          { id: 'later', from: 'ICN', to: 'IST' },
+          { id: 'dated', from: 'HND', to: 'ICN', date: '2027-04-08' },
+        ],
+      }),
+    ).toEqual(['a', 'dated', 'b', 'later']);
+    expect(tripRoute({ ...base, stops: [], flights: [] })).toEqual([]);
+  });
+
+  it('numbers stops by their place in the stop list', () => {
+    const route = tripRoute({
+      ...base,
+      stops: [
+        { id: 'a', countryCode: 'JP', arrival: '2027-04-01' },
+        { id: 'b', countryCode: 'KR', arrival: '2027-04-08' },
+      ],
+      flights: [{ id: 'f', from: 'IST', to: 'HND', date: '2027-03-31' }],
+    });
+    expect(route.flatMap((e) => (e.kind === 'stop' ? [e.index] : []))).toEqual([0, 1]);
   });
 });

@@ -21,10 +21,10 @@ test.describe('Trips (Phase 3 spec §5.1, §5.2)', () => {
     await page.getByRole('combobox', { name: 'Ülke' }).fill('kore');
     await page.getByRole('option').first().dispatchEvent('pointerdown');
     await page.getByRole('button', { name: 'Kaydet' }).click();
-    await expect(page.getByText('Güney Kore')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Rota' }).getByText('Güney Kore')).toBeVisible();
 
     await page.reload();
-    await expect(page.getByText('Güney Kore')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Rota' }).getByText('Güney Kore')).toBeVisible();
     await page.getByRole('link', { name: 'Seyahatler' }).first().click();
     await expect(page.getByRole('region', { name: 'Yaklaşan' })).toContainText(/gün kaldı/);
     await expectNoSidewaysScroll(page);

@@ -312,7 +312,7 @@ interface FormValues {
  * Ne zaman, Yazı, Kimlerle, Nereler, with Kaydet and Vazgeç. `onSubmit` returns the errors to
  * show, or undefined when saved.
  */
-function MemoryForm({
+export function MemoryForm({
   title,
   initial,
   onSubmit,
