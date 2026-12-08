@@ -55,8 +55,14 @@ export function AccountSection({
   uploaded = hasUploaded,
   download = downloadAccountData,
   clearLocal = () => clearLocalData(localStores),
+  embedded = false,
 }: {
   repository?: AccountRepository;
+  /**
+   * Inside the "Hesap ve ayarlar" card (2026-12-08 design): no card or heading of its own, and the
+   * sign-in buttons wait behind one "Google / Apple ile yedekle".
+   */
+  embedded?: boolean;
   /** For tests: the first sign-in upload and the "already uploaded" check. */
   upload?: (userId: string) => Promise<UploadSummary>;
   uploaded?: (userId: string) => boolean;
@@ -76,6 +82,7 @@ export function AccountSection({
   const [removing, setRemoving] = useState<'warn' | 'confirm'>();
   const [keepLocal, setKeepLocal] = useState(true);
   const [sent, setSent] = useState<Upload & { key?: string }>({ state: 'idle' });
+  const [choosing, setChoosing] = useState(false);
   const userId = state.account?.id;
 
   useEffect(() => {
@@ -169,8 +176,12 @@ export function AccountSection({
 
   const { account } = state;
   return (
-    <section id="account" className={styles.card} aria-labelledby="account-title">
-      <h2 id="account-title" className={styles.title}>
+    <section
+      id="account"
+      className={embedded ? styles.embedded : styles.card}
+      aria-labelledby="account-title"
+    >
+      <h2 id="account-title" className={embedded ? 'visually-hidden' : styles.title}>
         {messages.account.title}
       </h2>
       {notice && (
@@ -273,30 +284,46 @@ export function AccountSection({
       ) : (
         <>
           <p className={styles.note}>{messages.account.intro}</p>
-          <div className={styles.actions}>
+          {embedded && !choosing && (
             <button
               type="button"
-              className={styles.provider}
-              disabled={busy}
-              onClick={() => void signIn('google')}
-            >
-              {/* Google's colored G, kept as a file: brand colors are not theme tokens. */}
-              {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static SVG, like the flags */}
-              <img src="/brand/google-g.svg" alt="" width={18} height={18} />
-              {messages.account.google}
-            </button>
-            <button
-              type="button"
-              className={`${styles.provider} ${styles.apple}`}
-              disabled={busy}
-              onClick={() => void signIn('apple')}
+              className={styles.secondary}
+              aria-expanded={false}
+              onClick={() => setChoosing(true)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M16.4 12.6c0-2.4 2-3.5 2-3.6a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3a9.8 9.8 0 0 0 1.3-2.6 3.9 3.9 0 0 1-2.5-3.6ZM14.1 5.5A4 4 0 0 0 15 2.6a4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-1 2.8 3.4 3.4 0 0 0 2.8-1.3Z" />
+                <path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18Z" />
+                <path d="m9.5 13.5 2.5-2.5 2.5 2.5M12 11v5" />
               </svg>
-              {messages.account.apple}
+              {messages.account.backup}
             </button>
-          </div>
+          )}
+          {(!embedded || choosing) && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.provider}
+                disabled={busy}
+                onClick={() => void signIn('google')}
+              >
+                {/* Google's colored G, kept as a file: brand colors are not theme tokens. */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static SVG, like the flags */}
+                <img src="/brand/google-g.svg" alt="" width={18} height={18} />
+                {messages.account.google}
+              </button>
+              <button
+                type="button"
+                className={`${styles.provider} ${styles.apple}`}
+                disabled={busy}
+                onClick={() => void signIn('apple')}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M16.4 12.6c0-2.4 2-3.5 2-3.6a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2-1.1 2.8-2.3a9.8 9.8 0 0 0 1.3-2.6 3.9 3.9 0 0 1-2.5-3.6ZM14.1 5.5A4 4 0 0 0 15 2.6a4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-1 2.8 3.4 3.4 0 0 0 2.8-1.3Z" />
+                </svg>
+                {messages.account.apple}
+              </button>
+            </div>
+          )}
           {failed && (
             <p className={styles.error} role="alert">
               {messages.account.failed}

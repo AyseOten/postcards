@@ -44,6 +44,17 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
     expect(repo.signIn).toHaveBeenCalledWith('apple', window.location.href);
   });
 
+  it('in the "Hesap ve ayarlar" card, keeps the providers behind one backup button', async () => {
+    const { repo } = fakeAccount(null);
+    render(<AccountSection repository={repo} embedded />);
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: m.account.google })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: m.account.backup }));
+    expect(screen.getByRole('button', { name: m.account.google })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.account.apple })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.account.backup })).not.toBeInTheDocument();
+  });
+
   it('says when sign-in could not start', async () => {
     const { repo } = fakeAccount(null);
     repo.signIn.mockRejectedValueOnce(new Error('offline'));
