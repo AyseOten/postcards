@@ -75,14 +75,32 @@ export function MemoriesPanel({
       className={`${lists.card} ${styles.card}`}
       aria-labelledby={titleId}
     >
-      <h2 id={titleId} className={lists.title}>
-        {messages.memories.title}
-      </h2>
-      <p className={styles.hint}>{messages.memories.hint}</p>
+      {/* Title and "Anı ekle" on one line (2026-12-08 design). */}
+      <div className={styles.head}>
+        <h2 id={titleId} className={lists.title}>
+          {messages.memories.title}
+        </h2>
+        {!adding && !full && (
+          <button
+            type="button"
+            className={styles.addButton}
+            onClick={() => {
+              setAdding(true);
+              setEditing(undefined);
+              setOpen(undefined);
+            }}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
+            {messages.memories.add}
+          </button>
+        )}
+      </div>
 
       {memories.length === 0 && !adding && <p className={lists.empty}>{messages.memories.empty}</p>}
 
-      {adding ? (
+      {adding && (
         <MemoryForm
           title={messages.memories.formTitle}
           initial={{ text: '', ...(firstVisitYear ? { date: String(firstVisitYear) } : {}) }}
@@ -96,25 +114,6 @@ export function MemoriesPanel({
             return undefined;
           }}
         />
-      ) : (
-        !full && (
-          <button
-            type="button"
-            className={`${lists.addButton} ${styles.addButton}`}
-            onClick={() => {
-              setAdding(true);
-              setEditing(undefined);
-              setOpen(undefined);
-            }}
-          >
-            <span className={lists.plus} aria-hidden="true">
-              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                <path d="M8 3.5v9M3.5 8h9" />
-              </svg>
-            </span>
-            {messages.memories.add}
-          </button>
-        )
       )}
       {full && (
         <p className={lists.help}>

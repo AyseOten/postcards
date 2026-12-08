@@ -4,6 +4,8 @@ import { useId, useState, type FormEvent } from 'react';
 import {
   addItem,
   findList,
+  getCuratedLists,
+  isSameItemName,
   ITEM_NAME_MAX_LENGTH,
   ITEM_NOTE_MAX_LENGTH,
   itemLimit,
@@ -22,7 +24,7 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { newId } from '../../lib/id';
-import { useMessages } from '../I18nProvider';
+import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import { RoutesEditor } from './RoutesEditor';
 import { ShareListPanel } from './ShareListPanel';
@@ -57,6 +59,18 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
   const [kind, setKind] = useState<Tab>('buy');
   const [undo, setUndo] = useState<Undo>();
   const list = kind === 'route' ? undefined : findList(lists, code, kind);
+  const locale = useLocale();
+  /** Postcards' picks for the open list, minus what is in it already (2026-12-08 design). */
+  const suggestions =
+    kind === 'route'
+      ? []
+      : (getCuratedLists(code)
+          .find((c) => c.kind === kind)
+          ?.items.map((item) => ({
+            name: item.name[locale],
+            ...(item.note ? { note: item.note[locale] } : {}),
+          }))
+          .filter((item) => !list?.items.some((i) => isSameItemName(i.name, item.name))) ?? []);
   const routes = lists.filter((l) => l.countryCode === code && l.kind === 'route');
   /** Undo for item changes: applies to the list as it is when undo is pressed. */
   const undoFor =
@@ -118,6 +132,7 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
           key={kind}
           kind={kind}
           list={list}
+          suggestions={suggestions}
           onChange={(next) => onSave(next)}
           onRemoved={(listId, removed) =>
             setUndo({
@@ -157,6 +172,7 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
 function ListEditor({
   kind,
   list,
+  suggestions = [],
   target,
   onChange,
   onRemoved,
@@ -164,6 +180,8 @@ function ListEditor({
 }: {
   kind: SingleKind;
   list: TravelList | undefined;
+  /** Postcards' picks for this list not in it yet, shown as "+ item" chips (2026-12-08 design). */
+  suggestions?: readonly { name: string; note?: string }[];
   target: () => TravelList;
   onChange: (list: TravelList) => Promise<boolean>;
   onRemoved: (listId: string, removed: { item: ListItem; index: number }) => void;
@@ -190,7 +208,7 @@ function ListEditor({
   return (
     <div className={styles.editor}>
       {items.length === 0 ? (
-        <p className={styles.empty}>{messages.lists.empty}</p>
+        suggestions.length === 0 && <p className={styles.empty}>{messages.lists.empty}</p>
       ) : (
         <ol className={styles.items}>
           {items.map((item, index) => (
@@ -314,6 +332,28 @@ function ListEditor({
           {messages.lists.add}
         </button>
       </form>
+      {!full && suggestions.length > 0 && (
+        <div className={styles.suggestions}>
+          <p className={styles.suggestionsLabel}>{messages.lists.suggested}</p>
+          <ul className={styles.suggestionChips}>
+            {suggestions.map((item) => (
+              <li key={item.name}>
+                <button
+                  type="button"
+                  className={styles.suggestion}
+                  aria-label={format(messages.curated.addItem, { item: item.name })}
+                  onClick={() => {
+                    const result = addItem(target(), item, newId(), new Date());
+                    if (result.ok) void onChange(result.list);
+                  }}
+                >
+                  <span aria-hidden="true">+ {item.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {full && <p className={styles.help}>{format(messages.lists.full, { max })}</p>}
       {tooLong && (
         <p className={styles.error}>

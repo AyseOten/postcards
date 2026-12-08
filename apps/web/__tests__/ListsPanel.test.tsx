@@ -28,14 +28,14 @@ function setup(initial: TravelList[] = []) {
     view.rerender(panel());
     return true;
   };
-  const panel = () => <ListsPanel code="JP" lists={lists} onSave={onSave} onRemove={onRemove} />;
+  const panel = () => <ListsPanel code="BT" lists={lists} onSave={onSave} onRemove={onRemove} />;
   const view = render(panel());
   return { current: () => lists, saved };
 }
 
 const buy = (names: string[]): TravelList => ({
   id: 'l1',
-  countryCode: 'JP',
+  countryCode: 'BT',
   kind: 'buy',
   items: names.map((name, i) => ({ id: `i${i}`, name, done: false })),
   createdAt: '2026-12-01T00:00:00.000Z',
@@ -63,7 +63,7 @@ describe('lists on the country page (Phase 2 spec §5.3)', () => {
     await type('Shiseido güneş kremi');
     expect(store.current()).toEqual([
       expect.objectContaining({
-        countryCode: 'JP',
+        countryCode: 'BT',
         kind: 'buy',
         items: [expect.objectContaining({ name: 'Shiseido güneş kremi', done: false })],
       }),
@@ -155,7 +155,7 @@ describe('lists on the country page (Phase 2 spec §5.3)', () => {
 
 const route = (stops: [string, number?][]): TravelList => ({
   id: 'r1',
-  countryCode: 'JP',
+  countryCode: 'BT',
   kind: 'route',
   title: 'Kansai',
   items: stops.map(([name, days], i) => ({
@@ -261,7 +261,7 @@ describe('sharing a list (Phase 2 spec §5.4)', () => {
       ok: true,
       list: {
         nickname: 'Ayşe',
-        countryCode: 'JP',
+        countryCode: 'BT',
         kind: 'buy',
         items: [{ name: 'Matcha' }, { name: 'Yuzu' }],
       },

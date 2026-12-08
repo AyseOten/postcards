@@ -53,7 +53,7 @@ export const en: Messages = {
     backup: 'Back up with Google / Apple',
     title: 'Account',
     intro:
-      'An account is optional. With one, your data is backed up and shows on your other devices; you can keep using the app without one.',
+      'Your data stays on your device; connect an account if you want a backup.',
     google: 'Continue with Google',
     apple: 'Continue with Apple',
     signedInAs: 'Signed in as {email}',
@@ -221,6 +221,9 @@ export const en: Messages = {
     livedCount: 'Countries lived in',
     wishlistCount: 'Wishlist',
     stamps: 'Stamps',
+    stampsCount: 'Stamps · {count}',
+    allCollections: 'All collections ({count})',
+    missingContinents: 'Continents to go: {list}',
     filter: 'By continent',
     all: 'All',
     emptyStamps: 'Earn your first stamp on the map',
@@ -231,7 +234,7 @@ export const en: Messages = {
     collections: 'Collections',
     progress: '{current}/{total}',
     completedOn: 'Completed {date}',
-    missing: 'Up next',
+    missing: 'Countries up next:',
     more: '+{count}',
     albumTabs: 'Stamps',
     earned: 'My stamps',
@@ -283,6 +286,7 @@ export const en: Messages = {
   },
   /** The user's lists on a country page (Phase 2 spec §5.3). */
   lists: {
+    suggested: 'Suggested',
     title: 'Your lists',
     kinds: {
       buy: 'To buy',
@@ -295,9 +299,9 @@ export const en: Messages = {
       see: 'Done',
     },
     placeholder: {
-      buy: 'e.g. Shiseido sunscreen',
-      eat: 'e.g. Ichiran ramen',
-      see: 'e.g. Fushimi Inari, early morning',
+      buy: 'e.g. local cosmetics, coffee beans…',
+      eat: 'e.g. a street food, a local sweet…',
+      see: 'e.g. the old town, a museum…',
     },
     count: '{count} items',
     add: 'Add',
@@ -350,7 +354,7 @@ export const en: Messages = {
       money: 'Money and tipping',
       transport: 'Getting around',
       customs: 'Customs',
-      season: 'When to go',
+      season: 'Best time',
       laws: 'Rules and fines',
     },
   },
@@ -443,7 +447,7 @@ export const en: Messages = {
   /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
   favourites: {
     title: 'Your favourites',
-    hint: 'Categories where you gave a country you visited a 4 or 5.',
+    hint: 'The countries you rated highest',
     score: '{score}/5',
   },
   /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */
@@ -458,6 +462,7 @@ export const en: Messages = {
     schengenStats: '{share} multiple-entry · {refusal} refused',
     schengenApplied: '{count} applications · European Commission',
     cascade: 'Visa cascade',
+    cascadeShort: 'After 2 visas used lawfully, 1-, 3- and 5-year visas can follow.',
     cascadeText:
       'First visas cover the trip or six months. With 2 visas used lawfully in the last 3 years, a 1-year, then 3- and 5-year multiple-entry visa may follow (since July 2025).',
     photo: 'Photo: {author} · {licence}',
@@ -538,6 +543,7 @@ export const en: Messages = {
     memoriesUpcoming: 'Once the trip starts, collect your memories here.',
     memoriesUpcomingText: 'Every note you write joins this journal in date order.',
     memoryCountry: 'Which country?',
+    addDates: 'Add dates',
     datesNone: 'No dates',
     endBeforeStart: 'The end cannot be before the start.',
     flights: 'Flights',

@@ -308,7 +308,12 @@ export function localDay(now: Date): string {
 
 /** The dates the trip spans: its own, or else its stops' (§4). */
 export function tripSpan(trip: Trip): { start?: string; end?: string } {
-  const days = trip.stops.flatMap((s) => [s.arrival, s.departure]).filter(Boolean) as string[];
+  // Without its own dates, a trip spans its stops' and flights' dates (2026-12-08: a trip with a
+  // dated flight showed as "Tarihsiz").
+  const days = [
+    ...trip.stops.flatMap((s) => [s.arrival, s.departure]),
+    ...trip.flights.map((f) => f.date),
+  ].filter(Boolean) as string[];
   const start = trip.start ?? [...days].sort()[0];
   const end = trip.end ?? [...days].sort().at(-1) ?? start;
   return { ...(start ? { start } : {}), ...(end ? { end } : {}) };

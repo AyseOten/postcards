@@ -83,7 +83,7 @@ describe('tabs (SPEC.md §5.13)', () => {
     expect(screen.getByRole('heading', { level: 1, name: m.explore.title })).toBeInTheDocument();
   });
 
-  it('has the language and theme settings in Pasaport', async () => {
+  it('has the language and currency settings in Pasaport; the theme is in the header', async () => {
     const m = getMessages('tr');
     pathname = '/tr/passport';
     render(await PassportPage(params('tr')));
@@ -91,7 +91,8 @@ describe('tabs (SPEC.md §5.13)', () => {
     expect(
       within(settings).getByRole('navigation', { name: m.language.label }),
     ).toBeInTheDocument();
-    expect(within(settings).getByRole('group', { name: m.theme.label })).toBeInTheDocument();
+    expect(within(settings).queryByRole('group', { name: m.theme.label })).not.toBeInTheDocument();
+    expect(within(settings).getByText(m.settings.homeCurrency)).toBeInTheDocument();
   });
 
   it('rejects an unknown language', async () => {

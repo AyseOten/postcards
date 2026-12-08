@@ -471,3 +471,57 @@
       background-color 160ms ease-out;
   }
 }
+
+/* "Önerilenler": Postcards' picks as "+ item" chips under the add bar (2026-12-08 design). */
+.suggestions {
+  display: grid;
+  gap: var(--space-xs);
+  margin-block-start: var(--space-sm);
+}
+
+.suggestionsLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.suggestionChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  position: relative;
+  min-height: 2rem;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+/* 32 px visible, 44 px to tap. */
+.suggestion::after {
+  content: '';
+  position: absolute;
+  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+}
+
+@media (hover: hover) {
+  .suggestion:hover {
+    background: var(--color-border);
+  }
+}
+
+.suggestion:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

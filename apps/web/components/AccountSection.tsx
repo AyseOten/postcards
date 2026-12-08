@@ -287,7 +287,7 @@ export function AccountSection({
           {embedded && !choosing && (
             <button
               type="button"
-              className={styles.secondary}
+              className={styles.backupButton}
               aria-expanded={false}
               onClick={() => setChoosing(true)}
             >

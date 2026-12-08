@@ -8,7 +8,8 @@ test.describe('Settings (SPEC.md §5.14)', () => {
       .first()
       .waitFor()
       .catch(() => {});
-    await page.getByRole('radio', { name: /Gece/ }).check();
+    // The theme is switched with the header's sun/moon button (2026-12-08 design).
+    await page.getByRole('button', { name: 'Gece moduna geç' }).first().click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     await page.getByRole('link', { name: 'English', exact: true }).click();

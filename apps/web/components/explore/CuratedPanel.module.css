@@ -23,7 +23,8 @@
 .items,
 .tips {
   display: grid;
-  margin: var(--space-xs) 0 0;
+  gap: var(--space-md);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -37,9 +38,7 @@
 }
 
 .item + .item,
-.tip + .tip {
-  border-block-start: 1px solid var(--color-border);
-}
+
 
 /* A small "+ Ekle" chip: pastel, not a heavy button. */
 .add {
@@ -77,8 +76,10 @@
 }
 
 .tipsBlock {
-  margin-block-start: var(--space-md);
-  padding-block-start: var(--space-sm);
+  display: grid;
+  gap: var(--space-md);
+  margin-block-start: var(--space-lg);
+  padding-block-start: var(--space-md);
   border-block-start: 1px solid var(--color-border);
 }
 
@@ -86,12 +87,9 @@
 @container (min-width: 34rem) {
   .tips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-lg);
+    gap: var(--space-md) var(--space-lg);
   }
 
-  .tip + .tip {
-    border-block-start: 0;
-  }
 
   .tip:only-child {
     grid-column: 1 / -1;
@@ -106,8 +104,8 @@
 
 .tip {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-sm);
-  padding-block: var(--space-sm);
 }
 
 .tipIcon {
@@ -116,37 +114,18 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border-radius: var(--radius-md);
-  background: var(--stamp-sky-paper);
-  color: var(--stamp-sky-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-accent-text);
 }
 
 .tipIcon svg {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1rem;
+  height: 1rem;
 }
 
-.tip[data-topic='visa'] .tipIcon {
-  background: var(--stamp-lilac-paper);
-  color: var(--stamp-lilac-ink);
-}
-
-.tip[data-topic='dress'] .tipIcon,
-.tip[data-topic='customs'] .tipIcon {
-  background: var(--stamp-honey-paper);
-  color: var(--stamp-honey-ink);
-}
-
-.tip[data-topic='laws'] .tipIcon {
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
-}
-
-.tip[data-topic='money'] .tipIcon {
-  background: var(--stamp-sage-paper);
-  color: var(--stamp-sage-ink);
-}
-
+/* As in the Stitch design (2026-12-08): the topic in bold, the tip in muted text, one neutral
+   icon tile for every topic. */
 .tipBody {
   display: grid;
   gap: 2px;
@@ -155,14 +134,14 @@
 
 .topic {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-label-sm-font-size);
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }
 
 .tipText {
   margin: 0;
-  color: var(--color-text);
+  color: var(--color-text-muted);
   font-size: var(--text-body-md-font-size);
   line-height: var(--text-body-md-line-height);
 }

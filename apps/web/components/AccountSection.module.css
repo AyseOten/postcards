@@ -45,7 +45,8 @@
   justify-self: start;
 }
 
-.secondary svg {
+.secondary svg,
+.backupButton svg {
   width: 1.1rem;
   height: 1.1rem;
   fill: none;
@@ -153,4 +154,10 @@
   width: 1.15rem;
   height: 1.15rem;
   accent-color: var(--color-primary);
+}
+
+/* "Google / Apple ile yedekle" across the card (Stitch design, 2026-12-08). */
+.backupButton {
+  composes: tonal from './ui/Button.module.css';
+  width: 100%;
 }

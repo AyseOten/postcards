@@ -6,7 +6,7 @@ import {
   convert,
   getSchengenVisaStats,
   SCHENGEN_VISA_STATS_SOURCE,
-  FIRST_VISIT_YEAR_MIN,
+  getCuratedTips,
   getVisaTip,
   getMarkable,
   isSchengen,
@@ -39,7 +39,7 @@ import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
 import { money, useMoney } from '../useMoney';
 import styles from './CountryPage.module.css';
-import { CuratedPanel } from './CuratedPanel';
+import { checkedMonth } from './checked-month';
 import { ListsPanel } from './ListsPanel';
 import { MemoriesPanel } from './MemoriesPanel';
 import { RatingsPanel } from './RatingsPanel';
@@ -47,12 +47,6 @@ import { TipsPanel } from './TipsPanel';
 import { useLists } from './useLists';
 import { useMemories } from './useMemories';
 import { useRatings } from './useRatings';
-
-/** First-visit years to choose from, this year back to FIRST_VISIT_YEAR_MIN. */
-const YEARS = Array.from(
-  { length: new Date().getFullYear() - FIRST_VISIT_YEAR_MIN + 1 },
-  (_, i) => new Date().getFullYear() - i,
-);
 
 /** The EU Delegation to Türkiye on the visa cascade for Turkish citizens (15 July 2025). */
 const CASCADE_INFO_URL =
@@ -86,7 +80,7 @@ export function CountryPage({
 }: CountryPageProps) {
   const messages = useMessages();
   const locale = useLocale();
-  const { byCode, loaded, setStatus, remove, saveDetails } = useMarks(marksRepo);
+  const { byCode, loaded, setStatus, remove } = useMarks(marksRepo);
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
   const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
   const memories = useMemories(postcardsRepo);
@@ -222,28 +216,8 @@ export function CountryPage({
               </button>
             ))}
           </div>
-          {beenThere && mark && (
-            <label className={styles.yearRow}>
-              <span>{messages.detail.year}</span>
-              <select
-                className={styles.yearSelect}
-                value={mark.firstVisitYear ?? ''}
-                onChange={(event) =>
-                  void saveDetails(
-                    code,
-                    event.target.value ? { firstVisitYear: Number(event.target.value) } : {},
-                  )
-                }
-              >
-                <option value="">{messages.detail.yearNone}</option>
-                {YEARS.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          {/* No "İlk ziyaret yılı" row here (2026-12-08 design): the year is set on the map's
+              country card, in "Bu yıl" and through trips. */}
         </div>
       </section>
 
@@ -251,12 +225,11 @@ export function CountryPage({
         {/* "Kısaca" and "Bilmen gerekenler" in one card under the hero (2026-12-08 design). */}
         <section className={styles.essentials} aria-label={messages.facts.title}>
           <Facts code={code} facts={facts} />
-          <TipsPanel code={code} titleClass={styles.factsTitle} />
+          <TipsPanel code={code} titleClass={styles.sectionHeading} checkedLine={false} />
         </section>
         {listsLoaded && (
           <ListsPanel code={code} lists={lists} onSave={save} onRemove={removeList} />
         )}
-        {listsLoaded && <CuratedPanel code={code} lists={lists} onSave={save} />}
       </div>
 
       <div className={styles.ratings}>
@@ -325,23 +298,33 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
       })
     : undefined;
   if (currencies.length === 0 && !visa && locale !== 'tr') return null;
+  const lastChecked = getCuratedTips(code)
+    .map((t) => t.checked)
+    .sort()
+    .at(-1);
   return (
     <div className={styles.facts}>
-      <h2 className={styles.factsTitle}>{messages.facts.title}</h2>
+      {/* The title with the last check on the same line (2026-12-08 design). */}
+      <div className={styles.factsHead}>
+        <h2 className={styles.sectionHeading}>{messages.facts.title}</h2>
+        {lastChecked && (
+          <span className={styles.factsChecked}>
+            {format(messages.curated.checked, { month: checkedMonth(lastChecked, locale) })}
+          </span>
+        )}
+      </div>
       <dl className={styles.factList}>
         {currencies.length > 0 && (
           <div className={styles.fact}>
             <dt>{messages.facts.currency}</dt>
             <dd>
-              {currencies.map((c) => `${currencyName(c)} (${c})`).join(', ')}
-              {currencies.map((c) => {
-                const line = rateLine(c);
-                return line ? (
-                  <span key={c} className={styles.factRate}>
-                    {line}
-                  </span>
-                ) : null;
-              })}
+              <span className={styles.factValue}>
+                {currencies
+                  .map((c) =>
+                    [`${currencyName(c)} (${c})`, rateLine(c)].filter(Boolean).join(' · '),
+                  )
+                  .join(', ')}
+              </span>
               {rateDate && currencies.some((c) => rateLine(c)) && (
                 <span className={styles.factNote}>
                   {format(messages.facts.rateNote, { date: rateDate })}
@@ -354,7 +337,7 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
           <div className={styles.fact} data-kind="visa">
             <dt>{messages.facts.visa}</dt>
             <dd>
-              {visa.summary[locale]}
+              <span className={styles.factValue}>{visa.summary[locale]}</span>
               {visa.link && (
                 <a href={visa.link} target="_blank" rel="noopener noreferrer">
                   {messages.curated.source}
@@ -369,7 +352,9 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
               <dt>{messages.facts.visa}</dt>
               <dd>
                 {/* A Turkish ordinary passport needs a Schengen visa for every member. */}
-                {isSchengen(code) && messages.facts.schengenVisa}
+                {isSchengen(code) && (
+                  <span className={styles.factValue}>{messages.facts.schengenVisa}</span>
+                )}
                 <a href={VISA_INFO_URL} target="_blank" rel="noopener noreferrer">
                   {messages.facts.visaCheck}
                   <span aria-hidden="true"> ↗</span>
@@ -382,10 +367,12 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
           <div className={styles.fact} data-kind="schengen">
             <dt>{format(messages.facts.schengen, { year: schengen.year })}</dt>
             <dd>
-              {format(messages.facts.schengenStats, {
-                share: percent(schengen.multipleEntryShare),
-                refusal: percent(schengen.refusalRate),
-              })}
+              <span className={styles.factValue}>
+                {format(messages.facts.schengenStats, {
+                  share: percent(schengen.multipleEntryShare),
+                  refusal: percent(schengen.refusalRate),
+                })}
+              </span>
               <a href={SCHENGEN_VISA_STATS_SOURCE.url} target="_blank" rel="noopener noreferrer">
                 {format(messages.facts.schengenApplied, {
                   count: schengen.applied.toLocaleString(locale),
@@ -399,7 +386,7 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
           <div className={styles.fact} data-kind="cascade">
             <dt>{messages.facts.cascade}</dt>
             <dd>
-              <span className={styles.factText}>{messages.facts.cascadeText}</span>
+              <span className={styles.factText}>{messages.facts.cascadeShort}</span>
               <a href={CASCADE_INFO_URL} target="_blank" rel="noopener noreferrer">
                 {messages.curated.source}
                 <span aria-hidden="true"> ↗</span>

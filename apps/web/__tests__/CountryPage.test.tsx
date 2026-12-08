@@ -76,21 +76,9 @@ describe('country page (Phase 2 spec §5.1)', () => {
   });
 });
 
-describe('first-visit year on the country page (bug, 2026-12-07)', () => {
-  it('sets the year for a visited country, and offers none before a visit', async () => {
-    const repos = await open([mark('JP', 'visited')]);
-    await act(async () => {
-      fireEvent.change(screen.getByRole('combobox', { name: m.detail.year }), {
-        target: { value: '2019' },
-      });
-    });
-    expect(repos.marks.upsert).toHaveBeenLastCalledWith(
-      expect.objectContaining({ countryCode: 'JP', firstVisitYear: 2019 }),
-    );
-  });
-
-  it('has no year field for a wishlist country', async () => {
-    await open([mark('JP', 'wishlist')]);
+describe('first-visit year (2026-12-08 design)', () => {
+  it('is not asked on the country page; the map card, "Bu yıl" and trips set it', async () => {
+    await open([mark('JP', 'visited')]);
     expect(screen.queryByRole('combobox', { name: m.detail.year })).not.toBeInTheDocument();
   });
 });
@@ -196,7 +184,9 @@ describe('photo, "Kısaca" and tips (ADR 0022, Phase 2 spec §5.1, §5.7a)', () 
     expect(
       screen.getByRole('link', { name: 'Fotoğraf: JurriaanH · CC BY-SA 3.0' }),
     ).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:x.jpg');
-    const facts = screen.getByRole('heading', { name: m.facts.title }).parentElement as HTMLElement;
+    // The heading sits in a row with "Son kontrol"; the facts are its parent's parent.
+    const facts = screen.getByRole('heading', { name: m.facts.title }).parentElement
+      ?.parentElement as HTMLElement;
     expect(within(facts).getByText(/JPY/)).toBeInTheDocument();
     expect(within(facts).getByText(m.facts.visa)).toBeInTheDocument();
     expect(within(facts).getByText('90 güne kadar vize gerekmez')).toBeInTheDocument();
@@ -238,8 +228,8 @@ describe('photo, "Kısaca" and tips (ADR 0022, Phase 2 spec §5.1, §5.7a)', () 
         />,
       );
       await act(async () => {});
-      const facts = screen.getByRole('heading', { name: m.facts.title })
-        .parentElement as HTMLElement;
+      const facts = screen.getByRole('heading', { name: m.facts.title }).parentElement
+        ?.parentElement as HTMLElement;
       expect(within(facts).getByText(/€1 = ₺41,23/)).toBeInTheDocument();
       expect(within(facts).getByText('Günlük kur · 5 Ara')).toBeInTheDocument();
       expect(within(facts).getByText('Schengen vizesi · Türkiye, 2024')).toBeInTheDocument();
