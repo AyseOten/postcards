@@ -1,0 +1,71 @@
+/* The account invitation (Phase 4 spec §5.2): a quiet card, never a wall. Tokens only. */
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  /* Its own room on the map and trips pages, wherever it is placed. */
+  margin-block: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  border-radius: var(--radius-xl);
+  background: var(--stamp-sky-paper);
+}
+
+.text {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.text p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-body-md-line-height);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.primary,
+.later {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.later {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.primary:focus-visible,
+.later:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}

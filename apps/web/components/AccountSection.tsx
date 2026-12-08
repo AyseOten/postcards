@@ -169,7 +169,7 @@ export function AccountSection({
 
   const { account } = state;
   return (
-    <section className={styles.card} aria-labelledby="account-title">
+    <section id="account" className={styles.card} aria-labelledby="account-title">
       <h2 id="account-title" className={styles.title}>
         {messages.account.title}
       </h2>

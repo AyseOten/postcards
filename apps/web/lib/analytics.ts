@@ -26,6 +26,7 @@ export type AnalyticsEvent =
   | { name: 'sign_in_started'; provider: 'google' | 'apple' }
   | { name: 'signed_out' }
   | { name: 'account_deleted' }
+  | { name: 'account_invite_opened' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }
