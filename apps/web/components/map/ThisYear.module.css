@@ -145,24 +145,75 @@
 .pickYear {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   min-height: var(--min-tap-size);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-accent-text);
+  font: inherit;
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
-  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-@media (hover: hover) {
-  .pickYear:hover {
-    text-decoration: underline;
-  }
+.pickYear svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .pickYear:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+
+/* "Yıl seç": the countries without a year, each with a year picker (2026-12-08). */
+.picker {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.pickFlag {
+  display: grid;
+  flex-shrink: 0;
+  width: 1.4rem;
+}
+
+.pickName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.pickSelect {
+  min-height: 2.25rem;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
 }
 
 .none {

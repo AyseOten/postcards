@@ -472,7 +472,7 @@ export type RouteEntry =
  * The trip's route as one timeline (2026-12-08 design): the stops in the user's order, each dated
  * flight placed before the first stop that starts on or after its day (you fly, then arrive).
  * Flights after the last stop's arrival, like the way home, come last; undated flights after them.
- * Stops without dates never move a flight: they keep their place among the stops.
+ * Stops without dates never move a flight, except the first one, which starts with the trip.
  */
 export function tripRoute(trip: Trip): RouteEntry[] {
   const flights = trip.flights
@@ -487,9 +487,12 @@ export function tripRoute(trip: Trip): RouteEntry[] {
   const route: RouteEntry[] = [];
   let next = 0;
   trip.stops.forEach((stop, index) => {
+    // A first stop without its own dates starts with the trip (2026-12-08: the flight out showed
+    // under it).
+    const arrival = stop.arrival ?? (index === 0 ? trip.start : undefined);
     while (next < flights.length) {
       const date = flights[next]?.date;
-      if (!date || !stop.arrival || stop.arrival < date) break;
+      if (!date || !arrival || arrival < date) break;
       route.push({ kind: 'flight', flight: flights[next] as Flight });
       next += 1;
     }

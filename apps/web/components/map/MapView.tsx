@@ -165,11 +165,15 @@ export function MapView({
   });
 
   // Typing a country in the search moves the flat map to it (2026-12-08, a tester's idea): the
-  // best match, after a short pause so the map does not jump on every key.
+  // best match, after a pause, so the map does not jump on every key.
   const { focusOn } = viewport;
   useEffect(() => {
     if (mode !== 'flat') return;
-    const code = query.trim() ? searchMarkable(query)[0]?.code : undefined;
+    // Not on every key (2026-12-08 feedback): from 3 letters, or once one country is left, and
+    // only after typing stops for half a second.
+    const text = query.trim();
+    const results = text ? searchMarkable(text) : [];
+    const code = text.length >= 3 || results.length === 1 ? results[0]?.code : undefined;
     if (!code) return;
     const timer = setTimeout(() => {
       const stamp = getStampShape(code);
@@ -193,7 +197,7 @@ export function MapView({
       } catch {
         // getBBox is not available everywhere (e.g. tests); the map stays where it is.
       }
-    }, 350);
+    }, 500);
     return () => clearTimeout(timer);
   }, [query, mode, focusOn]);
 
@@ -422,7 +426,12 @@ export function MapView({
             />
           )}
         </div>
-        <ThisYear marks={marks} nameOf={nameOf} loaded={loaded} />
+        <ThisYear
+          marks={marks}
+          nameOf={nameOf}
+          loaded={loaded}
+          onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
+        />
       </div>
 
       <div className={styles.sideColumn}>

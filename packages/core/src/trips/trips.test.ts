@@ -269,6 +269,17 @@ describe('tripRoute: stops and flights as one timeline (2026-12-08 design)', () 
     expect(tripRoute({ ...base, stops: [], flights: [] })).toEqual([]);
   });
 
+  it('starts an undated first stop with the trip, so the flight out comes first', () => {
+    expect(
+      kinds({
+        ...base,
+        start: '2026-12-17',
+        stops: [{ id: 'mv', countryCode: 'MV' }],
+        flights: [{ id: 'out', from: 'IST', to: 'MLE', date: '2026-12-17' }],
+      }),
+    ).toEqual(['out', 'mv']);
+  });
+
   it('numbers stops by their place in the stop list', () => {
     const route = tripRoute({
       ...base,
