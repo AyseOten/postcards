@@ -365,4 +365,168 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       en: 'Hot and humid all year. November–January is the wettest; showers are short.',
     },
   },
+  // Rules and customs for more countries (2026-12-08, product owner: "önemli kuralları ekleyelim").
+  {
+    countryCode: 'AE',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Toplum içinde öpüşmek, küfür ve kaba el hareketleri para cezası ya da gözaltıyla sonuçlanabilir. Kodein içeren bazı ilaçlar için önceden izin gerekir.',
+      en: 'Kissing in public, swearing and rude gestures can bring fines or detention. Some medicines with codeine need approval before you travel.',
+    },
+  },
+  {
+    countryCode: 'AE',
+    topic: 'dress',
+    checked: '2026-12',
+    text: {
+      tr: 'Camilere omuzlar ve dizler kapalı girilir, kadınlardan başörtüsü istenir. Alışveriş merkezlerinde de kapalı giyim beklenir.',
+      en: 'Mosques require covered shoulders and knees, and a headscarf for women. Modest clothes are expected in malls too.',
+    },
+  },
+  {
+    countryCode: 'TH',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Elektronik sigara (vape) ülkeye sokmak ve kullanmak yasak; cezası ağır, hapis de olabilir. Kraliyet ailesini eleştirmek ciddi bir suçtur.',
+      en: 'Bringing in or using e-cigarettes (vapes) is illegal, with heavy fines or prison. Criticising the royal family is a serious crime.',
+    },
+  },
+  {
+    countryCode: 'TH',
+    topic: 'dress',
+    checked: '2026-12',
+    text: {
+      tr: 'Tapınaklara ve Büyük Saray’a omuzlar ve dizler kapalı girilir; tapınak içinde ayakkabı çıkarılır.',
+      en: 'Temples and the Grand Palace require covered shoulders and knees; shoes come off inside temples.',
+    },
+  },
+  {
+    countryCode: 'GR',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Arkeolojik alanlardan taş ya da parça almak yasaktır ve cezası ağırdır.',
+      en: 'Taking stones or fragments from archaeological sites is illegal and heavily fined.',
+    },
+  },
+  {
+    countryCode: 'GR',
+    topic: 'dress',
+    checked: '2026-12',
+    text: {
+      tr: 'Meteora manastırlarında omuzlar kapalı olmalı, kadınlardan etek istenir; girişte örtü verilir. Aynaroz’a (Athos) kadınlar giremez.',
+      en: 'Meteora’s monasteries require covered shoulders and a skirt for women; wraps are lent at the door. Women may not enter Mount Athos.',
+    },
+  },
+  {
+    countryCode: 'HR',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Split, Hvar ve Dubrovnik’te şehir merkezinde mayoyla ya da üstü çıplak dolaşmanın para cezası var.',
+      en: 'Split, Hvar and Dubrovnik fine people walking around the town centre in swimwear or shirtless.',
+    },
+  },
+  {
+    countryCode: 'DE',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Pazar günleri ve resmî tatillerde mağazaların çoğu kapalıdır; istasyon ve havalimanı dükkânları açıktır.',
+      en: 'Most shops close on Sundays and public holidays; shops at stations and airports stay open.',
+    },
+  },
+  {
+    countryCode: 'US',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Alkol 21 yaşından küçüklere satılmaz, kimlik sorulur. Birçok eyalette sokakta açık alkol taşımak yasaktır.',
+      en: 'Alcohol is not sold to anyone under 21, and ID is checked. Many states ban open containers of alcohol in public.',
+    },
+  },
+  {
+    countryCode: 'SA',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Alkol tamamen yasaktır; ülkeye sokmak da yasaktır.',
+      en: 'Alcohol is banned outright, including bringing it into the country.',
+    },
+  },
+  {
+    countryCode: 'EG',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Drone’lar önceden izin alınmadıysa gümrükte alıkonulur.',
+      en: 'Drones are held at customs unless a permit was arranged in advance.',
+    },
+  },
+  {
+    countryCode: 'MA',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Drone’lar önceden izin alınmadıysa gümrükte alıkonulur.',
+      en: 'Drones are held at customs unless a permit was arranged in advance.',
+    },
+  },
+  {
+    countryCode: 'MV',
+    topic: 'laws',
+    checked: '2026-12',
+    text: {
+      tr: 'Alkol yalnızca resort adalarında ve tekne otellerde satılır; yerel adalarda yasaktır. Ülkeye alkol sokmak da yasaktır.',
+      en: 'Alcohol is sold only on resort islands and liveaboard boats; it is banned on local islands, and bringing it in is illegal.',
+    },
+  },
+  {
+    countryCode: 'MV',
+    topic: 'dress',
+    checked: '2026-12',
+    text: {
+      tr: 'Yerel adalarda bikini yalnızca işaretli “bikini plajlarında” giyilir; köy içinde omuzlar ve dizler kapalı olmalı.',
+      en: 'On local islands, bikinis are for marked “bikini beaches” only; cover shoulders and knees in the villages.',
+    },
+  },
+  {
+    countryCode: 'ID',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bali’ye gelen yabancı turistlerden turist katkı payı alınır; çevrim içi ya da varışta ödenir.',
+      en: 'Foreign tourists pay a tourist levy on arrival in Bali, online or at the airport.',
+    },
+    link: 'https://lovebali.baliprov.go.id/',
+  },
+  {
+    countryCode: 'ID',
+    topic: 'dress',
+    checked: '2026-12',
+    text: {
+      tr: 'Bali tapınaklarına sarong ve bel kuşağıyla girilir; girişte kiralanabilir.',
+      en: 'Bali’s temples require a sarong and sash; they can be borrowed or rented at the entrance.',
+    },
+  },
+  {
+    countryCode: 'GB',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Trafik soldan akar; karşıdan karşıya geçerken önce sağına bak.',
+      en: 'Traffic drives on the left; look right first when crossing.',
+    },
+  },
+  {
+    countryCode: 'CN',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Nakit ve yabancı kart her yerde geçmez; Alipay ya da WeChat Pay’e yabancı kart bağlanabilir. Google, WhatsApp ve Instagram erişilemez.',
+      en: 'Cash and foreign cards are not accepted everywhere; Alipay and WeChat Pay accept foreign cards. Google, WhatsApp and Instagram are blocked.',
+    },
+  },
 ];
