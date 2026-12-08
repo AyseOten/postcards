@@ -12,6 +12,7 @@ import {
   pastTripsByYear,
   sortTrips,
   totalIn,
+  tripAirports,
   tripRoute,
   tripDays,
   tripStatus,
@@ -278,5 +279,44 @@ describe('tripRoute: stops and flights as one timeline (2026-12-08 design)', () 
       flights: [{ id: 'f', from: 'IST', to: 'HND', date: '2027-03-31' }],
     });
     expect(route.flatMap((e) => (e.kind === 'stop' ? [e.index] : []))).toEqual([0, 1]);
+  });
+});
+
+describe('tripAirports: the route as airport codes (2026-12-08 design)', () => {
+  const base = {
+    id: 't',
+    title: 'Rota',
+    expenses: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+
+  it('joins connecting flights and keeps a gap as a new leg', () => {
+    expect(
+      tripAirports({
+        ...base,
+        stops: [],
+        flights: [
+          { id: 'b', from: 'LIS', to: 'OPO', date: '2026-09-18' },
+          { id: 'a', from: 'IST', to: 'LIS', date: '2026-09-14' },
+        ],
+      }),
+    ).toEqual(['IST', 'LIS', 'OPO']);
+    expect(
+      tripAirports({
+        ...base,
+        stops: [],
+        flights: [
+          { id: 'a', from: 'IST', to: 'LIS', date: '2026-09-14' },
+          { id: 'b', from: 'VGO', to: 'IST', date: '2026-09-21' },
+        ],
+      }),
+    ).toEqual(['IST', 'LIS', 'VGO', 'IST']);
+  });
+
+  it('is empty without flights', () => {
+    expect(tripAirports({ ...base, stops: [{ id: 's', countryCode: 'JP' }], flights: [] })).toEqual(
+      [],
+    );
   });
 });

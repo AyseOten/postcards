@@ -131,7 +131,7 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
     expect(within(recap).getByRole('button', { name: m.trips.shareYear })).toBeInTheDocument();
   });
 
-  it('shows past trips on a timeline: season, first and latest badges, places and a memory', async () => {
+  it('shows each past trip as a card: done, dates, memories, route and money spent', async () => {
     render(
       <TripsView
         repository={tripsRepo([
@@ -141,8 +141,12 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
             start: '2025-10-01',
             end: '2025-10-14',
             stops: [{ id: 's', countryCode: 'JP', place: 'Tokyo, Kyoto' }],
+            flights: [
+              { id: 'f1', from: 'IST', to: 'HND', date: '2025-10-01' },
+              { id: 'f2', from: 'KIX', to: 'IST', date: '2025-10-14' },
+            ],
+            expenses: [{ id: 'e', amount: 1000, currency: 'TRY', category: 'food' }],
           }),
-          trip({ id: 'old', title: 'Yunanistan', start: '2017-07-01', end: '2017-07-08' }),
         ])}
         marks={marksRepo()}
         postcards={postcardsRepo([
@@ -158,12 +162,35 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
       />,
     );
     await act(async () => {});
-    const latest = screen.getByRole('link', { name: /Japonya/ });
-    expect(latest).toHaveTextContent('2025 Sonbahar');
-    expect(latest).toHaveTextContent(m.trips.lastTrip);
-    expect(latest).toHaveTextContent('Tokyo, Kyoto – Fushimi Inari sabahı');
-    expect(latest).toHaveTextContent('1 anı');
-    expect(screen.getByRole('link', { name: /Yunanistan/ })).toHaveTextContent(m.trips.firstTrip);
+    const card = screen.getByRole('link', { name: /Japonya/ });
+    expect(card).toHaveTextContent(m.trips.done);
+    expect(card).toHaveTextContent('1 anı');
+    expect(card).toHaveTextContent('IST → HND → KIX → IST');
+    expect(card).toHaveTextContent(/₺1\.000/);
+    expect(screen.getByRole('region', { name: '2025' })).toContainElement(card);
+  });
+
+  it('shows an upcoming trip with its countdown and its stops and flights', async () => {
+    render(
+      <TripsView
+        repository={tripsRepo([
+          trip({
+            id: 'a',
+            title: 'Maldivler',
+            start: day(30),
+            stops: [{ id: 's', countryCode: 'MV' }],
+            flights: [{ id: 'f', from: 'IST', to: 'MLE' }],
+          }),
+        ])}
+        marks={marksRepo()}
+      />,
+    );
+    await act(async () => {});
+    const upcoming = screen.getByRole('region', { name: m.trips.upcoming });
+    expect(upcoming).toHaveTextContent('1 plan');
+    const card = within(upcoming).getByRole('link', { name: /Maldivler/ });
+    expect(card).toHaveTextContent('30 gün kaldı');
+    expect(card).toHaveTextContent('IST → MLE · 1 durak · 1 uçuş');
   });
 
   it('suggests the last visited country as a first trip', async () => {

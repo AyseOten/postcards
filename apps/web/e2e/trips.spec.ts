@@ -26,7 +26,7 @@ test.describe('Trips (Phase 3 spec §5.1, §5.2)', () => {
     await page.reload();
     await expect(page.getByRole('region', { name: 'Rota' }).getByText('Güney Kore')).toBeVisible();
     await page.getByRole('link', { name: 'Seyahatler' }).first().click();
-    await expect(page.getByRole('region', { name: 'Yaklaşan' })).toContainText(/gün kaldı/);
+    await expect(page.getByRole('region', { name: 'Yaklaşan seyahatler' })).toContainText(/gün kaldı/);
     await expectNoSidewaysScroll(page);
   });
 });

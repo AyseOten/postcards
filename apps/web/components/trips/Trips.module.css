@@ -247,8 +247,8 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -256,11 +256,12 @@
 
 .card {
   display: grid;
-  gap: 4px;
+  align-content: space-between;
+  gap: var(--space-sm);
   height: 100%;
-  padding: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--elevation-level1);
   color: var(--color-text);
@@ -1296,4 +1297,122 @@
   color: var(--color-text);
   font-size: var(--text-body-lg-font-size);
   font-weight: var(--font-weight-strong);
+}
+
+/* ---------- Trip list cards, 2026-12-08 design ---------- */
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.cardText {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cardTop .cardFlags {
+  flex-shrink: 0;
+}
+
+/* The route strip: the way and, ahead, the stops; past, the money spent. */
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 2.5rem;
+  padding: 0 var(--space-sm) 0 var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-map-ocean);
+}
+
+.strip[data-past] {
+  background: var(--color-background);
+}
+
+.stripText {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-accent-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strip[data-past] .stripText {
+  color: var(--color-text-muted);
+}
+
+.stripArc {
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 1.4rem;
+}
+
+.stripArc path {
+  fill: none;
+  stroke: var(--stamp-blush-ink);
+  stroke-width: 1.8;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+}
+
+.stripArc [data-end='from'] {
+  fill: var(--color-primary);
+}
+
+.stripArc [data-end='to'] {
+  fill: var(--stamp-blush-ink);
+}
+
+.strip[data-past] .stripArc path {
+  stroke: var(--color-secondary);
+  stroke-dasharray: none;
+}
+
+.strip[data-past] .stripArc [data-end='to'] {
+  fill: var(--color-secondary);
+}
+
+.sectionHead + .cards,
+.yearGroup {
+  margin-block-start: var(--space-xs);
+}
+
+.yearGroup {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* The year: a small chip on a thin rule. */
+.yearRule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0 0;
+}
+
+.yearRule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.yearChip {
+  padding: 2px var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
