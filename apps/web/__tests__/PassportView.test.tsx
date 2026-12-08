@@ -119,7 +119,8 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     const schengen = collections.getByText(m.collections.schengen).closest('li') as HTMLElement;
     expect(schengen).toHaveTextContent('4/29');
     expect(within(schengen).getByText(m.passport.missing)).toBeInTheDocument();
-    expect(within(schengen).getByText('+20')).toBeInTheDocument();
+    // Three named chips (2026-12-08 design), then the rest as a count.
+    expect(within(schengen).getByText('+22')).toBeInTheDocument();
   });
 
   it('shows an empty state that leads to the map', async () => {
