@@ -48,6 +48,21 @@ export const en: Messages = {
     friends: 'Friends',
     passport: 'Passport',
   },
+  /** The optional account (Phase 4 spec §5.2, ADR 0026). */
+  account: {
+    title: 'Account',
+    intro:
+      'An account is optional. With one, your data is backed up and shows on your other devices; you can keep using the app without one.',
+    google: 'Continue with Google',
+    apple: 'Continue with Apple',
+    signedInAs: 'Signed in as {email}',
+    signedIn: 'Signed in',
+    syncSoon:
+      'Uploading your data and syncing come in the next version; for now your data stays on this device.',
+    signOut: 'Sign out',
+    signOutNote: 'Signing out keeps your data on this device.',
+    failed: 'Could not start signing in. Check your connection and try again.',
+  },
   settings: {
     title: 'Settings',
     homeCurrency: 'Home currency',

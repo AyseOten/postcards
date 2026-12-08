@@ -41,3 +41,12 @@ export {
   type TripsRepository,
 } from './trips-repository';
 export { LocalRatesRepository, RATES_STORAGE_KEY, type RatesRepository } from './rates-repository';
+export {
+  AccountError,
+  noAccount,
+  SupabaseAccountRepository,
+  type Account,
+  type AccountRepository,
+  type AuthClient,
+  type SignInProvider,
+} from './account-repository';

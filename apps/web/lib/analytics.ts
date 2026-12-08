@@ -23,6 +23,8 @@ export type AnalyticsEvent =
   | { name: 'expense_added' }
   | { name: 'ics_downloaded' }
   | { name: 'recap_shared'; method: 'download' | 'share' }
+  | { name: 'sign_in_started'; provider: 'google' | 'apple' }
+  | { name: 'signed_out' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }

@@ -570,7 +570,10 @@
 }
 
 .extra {
+  display: grid;
+  gap: var(--space-md);
   min-width: 0;
+  align-content: start;
 }
 
 /* Completed collections: sage paper, ink and bar instead of coral (2026-12-07). */
