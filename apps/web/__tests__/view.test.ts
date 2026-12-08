@@ -1,5 +1,7 @@
 import {
   coverView,
+  fitView,
+  FOCUS_MAX_ZOOM,
   fullView,
   homeView,
   MAX_ZOOM,
@@ -80,5 +82,30 @@ describe('map viewport math (SPEC.md §5.1)', () => {
     const moved = panBy(home, world, 1, 50, 0);
     expect(sameView(home, moved)).toBe(false);
     expect(sameView(home, homeView(world, 1, { x: 580, y: 160 }))).toBe(true);
+  });
+});
+
+describe('focusing a searched country (2026-12-08)', () => {
+  it('frames a large country with room around it, centred on it', () => {
+    const view = fitView({ x: 500, y: 100, width: 200, height: 80 }, world, ratio);
+    expect(view.x + view.width / 2).toBeCloseTo(600);
+    expect(view.width).toBeGreaterThanOrEqual(200 * 1.6 - 0.001);
+    expect(zoomOf(view, world, ratio)).toBeLessThan(FOCUS_MAX_ZOOM);
+  });
+
+  it('never zooms deeper than the focus limit for a tiny island', () => {
+    const view = fitView({ x: 300, y: 300, width: 0.5, height: 0.5 }, world, ratio);
+    expect(zoomOf(view, world, ratio)).toBeCloseTo(FOCUS_MAX_ZOOM);
+  });
+
+  it('stays inside the world near an edge', () => {
+    const view = fitView({ x: 0, y: 0, width: 10, height: 10 }, world, ratio);
+    expect(view.x).toBeGreaterThanOrEqual(0);
+    expect(view.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it('fits a tall country in a wide box by its height', () => {
+    const view = fitView({ x: 400, y: 100, width: 20, height: 200 }, world, ratio);
+    expect(view.height).toBeGreaterThanOrEqual(200 * 1.6 - 0.001);
   });
 });

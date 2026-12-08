@@ -10,8 +10,10 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  getStampShape,
   isBeenThere,
   nextMark,
+  searchMarkable,
   type CountryCode,
   type CountryMark,
   type MarkStatus,
@@ -162,6 +164,39 @@ export function MapView({
     enabled: mode === 'flat',
   });
 
+  // Typing a country in the search moves the flat map to it (2026-12-08, a tester's idea): the
+  // best match, after a short pause so the map does not jump on every key.
+  const { focusOn } = viewport;
+  useEffect(() => {
+    if (mode !== 'flat') return;
+    const code = query.trim() ? searchMarkable(query)[0]?.code : undefined;
+    if (!code) return;
+    const timer = setTimeout(() => {
+      const stamp = getStampShape(code);
+      const box = stamp?.viewBox.split(' ').map(Number);
+      if (box && box.length === 4) {
+        focusOn({
+          x: box[0] as number,
+          y: box[1] as number,
+          width: box[2] as number,
+          height: box[3] as number,
+        });
+        return;
+      }
+      // Small places drawn as dots: their dot's box on the map.
+      try {
+        const dot = canvas.current?.querySelector<SVGGraphicsElement>(
+          `svg[data-map="flat"] [data-code="${code}"]`,
+        );
+        const b = dot?.getBBox();
+        if (b) focusOn({ x: b.x, y: b.y, width: b.width, height: b.height });
+      } catch {
+        // getBBox is not available everywhere (e.g. tests); the map stays where it is.
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [query, mode, focusOn]);
+
   // Web keyboard: "/" focuses the search (SPEC.md §5.3). The menu handles Escape itself.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -263,19 +298,26 @@ export function MapView({
     <div className={styles.view}>
       <style>{styleBlock}</style>
       {/* Top on narrow screens; above the list in the side column on wide ones. */}
-      <input
-        ref={search}
-        type="search"
-        className={styles.search}
-        aria-label={messages.list.search}
-        aria-keyshortcuts="/"
-        placeholder={messages.list.searchPlaceholder}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') setQuery('');
-        }}
-      />
+      {/* A borderless search card with a magnifier (2026-12-08 design). */}
+      <label className={styles.search}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4.2-4.2" />
+        </svg>
+        <input
+          ref={search}
+          type="search"
+          className={styles.searchInput}
+          aria-label={messages.list.search}
+          aria-keyshortcuts="/"
+          placeholder={messages.list.searchPlaceholder}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setQuery('');
+          }}
+        />
+      </label>
       <div className={styles.mapColumn}>
         <TravelStats marks={marks} loaded={loaded} />
 

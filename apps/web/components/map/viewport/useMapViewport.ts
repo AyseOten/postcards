@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { LABEL_MIN_ZOOM } from '../labels';
 import {
   centre,
+  fitView,
   fullView,
   homeView,
   MAX_ZOOM,
@@ -327,6 +328,9 @@ export function useMapViewport(
         update(
           zoomAt(viewRef.current, world, boxRef.current, 1 / BUTTON_ZOOM, centre(viewRef.current)),
         ),
+      /** Shows a box of the map (a searched country), as close as fits (see fitView). */
+      focusOn: (bounds: { x: number; y: number; width: number; height: number }) =>
+        update(fitView(bounds, world, boxRef.current)),
       /** Back to the start view (the whole world on desktop, Türkiye in the middle on phones). */
       reset: () => update(homeView(world, boxRef.current, focus.current)),
       /** True once after a drag, pinch or long press: the click that follows is not a tap. */

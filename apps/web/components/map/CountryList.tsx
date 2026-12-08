@@ -128,6 +128,70 @@ export function CountryList({
     );
   };
 
+  const toggle = (continent: string) => {
+    const next = new Set(openContinents);
+    if (next.has(continent)) next.delete(continent);
+    else next.add(continent);
+    setOpenContinents(next);
+  };
+
+  /**
+   * With "Tümü", continents where something is marked come first, most visited first; the rest
+   * wait in one small box (2026-12-08 design). A status filter lists its continents in the usual
+   * order, all open.
+   */
+  const markedIn = (continent: (typeof CONTINENTS)[number]) =>
+    getMarkableByContinent(continent).some((c) => byCode.has(c.code));
+  const visitedIn = (continent: string) =>
+    progress.find((x) => x.continent === continent)?.visited ?? 0;
+  const ordered =
+    filter === 'all'
+      ? CONTINENTS.filter(markedIn).sort((a, b) => visitedIn(b) - visitedIn(a))
+      : [...CONTINENTS];
+  const quiet = filter === 'all' ? CONTINENTS.filter((c) => !markedIn(c)) : [];
+
+  const group = (continent: (typeof CONTINENTS)[number]) => {
+    const countries = getMarkableByContinent(continent).filter(matches).sort(byName);
+    if (!countries.length) return null;
+    const p = progress.find((x) => x.continent === continent);
+    // A status filter shows its countries at once; "Tümü" starts with continents closed.
+    const expanded = filter !== 'all' || openContinents.has(continent);
+    const panelId = `${bodyId}-${continent}`;
+    return (
+      <section key={continent} className={styles.group}>
+        <h3 className={styles.continent}>
+          <button
+            type="button"
+            className={styles.continentButton}
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            onClick={() => toggle(continent)}
+          >
+            <span className={styles.ringBox}>
+              <ContinentRing share={p && p.total ? (p.visited / p.total) * 100 : 0} />
+              <span className={styles.ringText} aria-hidden="true">
+                {p?.visited ?? 0}
+              </span>
+            </span>
+            <span className={styles.continentName}>{messages.continents[continent]}</span>
+            <span className={styles.progress} data-started={(p?.visited ?? 0) > 0}>
+              {format(messages.list.progress, {
+                visited: p?.visited ?? 0,
+                total: p?.total ?? 0,
+              })}
+            </span>
+            <span className={styles.chevron} aria-hidden="true" />
+          </button>
+        </h3>
+        {expanded && (
+          <ul id={panelId} className={styles.rows}>
+            {countries.map(row)}
+          </ul>
+        )}
+      </section>
+    );
+  };
+
   return (
     <section className={styles.list} aria-labelledby={`${bodyId}-title`}>
       <h2 id={`${bodyId}-title`} className="visually-hidden">
@@ -175,52 +239,45 @@ export function CountryList({
             <p className={styles.empty}>{messages.list.noResults}</p>
           )
         ) : (
-          CONTINENTS.map((continent) => {
-            const countries = getMarkableByContinent(continent).filter(matches).sort(byName);
-            if (!countries.length) return null;
-            const p = progress.find((x) => x.continent === continent);
-            // A status filter shows its countries at once; "Tümü" starts with continents closed.
-            const expanded = filter !== 'all' || openContinents.has(continent);
-            const panelId = `${bodyId}-${continent}`;
-            return (
-              <section key={continent} className={styles.group}>
-                <h3 className={styles.continent}>
-                  <button
-                    type="button"
-                    className={styles.continentButton}
-                    aria-expanded={expanded}
-                    aria-controls={panelId}
-                    onClick={() => {
-                      const next = new Set(openContinents);
-                      if (next.has(continent)) next.delete(continent);
-                      else next.add(continent);
-                      setOpenContinents(next);
-                    }}
-                  >
-                    <span className={styles.ringBox}>
-                      <ContinentRing share={p && p.total ? (p.visited / p.total) * 100 : 0} />
-                      <span className={styles.ringText} aria-hidden="true">
-                        {p?.visited ?? 0}
-                      </span>
-                    </span>
-                    <span className={styles.continentName}>{messages.continents[continent]}</span>
-                    <span className={styles.progress} data-started={(p?.visited ?? 0) > 0}>
-                      {format(messages.list.progress, {
-                        visited: p?.visited ?? 0,
-                        total: p?.total ?? 0,
-                      })}
-                    </span>
-                    <span className={styles.chevron} aria-hidden="true" />
-                  </button>
-                </h3>
-                {expanded && (
-                  <ul id={panelId} className={styles.rows}>
-                    {countries.map(row)}
-                  </ul>
-                )}
-              </section>
-            );
-          })
+          <>
+            {ordered.map((continent) => group(continent))}
+            {/* Continents with nothing marked, in one small box (2026-12-08 design). */}
+            {quiet.length > 0 && (
+              <div className={styles.quiet}>
+                <p className={styles.quietTitle}>{messages.list.unmarked}</p>
+                <div className={styles.quietChips}>
+                  {quiet.map((continent) => {
+                    const p = progress.find((x) => x.continent === continent);
+                    return (
+                      <button
+                        key={continent}
+                        type="button"
+                        className={styles.quietChip}
+                        aria-expanded={openContinents.has(continent)}
+                        aria-controls={`${bodyId}-${continent}`}
+                        onClick={() => toggle(continent)}
+                      >
+                        {messages.continents[continent]}{' '}
+                        <span className={styles.count}>
+                          {format(messages.list.progress, {
+                            visited: p?.visited ?? 0,
+                            total: p?.total ?? 0,
+                          })}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {quiet
+                  .filter((continent) => openContinents.has(continent))
+                  .map((continent) => (
+                    <ul key={continent} id={`${bodyId}-${continent}`} className={styles.rows}>
+                      {getMarkableByContinent(continent).filter(matches).sort(byName).map(row)}
+                    </ul>
+                  ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>

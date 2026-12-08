@@ -150,3 +150,30 @@ export function toViewBox(view: View): string {
   const r = (n: number) => Math.round(n * 100) / 100;
   return `${r(view.x)} ${r(view.y)} ${r(view.width)} ${r(view.height)}`;
 }
+
+/** Zoom used for a searched country: close enough to see it, never deeper than this. */
+export const FOCUS_MAX_ZOOM = 8;
+
+/**
+ * A view that shows `bounds` (a country's box in map units) with room around it, as large as
+ * the box allows but no deeper than `maxZoom` (tiny islands stay in context). Used when the
+ * search finds a country (2026-12-08, tester's idea).
+ */
+export function fitView(
+  bounds: { x: number; y: number; width: number; height: number },
+  world: Size,
+  box: number,
+  maxZoom: number = FOCUS_MAX_ZOOM,
+): View {
+  const pad = 1.6;
+  const full = fullView(world, box);
+  const minWidth = full.width / Math.min(maxZoom, MAX_ZOOM);
+  const width = Math.min(
+    full.width,
+    Math.max(minWidth, bounds.width * pad, bounds.height * pad * box),
+  );
+  const height = width / box;
+  const cx = bounds.x + bounds.width / 2;
+  const cy = bounds.y + bounds.height / 2;
+  return clampView({ x: cx - width / 2, y: cy - height / 2, width, height }, world, box);
+}

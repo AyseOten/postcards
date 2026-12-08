@@ -639,14 +639,15 @@ export const tr = {
     subtitle: '{year} yılında ilk kez gittiğin ülkeler',
     newCountries: 'Yeni ülke',
     none: 'Bu yıl ilk kez gittiğin bir ülke yok.',
-    byMarkedYear:
-      'Yılını seçmediğin {count} ülke, haritaya eklediğin yıla göre sayıldı. Bayrağa dokun, ülkenin sayfasından ilk ziyaret yılını seç.',
+    byMarkedYear: 'Yılını seçmediğin {count} ülke, haritaya eklediğin yıla göre sayıldı.',
+    pickYear: 'Yıl seç',
   },
   /** Country list under the map (SPEC.md §5.3). */
   list: {
     title: 'Ülkeler',
     expand: 'Listeyi aç',
     collapse: 'Listeyi kapat',
+    unmarked: 'Henüz işaretlenmeyenler',
     filter: 'Filtre',
     all: 'Tümü',
     search: 'Ülke ara',
