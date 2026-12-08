@@ -19,6 +19,7 @@ export type AnalyticsEvent =
   /** Trips (Phase 3 spec §5.9): counts only, never dates, countries, airports or amounts. */
   | { name: 'trip_created' }
   | { name: 'trip_marked_visited' }
+  | { name: 'flight_added' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }

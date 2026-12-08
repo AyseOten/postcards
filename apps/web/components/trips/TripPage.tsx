@@ -16,6 +16,7 @@ import {
   tripStatus,
   TRIP_TITLE_MAX_LENGTH,
   type CountryCode,
+  type Flight,
   type Postcard,
   type TransportKind,
   type Trip,
@@ -26,11 +27,13 @@ import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
 import { marksRepository, postcardsRepository, tripsRepository } from '../../lib/repositories';
+import { flightKm } from '@postcards/core/airports';
 import { useMemories } from '../explore/useMemories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import { useMarks } from '../map/useMarks';
+import { AirportPicker } from './AirportPicker';
 import { CountryPicker } from './CountryPicker';
 import { useDateRange } from './TripsView';
 import styles from './Trips.module.css';
@@ -289,6 +292,43 @@ export function TripPage({
           </ol>
         )}
         <AddStop onAdd={(stop) => change({ stops: [...trip.stops, stop] })} />
+      </section>
+
+      <section className={styles.card2} aria-labelledby="trip-flights">
+        <h2 id="trip-flights" className={styles.sectionTitle}>
+          {messages.trips.flights}
+        </h2>
+        {trip.flights.length === 0 ? (
+          <p className={styles.muted}>{messages.trips.noFlights}</p>
+        ) : (
+          <ul className={styles.flights}>
+            {trip.flights.map((flight) => (
+              <FlightRow
+                key={flight.id}
+                flight={flight}
+                onRemove={() => {
+                  const before = trip.flights;
+                  void change({ flights: before.filter((f) => f.id !== flight.id) }).then((ok) => {
+                    if (!ok) return;
+                    setUndo({
+                      text: format(messages.trips.removedFlight, {
+                        route: `${flight.from} → ${flight.to}`,
+                      }),
+                      run: () => void change({ flights: before }),
+                    });
+                  });
+                }}
+              />
+            ))}
+          </ul>
+        )}
+        <AddFlight
+          onAdd={async (flight) => {
+            const ok = await change({ flights: [...trip.flights, flight] });
+            if (ok) track({ name: 'flight_added' });
+            return ok;
+          }}
+        />
       </section>
 
       <section className={styles.card2} aria-labelledby="trip-memories">
@@ -660,6 +700,143 @@ function StopForm({
           {messages.trips.cancel}
         </button>
         <button type="submit" className={styles.primary} disabled={!country || endBeforeStart}>
+          {messages.trips.save}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function FlightRow({ flight, onRemove }: { flight: Flight; onRemove: () => void }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const range = useDateRange();
+  const km = flightKm(flight.from, flight.to);
+  const route = `${flight.from} → ${flight.to}`;
+  return (
+    <li className={styles.flight}>
+      <span className={styles.flightIcon} aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M2.5 13.5 21 6l-5.5 13-3-6.5z" />
+          <path d="m12.5 12.5 3-3" />
+        </svg>
+      </span>
+      <span className={styles.stopText}>
+        <span className={styles.flightRoute}>{route}</span>
+        <span className={styles.stopMeta}>
+          {[
+            km !== undefined
+              ? format(messages.trips.km, { count: km.toLocaleString(locale) })
+              : undefined,
+            range(flight.date),
+            flight.flightNumber,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
+      </span>
+      <button
+        type="button"
+        className={styles.secondary}
+        aria-label={`${messages.trips.remove}: ${route}`}
+        onClick={onRemove}
+      >
+        {messages.trips.remove}
+      </button>
+    </li>
+  );
+}
+
+function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
+  const messages = useMessages();
+  const [open, setOpen] = useState(false);
+  const [key, setKey] = useState(0);
+  const [from, setFrom] = useState<string>();
+  const [to, setTo] = useState<string>();
+  const [date, setDate] = useState('');
+  const [number, setNumber] = useState('');
+  const same = Boolean(from && to && from === to);
+
+  if (!open) {
+    return (
+      <button type="button" className={styles.secondary} onClick={() => setOpen(true)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M8 3.5v9M3.5 8h9" />
+        </svg>
+        {messages.trips.addFlight}
+      </button>
+    );
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!from || !to || same) return;
+    const ok = await onAdd({
+      id: newId(),
+      from,
+      to,
+      ...(date ? { date } : {}),
+      ...(number.trim() ? { flightNumber: number.trim() } : {}),
+    });
+    if (ok) {
+      // A fresh form for the next leg, starting where this one landed.
+      setFrom(to);
+      setTo(undefined);
+      setNumber('');
+      setKey((k) => k + 1);
+    }
+  }
+
+  return (
+    <form
+      key={key}
+      className={styles.form}
+      aria-label={messages.trips.addFlight}
+      onSubmit={(event) => void submit(event)}
+      onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
+    >
+      <div className={styles.fields}>
+        <AirportPicker
+          label={messages.trips.from}
+          placeholder={messages.trips.airportPlaceholder}
+          {...(from ? { value: from } : {})}
+          onPick={setFrom}
+        />
+        <AirportPicker
+          label={messages.trips.to}
+          placeholder={messages.trips.airportPlaceholder}
+          onPick={setTo}
+        />
+        <label className={styles.field}>
+          <span className={styles.label}>{messages.trips.flightDate}</span>
+          <input
+            type="date"
+            className={styles.input}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.label}>{messages.trips.flightNumber}</span>
+          <input
+            className={styles.input}
+            value={number}
+            maxLength={8}
+            placeholder={messages.trips.flightNumberPlaceholder}
+            onChange={(event) => setNumber(event.target.value)}
+          />
+        </label>
+      </div>
+      {same && (
+        <p className={styles.error} role="alert">
+          {messages.trips.sameAirport}
+        </p>
+      )}
+      <div className={styles.buttons}>
+        <button type="button" className={styles.secondary} onClick={() => setOpen(false)}>
+          {messages.trips.cancel}
+        </button>
+        <button type="submit" className={styles.primary} disabled={!from || !to || same}>
           {messages.trips.save}
         </button>
       </div>
