@@ -406,6 +406,17 @@ export interface Rates {
   perEuro: Record<string, number>;
 }
 
+/**
+ * The ECB rates with gaps filled from a second source (2026-12-08: the ECB publishes about 30
+ * currencies, so e.g. MVR could not be converted). A currency the ECB has keeps the ECB rate;
+ * the date stays the ECB's. With no ECB rates, the second source is used as it is.
+ */
+export function mergeRates(primary: Rates | undefined, extra: Rates | undefined): Rates | undefined {
+  if (!primary) return extra;
+  if (!extra) return primary;
+  return { date: primary.date, perEuro: { ...extra.perEuro, ...primary.perEuro } };
+}
+
 /** The amount in another currency, or undefined when either currency has no rate. */
 export function convert(
   amount: number,

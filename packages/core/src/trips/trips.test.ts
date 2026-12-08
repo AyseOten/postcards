@@ -1,4 +1,5 @@
 import {
+  mergeRates,
   checkTrip,
   convert,
   countriesToMark,
@@ -329,5 +330,23 @@ describe('tripAirports: the route as airport codes (2026-12-08 design)', () => {
     expect(tripAirports({ ...base, stops: [{ id: 's', countryCode: 'JP' }], flights: [] })).toEqual(
       [],
     );
+  });
+});
+
+describe('mergeRates: ECB first, gaps from a second source (2026-12-08)', () => {
+  const ecb = { date: '2026-12-08', perEuro: { TRY: 36, USD: 1.08 } };
+  const extra = { date: '2026-12-08', perEuro: { TRY: 99, MVR: 16.7, USD: 2 } };
+
+  it('keeps the ECB rate and adds only what the ECB lacks', () => {
+    expect(mergeRates(ecb, extra)).toEqual({
+      date: '2026-12-08',
+      perEuro: { TRY: 36, USD: 1.08, MVR: 16.7 },
+    });
+  });
+
+  it('uses whichever source answered', () => {
+    expect(mergeRates(undefined, extra)).toBe(extra);
+    expect(mergeRates(ecb, undefined)).toBe(ecb);
+    expect(mergeRates(undefined, undefined)).toBeUndefined();
   });
 });
