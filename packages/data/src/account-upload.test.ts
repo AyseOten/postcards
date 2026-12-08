@@ -1,7 +1,9 @@
 import type { Postcard, TravelList, Trip } from '@postcards/core';
 import {
   ACCOUNT_UPLOAD_KEY,
+  clearLocalData,
   CODECS,
+  exportAccount,
   hasUploaded,
   planMerge,
   uploadGuestData,
@@ -200,5 +202,34 @@ describe('the first sign-in on a device (Phase 4 spec §5.2)', () => {
       places: 'Kyoto',
     };
     expect(CODECS.memories.fromRow(CODECS.memories.toRow(p, USER))).toEqual(p);
+  });
+
+  it('exports everything the account holds as one document, without deleted rows', async () => {
+    const { remote } = fakeRemote({
+      trips: [CODECS.trips.toRow(trip('t1', NEW), USER)],
+      memories: [{ ...CODECS.memories.toRow(memory('gone', NEW), USER), deleted_at: NEW }],
+    });
+    const file = await exportAccount(remote, new Date(NEW));
+    expect(file).toMatchObject({ app: 'postcards', version: 1, exportedAt: NEW });
+    expect(file.tables.trips.map((r) => r.id)).toEqual(['t1']);
+    expect(file.tables.memories).toEqual([]);
+    expect(Object.keys(file.tables).sort()).toEqual([
+      'country_marks',
+      'memories',
+      'ratings',
+      'travel_lists',
+      'trips',
+    ]);
+  });
+
+  it('clears this device’s data when asked', async () => {
+    const local = localStores();
+    await local.marks.upsert({ countryCode: 'JP', status: 'visited', createdAt: OLD });
+    await local.trips.upsert(trip('t1', OLD));
+    await local.memories.upsert(memory('m1', OLD));
+    await clearLocalData(local);
+    expect(await local.marks.list()).toEqual([]);
+    expect(await local.trips.list()).toEqual([]);
+    expect(await local.memories.list()).toEqual([]);
   });
 });

@@ -115,3 +115,58 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Deleting the account: a quiet button, then two confirmations in a panel (Phase 4 spec §5.2). */
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--status-wishlist-map-stroke);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.danger:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.danger:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.confirm {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--status-wishlist-map-stroke);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.confirm p {
+  margin: 0;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--min-tap-size);
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-primary);
+}

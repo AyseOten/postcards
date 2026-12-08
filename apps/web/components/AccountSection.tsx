@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import {
+  clearLocalData,
+  exportAccount,
   hasUploaded,
   uploadGuestData,
   type Account,
@@ -27,6 +29,20 @@ async function uploadToAccount(userId: string): Promise<UploadSummary> {
   return uploadGuestData(userId, localStores, tables);
 }
 
+/** "Verilerimi indir": the account's data as a JSON file (Phase 4 spec §5.2). */
+async function downloadAccountData(): Promise<void> {
+  const tables = accountTables();
+  if (!tables) throw new Error('no backend');
+  const file = await exportAccount(tables);
+  const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `postcards-${file.exportedAt.slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 type Upload =
   | { state: 'idle' }
   | { state: 'running' }
@@ -37,11 +53,16 @@ export function AccountSection({
   repository,
   upload = uploadToAccount,
   uploaded = hasUploaded,
+  download = downloadAccountData,
+  clearLocal = () => clearLocalData(localStores),
 }: {
   repository?: AccountRepository;
   /** For tests: the first sign-in upload and the "already uploaded" check. */
   upload?: (userId: string) => Promise<UploadSummary>;
   uploaded?: (userId: string) => boolean;
+  /** For tests: the export download and clearing this device's data. */
+  download?: () => Promise<void>;
+  clearLocal?: () => Promise<void>;
 }) {
   const messages = useMessages();
   const [repo] = useState(() => repository ?? accountRepository());
@@ -51,6 +72,9 @@ export function AccountSection({
   });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [notice, setNotice] = useState<string>();
+  const [removing, setRemoving] = useState<'warn' | 'confirm'>();
+  const [keepLocal, setKeepLocal] = useState(true);
   const [sent, setSent] = useState<Upload & { key?: string }>({ state: 'idle' });
   const userId = state.account?.id;
 
@@ -115,12 +139,45 @@ export function AccountSection({
     }
   }
 
+  async function exportData() {
+    setBusy(true);
+    setNotice(undefined);
+    try {
+      await download();
+    } catch {
+      setNotice(messages.account.exportFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteAccount() {
+    setBusy(true);
+    setNotice(undefined);
+    try {
+      await repo.deleteAccount();
+      if (!keepLocal) await clearLocal();
+      track({ name: 'account_deleted' });
+      setRemoving(undefined);
+      setNotice(messages.account.deleted);
+    } catch {
+      setNotice(messages.account.deleteFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const { account } = state;
   return (
     <section className={styles.card} aria-labelledby="account-title">
       <h2 id="account-title" className={styles.title}>
         {messages.account.title}
       </h2>
+      {notice && (
+        <p className={styles.status} role="status">
+          {notice}
+        </p>
+      )}
       {account ? (
         <>
           <p className={styles.who}>
@@ -139,12 +196,79 @@ export function AccountSection({
               type="button"
               className={styles.secondary}
               disabled={busy}
+              onClick={() => void exportData()}
+            >
+              {messages.account.exportData}
+            </button>
+            <button
+              type="button"
+              className={styles.secondary}
+              disabled={busy}
               onClick={() => void signOut()}
             >
               {messages.account.signOut}
             </button>
           </div>
           <p className={styles.note}>{messages.account.signOutNote}</p>
+          {!removing && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.danger}
+                disabled={busy}
+                onClick={() => setRemoving('warn')}
+              >
+                {messages.account.deleteAccount}
+              </button>
+            </div>
+          )}
+          {removing && (
+            <div
+              className={styles.confirm}
+              role="group"
+              aria-label={messages.account.deleteAccount}
+            >
+              {removing === 'warn' ? (
+                <>
+                  <p>{messages.account.deleteWarning}</p>
+                  <label className={styles.check}>
+                    <input
+                      type="checkbox"
+                      checked={keepLocal}
+                      onChange={(event) => setKeepLocal(event.target.checked)}
+                    />
+                    {messages.account.deleteKeepLocal}
+                  </label>
+                </>
+              ) : (
+                <p>
+                  <strong>{messages.account.deleteConfirm}</strong>
+                </p>
+              )}
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  disabled={busy}
+                  onClick={() => setRemoving(undefined)}
+                >
+                  {messages.account.deleteCancel}
+                </button>
+                <button
+                  type="button"
+                  className={styles.danger}
+                  disabled={busy}
+                  onClick={() =>
+                    removing === 'warn' ? setRemoving('confirm') : void deleteAccount()
+                  }
+                >
+                  {removing === 'warn'
+                    ? messages.account.deleteContinue
+                    : messages.account.deleteFinal}
+                </button>
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <>
