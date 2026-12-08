@@ -57,6 +57,13 @@
   color: var(--color-text);
 }
 
+/* A light extra next to a tonal one ("+ Uçuş ekle"): text in navy, a tint on hover. */
+.ghost {
+  composes: button;
+  background: transparent;
+  color: var(--color-accent-text);
+}
+
 /* Deleting something that cannot come back. */
 .danger {
   composes: button;
@@ -72,6 +79,10 @@
 
   .tonal:hover:not(:disabled) {
     background: var(--color-border);
+  }
+
+  .ghost:hover:not(:disabled) {
+    background: var(--color-surface-muted);
   }
 }
 
