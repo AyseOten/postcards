@@ -198,26 +198,32 @@ export function TripsView({
               ].join(' · ')}
             </span>
           </div>
-          {years.map(([year, list]) => (
-            <section key={year} className={styles.yearGroup} aria-labelledby={`trips-${year}`}>
-              <h3 id={`trips-${year}`} className={styles.yearRule}>
-                <span className={styles.yearChip}>{year}</span>
-              </h3>
-              <ul className={styles.cards}>
-                {list.map((trip) => (
-                  <li key={trip.id}>
-                    <TripCard
-                      trip={trip}
-                      today={today}
-                      memories={memoriesOfTrip(trip, memories).length}
-                      spent={spent(trip)}
-                    />
-                  </li>
-                ))}
-              </ul>
-              <YearRecapPanel year={year} trips={list} today={today} />
-            </section>
-          ))}
+          <div className={styles.timeline}>
+            {years.map(([year, list]) => (
+              <section
+                key={year}
+                className={`${styles.yearGroup} ${styles.timelineYear}`}
+                aria-labelledby={`trips-${year}`}
+              >
+                <h3 id={`trips-${year}`} className={styles.yearRule}>
+                  <span className={styles.yearChip}>{year}</span>
+                </h3>
+                <ul className={styles.cards}>
+                  {list.map((trip) => (
+                    <li key={trip.id}>
+                      <TripCard
+                        trip={trip}
+                        today={today}
+                        memories={memoriesOfTrip(trip, memories).length}
+                        spent={spent(trip)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <YearRecapPanel year={year} trips={list} today={today} />
+              </section>
+            ))}
+          </div>
         </div>
       )}
 
@@ -226,6 +232,7 @@ export function TripsView({
           <h2 id="trips-undated" className={styles.sectionTitle}>
             {messages.trips.undated}
           </h2>
+          <p className={styles.undatedHint}>{messages.trips.undatedHint}</p>
           <ul className={styles.cards}>
             {undated.map((trip) => (
               <li key={trip.id}>

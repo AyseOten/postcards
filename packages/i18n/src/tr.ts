@@ -496,6 +496,7 @@ export const tr = {
     planCount: '{count} plan',
     past: 'Geçmiş seyahatler',
     undated: 'Tarihsiz',
+    undatedHint: 'İşaretlediğin ülkeler buraya seyahat olarak eklenir. Tarih ekle, zaman çizelgene girsin ve ilk ziyaret yılın güncellensin.',
     emptyTitle: 'Henüz seyahat yok',
     emptyText: 'İlk seyahatini ekle: nereye, ne zaman, hangi duraklarla.',
     suggest: 'Son gittiğin yer {country} bir seyahat olarak eklensin mi?',

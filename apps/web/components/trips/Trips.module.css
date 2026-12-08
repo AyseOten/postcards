@@ -1433,3 +1433,49 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+/* Past trips as a timeline (2026-12-08, product owner): one rail on the start side with a node
+   at each year; the year's cards sit beside it. */
+.timeline {
+  position: relative;
+  display: grid;
+  gap: inherit;
+  padding-inline-start: var(--space-xl);
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-md) 0;
+  inset-inline-start: calc(var(--space-sm) + 3px);
+  width: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.timelineYear {
+  position: relative;
+}
+
+/* The year's node on the rail, level with its chip. */
+.timelineYear::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--space-sm) + 0.55rem);
+  inset-inline-start: calc(var(--space-sm) - var(--space-xl));
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--status-visited-map-fill);
+  box-shadow: 0 0 0 3px var(--color-background);
+}
+
+.timelineYear .yearRule::after {
+  display: none;
+}
+
+.undatedHint {
+  margin: calc(var(--space-xs) * -1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
