@@ -56,6 +56,8 @@ export const tr = {
   },
   settings: {
     title: 'Ayarlar',
+    homeCurrency: 'Ana para birimi',
+    homeCurrencyHint: 'Seyahat harcamaları bu para birimine çevrilir.',
   },
   /** Pasaport tab (SPEC.md §5.5). */
   /** Share card (SPEC.md §5.6): made on the device. */
@@ -478,6 +480,28 @@ export const tr = {
     summaryFlights: 'Uçuş',
     summaryKm: 'km',
     sameAirport: 'Kalkış ve varış aynı olamaz.',
+    spending: 'Harcamalar',
+    spendingPrivate: 'Harcamalar yalnızca bu cihazda kalır; hiçbir paylaşıma girmez.',
+    noExpenses: 'Henüz harcama yok.',
+    addExpense: 'Harcama ekle',
+    amount: 'Tutar',
+    currency: 'Para birimi',
+    category: 'Kategori',
+    categories: {
+      stay: 'Konaklama',
+      transport: 'Ulaşım',
+      food: 'Yemek',
+      shopping: 'Alışveriş',
+      activity: 'Aktivite',
+      other: 'Diğer',
+    },
+    note: 'Not',
+    notePlaceholder: 'ör. Ryokan',
+    total: 'Toplam',
+    rateDate: 'Kur: {date}',
+    ratesMissing: 'Kurlar yüklenemedi; tutarlar girildiği para biriminde gösteriliyor.',
+    notConverted: '{codes} çevrilemedi.',
+    removedExpense: 'Harcama silindi',
     saveFailed: 'Kaydedilemedi. Tarayıcının depolama alanı dolu olabilir.',
   },
   memories: {

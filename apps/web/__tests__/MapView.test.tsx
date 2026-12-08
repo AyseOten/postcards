@@ -240,6 +240,8 @@ describe('MapView (SPEC.md §5.1)', () => {
       setMapView: jest.fn(async () => {}),
       getCelebrated: jest.fn(async () => new Set<string>()),
       addCelebrated: jest.fn(async () => {}),
+      getHomeCurrency: async () => undefined,
+      setHomeCurrency: async () => {},
     };
     render(
       <MapView
@@ -511,6 +513,8 @@ describe('Celebrations (SPEC.md §5.10)', () => {
       setMapView: async () => {},
       getCelebrated: async () => new Set(celebrated),
       addCelebrated: async (keys) => keys.forEach((key) => celebrated.add(key)),
+      getHomeCurrency: async () => undefined,
+      setHomeCurrency: async () => {},
     };
   }
 
@@ -704,6 +708,8 @@ describe('Sharing from a celebration (SPEC.md §5.6, §5.10)', () => {
       setMapView: async () => {},
       getCelebrated: async () => new Set(celebrated),
       addCelebrated: async (keys) => keys.forEach((key) => celebrated.add(key)),
+      getHomeCurrency: async () => undefined,
+      setHomeCurrency: async () => {},
     };
     const { container } = await renderMap(fakeRepository(four).repository, preferences);
     await tapAndChoose(shape(container, 'ES'), 'İspanya');

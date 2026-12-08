@@ -41,43 +41,43 @@ export function TipsPanel({ code, titleClass }: { code: CountryCode; titleClass?
     <div className={styles.tipsBlock}>
       {tips.length > 0 && <h2 className={titleClass}>{messages.curated.tipsTitle}</h2>}
       {tips.length > 0 && (
-      <ul className={styles.tips}>
-        {tips.map((tip, index) => (
-          <li key={index} className={styles.tip} data-topic={tip.topic}>
-            <span className={styles.tipIcon} aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                focusable="false"
-              >
-                <path d={ICONS[tip.topic]} />
-              </svg>
-            </span>
-            <div className={styles.tipBody}>
-              <p className={styles.topic}>
-                {messages.curated.topics[tip.topic]}
-                {tip.passport && <span> · {messages.curated.forPassport}</span>}
-              </p>
-              <p className={styles.tipText}>{tip.text[locale]}</p>
-              {tip.link && (
-                <a
-                  className={styles.source}
-                  href={tip.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
+        <ul className={styles.tips}>
+          {tips.map((tip, index) => (
+            <li key={index} className={styles.tip} data-topic={tip.topic}>
+              <span className={styles.tipIcon} aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  focusable="false"
                 >
-                  {messages.curated.source}
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                  <path d={ICONS[tip.topic]} />
+                </svg>
+              </span>
+              <div className={styles.tipBody}>
+                <p className={styles.topic}>
+                  {messages.curated.topics[tip.topic]}
+                  {tip.passport && <span> · {messages.curated.forPassport}</span>}
+                </p>
+                <p className={styles.tipText}>{tip.text[locale]}</p>
+                {tip.link && (
+                  <a
+                    className={styles.source}
+                    href={tip.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {messages.curated.source}
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
       <p className={styles.checked}>
         {hasVisa && `${messages.curated.checkBeforeTravel} `}

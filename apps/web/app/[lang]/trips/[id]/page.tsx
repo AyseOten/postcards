@@ -1,3 +1,5 @@
+import { listMarkable } from '@postcards/core';
+import { getCountryFacts } from '@postcards/core/facts';
 import { TripPage } from '../../../../components/trips/TripPage';
 import { pageLocale } from '../../../../lib/page-locale';
 
@@ -11,5 +13,11 @@ export const metadata = { robots: { index: false, follow: false } };
 export default async function Page(props: { params: Promise<{ lang: string; id: string }> }) {
   await pageLocale(props);
   const { id } = await props.params;
-  return <TripPage id={id} />;
+  // Each country's currencies, so spending starts in the right one (a few kB).
+  const currencies: Record<string, string[]> = {};
+  for (const country of listMarkable()) {
+    const list = getCountryFacts(country.code).currencies;
+    if (list?.length) currencies[country.code] = list;
+  }
+  return <TripPage id={id} currencies={currencies} />;
 }

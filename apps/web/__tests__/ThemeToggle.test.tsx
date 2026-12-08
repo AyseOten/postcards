@@ -19,6 +19,8 @@ function fakeRepository(initial: ThemePreference = 'system') {
     setMapView: jest.fn(async () => {}),
     getCelebrated: jest.fn(async () => new Set<string>()),
     addCelebrated: jest.fn(async () => {}),
+    getHomeCurrency: async () => undefined,
+    setHomeCurrency: async () => {},
   };
   return repository;
 }

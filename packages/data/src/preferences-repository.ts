@@ -18,6 +18,12 @@ export interface PreferencesRepository {
   getCelebrated(): Promise<ReadonlySet<string>>;
   /** Adds keys to the celebrated set; the ones already there are kept. */
   addCelebrated(keys: readonly string[]): Promise<void>;
+  /**
+   * The currency trip spending is totalled in (Phase 3 spec §5.6), an ISO 4217 code, or
+   * undefined until the user picks one (the UI then starts from the language's default).
+   */
+  getHomeCurrency(): Promise<string | undefined>;
+  setHomeCurrency(code: string): Promise<void>;
 }
 
 /** At most this many celebrated keys are kept (there are far fewer possible moments). */
@@ -27,7 +33,11 @@ interface StoredPreferences {
   theme?: unknown;
   mapView?: unknown;
   celebrated?: unknown;
+  homeCurrency?: unknown;
 }
+
+const isCurrency = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Z]{3}$/.test(value);
 
 /** The stored celebrated keys; anything that is not a list of strings is ignored. */
 function parseCelebrated(value: unknown): string[] {
@@ -67,6 +77,7 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     theme?: ThemePreference;
     mapView?: MapView;
     celebrated?: string[];
+    homeCurrency?: string;
   } = {};
 
   constructor(
@@ -121,6 +132,23 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     );
     this.session.celebrated = next;
     this.write({ celebrated: next });
+  }
+
+  async getHomeCurrency(): Promise<string | undefined> {
+    if (this.session.homeCurrency) return this.session.homeCurrency;
+    try {
+      const { homeCurrency } = parseStored(this.getStorage()?.getItem(PREFERENCES_STORAGE_KEY));
+      return isCurrency(homeCurrency) ? homeCurrency : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async setHomeCurrency(code: string): Promise<void> {
+    const upper = code.toUpperCase();
+    if (!isCurrency(upper)) throw new Error(`Unknown currency: ${code}`);
+    this.session.homeCurrency = upper;
+    this.write({ homeCurrency: upper });
   }
 
   /** Merges a change into the stored object, keeping the other preferences. */

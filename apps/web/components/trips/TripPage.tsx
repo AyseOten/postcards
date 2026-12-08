@@ -35,6 +35,7 @@ import { UndoToast } from '../map/UndoToast';
 import { useMarks } from '../map/useMarks';
 import { AirportPicker } from './AirportPicker';
 import { CountryPicker } from './CountryPicker';
+import { Spending } from './Spending';
 import { useDateRange } from './TripsView';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
@@ -60,11 +61,14 @@ function memoryInTrip(memory: Postcard, trip: Trip): boolean {
  */
 export function TripPage({
   id,
+  currencies = {},
   repository = tripsRepository,
   marks: marksRepo = marksRepository,
   postcards: postcardsRepo = postcardsRepository,
 }: {
   id: string;
+  /** Each country's currencies (from the facts, on the server), offered first for spending. */
+  currencies?: Readonly<Record<string, readonly string[]>>;
   repository?: TripsRepository;
   marks?: MarksRepository;
   postcards?: PostcardsRepository;
@@ -330,6 +334,18 @@ export function TripPage({
           }}
         />
       </section>
+
+      <Spending
+        expenses={trip.expenses}
+        currencies={[...new Set(countries.flatMap((code) => currencies[code] ?? []))]}
+        onChange={(expenses) => change({ expenses })}
+        onRemoved={(_, before) =>
+          setUndo({
+            text: messages.trips.removedExpense,
+            run: () => void change({ expenses: before }),
+          })
+        }
+      />
 
       <section className={styles.card2} aria-labelledby="trip-memories">
         <h2 id="trip-memories" className={styles.sectionTitle}>
