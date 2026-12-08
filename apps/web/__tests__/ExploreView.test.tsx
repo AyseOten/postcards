@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryRating, TravelList } from '@postcards/core';
-import type { ListsRepository, RatingsRepository } from '@postcards/data';
+import type { CountryMark, CountryRating, TravelList } from '@postcards/core';
+import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { ExploreView } from '../components/explore/ExploreView';
 
@@ -94,5 +94,32 @@ describe('Explore tab (Phase 2 spec §5.6)', () => {
       'İspanya' + m.explore.rated,
       'Japonya1 liste · 3 madde',
     ]);
+  });
+
+  it('marks a country from its card, shows the status and removes it with a second tap', async () => {
+    const stored = new Map<string, CountryMark>([
+      ['IT', { countryCode: 'IT', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' }],
+    ]);
+    const marks: MarksRepository = {
+      list: async () => [...stored.values()],
+      upsert: async (mark) => void stored.set(mark.countryCode, mark),
+      remove: async (code) => void stored.delete(code),
+    } as MarksRepository;
+    render(<ExploreView lists={listsRepo([])} ratings={ratingsRepo([])} marks={marks} />);
+    await act(async () => {});
+    expect(screen.getByRole('button', { name: 'İtalya: Gittim, değiştir' })).toBeInTheDocument();
+    // Germany is in Schengen: the card says so.
+    expect(screen.getByRole('link', { name: /Almanya/ })).toHaveTextContent('Avrupa · Schengen');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Japonya: durum seç' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.status.wishlist }));
+    });
+    expect(stored.get('JP')?.status).toBe('wishlist');
+    fireEvent.click(screen.getByRole('button', { name: /^Japonya: .*değiştir$/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.status.wishlist }));
+    });
+    expect(stored.has('JP')).toBe(false);
   });
 });

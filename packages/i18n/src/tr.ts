@@ -361,6 +361,9 @@ export const tr = {
     lists: '{count} liste',
     items: '{count} madde',
     rated: 'Puanladın',
+    schengen: 'Schengen',
+    markCountry: '{country}: durum seç',
+    changeMark: '{country}: {status}, değiştir',
   },
   /** Sharing a list or route by link (Phase 2 spec §5.4). */
   share_list: {

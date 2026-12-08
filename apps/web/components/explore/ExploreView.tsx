@@ -6,16 +6,19 @@ import {
   CONTINENTS,
   getPlaceName,
   isEmptyRating,
+  isSchengen,
   listMarkable,
   searchMarkable,
   type Continent,
   type CountryCode,
 } from '@postcards/core';
-import type { ListsRepository, RatingsRepository } from '@postcards/data';
+import type { ListsRepository, MarksRepository, RatingsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
-import { listsRepository, ratingsRepository } from '../../lib/repositories';
+import { listsRepository, marksRepository, ratingsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
+import { useMarks } from '../map/useMarks';
+import { CardStatus } from './CardStatus';
 import styles from './ExploreView.module.css';
 import { useLists } from './useLists';
 import { useRatings } from './useRatings';
@@ -43,11 +46,13 @@ export function ExploreView({
   photos = {},
   lists: listsRepo = listsRepository,
   ratings: ratingsRepo = ratingsRepository,
+  marks: marksRepo = marksRepository,
 }: {
   /** A small photo per country code (from the facts, on the server). */
   photos?: Readonly<Record<string, CardPhoto>>;
   lists?: ListsRepository;
   ratings?: RatingsRepository;
+  marks?: MarksRepository;
 }) {
   const messages = useMessages();
   const locale = useLocale();
@@ -58,6 +63,7 @@ export function ExploreView({
   const [continent, setContinent] = useState<Continent>();
   const { lists, loaded } = useLists(listsRepo);
   const { ratings, loaded: ratingsLoaded } = useRatings(ratingsRepo);
+  const { byCode, setStatus, remove: unmark } = useMarks(marksRepo);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const href = (code: CountryCode) => `/${locale}/explore/${code.toLowerCase()}`;
   const searching = query.trim().length > 0;
@@ -102,12 +108,12 @@ export function ExploreView({
 
   return (
     <div className={styles.explore} data-loaded={(loaded && ratingsLoaded) || undefined}>
+      {/* Title and a borderless search side by side on wide screens (2026-12-08 design). */}
       <header className={styles.header}>
-        <h1 className={styles.title}>{messages.explore.title}</h1>
-        <p className={styles.intro}>{messages.explore.intro}</p>
-      </header>
-
-      <section className={styles.toolbar} aria-labelledby={searchId}>
+        <div>
+          <h1 className={styles.title}>{messages.explore.title}</h1>
+          <p className={styles.intro}>{messages.explore.intro}</p>
+        </div>
         <label id={searchId} htmlFor={`${searchId}-input`} className="visually-hidden">
           {messages.explore.search}
         </label>
@@ -127,6 +133,9 @@ export function ExploreView({
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
+      </header>
+
+      <section className={styles.toolbar} aria-label={messages.explore.continents}>
         <div className={styles.filters} role="group" aria-label={messages.explore.continents}>
           <button
             type="button"
@@ -148,6 +157,9 @@ export function ExploreView({
             </button>
           ))}
         </div>
+        <span className={styles.count} role="status">
+          {format(messages.explore.count, { count: countries.length })}
+        </span>
       </section>
 
       {!searching && mine.length > 0 && (
@@ -185,24 +197,19 @@ export function ExploreView({
       )}
 
       <section className={styles.all} aria-labelledby={allId}>
-        <div className={styles.allHead}>
-          <h2 id={allId} className={styles.sectionTitle}>
-            {searching ? messages.explore.results : messages.explore.all}
-          </h2>
-          <span className={styles.count} role="status">
-            {format(messages.explore.count, { count: countries.length })}
-          </span>
-        </div>
+        <h2 id={allId} className="visually-hidden">
+          {searching ? messages.explore.results : messages.explore.all}
+        </h2>
         {countries.length === 0 ? (
           <p className={styles.muted}>{messages.explore.noResults}</p>
         ) : (
           <ul className={styles.grid}>
             {countries.map((country) => (
-              <li key={country.code}>
-                <Link href={href(country.code)} className={styles.countryCard}>
+              <li key={country.code} className={styles.countryCard}>
+                <Link href={href(country.code)} className={styles.cardLink}>
                   <span className={styles.photo} data-empty={!photos[country.code] || undefined}>
                     {photos[country.code] ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- a Commons thumbnail; next/image optimisation would cost money on Vercel
+                      // eslint-disable-next-line @next/next/no-img-element -- a small static copy; next/image optimisation would cost money on Vercel
                       <img
                         src={photos[country.code]?.src}
                         alt=""
@@ -220,10 +227,29 @@ export function ExploreView({
                     <span className={styles.cardFlag} aria-hidden="true">
                       <Flag code={country.code} />
                     </span>
-                    <span className={styles.cardName}>{name(country.code)}</span>
+                    <span className={styles.cardWords}>
+                      <span className={styles.cardName}>{name(country.code)}</span>
+                      <span className={styles.cardMeta}>
+                        {[
+                          messages.continents[country.continent],
+                          isSchengen(country.code) ? messages.explore.schengen : undefined,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
                   </span>
-                  <span className={styles.cardMeta}>{messages.continents[country.continent]}</span>
                 </Link>
+                {/* Outside the link: a button may not sit inside a link. */}
+                <CardStatus
+                  country={name(country.code)}
+                  status={byCode.get(country.code)?.status}
+                  onChoose={(status) =>
+                    void (byCode.get(country.code)?.status === status
+                      ? unmark(country.code)
+                      : setStatus(country.code, status))
+                  }
+                />
               </li>
             ))}
           </ul>
