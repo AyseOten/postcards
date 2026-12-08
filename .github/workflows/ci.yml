@@ -21,6 +21,12 @@ jobs:
     name: Lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Playwright's own image has the browsers and their system packages, so no apt step can hang
+    # (2026-12-07/08: apt on the runner stalled for 15+ minutes). Keep the tag in step with
+    # @playwright/test in apps/web/package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -38,23 +44,5 @@ jobs:
       - run: pnpm build
 
       # End-to-end tests in real browsers: Android phone, iPhone (WebKit) and desktop (ADR 0020).
-      # The browsers are cached by Playwright version. Their system packages come from apt, which
-      # sometimes hangs on the runner (2026-12-07: three runs stuck for over 15 minutes), so each
-      # try is cut after 5 minutes and tried up to three times.
-      - name: Playwright version
-        id: playwright
-        run: echo "version=$(pnpm --filter @postcards/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - run: pnpm --filter @postcards/web exec playwright install chromium webkit
-      - name: Playwright system packages
-        timeout-minutes: 16
-        run: |
-          for try in 1 2 3; do
-            timeout 300 pnpm --filter @postcards/web exec playwright install-deps chromium webkit && exit 0
-            echo "apt try $try did not finish; trying again"
-          done
-          exit 1
+      # The browsers come with the container image above.
       - run: pnpm --filter @postcards/web e2e
