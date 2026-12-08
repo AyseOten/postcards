@@ -1,6 +1,6 @@
 # Spec: Postcards Phase 4 – Account & sharing
 
-- **Status:** draft for the product owner (2026-12-08). The open questions are in §7; nothing user-facing is built before they are answered.
+- **Status:** approved by the product owner (2026-12-08), with the answers in §7.
 - **Earlier phases:**
   - `docs/specs/phase-1-map-and-passport.md`
   - `docs/specs/phase-2-country-pages-and-lists.md`
@@ -161,10 +161,10 @@ No user-visible change.
 - **Logs:** no personal data, locations or tokens.
 - **Security review:** a checklist in `docs/security.md` before the beta.
 
-## 7. Open questions for the product owner
+## 7. Decisions (product owner, 2026-12-08)
 
-1. **Data region:** Supabase's EU region (Frankfurt) is proposed. It is closest to Türkiye, and GDPR applies there. Storing data outside Türkiye has KVKK consequences (consent or standard contract) that the privacy policy must cover. Is the EU region fine?
-2. **Sign-in methods:** Google and Apple only, as ARCHITECTURE §13 says? An email link (magic link) would help users without either, but adds email sending.
-3. **The invitation:** after the 5th marked country and after the first trip, as above? Or only in the settings?
-4. **Deleting an account:** immediately (proposed; simplest and what users expect)? Or after a 7-day grace period in which signing in cancels it?
-5. **Order:** the steps go 5.1 → 5.6. Should photos (§5.4) come before sync (§5.3)? Photos need sync for memories to reach other devices, so sync first is proposed.
+1. **Data region:** Supabase's EU region (Frankfurt). The privacy policy states the transfer outside Türkiye (KVKK) and its basis.
+2. **Sign-in:** Google and Apple only; no email link.
+3. **Invitation:** a soft card after the 5th marked country and after the first trip, as in §5.2; also always in the settings.
+4. **Deleting an account:** immediately, after two confirmations; no grace period.
+5. **Order:** 5.1 → 5.6 as written, sync before photos (the proposal; not asked separately, easy to change).

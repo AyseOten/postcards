@@ -598,6 +598,7 @@ A separate security review (RLS, open endpoints, secrets, dependencies) is done 
 ### Phase 5 – Cities & places (web)
 1. City data source and licence (ADR); `CityMark` and city rules.
 2. Cities in the country list; pin view with clustering.
+   - Product owner, 2026-12-08: a second switch under the map, "Şehir bazlı göster", next to "Sadece gezdiklerim". The side list becomes a tree, continent → country → city, each level opening on demand.
 3. Country progress and one-tap wishlist.
 4. Regions of a country, Türkiye's 81 provinces first (pins and x/81); capitals and city collections.
 5. Places (UNESCO sites, museums, national parks) and their collections.
