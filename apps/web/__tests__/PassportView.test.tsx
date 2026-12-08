@@ -86,7 +86,9 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     ]);
     const italy = stamps().getByRole('button', { name: 'İtalya, 2019' });
     expect(italy).toHaveTextContent('ITALIA');
-    expect(italy).toHaveTextContent('Gittim · 2019');
+    // Album card (2026-12-08 design): the year on the card, the status under it.
+    expect(italy).toHaveTextContent('2019');
+    expect(italy).toHaveTextContent(/Gittim$/);
     fireEvent.click(stamps().getByRole('button', { name: /^Kilitli/ }));
     expect(stamps().getByText(/1 ülkenin pulu seni bekliyor/)).toBeInTheDocument();
     expect(
@@ -116,6 +118,9 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     const first = collections.getAllByRole('list')[0]?.firstElementChild as HTMLElement;
     expect(first).toHaveTextContent(m.collections['first-5']);
     expect(first).toHaveTextContent(/tamamlandı/);
+    // The short list shows the latest completed and the two closest; "Tüm koleksiyonlar" the rest.
+    expect(collections.queryByText(m.collections.schengen)).not.toBeInTheDocument();
+    fireEvent.click(collections.getByRole('button', { name: /Tüm koleksiyonlar/ }));
     const schengen = collections.getByText(m.collections.schengen).closest('li') as HTMLElement;
     expect(schengen).toHaveTextContent('4/29');
     expect(within(schengen).getByText(m.passport.missing)).toBeInTheDocument();

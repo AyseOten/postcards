@@ -4,7 +4,6 @@ import { AccountSection } from '../../../components/AccountSection';
 import { HomeCurrencySelect } from '../../../components/HomeCurrencySelect';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { PassportView } from '../../../components/passport/PassportView';
-import { ThemeToggle } from '../../../components/ThemeToggle';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
 import styles from './page.module.css';
 
@@ -35,12 +34,6 @@ export default async function Page(props: LocaleParams) {
               {messages.language.label}
             </span>
             <LanguageSwitcher />
-          </div>
-          <div className={styles.row}>
-            <span className={styles.label} aria-hidden="true">
-              {messages.theme.label}
-            </span>
-            <ThemeToggle />
           </div>
           <div className={styles.row}>
             <span className={styles.label} aria-hidden="true">

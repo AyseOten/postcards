@@ -29,11 +29,11 @@ import styles from './PassportView.module.css';
 import { PostageStamp } from './PostageStamp';
 import { ShareCard } from './ShareCard';
 
-/**
- * Stamps shown before "Tüm damgaları göster" (2026-12-07: the album pushed the collections far
- * down): two rows of five on wide screens; phones hide the tenth, three rows of three.
- */
-const STAMPS_PREVIEW = 10;
+/** Stamps shown before "Tüm damgaları göster": one row of five, as in the Stitch design. */
+const STAMPS_PREVIEW = 5;
+
+/** Collections in progress shown before "Tüm koleksiyonlar" (Stitch design, 2026-12-08). */
+const COLLECTIONS_PREVIEW = 2;
 
 /** Up to this many flags of countries still missing under a collection. */
 const MISSING_FLAGS = 3;
@@ -67,6 +67,7 @@ export function PassportView({
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
   const [continent, setContinent] = useState<Continent | 'all'>('all');
   const [allStamps, setAllStamps] = useState(false);
+  const [allCollections, setAllCollections] = useState(false);
   const [album, setAlbum] = useState<'earned' | 'locked'>('earned');
   const [detail, setDetail] = useState<CountryCode>();
   const closeDetail = useCallback(() => setDetail(undefined), []);
@@ -97,6 +98,22 @@ export function PassportView({
       ? messages.regions[c.id as keyof typeof messages.regions]
       : messages.collections[c.id as keyof typeof messages.collections];
   const ordered = [...collections].sort((a, b) => Number(b.completed) - Number(a.completed));
+  /**
+   * The design's short list: the latest completed collection, then the two closest to done.
+   * "Tüm koleksiyonlar" shows them all.
+   */
+  const latestDone = collections
+    .filter((c) => c.completed)
+    .sort(
+      (a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? '') || b.target - a.target,
+    )[0];
+  const nearest = collections
+    .filter((c) => !c.completed)
+    .sort((a, b) => b.progress - a.progress)
+    .slice(0, COLLECTIONS_PREVIEW);
+  const preview = [...(latestDone ? [latestDone] : []), ...nearest];
+  const shownCollections = allCollections ? ordered : preview;
+  const missingContinents = CONTINENTS.filter((c) => !stats.continentsVisited.includes(c));
 
   function choose(code: CountryCode, status: MarkStatus) {
     if (byCode.get(code)?.status === status) {
@@ -111,10 +128,6 @@ export function PassportView({
     stats.mostVisitedContinent && {
       label: messages.passport.mostContinent,
       value: messages.continents[stats.mostVisitedContinent],
-    },
-    stats.firstTripYear !== undefined && {
-      label: messages.passport.firstTrip,
-      value: String(stats.firstTripYear),
     },
     stats.latestCountry && {
       label: messages.passport.latest,
@@ -222,9 +235,29 @@ export function PassportView({
       <div className={styles.main}>
         {/* 3–4. Stamps and the polar stamp */}
         <section className={styles.card} aria-labelledby="stamps-title">
-          <h2 id="stamps-title" className={styles.heading}>
-            {messages.passport.stamps} <span className={styles.count}>{stamps.length}</span>
-          </h2>
+          <div className={styles.stampsHead}>
+            <h2 id="stamps-title" className={styles.heading}>
+              {format(messages.passport.stampsCount, { count: stamps.length })}
+            </h2>
+            <div className={styles.albumTabs} role="group" aria-label={messages.passport.albumTabs}>
+              <button
+                type="button"
+                className={styles.albumTab}
+                aria-pressed={album === 'earned'}
+                onClick={() => setAlbum('earned')}
+              >
+                {messages.passport.earned} <span className={styles.count}>{stamps.length}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.albumTab}
+                aria-pressed={album === 'locked'}
+                onClick={() => setAlbum('locked')}
+              >
+                {messages.passport.locked} <span className={styles.count}>{locked.length}</span>
+              </button>
+            </div>
+          </div>
 
           {polar && (
             <div className={styles.special} aria-label={messages.passport.special} role="group">
@@ -239,25 +272,6 @@ export function PassportView({
               </button>
             </div>
           )}
-
-          <div className={styles.albumTabs} role="group" aria-label={messages.passport.albumTabs}>
-            <button
-              type="button"
-              className={styles.albumTab}
-              aria-pressed={album === 'earned'}
-              onClick={() => setAlbum('earned')}
-            >
-              {messages.passport.earned} <span className={styles.count}>{stamps.length}</span>
-            </button>
-            <button
-              type="button"
-              className={styles.albumTab}
-              aria-pressed={album === 'locked'}
-              onClick={() => setAlbum('locked')}
-            >
-              {messages.passport.locked} <span className={styles.count}>{locked.length}</span>
-            </button>
-          </div>
 
           {album === 'locked' ? (
             locked.length > 0 ? (
@@ -278,6 +292,7 @@ export function PassportView({
                           code={mark.countryCode}
                           name={name(mark.countryCode)}
                           state="unvisited"
+                          variant="card"
                           outline={hasStampShape(mark.countryCode)}
                         />
                       </button>
@@ -306,10 +321,7 @@ export function PassportView({
                   </button>
                 ))}
               </div>
-              <ul
-                className={styles.stamps}
-                data-collapsed={(!allStamps && shown.length >= STAMPS_PREVIEW) || undefined}
-              >
+              <ul className={styles.stamps}>
                 {(allStamps ? shown : shown.slice(0, STAMPS_PREVIEW)).map((stamp) => {
                   const mark = byCode.get(stamp.countryCode);
                   return (
@@ -327,28 +339,27 @@ export function PassportView({
                           name={name(stamp.countryCode)}
                           {...(mark?.firstVisitYear ? { year: mark.firstVisitYear } : {})}
                           lived={mark?.status === 'lived'}
+                          variant="card"
                           outline={hasStampShape(stamp.countryCode)}
                         />
-                        <span className={styles.stampCaption} aria-hidden="true">
-                          {[
-                            mark?.status === 'lived'
-                              ? messages.status.lived
-                              : messages.status.visited,
-                            mark?.firstVisitYear,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
+                        <span
+                          className={styles.stampCaption}
+                          data-status={mark?.status}
+                          aria-hidden="true"
+                        >
+                          {mark?.status === 'lived'
+                            ? messages.status.lived
+                            : messages.status.visited}
                         </span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
-              {shown.length > STAMPS_PREVIEW - 1 && (
+              {shown.length > STAMPS_PREVIEW && (
                 <button
                   type="button"
                   className={styles.showAll}
-                  data-phone-only={(shown.length === STAMPS_PREVIEW && !allStamps) || undefined}
                   aria-expanded={allStamps}
                   onClick={() => setAllStamps((value) => !value)}
                 >
@@ -377,7 +388,7 @@ export function PassportView({
             {messages.passport.collections}
           </h2>
           <ul className={styles.collections}>
-            {ordered.map((c) => (
+            {shownCollections.map((c) => (
               <li
                 key={c.id}
                 className={styles.collection}
@@ -416,6 +427,13 @@ export function PassportView({
                     })}
                   </p>
                 )}
+                {!c.completed && c.kind === 'continents' && missingContinents.length > 0 && (
+                  <p className={styles.missingLine}>
+                    {format(messages.passport.missingContinents, {
+                      list: missingContinents.map((x) => messages.continents[x]).join(' · '),
+                    })}
+                  </p>
+                )}
                 {!c.completed && c.missing.length > 0 && (
                   <div className={styles.missing}>
                     <span className={styles.missingLabel}>{messages.passport.missing}</span>
@@ -439,6 +457,18 @@ export function PassportView({
               </li>
             ))}
           </ul>
+          {ordered.length > preview.length && (
+            <button
+              type="button"
+              className={styles.showAll}
+              aria-expanded={allCollections}
+              onClick={() => setAllCollections((value) => !value)}
+            >
+              {allCollections
+                ? messages.passport.showLess
+                : format(messages.passport.allCollections, { count: ordered.length })}
+            </button>
+          )}
         </section>
       </div>
 
