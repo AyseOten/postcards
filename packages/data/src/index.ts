@@ -50,3 +50,13 @@ export {
   type AuthClient,
   type SignInProvider,
 } from './account-repository';
+export {
+  ACCOUNT_UPLOAD_KEY,
+  hasUploaded,
+  uploadGuestData,
+  type LocalStores,
+  type RemoteRow,
+  type RemoteTables,
+  type SyncTable,
+  type UploadSummary,
+} from './account-upload';

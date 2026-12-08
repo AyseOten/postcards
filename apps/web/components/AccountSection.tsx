@@ -1,10 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Account, AccountRepository, SignInProvider } from '@postcards/data';
+import {
+  hasUploaded,
+  uploadGuestData,
+  type Account,
+  type AccountRepository,
+  type SignInProvider,
+  type UploadSummary,
+} from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../lib/analytics';
-import { accountRepository } from '../lib/repositories';
+import { accountRepository, accountTables, localStores } from '../lib/repositories';
 import { useMessages } from './I18nProvider';
 import styles from './AccountSection.module.css';
 
@@ -13,7 +20,29 @@ import styles from './AccountSection.module.css';
  * account is optional (ADR 0026), so the card says so and never blocks anything. Hidden in
  * guest-only builds and until the session is read, so the server and the first render agree.
  */
-export function AccountSection({ repository }: { repository?: AccountRepository }) {
+/** Uploads this device's data to the signed-in account (Phase 4 spec §5.2). */
+async function uploadToAccount(userId: string): Promise<UploadSummary> {
+  const tables = accountTables();
+  if (!tables) throw new Error('no backend');
+  return uploadGuestData(userId, localStores, tables);
+}
+
+type Upload =
+  | { state: 'idle' }
+  | { state: 'running' }
+  | { state: 'done'; summary: UploadSummary }
+  | { state: 'failed' };
+
+export function AccountSection({
+  repository,
+  upload = uploadToAccount,
+  uploaded = hasUploaded,
+}: {
+  repository?: AccountRepository;
+  /** For tests: the first sign-in upload and the "already uploaded" check. */
+  upload?: (userId: string) => Promise<UploadSummary>;
+  uploaded?: (userId: string) => boolean;
+}) {
   const messages = useMessages();
   const [repo] = useState(() => repository ?? accountRepository());
   const [state, setState] = useState<{ ready: boolean; account: Account | null }>({
@@ -22,6 +51,8 @@ export function AccountSection({ repository }: { repository?: AccountRepository 
   });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [sent, setSent] = useState<Upload & { key?: string }>({ state: 'idle' });
+  const userId = state.account?.id;
 
   useEffect(() => {
     if (!repo.available) return;
@@ -33,6 +64,31 @@ export function AccountSection({ repository }: { repository?: AccountRepository 
       stop();
     };
   }, [repo]);
+
+  // The first sign-in on this device uploads its data once (ADR 0026); a failure can be retried.
+  // The effect runs only when the user or the attempt changes, never because of a re-render.
+  const [attempt, setAttempt] = useState(0);
+  // Taken once per mount: these are fixed for the component's life (props only in tests).
+  const [calls] = useState(() => ({ upload, uploaded }));
+  const key = userId ? `${userId}:${attempt}` : undefined;
+  const needsUpload = Boolean(userId && !calls.uploaded(userId));
+  useEffect(() => {
+    if (!userId || !key || calls.uploaded(userId)) return;
+    let active = true;
+    calls.upload(userId).then(
+      (summary) => active && setSent({ key, state: 'done', summary }),
+      () => active && setSent({ key, state: 'failed' }),
+    );
+    return () => {
+      active = false;
+    };
+  }, [userId, key, calls]);
+  const progress: Upload =
+    sent.state !== 'idle' && sent.key === key
+      ? sent
+      : needsUpload
+        ? { state: 'running' }
+        : { state: 'idle' };
 
   if (!repo.available || !state.ready) return null;
 
@@ -72,6 +128,11 @@ export function AccountSection({ repository }: { repository?: AccountRepository 
               ? format(messages.account.signedInAs, { email: account.email })
               : messages.account.signedIn}
           </p>
+          <UploadStatus
+            upload={progress}
+            already={progress.state === 'idle'}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
           <p className={styles.note}>{messages.account.syncSoon}</p>
           <div className={styles.actions}>
             <button
@@ -124,4 +185,51 @@ export function AccountSection({ repository }: { repository?: AccountRepository 
       )}
     </section>
   );
+}
+
+function UploadStatus({
+  upload,
+  already,
+  onRetry,
+}: {
+  upload: Upload;
+  already: boolean;
+  onRetry: () => void;
+}) {
+  const messages = useMessages();
+  if (already) return <p className={styles.status}>{messages.account.upToDate}</p>;
+  if (upload.state === 'running') {
+    return (
+      <p className={styles.status} role="status">
+        {messages.account.uploading}
+      </p>
+    );
+  }
+  if (upload.state === 'failed') {
+    return (
+      <div className={styles.status} role="alert">
+        <p className={styles.error}>{messages.account.uploadFailed}</p>
+        <button type="button" className={styles.secondary} onClick={onRetry}>
+          {messages.account.retry}
+        </button>
+      </div>
+    );
+  }
+  if (upload.state === 'done') {
+    const { uploaded, received } = upload.summary;
+    return (
+      <div className={styles.status} role="status">
+        <p>{format(messages.account.uploaded, uploaded)}</p>
+        {received > 0 && (
+          <p>
+            {format(messages.account.received, { count: received })}{' '}
+            <button type="button" className={styles.link} onClick={() => window.location.reload()}>
+              {messages.account.reload}
+            </button>
+          </p>
+        )}
+      </div>
+    );
+  }
+  return null;
 }
