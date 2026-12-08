@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import type { PreferencesRepository } from '@postcards/data';
 import { preferencesRepository } from '../lib/repositories';
 import { useLocale, useMessages } from './I18nProvider';
-import { defaultHomeCurrency } from './useMoney';
+import { defaultHomeCurrency, guessHomeCurrency } from './useMoney';
 import styles from './HomeCurrencySelect.module.css';
 
 /** Common currencies first; any ECB currency can be chosen (Phase 3 spec §5.6). */
@@ -55,7 +55,12 @@ export function HomeCurrencySelect({
 
   useEffect(() => {
     let active = true;
-    void repository.getHomeCurrency().then((code) => active && code && setValue(code));
+    void repository.getHomeCurrency().then((code) => {
+      if (!active) return;
+      if (code) setValue(code);
+      // No choice yet: show the currency of the visitor's country (2026-12-08).
+      else void guessHomeCurrency().then((guess) => active && guess && setValue(guess));
+    });
     return () => {
       active = false;
     };
@@ -81,7 +86,7 @@ export function HomeCurrencySelect({
         void repository.setHomeCurrency(event.target.value);
       }}
     >
-      {CURRENCIES.map((code) => (
+      {(CURRENCIES.includes(value) ? CURRENCIES : [value, ...CURRENCIES]).map((code) => (
         <option key={code} value={code}>
           {code} · {name(code)}
         </option>

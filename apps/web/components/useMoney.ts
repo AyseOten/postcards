@@ -9,6 +9,24 @@ import { useLocale } from './I18nProvider';
 /** The home currency before the user picks one: TRY in Turkish, EUR otherwise (§5.6). */
 export const defaultHomeCurrency = (locale: string) => (locale === 'tr' ? 'TRY' : 'EUR');
 
+let guessed: Promise<string | undefined> | undefined;
+
+/**
+ * The currency of the visitor's country, from `/api/home-currency` (2026-12-08: "konuma göre"),
+ * asked once per page load. Used only until the user picks one in Ayarlar; never saved.
+ */
+export function guessHomeCurrency(): Promise<string | undefined> {
+  if (typeof fetch !== 'function') return Promise.resolve(undefined);
+  guessed ??= fetch('/api/home-currency')
+    .then(
+      (response): Promise<{ currency?: string }> | { currency?: string } =>
+        response.ok ? (response.json() as Promise<{ currency?: string }>) : {},
+    )
+    .then(({ currency }) => (currency && /^[A-Z]{3}$/.test(currency) ? currency : undefined))
+    .catch(() => undefined);
+  return guessed;
+}
+
 /**
  * The home currency and the latest rates: the saved ones at once, then fresh ones from
  * `/api/rates` when online (saved again for offline use).
@@ -23,7 +41,11 @@ export function useMoney(
 
   useEffect(() => {
     let active = true;
-    void prefs.getHomeCurrency().then((code) => active && code && setHome(code));
+    void prefs.getHomeCurrency().then((code) => {
+      if (!active) return;
+      if (code) setHome(code);
+      else void guessHomeCurrency().then((guess) => active && guess && setHome(guess));
+    });
     void ratesRepo.get().then((saved) => active && saved && setRates((r) => r ?? saved));
     if (typeof fetch !== 'function')
       return () => {
