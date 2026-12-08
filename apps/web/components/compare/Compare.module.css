@@ -575,24 +575,34 @@ th[data-side='them'] .who {
 }
 
 .together {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* A shared wish: flag, name and continent on a light row (2026-12-08 design). */
 .place {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
-  border: 1.5px solid var(--compare-together-map-stroke);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--compare-together-map-fill) 30%, var(--color-surface));
-  font-size: var(--text-label-md-font-size);
+  gap: var(--space-sm);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  font-size: var(--text-body-md-font-size);
+}
+
+.placeName {
+  flex: 1;
+  min-width: 0;
   font-weight: var(--font-weight-strong);
+}
+
+.placeMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
 }
 
 .flag {
@@ -611,4 +621,415 @@ th[data-side='them'] .who {
   max-width: 28rem;
   margin: var(--space-lg) auto;
   text-align: center;
+}
+
+/* ---------- Compare result, 2026-12-08 design ---------- */
+
+/* The two of you, the match, and a new link. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.people {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.person[data-side='them'] {
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-label-md-font-size);
+  font-weight: 800;
+}
+
+.person[data-side='them'] .avatar {
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+
+.personText {
+  display: grid;
+  min-width: 0;
+}
+
+.personName {
+  overflow: hidden;
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personMeta {
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.versus {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.versus svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.matchBox {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.matchChip,
+.wishChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.75rem;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.matchChip {
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.matchChip svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wishChip {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: var(--radius-full);
+  background: var(--stamp-blush-ink);
+}
+
+.insight {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+/* Map on the wider side, the continents and wishes beside it from 1024 px. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.side {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.mapCard {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+@media (max-width: 479px) {
+  .mapCard,
+  .pair {
+    padding: var(--space-md);
+  }
+}
+
+.mapHead,
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 2rem;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+/* 32 px visible, 44 px to tap. */
+.filter::after {
+  content: '';
+  position: absolute;
+  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+}
+
+.filter[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.filter:focus-visible,
+.unit button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.filterCount {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.canvas {
+  border-radius: var(--radius-lg);
+}
+
+/* Shared stamps: the countries both have been to, as small teal chips. */
+.stamps {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block-start: var(--space-xs);
+}
+
+.stampsHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.stampsHint {
+  color: var(--status-visited-chip-text);
+}
+
+.stampChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stampChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+/* % / # toggle. */
+.unit {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+
+.unit button {
+  min-width: 2rem;
+  min-height: 1.75rem;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.unit button[aria-pressed='true'] {
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-text);
+}
+
+/* Continents: me | name and bars | friend. */
+.continents {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.continents td,
+.continents th {
+  padding: 6px 0;
+}
+
+.continents td {
+  width: 3rem;
+  font-weight: var(--font-weight-strong);
+}
+
+.continents td[data-side='me'] {
+  color: var(--color-accent-text);
+  text-align: start;
+}
+
+.continents td[data-side='them'] {
+  color: var(--status-visited-chip-text);
+  text-align: end;
+}
+
+.continents tbody th {
+  color: var(--color-text-muted);
+  font-weight: var(--text-label-sm-font-weight);
+  text-align: center;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-block-start: 4px;
+}
+
+.bars > span {
+  display: flex;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.bars > span[data-side='me'] {
+  justify-content: flex-end;
+}
+
+.bars > span > span {
+  border-radius: var(--radius-full);
+}
+
+.bars > span[data-side='me'] > span {
+  background: var(--color-primary);
+}
+
+.bars > span[data-side='them'] > span {
+  background: var(--color-secondary);
+}
+
+.insightBox {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.primaryWide {
+  composes: primary from '../ui/Button.module.css';
+  width: 100%;
+}
+
+.primaryWide svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
 }

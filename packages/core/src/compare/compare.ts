@@ -1,3 +1,4 @@
+import { getMarkable, getMarkableByContinent, CONTINENTS, type Continent } from '../countries';
 import { getTravelStats, type TravelStats } from '../rules';
 import type { CountryCode } from '../types';
 
@@ -57,4 +58,67 @@ export function profileStats(profile: CompareSide): TravelStats {
       createdAt: at,
     })),
   ]);
+}
+
+/**
+ * How alike two maps are (2026-12-08 design, "%42 uyum"): the countries both have been to, as a
+ * share of the countries either has been to (Jaccard), from 0 to 1. 0 when neither has been
+ * anywhere. Symmetric.
+ */
+export function compatibility(me: CompareSide, them: CompareSide): number {
+  const a = new Set(me.been);
+  const b = new Set(them.been);
+  const union = new Set([...a, ...b]);
+  if (union.size === 0) return 0;
+  let shared = 0;
+  for (const code of a) if (b.has(code)) shared += 1;
+  return shared / union.size;
+}
+
+/** One row of the continent comparison: how many of its countries each side has been to. */
+export interface ContinentRow {
+  continent: Continent;
+  me: number;
+  them: number;
+  total: number;
+}
+
+/**
+ * The continent comparison (2026-12-08 design): for every continent either side has been to, the
+ * count for each, in the usual continent order. Places that are not markable are skipped.
+ */
+export function continentComparison(me: CompareSide, them: CompareSide): ContinentRow[] {
+  const count = (codes: readonly string[]) => {
+    const byContinent = new Map<Continent, number>();
+    for (const code of new Set(codes)) {
+      const continent = getMarkable(code)?.continent;
+      if (continent) byContinent.set(continent, (byContinent.get(continent) ?? 0) + 1);
+    }
+    return byContinent;
+  };
+  const mine = count(me.been);
+  const theirs = count(them.been);
+  return CONTINENTS.filter((c) => mine.has(c) || theirs.has(c)).map((continent) => ({
+    continent,
+    me: mine.get(continent) ?? 0,
+    them: theirs.get(continent) ?? 0,
+    total: getMarkableByContinent(continent).length,
+  }));
+}
+
+/**
+ * Where the shared wishes cluster: the continent with the most "both want" countries, or
+ * undefined with none (ties go to the first in continent order).
+ */
+export function sharedWishContinent(bothWant: readonly string[]): Continent | undefined {
+  const byContinent = new Map<Continent, number>();
+  for (const code of bothWant) {
+    const continent = getMarkable(code)?.continent;
+    if (continent) byContinent.set(continent, (byContinent.get(continent) ?? 0) + 1);
+  }
+  let best: Continent | undefined;
+  for (const continent of CONTINENTS) {
+    if ((byContinent.get(continent) ?? 0) > (best ? (byContinent.get(best) ?? 0) : 0)) best = continent;
+  }
+  return best;
 }
