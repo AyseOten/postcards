@@ -500,6 +500,21 @@ export function tripRoute(trip: Trip): RouteEntry[] {
   return route;
 }
 
+/**
+ * The airports of a trip's flights in route order, without repeating a connection:
+ * IST→LIS, LIS→OPO, OPO→IST gives ["IST", "LIS", "OPO", "IST"]; a gap starts a new leg
+ * (IST→LIS, VGO→IST gives ["IST", "LIS", "VGO", "IST"]). Empty without flights.
+ */
+export function tripAirports(trip: Trip): string[] {
+  const chain: string[] = [];
+  for (const entry of tripRoute(trip)) {
+    if (entry.kind !== 'flight') continue;
+    if (chain.at(-1) !== entry.flight.from) chain.push(entry.flight.from);
+    chain.push(entry.flight.to);
+  }
+  return chain;
+}
+
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
 
 /** The season of a day "YYYY-MM-DD" in the northern hemisphere's calendar (for the timeline). */

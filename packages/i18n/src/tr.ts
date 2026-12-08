@@ -454,7 +454,7 @@ export const tr = {
   /** Trips (Phase 3 spec §5.1, §5.2). */
   trips: {
     title: 'Seyahatlerin',
-    intro: 'Yaklaşan seyahatlerin geri sayımla, geçmiştekiler yıl yıl.',
+    intro: 'Yaklaşan planların ve yıl yıl biriktirdiğin seyahat günlüğün.',
     new: 'Yeni seyahat',
     newTitle: 'Yeni seyahat',
     name: 'Seyahatin adı',
@@ -464,7 +464,9 @@ export const tr = {
     firstStop: 'İlk durak (ülke)',
     create: 'Oluştur',
     cancel: 'Vazgeç',
-    upcoming: 'Yaklaşan',
+    upcoming: 'Yaklaşan seyahatler',
+    planCount: '{count} plan',
+    past: 'Geçmiş seyahatler',
     undated: 'Tarihsiz',
     emptyTitle: 'Henüz seyahat yok',
     emptyText: 'İlk seyahatini ekle: nereye, ne zaman, hangi duraklarla.',

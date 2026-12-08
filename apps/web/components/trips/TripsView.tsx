@@ -11,7 +11,7 @@ import {
   memoriesOfTrip,
   newTrip,
   pastTripsByYear,
-  seasonOf,
+  tripAirports,
   sortTrips,
   tripCountries,
   tripDays,
@@ -20,7 +20,6 @@ import {
   totalIn,
   yearRecap,
   type CountryCode,
-  type Postcard,
   type Trip,
 } from '@postcards/core';
 import { flightKm } from '@postcards/core/airports';
@@ -34,7 +33,7 @@ import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';
 import { CountryPicker } from './CountryPicker';
-import { useMoney } from '../useMoney';
+import { money, useMoney } from '../useMoney';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
 
@@ -84,6 +83,12 @@ export function TripsView({
   const years = useMemo(() => (today ? pastTripsByYear(trips, today) : []), [trips, today]);
   const undated = sorted.filter((t) => tripStatus(t, today) === 'undated');
   const past = years.flatMap(([, list]) => list);
+  const { home, rates } = useMoney();
+  /** A past trip's spending in the home currency, for its card; private, never shared. */
+  const spent = (trip: Trip) =>
+    trip.expenses.length
+      ? money(locale, totalIn(trip.expenses, home, rates).total, home)
+      : undefined;
   const summary = {
     trips: trips.length,
     countries: new Set(past.flatMap(tripCountries)).size,
@@ -161,28 +166,16 @@ export function TripsView({
         </section>
       )}
 
-      {past.length > 0 && (
-        <dl className={styles.summary}>
-          {[
-            [messages.trips.summaryTrips, summary.trips],
-            [messages.trips.summaryCountries, summary.countries],
-            [messages.trips.summaryDays, summary.days],
-            [messages.trips.summaryFlights, summary.flights],
-            [messages.trips.summaryKm, summary.km.toLocaleString(locale)],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
       {ahead.length > 0 && (
         <section className={styles.section} aria-labelledby="trips-upcoming">
-          <h2 id="trips-upcoming" className={styles.sectionTitle}>
-            {messages.trips.upcoming}
-          </h2>
+          <div className={styles.sectionHead}>
+            <h2 id="trips-upcoming" className={styles.sectionTitle}>
+              {messages.trips.upcoming}
+            </h2>
+            <span className={styles.sectionMeta}>
+              {format(messages.trips.planCount, { count: ahead.length })}
+            </span>
+          </div>
           <ul className={styles.cards}>
             {ahead.map((trip) => (
               <li key={trip.id}>
@@ -193,30 +186,40 @@ export function TripsView({
         </section>
       )}
 
-      {years.map(([year, list]) => (
-        <section key={year} className={styles.section} aria-labelledby={`trips-${year}`}>
-          <h2 id={`trips-${year}`} className={styles.year}>
-            {year}
-          </h2>
-          <ol className={styles.timeline}>
-            {list.map((trip) => (
-              <TimelineEntry
-                key={trip.id}
-                trip={trip}
-                memories={memoriesOfTrip(trip, memories)}
-                badge={
-                  trip.id === past[0]?.id
-                    ? messages.trips.lastTrip
-                    : trip.id === past.at(-1)?.id && past.length > 1
-                      ? messages.trips.firstTrip
-                      : undefined
-                }
-              />
-            ))}
-          </ol>
-          <YearRecapPanel year={year} trips={list} today={today} />
-        </section>
-      ))}
+      {years.length > 0 && (
+        <div className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle}>{messages.trips.past}</h2>
+            <span className={styles.sectionMeta}>
+              {[
+                `${past.length} ${messages.trips.summaryTrips.toLocaleLowerCase(locale)}`,
+                `${summary.countries} ${messages.trips.summaryCountries.toLocaleLowerCase(locale)}`,
+                `${summary.days} ${messages.trips.summaryDays.toLocaleLowerCase(locale)}`,
+              ].join(' · ')}
+            </span>
+          </div>
+          {years.map(([year, list]) => (
+            <section key={year} className={styles.yearGroup} aria-labelledby={`trips-${year}`}>
+              <h3 id={`trips-${year}`} className={styles.yearRule}>
+                <span className={styles.yearChip}>{year}</span>
+              </h3>
+              <ul className={styles.cards}>
+                {list.map((trip) => (
+                  <li key={trip.id}>
+                    <TripCard
+                      trip={trip}
+                      today={today}
+                      memories={memoriesOfTrip(trip, memories).length}
+                      spent={spent(trip)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <YearRecapPanel year={year} trips={list} today={today} />
+            </section>
+          ))}
+        </div>
+      )}
 
       {undated.length > 0 && (
         <section className={styles.section} aria-labelledby="trips-undated">
@@ -245,14 +248,30 @@ export function useCountdown() {
     const until = start ? daysBetween(today, start) : undefined;
     if (status === 'ongoing') return messages.trips.ongoing;
     if (status === 'upcoming' && until !== undefined)
-      return until === 1 ? messages.trips.tomorrow : format(messages.trips.countdown, { count: until });
+      return until === 1
+        ? messages.trips.tomorrow
+        : format(messages.trips.countdown, { count: until });
     if (status !== 'past' && until === 0) return messages.trips.today;
     return undefined;
   };
 }
 
-/** A trip in the list: flags, title, dates, length and, when ahead, the countdown. */
-function TripCard({ trip, today }: { trip: Trip; today: string }) {
+/**
+ * A trip in the list (2026-12-08 design): its state (countdown or "Tamamlandı"), title, dates and
+ * flags, and a route strip: the airports (or the places) and, ahead, the stops and flights; past,
+ * the money spent (on this device only). The strip's arc is decorative.
+ */
+function TripCard({
+  trip,
+  today,
+  memories = 0,
+  spent,
+}: {
+  trip: Trip;
+  today: string;
+  memories?: number;
+  spent?: string;
+}) {
   const messages = useMessages();
   const locale = useLocale();
   const range = useDateRange();
@@ -261,30 +280,75 @@ function TripCard({ trip, today }: { trip: Trip; today: string }) {
   const days = tripDays(trip);
   const countries = tripCountries(trip);
   const countdown = useCountdown()(trip, today);
-
-  return (
-    <Link href={`/${locale}/trips/${trip.id}`} className={styles.card} data-status={status}>
-      <span className={styles.cardFlags} aria-hidden="true">
-        {countries.slice(0, 4).map((code) => (
-          <span key={code} className={styles.flagChip}>
-            <Flag code={code} />
-          </span>
-        ))}
-        {countries.length > 4 && <span className={styles.more}>+{countries.length - 4}</span>}
-      </span>
-      <span className={styles.cardTitle}>{trip.title}</span>
-      <span className={styles.cardMeta}>
-        {[
-          range(start, end) ?? messages.trips.datesNone,
-          days ? format(messages.trips.days, { count: days }) : undefined,
+  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
+  const airports = tripAirports(trip);
+  const route = airports.length
+    ? airports.join(' → ')
+    : trip.stops.map((s) => s.place ?? name(s.countryCode)).join(' → ');
+  const past = status === 'past';
+  const strip = [
+    route || undefined,
+    ...(past
+      ? [spent]
+      : [
           trip.stops.length
             ? format(messages.trips.stopsCount, { count: trip.stops.length })
             : undefined,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
+          trip.flights.length
+            ? format(messages.trips.flightsCount, { count: trip.flights.length })
+            : undefined,
+        ]),
+  ].filter(Boolean);
+
+  return (
+    <Link href={`/${locale}/trips/${trip.id}`} className={styles.card} data-status={status}>
+      <span className={styles.cardTop}>
+        <span className={styles.cardText}>
+          {past ? (
+            <span className={styles.doneChip}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="m4 8.5 2.5 2.5L12 5.5" />
+              </svg>
+              {messages.trips.done}
+            </span>
+          ) : (
+            countdown && (
+              <span className={styles.countdownChip}>
+                <span className={styles.dot} aria-hidden="true" />
+                {countdown}
+              </span>
+            )
+          )}
+          <span className={styles.cardTitle}>{trip.title}</span>
+          <span className={styles.cardMeta}>
+            {[
+              range(start, end) ?? messages.trips.datesNone,
+              days ? format(messages.trips.days, { count: days }) : undefined,
+              memories ? format(messages.trips.memoriesCount, { count: memories }) : undefined,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </span>
+        <span className={styles.cardFlags} aria-hidden="true">
+          {countries.slice(0, 3).map((code) => (
+            <span key={code} className={styles.flagChip}>
+              <Flag code={code} />
+            </span>
+          ))}
+          {countries.length > 3 && <span className={styles.more}>+{countries.length - 3}</span>}
+        </span>
       </span>
-      {countdown && <span className={styles.countdown}>{countdown}</span>}
+      {strip.length > 0 && (
+        <span className={styles.strip} data-past={past || undefined}>
+          <span className={styles.stripText}>{strip.join(' · ')}</span>
+          <svg className={styles.stripArc} viewBox="0 0 80 24" aria-hidden="true" focusable="false">
+            <path d="M6 16 Q40 2 74 16" />
+            <circle cx="6" cy="16" r="2.5" data-end="from" />
+            <circle cx="74" cy="16" r="2.5" data-end="to" />
+          </svg>
+        </span>
+      )}
     </Link>
   );
 }
@@ -485,87 +549,5 @@ function YearRecapPanel({ year, trips, today }: { year: number; trips: Trip[]; t
         {messages.trips.shareYear}
       </button>
     </aside>
-  );
-}
-
-/**
- * A past trip on the timeline (Phase 3 spec §5.1, after the Stitch design): a dot on the rail,
- * then the season, title and flags, a badge for the first and latest trip, days and km, the
- * places, a line from its first memory and its countries as chips.
- */
-function TimelineEntry({
-  trip,
-  memories,
-  badge,
-}: {
-  trip: Trip;
-  memories: readonly Postcard[];
-  badge?: string;
-}) {
-  const messages = useMessages();
-  const locale = useLocale();
-  const { start } = tripSpan(trip);
-  const days = tripDays(trip);
-  const countries = tripCountries(trip);
-  const km = trip.flights.reduce((sum, f) => sum + (flightKm(f.from, f.to) ?? 0), 0);
-  const places = trip.stops
-    .map((s) => s.place)
-    .filter(Boolean)
-    .join(' · ');
-  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
-
-  return (
-    <li className={styles.entry}>
-      <span className={styles.railDot} data-badge={badge ? 'yes' : undefined} aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          {badge ? <path d="M5 21V4h11l-1.5 4L16 12H5" /> : <path d="M5 12.5l4.5 4.5L19 7.5" />}
-        </svg>
-      </span>
-      <Link href={`/${locale}/trips/${trip.id}`} className={styles.entryCard}>
-        <span className={styles.entryHead}>
-          {start && (
-            <span className={styles.season}>
-              {start.slice(0, 4)} {messages.trips.seasons[seasonOf(start)]}
-            </span>
-          )}
-          <span className={styles.entryTitle}>{trip.title}</span>
-          <span className={styles.cardFlags} aria-hidden="true">
-            {countries.slice(0, 3).map((code) => (
-              <span key={code} className={styles.flagChip}>
-                <Flag code={code} />
-              </span>
-            ))}
-          </span>
-          {badge && <span className={styles.badge}>{badge}</span>}
-          <span className={styles.entryMeta}>
-            {[
-              days ? format(messages.trips.days, { count: days }) : undefined,
-              km ? format(messages.trips.km, { count: km.toLocaleString(locale) }) : undefined,
-            ]
-              .filter(Boolean)
-              .join(' • ')}
-          </span>
-        </span>
-        {(places || memories[0]) && (
-          <span className={styles.entryText}>
-            {places && <strong>{places}</strong>}
-            {places && memories[0] && ' – '}
-            {memories[0]?.text}
-          </span>
-        )}
-        <span className={styles.chips}>
-          {countries.map((code) => (
-            <span key={code} className={styles.chip}>
-              {name(code)}
-            </span>
-          ))}
-          {memories.length > 0 && (
-            <span className={styles.chip} data-kind="memories">
-              {format(messages.trips.memoryCount, { count: memories.length })}
-            </span>
-          )}
-        </span>
-      </Link>
-    </li>
   );
 }
