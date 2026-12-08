@@ -58,10 +58,10 @@ WCAG 2.2 SC 1.4.11, AA: at least 3:1 against adjacent colors. Map status is carr
 | wishlist: mapStroke / mapOcean | `#A9402D` / `#D6E2EE` | 4.62 | ✅ | `#F9B9AC` / `#0B1622` | 10.90 | ✅ |
 | compare both: mapStroke / mapLand | `#0D5552` / `#E8EEF4` | 7.37 | ✅ | `#8EDBD4` / `#243243` | 8.21 | ✅ |
 | compare both: mapStroke / mapOcean | `#0D5552` / `#D6E2EE` | 6.55 | ✅ | `#8EDBD4` / `#0B1622` | 11.49 | ✅ |
-| compare me: mapStroke / mapLand | `#183B56` / `#E8EEF4` | 9.99 | ✅ | `#A9C0DB` / `#243243` | 6.98 | ✅ |
-| compare me: mapStroke / mapOcean | `#183B56` / `#D6E2EE` | 8.88 | ✅ | `#A9C0DB` / `#0B1622` | 9.76 | ✅ |
-| compare them: mapStroke / mapLand | `#8A6414` / `#E8EEF4` | 4.59 | ✅ | `#E8C877` / `#243243` | 8.04 | ✅ |
-| compare them: mapStroke / mapOcean | `#8A6414` / `#D6E2EE` | 4.08 | ✅ | `#E8C877` / `#0B1622` | 11.25 | ✅ |
+| compare me: mapStroke / mapLand | `#132F4A` / `#E8EEF4` | 11.72 | ✅ | `#C9DCF2` / `#243243` | 9.31 | ✅ |
+| compare me: mapStroke / mapOcean | `#132F4A` / `#D6E2EE` | 10.42 | ✅ | `#C9DCF2` / `#0B1622` | 13.02 | ✅ |
+| compare them: mapStroke / mapLand | `#5A6A7C` / `#E8EEF4` | 4.74 | ✅ | `#A3B1C2` / `#243243` | 5.97 | ✅ |
+| compare them: mapStroke / mapOcean | `#5A6A7C` / `#D6E2EE` | 4.22 | ✅ | `#A3B1C2` / `#0B1622` | 8.35 | ✅ |
 | compare together: mapStroke / mapLand | `#A9402D` / `#E8EEF4` | 5.20 | ✅ | `#F9B9AC` / `#243243` | 7.79 | ✅ |
 | compare together: mapStroke / mapOcean | `#A9402D` / `#D6E2EE` | 4.62 | ✅ | `#F9B9AC` / `#0B1622` | 10.90 | ✅ |
 
