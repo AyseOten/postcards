@@ -97,3 +97,5 @@ export function flightKm(from: string, to: string): number | undefined {
   const b = getAirport(to);
   return a && b ? Math.round(distanceKm(a, b)) : undefined;
 }
+
+export { tripRouteMap, type RouteMap } from './route-map';

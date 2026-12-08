@@ -36,6 +36,7 @@ import { UndoToast } from '../map/UndoToast';
 import { useMarks } from '../map/useMarks';
 import { AirportPicker } from './AirportPicker';
 import { CountryPicker } from './CountryPicker';
+import { RouteMap } from './RouteMap';
 import { Spending } from './Spending';
 import { useDateRange } from './TripsView';
 import styles from './Trips.module.css';
@@ -275,6 +276,8 @@ export function TripPage({
           </button>
         </section>
       )}
+
+      <RouteMap trip={trip} />
 
       <section className={styles.card2} aria-labelledby="trip-stops">
         <h2 id="trip-stops" className={styles.sectionTitle}>
