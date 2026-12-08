@@ -22,9 +22,19 @@
   cursor: pointer;
 }
 
+/* Not available at this zoom (e.g. "Uzaklaştır" and "Başa dön" at the start view): clearly faded,
+   with a "not allowed" cursor, so it never looks like a broken button (2026-12-08 feedback). */
 .button:disabled {
   color: var(--color-text-placeholder);
-  cursor: default;
+  box-shadow: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--color-surface-muted);
+  }
 }
 
 @media (pointer: coarse) {
