@@ -31,3 +31,59 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/*
+ * One chevron for every select (2026-12-08): the browser's own arrow sat against the border on
+ * some systems. Drawn as a thin chevron with two gradients in currentColor, so it follows the theme, with room on
+ * the end side. `:not([multiple])` outranks the components' `.select` / `.input` rules.
+ */
+select:not([multiple]) {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+  /* A thin "⌄": two diagonal strokes side by side ("\" then "/"). */
+  background-image:
+    linear-gradient(45deg, transparent 38%, currentColor 38% 62%, transparent 62%),
+    linear-gradient(-45deg, transparent 38%, currentColor 38% 62%, transparent 62%);
+  background-position:
+    calc(100% - 1.12rem) 52%,
+    calc(100% - 0.8rem) 52%;
+  background-size: 0.4rem 0.4rem;
+  background-repeat: no-repeat;
+}
+
+select:not([multiple]):dir(rtl) {
+  background-position:
+    0.8rem 52%,
+    1.12rem 52%;
+}
+
+/*
+ * One focus look for every text field, select and textarea (2026-12-08): the components' outline
+ * with an offset drew a grey edge inside a navy ring, like two frames. Now the border itself turns
+ * navy and a soft halo follows the corners. `:not(#_)` outranks every component rule, so this is
+ * the one place to change it.
+ */
+:is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    select,
+    textarea
+  ):focus-visible:not(#_) {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--color-primary),
+    0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+/* The date field's calendar icon: room on the end side; `color-scheme` already lightens it in the dark theme. */
+input[type='date']::-webkit-calendar-picker-indicator {
+  margin-inline-start: var(--space-xs);
+  padding: 2px;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}

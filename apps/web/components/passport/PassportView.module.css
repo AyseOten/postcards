@@ -191,6 +191,11 @@
   margin-block-end: var(--space-md);
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+:dir(rtl) .filters {
+  mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent);
 }
 
 .filter {
@@ -198,7 +203,7 @@
   min-height: calc(var(--min-tap-size) - var(--space-sm));
   padding: 0 var(--space-sm);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -209,9 +214,9 @@
 }
 
 .filter[aria-pressed='true'] {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-background);
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: var(--stamp-sky-paper);
+  color: var(--color-text);
 }
 
 .filter[aria-pressed='true'] .count {
@@ -270,21 +275,25 @@
   outline-offset: 2px;
 }
 
-/* "Pullarım" and "Kilitli" (the wishlist as faded stamps), after the Stitch album. */
+/*
+ * "Pullarım" and "Kilitli" as a tab bar with an underline (2026-12-08): two rows of pills, one
+ * for the album and one for the continents, looked alike and crowded each other.
+ */
 .albumTabs {
-  display: inline-flex;
-  justify-self: start;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-muted);
+  display: flex;
+  gap: var(--space-lg);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .albumTab {
-  min-height: 2.25rem;
-  padding: 0 var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--min-tap-size);
+  margin-block-end: -1px;
+  padding: 0 2px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-block-end: 2px solid transparent;
   background: none;
   color: var(--color-text-muted);
   font: inherit;
@@ -294,12 +303,8 @@
 }
 
 .albumTab[aria-pressed='true'] {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.albumTab[aria-pressed='true'] .count {
-  color: inherit;
+  border-block-end-color: var(--color-primary);
+  color: var(--color-text);
 }
 
 .albumTab:focus-visible {
