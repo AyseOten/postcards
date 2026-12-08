@@ -8,8 +8,10 @@ import {
   getPlaceName,
   isBeenThere,
   localDay,
+  memoriesOfTrip,
   newTrip,
   pastTripsByYear,
+  seasonOf,
   sortTrips,
   tripCountries,
   tripDays,
@@ -18,14 +20,16 @@ import {
   totalIn,
   yearRecap,
   type CountryCode,
+  type Postcard,
   type Trip,
 } from '@postcards/core';
 import { flightKm } from '@postcards/core/airports';
-import type { MarksRepository, TripsRepository } from '@postcards/data';
+import type { MarksRepository, PostcardsRepository, TripsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
-import { marksRepository, tripsRepository } from '../../lib/repositories';
+import { marksRepository, postcardsRepository, tripsRepository } from '../../lib/repositories';
+import { useMemories } from '../explore/useMemories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';
@@ -59,15 +63,18 @@ export function useDateRange() {
 export function TripsView({
   repository = tripsRepository,
   marks: marksRepo = marksRepository,
+  postcards: postcardsRepo = postcardsRepository,
 }: {
   repository?: TripsRepository;
   marks?: MarksRepository;
+  postcards?: PostcardsRepository;
 }) {
   const messages = useMessages();
   const locale = useLocale();
   const router = useRouter();
   const { trips, loaded, save } = useTrips(repository);
   const { marks } = useMarks(marksRepo);
+  const { memories } = useMemories(postcardsRepo);
   const [creating, setCreating] = useState(false);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
 
@@ -191,13 +198,22 @@ export function TripsView({
           <h2 id={`trips-${year}`} className={styles.year}>
             {year}
           </h2>
-          <ul className={styles.cards}>
+          <ol className={styles.timeline}>
             {list.map((trip) => (
-              <li key={trip.id}>
-                <TripCard trip={trip} today={today} />
-              </li>
+              <TimelineEntry
+                key={trip.id}
+                trip={trip}
+                memories={memoriesOfTrip(trip, memories)}
+                badge={
+                  trip.id === past[0]?.id
+                    ? messages.trips.lastTrip
+                    : trip.id === past.at(-1)?.id && past.length > 1
+                      ? messages.trips.firstTrip
+                      : undefined
+                }
+              />
             ))}
-          </ul>
+          </ol>
           <YearRecapPanel year={year} trips={list} today={today} />
         </section>
       ))}
@@ -464,5 +480,87 @@ function YearRecapPanel({ year, trips, today }: { year: number; trips: Trip[]; t
         {messages.trips.shareYear}
       </button>
     </aside>
+  );
+}
+
+/**
+ * A past trip on the timeline (Phase 3 spec §5.1, after the Stitch design): a dot on the rail,
+ * then the season, title and flags, a badge for the first and latest trip, days and km, the
+ * places, a line from its first memory and its countries as chips.
+ */
+function TimelineEntry({
+  trip,
+  memories,
+  badge,
+}: {
+  trip: Trip;
+  memories: readonly Postcard[];
+  badge?: string;
+}) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const { start } = tripSpan(trip);
+  const days = tripDays(trip);
+  const countries = tripCountries(trip);
+  const km = trip.flights.reduce((sum, f) => sum + (flightKm(f.from, f.to) ?? 0), 0);
+  const places = trip.stops
+    .map((s) => s.place)
+    .filter(Boolean)
+    .join(' · ');
+  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
+
+  return (
+    <li className={styles.entry}>
+      <span className={styles.railDot} data-badge={badge ? 'yes' : undefined} aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          {badge ? <path d="M5 21V4h11l-1.5 4L16 12H5" /> : <path d="M5 12.5l4.5 4.5L19 7.5" />}
+        </svg>
+      </span>
+      <Link href={`/${locale}/trips/${trip.id}`} className={styles.entryCard}>
+        <span className={styles.entryHead}>
+          {start && (
+            <span className={styles.season}>
+              {start.slice(0, 4)} {messages.trips.seasons[seasonOf(start)]}
+            </span>
+          )}
+          <span className={styles.entryTitle}>{trip.title}</span>
+          <span className={styles.cardFlags} aria-hidden="true">
+            {countries.slice(0, 3).map((code) => (
+              <span key={code} className={styles.flagChip}>
+                <Flag code={code} />
+              </span>
+            ))}
+          </span>
+          {badge && <span className={styles.badge}>{badge}</span>}
+          <span className={styles.entryMeta}>
+            {[
+              days ? format(messages.trips.days, { count: days }) : undefined,
+              km ? format(messages.trips.km, { count: km.toLocaleString(locale) }) : undefined,
+            ]
+              .filter(Boolean)
+              .join(' • ')}
+          </span>
+        </span>
+        {(places || memories[0]) && (
+          <span className={styles.entryText}>
+            {places && <strong>{places}</strong>}
+            {places && memories[0] && ' – '}
+            {memories[0]?.text}
+          </span>
+        )}
+        <span className={styles.chips}>
+          {countries.map((code) => (
+            <span key={code} className={styles.chip}>
+              {name(code)}
+            </span>
+          ))}
+          {memories.length > 0 && (
+            <span className={styles.chip} data-kind="memories">
+              {format(messages.trips.memoryCount, { count: memories.length })}
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
   );
 }

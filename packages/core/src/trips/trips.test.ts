@@ -6,6 +6,8 @@ import {
   editTrip,
   expenseTotals,
   isTripDate,
+  memoriesOfTrip,
+  seasonOf,
   newTrip,
   pastTripsByYear,
   sortTrips,
@@ -166,5 +168,44 @@ describe('spending (Phase 3 spec §5.6)', () => {
     expect(home.total).toBeCloseTo(3600 + 3600);
     expect(home.missing).toEqual(['XYZ']);
     expect(totalIn(expenses, 'EUR', undefined)).toEqual({ total: 100, missing: ['JPY', 'XYZ'] });
+  });
+});
+
+describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', () => {
+  const at = '2026-01-01T00:00:00.000Z';
+  it('keeps the memories of the trip’s countries within its dates', () => {
+    const t = trip({
+      start: '2025-04-01',
+      end: '2025-04-10',
+      stops: [{ id: 'a', countryCode: 'JP' }],
+    });
+    const memories = [
+      {
+        id: 'in',
+        countryCode: 'JP',
+        date: '2025-04',
+        text: 'Sakura',
+        createdAt: at,
+        updatedAt: at,
+      },
+      { id: 'year', countryCode: 'JP', date: '2025', text: 'Yıl', createdAt: at, updatedAt: at },
+      { id: 'old', countryCode: 'JP', date: '2019', text: 'Eski', createdAt: at, updatedAt: at },
+      {
+        id: 'other',
+        countryCode: 'KR',
+        date: '2025-04',
+        text: 'Seul',
+        createdAt: at,
+        updatedAt: at,
+      },
+    ];
+    expect(memoriesOfTrip(t, memories).map((m) => m.id)).toEqual(['in', 'year']);
+    expect(memoriesOfTrip(trip(), memories)).toEqual([]);
+  });
+
+  it('names the season of a day', () => {
+    expect(
+      ['2025-01-10', '2025-04-01', '2025-07-01', '2025-10-01', '2025-12-25'].map(seasonOf),
+    ).toEqual(['winter', 'spring', 'summer', 'autumn', 'winter']);
   });
 });

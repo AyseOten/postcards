@@ -509,6 +509,15 @@ export const tr = {
     shareYear: 'Yılı paylaş',
     cardKicker: 'Seyahat yılım',
     cardShareText: '{year} seyahat yılım',
+    seasons: {
+      winter: 'Kış',
+      spring: 'İlkbahar',
+      summer: 'Yaz',
+      autumn: 'Sonbahar',
+    },
+    firstTrip: 'İlk seyahat',
+    lastTrip: 'Son seyahat',
+    memoryCount: '{count} anı',
     saveFailed: 'Kaydedilemedi. Tarayıcının depolama alanı dolu olabilir.',
   },
   memories: {

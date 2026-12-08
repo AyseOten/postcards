@@ -8,7 +8,7 @@ import {
   editTrip,
   getPlaceName,
   localDay,
-  postcardsForCountry,
+  memoriesOfTrip,
   STOP_PLACE_MAX_LENGTH,
   TRANSPORT_KINDS,
   tripCalendar,
@@ -19,7 +19,6 @@ import {
   TRIP_TITLE_MAX_LENGTH,
   type CountryCode,
   type Flight,
-  type Postcard,
   type TransportKind,
   type Trip,
   type TripStop,
@@ -45,15 +44,6 @@ import { useTrips } from './useTrips';
 interface Undo {
   text: string;
   run: () => void;
-}
-
-/** A memory belongs to a trip when its country is a stop and its date falls in the trip. */
-function memoryInTrip(memory: Postcard, trip: Trip): boolean {
-  const { start, end } = tripSpan(trip);
-  if (!memory.date || !start) return false;
-  const from = start.slice(0, memory.date.length);
-  const to = (end ?? start).slice(0, memory.date.length);
-  return memory.date >= from && memory.date <= to;
 }
 
 /**
@@ -128,9 +118,7 @@ export function TripPage({
   const days = tripDays(trip);
   const countries = tripCountries(trip);
   const toMark = status === 'past' || status === 'ongoing' ? countriesToMark(trip, marks) : [];
-  const tripMemories = countries
-    .flatMap((code) => postcardsForCountry(memories, code))
-    .filter((memory) => memoryInTrip(memory, trip));
+  const tripMemories = memoriesOfTrip(trip, memories);
 
   const moveStop = (index: number, to: number) => {
     const stops = [...trip.stops];

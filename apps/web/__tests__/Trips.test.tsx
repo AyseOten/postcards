@@ -131,6 +131,41 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
     expect(within(recap).getByRole('button', { name: m.trips.shareYear })).toBeInTheDocument();
   });
 
+  it('shows past trips on a timeline: season, first and latest badges, places and a memory', async () => {
+    render(
+      <TripsView
+        repository={tripsRepo([
+          trip({
+            id: 'new',
+            title: 'Japonya',
+            start: '2025-10-01',
+            end: '2025-10-14',
+            stops: [{ id: 's', countryCode: 'JP', place: 'Tokyo, Kyoto' }],
+          }),
+          trip({ id: 'old', title: 'Yunanistan', start: '2017-07-01', end: '2017-07-08' }),
+        ])}
+        marks={marksRepo()}
+        postcards={postcardsRepo([
+          {
+            id: 'm',
+            countryCode: 'JP',
+            date: '2025-10',
+            text: 'Fushimi Inari sabahı',
+            createdAt: at,
+            updatedAt: at,
+          },
+        ])}
+      />,
+    );
+    await act(async () => {});
+    const latest = screen.getByRole('link', { name: /Japonya/ });
+    expect(latest).toHaveTextContent('2025 Sonbahar');
+    expect(latest).toHaveTextContent(m.trips.lastTrip);
+    expect(latest).toHaveTextContent('Tokyo, Kyoto – Fushimi Inari sabahı');
+    expect(latest).toHaveTextContent('1 anı');
+    expect(screen.getByRole('link', { name: /Yunanistan/ })).toHaveTextContent(m.trips.firstTrip);
+  });
+
   it('suggests the last visited country as a first trip', async () => {
     render(
       <TripsView
