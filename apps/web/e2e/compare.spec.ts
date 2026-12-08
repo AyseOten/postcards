@@ -31,7 +31,7 @@ test.describe('Compare with a friend (SPEC.md §5.12)', () => {
 
     await tapCountry(other, 'TR', hasTouch);
     await menu(other, 'Türkiye').getByRole('button', { name: 'Gittim' }).click();
-    await expect(other.getByRole('heading', { name: 'Ayşe ile haritanız' })).toBeVisible();
+    await expect(other.getByRole('heading', { name: 'Ortak haritanız' })).toBeVisible();
     expect(await storedMarks(other)).toEqual(['TR:visited']);
 
     const reply = other.getByRole('region', { name: 'Cevap ver' });

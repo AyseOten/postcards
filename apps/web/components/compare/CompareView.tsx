@@ -188,12 +188,19 @@ export function CompareView({
   ];
   /** Bars are drawn against the largest share in the table, so small numbers still show. */
   const largest = Math.max(0.01, ...tableRows.flatMap((r) => [r.meShare, r.themShare]));
-  const insight =
+  const sameContinent =
     myStats.mostVisitedContinent && myStats.mostVisitedContinent === theirStats.mostVisitedContinent
-      ? format(messages.compare.insightSame, {
-          continent: messages.continents[myStats.mostVisitedContinent],
+      ? myStats.mostVisitedContinent
+      : undefined;
+  const insight =
+    sameContinent && wishContinent && wishContinent !== sameContinent
+      ? format(messages.compare.insightNext, {
+          continent: messages.continents[sameContinent],
+          next: messages.continents[wishContinent],
         })
-      : wishContinent
+      : sameContinent
+        ? format(messages.compare.insightSame, { continent: messages.continents[sameContinent] })
+        : wishContinent
         ? format(messages.compare.insightWish, { continent: messages.continents[wishContinent] })
         : undefined;
 
@@ -323,7 +330,7 @@ export function CompareView({
               >
                 {messages.compare.filterAll}{' '}
                 <span className={styles.filterCount}>
-                  {GROUPS.reduce((sum, g) => sum + groups[g].length, 0)}
+                  ({GROUPS.reduce((sum, g) => sum + groups[g].length, 0)})
                 </span>
               </button>
               {GROUPS.map((group) => (
@@ -334,7 +341,8 @@ export function CompareView({
                   aria-pressed={filter === group}
                   onClick={() => setFilter(filter === group ? undefined : group)}
                 >
-                  {label(group)} <span className={styles.filterCount}>{groups[group].length}</span>
+                  {label(group)}{' '}
+                  <span className={styles.filterCount}>({groups[group].length})</span>
                 </button>
               ))}
             </div>
@@ -482,17 +490,37 @@ export function CompareView({
                 ))}
               </tbody>
             </table>
-            {insight && <p className={styles.insightBox}>{insight}</p>}
+            {insight && (
+              <p className={styles.insightBox}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2" />
+                </svg>
+                <span>{insight}</span>
+              </p>
+            )}
           </section>
 
           <section className={styles.card} aria-labelledby="compare-together">
-            <h2 id="compare-together" className={styles.title}>
-              {format(messages.compare.togetherTitle, { count: groups.together.length })}
-            </h2>
+            <div className={styles.togetherHead}>
+              <h2 id="compare-together" className={styles.title}>
+                {messages.compare.togetherTitle}
+              </h2>
+              <span className={styles.coralDot} aria-hidden="true" />
+            </div>
             {groups.together.length ? (
               <ul className={styles.together}>
                 {groups.together.map((code) => (
-                  <li key={code} className={styles.place}>
+                  <li key={code} className={styles.place} data-photo={!!photos[code] || undefined}>
+                    {photos[code] && (
+                      // eslint-disable-next-line @next/next/no-img-element -- a small static copy, like the cards
+                      <img
+                        className={styles.placePhoto}
+                        src={photos[code]?.src}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                     <span className={styles.flag} aria-hidden="true">
                       <Flag code={code} />
                     </span>
