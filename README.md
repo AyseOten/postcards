@@ -93,7 +93,8 @@ Every push to `main` deploys to production; every pull request gets a preview UR
 
 ## Data and photo credits
 
-- Country facts (capital, population, currency, driving side, calling code): [Wikidata](https://www.wikidata.org), CC0.
+- Country facts (currency): [Wikidata](https://www.wikidata.org), CC0.
+- Airports (IATA code, name, city, coordinates): [OurAirports](https://ourairports.com/data/), public domain; with thanks (ADR 0015).
 - Country photos: [Wikimedia Commons](https://commons.wikimedia.org) and Wikivoyage banners. Each photo's author and licence are shown on the country page (ADR 0022).
 - Country data and map sources: see `packages/core/README.md`.
 
