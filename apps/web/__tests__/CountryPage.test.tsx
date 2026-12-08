@@ -211,6 +211,39 @@ describe('photo, "Kısaca" and tips (ADR 0022, Phase 2 spec §5.1, §5.7a)', () 
     expect(screen.queryByRole('heading', { name: m.curated.tipsTitle })).not.toBeInTheDocument();
   });
 
+  it('shows the daily rate in the home currency, Schengen visa numbers and the visa cascade', async () => {
+    const saved = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ date: '2026-12-05', perEuro: { TRY: 41.2345 } }),
+    }) as unknown as typeof fetch;
+    try {
+      render(
+        <CountryPage
+          code="GR"
+          name="Yunanistan"
+          marks={marksRepo()}
+          ratings={ratingsRepo()}
+          facts={{ currencies: ['EUR'] }}
+        />,
+      );
+      await act(async () => {});
+      const facts = screen.getByRole('heading', { name: m.facts.title })
+        .parentElement as HTMLElement;
+      expect(within(facts).getByText(/€1 = ₺41,23/)).toBeInTheDocument();
+      expect(within(facts).getByText('Günlük kur · 5 Ara')).toBeInTheDocument();
+      expect(within(facts).getByText('Schengen vizesi · Türkiye, 2024')).toBeInTheDocument();
+      expect(within(facts).getByText('%74 çok girişli · %11 ret')).toBeInTheDocument();
+      expect(within(facts).getByRole('link', { name: /296\.377 başvuru/ })).toHaveAttribute(
+        'href',
+        expect.stringContaining('home-affairs.ec.europa.eu'),
+      );
+      expect(within(facts).getByText(m.facts.cascade)).toBeInTheDocument();
+    } finally {
+      global.fetch = saved;
+    }
+  });
+
   it('shows no photo when there is none', async () => {
     await open([]);
     expect(screen.queryByRole('figure')).not.toBeInTheDocument();

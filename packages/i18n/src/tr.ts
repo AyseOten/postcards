@@ -403,6 +403,14 @@ export const tr = {
     currency: 'Para birimi',
     visa: 'Vize · Türk pasaportu',
     visaCheck: 'Dışişleri’nden bak',
+    schengenVisa: 'Schengen vizesi gerekir',
+    rateNote: 'Günlük kur · {date}',
+    schengen: 'Schengen vizesi · Türkiye, {year}',
+    schengenStats: '{share} çok girişli · {refusal} ret',
+    schengenApplied: '{count} başvuru · Avrupa Komisyonu',
+    cascade: 'Kademeli vize',
+    cascadeText:
+      'İlk vizeler seyahat kadar ya da 6 aylık. Son 3 yılda 2 vizeni usulüne uygun kullandıysan 1 yıllık, sonra 3 ve 5 yıllık çok girişli vize verilebilir (Temmuz 2025’ten beri).',
     photo: 'Fotoğraf: {author} · {licence}',
   },
   /** "Anıların" on the country page (Phase 2 spec §5.8, ADR 0023). */

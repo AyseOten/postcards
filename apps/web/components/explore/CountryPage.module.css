@@ -350,9 +350,10 @@
 
 .fact {
   display: flex;
-  flex-direction: column-reverse;
-  /* Reversed column: flex-end keeps the value at the top when a tile is taller than it. */
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 2px;
+  /* The label on top, then the value (2026-12-08: labels at the bottom read upside down). */
+  justify-content: flex-start;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
@@ -361,6 +362,7 @@
 .fact dt {
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
 }
 
 .fact dd {
@@ -381,6 +383,36 @@
 
 .fact[data-kind='visa'] dt {
   color: var(--stamp-lilac-ink);
+}
+
+.factRate {
+  font-variant-numeric: tabular-nums;
+}
+
+.factNote {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-regular);
+}
+
+.factText {
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--text-body-md-line-height);
+}
+
+.fact[data-kind='cascade'] {
+  grid-column: 1 / -1;
+}
+
+.fact[data-kind='schengen'],
+.fact[data-kind='cascade'] {
+  background: var(--stamp-sky-paper);
+}
+
+.fact[data-kind='schengen'] dt,
+.fact[data-kind='cascade'] dt {
+  color: var(--stamp-sky-ink);
 }
 
 .fact dd a {

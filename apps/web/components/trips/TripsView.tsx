@@ -34,7 +34,7 @@ import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';
 import { CountryPicker } from './CountryPicker';
-import { useMoney } from './Spending';
+import { useMoney } from '../useMoney';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
 
