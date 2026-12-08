@@ -36,7 +36,7 @@ import { ShareCard } from './ShareCard';
 const STAMPS_PREVIEW = 10;
 
 /** Up to this many flags of countries still missing under a collection. */
-const MISSING_FLAGS = 5;
+const MISSING_FLAGS = 3;
 
 /**
  * The Pasaport tab (SPEC.md §5.5): cover, numbers, stamps, the polar stamp and collections,
@@ -385,7 +385,19 @@ export function PassportView({
               >
                 <div className={styles.collectionHead}>
                   <span className={styles.collectionName}>
-                    {c.completed && <span className={styles.badge} aria-hidden="true" />}
+                    {c.completed && (
+                      <svg
+                        className={styles.badge}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+                      </svg>
+                    )}
                     {collectionName(c)}
                   </span>
                   <span className={styles.progressText}>
@@ -409,9 +421,9 @@ export function PassportView({
                     <span className={styles.missingLabel}>{messages.passport.missing}</span>
                     <ul className={styles.missingFlags}>
                       {c.missing.slice(0, MISSING_FLAGS).map((code) => (
-                        <li key={code} title={name(code)}>
+                        <li key={code}>
                           <Flag code={code} />
-                          <span className="visually-hidden">{name(code)}</span>
+                          {name(code)}
                         </li>
                       ))}
                       {c.missing.length > MISSING_FLAGS && (
