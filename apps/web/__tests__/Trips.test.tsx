@@ -363,6 +363,8 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(repository.stored.get('t1')?.flights).toEqual([
       expect.objectContaining({ from: 'IST', to: 'HND', flightNumber: 'TK198' }),
     ]);
+    // Saved: the form closes, as for stops (2026-12-08 feedback).
+    expect(screen.queryByRole('form', { name: m.trips.addFlight })).not.toBeInTheDocument();
     const flights = screen.getByRole('region', { name: m.trips.route });
     expect(flights).toHaveTextContent('IST → HND');
     // Turkish digit grouping: "8.9xx km".

@@ -663,6 +663,7 @@ export const tr = {
     none: 'Bu yıl ilk kez gittiğin bir ülke yok.',
     byMarkedYear: 'Yılını seçmediğin {count} ülke, haritaya eklediğin yıla göre sayıldı.',
     pickYear: 'Yıl seç',
+    choose: 'Yıl',
   },
   /** Country list under the map (SPEC.md §5.3). */
   list: {

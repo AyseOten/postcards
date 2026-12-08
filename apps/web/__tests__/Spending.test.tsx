@@ -65,6 +65,20 @@ describe('trip spending (Phase 3 spec §5.6)', () => {
     expect(section).toHaveTextContent('XAF çevrilemedi.');
   });
 
+  it('never shows ₺0 for a currency without a rate: it adds it in its own currency', async () => {
+    const { section } = await show([{ id: '1', amount: 70000, currency: 'MVR', category: 'food' }]);
+    expect(section).toHaveTextContent(/Toplam: MVR\s?70\.000/);
+    expect(section).not.toHaveTextContent(/Toplam: ₺0/);
+  });
+
+  it('shows the converted total plus what it could not convert', async () => {
+    const mixed = await show([
+      { id: '1', amount: 70000, currency: 'MVR', category: 'food' },
+      { id: '2', amount: 100, currency: 'EUR', category: 'stay' },
+    ]);
+    expect(mixed.section).toHaveTextContent(/Toplam: ₺3\.600 \+ MVR\s?70\.000/);
+  });
+
   it('says so when there are no rates yet (offline at first use)', async () => {
     const { section } = await show(
       [{ id: '1', amount: 1000, currency: 'JPY', category: 'food' }],

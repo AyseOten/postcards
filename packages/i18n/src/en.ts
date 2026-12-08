@@ -649,6 +649,7 @@ export const en: Messages = {
     none: 'No first visits this year.',
     byMarkedYear: '{count} countries without a first-visit year are counted by the year you added them.',
     pickYear: 'Set the year',
+    choose: 'Year',
   },
   /** Continent names; keys are the continent codes in @postcards/core. */
   list: {

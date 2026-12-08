@@ -908,11 +908,13 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
       ...(number.trim() ? { flightNumber: number.trim() } : {}),
     });
     if (ok) {
-      // A fresh form for the next leg, starting where this one landed.
+      // Saved: the form closes, as for stops (2026-12-08 feedback: an open form looked unsaved).
+      // The next "Uçuş ekle" starts where this leg landed.
       setFrom(to);
       setTo(undefined);
       setNumber('');
       setKey((k) => k + 1);
+      setOpen(false);
     }
   }
 

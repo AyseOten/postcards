@@ -725,10 +725,27 @@
 
 /* Header: text on the start side, the route map beside it when there is room. */
 .tripHead {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-md) var(--space-lg);
+}
+
+/* With the map beside the text, "⋯" sits in the card's top corner over the map, not in the
+   middle of the card (2026-12-08 feedback). */
+@media (min-width: 48rem) {
+  .tripHead:has(.tripHeadMap figure) .tripHeadTop > .rowMenu {
+    position: absolute;
+    inset-block-start: calc(var(--space-md) + var(--space-xs));
+    inset-inline-end: calc(var(--space-lg) + var(--space-xs));
+    z-index: 2;
+  }
+
+  .tripHead:has(.tripHeadMap figure) .tripHeadTop > .rowMenu > .menuButton {
+    background: var(--color-surface);
+    box-shadow: var(--elevation-level1);
+  }
 }
 
 .tripHeadInfo {

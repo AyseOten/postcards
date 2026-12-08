@@ -65,6 +65,18 @@ export function Spending({
   );
 
   const sum = byCategory.reduce((all, c) => all + c.total, 0);
+  /**
+   * Currencies without a rate (the ECB does not publish every one, e.g. MVR) are added up in
+   * their own currency and shown beside the total, never as ₺0 (2026-12-08 feedback).
+   */
+  const unconverted = missing.map((currency) => ({
+    currency,
+    amount: expenses.filter((e) => e.currency === currency).reduce((all, e) => all + e.amount, 0),
+  }));
+  const totalLabel = [
+    ...(total > 0 || unconverted.length === 0 ? [money(locale, total, home)] : []),
+    ...unconverted.map((u) => money(locale, u.amount, u.currency)),
+  ].join(' + ');
 
   return (
     <section className={styles.card2} aria-labelledby="trip-spending">
@@ -75,7 +87,7 @@ export function Spending({
         {expenses.length > 0 && (
           <p className={styles.spendTotal}>
             <span className={styles.visuallyHidden}>{messages.trips.total}: </span>
-            {money(locale, total, home)}
+            {totalLabel}
           </p>
         )}
       </div>
