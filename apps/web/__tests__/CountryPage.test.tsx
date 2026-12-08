@@ -67,6 +67,25 @@ describe('country page (Phase 2 spec §5.1)', () => {
   });
 });
 
+describe('first-visit year on the country page (bug, 2026-12-07)', () => {
+  it('sets the year for a visited country, and offers none before a visit', async () => {
+    const repos = await open([mark('JP', 'visited')]);
+    await act(async () => {
+      fireEvent.change(screen.getByRole('combobox', { name: m.detail.year }), {
+        target: { value: '2019' },
+      });
+    });
+    expect(repos.marks.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ countryCode: 'JP', firstVisitYear: 2019 }),
+    );
+  });
+
+  it('has no year field for a wishlist country', async () => {
+    await open([mark('JP', 'wishlist')]);
+    expect(screen.queryByRole('combobox', { name: m.detail.year })).not.toBeInTheDocument();
+  });
+});
+
 describe('ratings (Phase 2 spec §5.2)', () => {
   it('cannot rate a wishlist or unmarked country, and says why', async () => {
     await open([mark('JP', 'wishlist')]);
