@@ -1,0 +1,363 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useId, useMemo, useState, type FormEvent } from 'react';
+import {
+  daysBetween,
+  getPlaceName,
+  isBeenThere,
+  localDay,
+  newTrip,
+  pastTripsByYear,
+  sortTrips,
+  tripCountries,
+  tripDays,
+  tripSpan,
+  tripStatus,
+  type CountryCode,
+  type Trip,
+} from '@postcards/core';
+import type { MarksRepository, TripsRepository } from '@postcards/data';
+import { format } from '@postcards/i18n';
+import { track } from '../../lib/analytics';
+import { newId } from '../../lib/id';
+import { marksRepository, tripsRepository } from '../../lib/repositories';
+import { Flag } from '../Flag';
+import { useLocale, useMessages } from '../I18nProvider';
+import { useMarks } from '../map/useMarks';
+import { CountryPicker } from './CountryPicker';
+import styles from './Trips.module.css';
+import { useTrips } from './useTrips';
+
+/** "3 Nis 2026" or "3–7 Nis 2026" for a trip's dates, in the user's language. */
+export function useDateRange() {
+  const locale = useLocale();
+  return (start?: string, end?: string) => {
+    if (!start) return undefined;
+    const date = (d: string) => new Date(`${d}T00:00:00Z`);
+    const fmt = new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    return !end || end === start
+      ? fmt.format(date(start))
+      : fmt.formatRange(date(start), date(end));
+  };
+}
+
+/**
+ * The Seyahatler tab (Phase 3 spec §5.1): "Yeni seyahat", upcoming and ongoing trips with a
+ * countdown, past trips by year and trips without dates. Everything stays on the device.
+ */
+export function TripsView({
+  repository = tripsRepository,
+  marks: marksRepo = marksRepository,
+}: {
+  repository?: TripsRepository;
+  marks?: MarksRepository;
+}) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const router = useRouter();
+  const { trips, loaded, save } = useTrips(repository);
+  const { marks } = useMarks(marksRepo);
+  const [creating, setCreating] = useState(false);
+  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
+
+  const today = loaded ? localDay(new Date()) : '';
+  const sorted = useMemo(() => (today ? sortTrips(trips, today) : []), [trips, today]);
+  const ahead = sorted.filter((t) => ['upcoming', 'ongoing'].includes(tripStatus(t, today)));
+  const years = useMemo(() => (today ? pastTripsByYear(trips, today) : []), [trips, today]);
+  const undated = sorted.filter((t) => tripStatus(t, today) === 'undated');
+  const past = years.flatMap(([, list]) => list);
+  const summary = {
+    trips: trips.length,
+    countries: new Set(past.flatMap(tripCountries)).size,
+    days: past.reduce((sum, t) => sum + (tripDays(t) ?? 0), 0),
+  };
+
+  /** The most recently marked visited or lived country, for the empty state's suggestion. */
+  const lastVisited = [...marks]
+    .filter(isBeenThere)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+
+  async function create(input: {
+    title: string;
+    start?: string;
+    end?: string;
+    country?: CountryCode;
+  }) {
+    const result = newTrip(
+      newId(),
+      {
+        title: input.title || (input.country ? name(input.country) : ''),
+        ...(input.start ? { start: input.start } : {}),
+        ...(input.end ? { end: input.end } : {}),
+        stops: input.country ? [{ id: newId(), countryCode: input.country }] : [],
+      },
+      new Date(),
+    );
+    if (!result.ok) return false;
+    if (!(await save(result.trip))) return false;
+    track({ name: 'trip_created' });
+    router.push(`/${locale}/trips/${result.trip.id}`);
+    return true;
+  }
+
+  return (
+    <div className={styles.view} data-loaded={loaded || undefined}>
+      <header className={styles.head}>
+        <div>
+          <h1 className={styles.title}>{messages.trips.title}</h1>
+          <p className={styles.intro}>{messages.trips.intro}</p>
+        </div>
+        {!creating && (
+          <button type="button" className={styles.primary} onClick={() => setCreating(true)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
+            {messages.trips.new}
+          </button>
+        )}
+      </header>
+
+      {creating && <NewTripForm onCancel={() => setCreating(false)} onCreate={create} />}
+
+      {loaded && trips.length === 0 && !creating && (
+        <section className={styles.empty}>
+          <h2 className={styles.sectionTitle}>{messages.trips.emptyTitle}</h2>
+          <p className={styles.muted}>{messages.trips.emptyText}</p>
+          {lastVisited && (
+            <p className={styles.suggest}>
+              <span className={styles.flagChip} aria-hidden="true">
+                <Flag code={lastVisited.countryCode} />
+              </span>
+              {format(messages.trips.suggest, { country: name(lastVisited.countryCode) })}
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => void create({ title: '', country: lastVisited.countryCode })}
+              >
+                {messages.trips.suggestAdd}
+              </button>
+            </p>
+          )}
+        </section>
+      )}
+
+      {past.length > 0 && (
+        <dl className={styles.summary}>
+          {[
+            [messages.trips.summaryTrips, summary.trips],
+            [messages.trips.summaryCountries, summary.countries],
+            [messages.trips.summaryDays, summary.days],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {ahead.length > 0 && (
+        <section className={styles.section} aria-labelledby="trips-upcoming">
+          <h2 id="trips-upcoming" className={styles.sectionTitle}>
+            {messages.trips.upcoming}
+          </h2>
+          <ul className={styles.cards}>
+            {ahead.map((trip) => (
+              <li key={trip.id}>
+                <TripCard trip={trip} today={today} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {years.map(([year, list]) => (
+        <section key={year} className={styles.section} aria-labelledby={`trips-${year}`}>
+          <h2 id={`trips-${year}`} className={styles.year}>
+            {year}
+          </h2>
+          <ul className={styles.cards}>
+            {list.map((trip) => (
+              <li key={trip.id}>
+                <TripCard trip={trip} today={today} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {undated.length > 0 && (
+        <section className={styles.section} aria-labelledby="trips-undated">
+          <h2 id="trips-undated" className={styles.sectionTitle}>
+            {messages.trips.undated}
+          </h2>
+          <ul className={styles.cards}>
+            {undated.map((trip) => (
+              <li key={trip.id}>
+                <TripCard trip={trip} today={today} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** A trip in the list: flags, title, dates, length and, when ahead, the countdown. */
+function TripCard({ trip, today }: { trip: Trip; today: string }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const range = useDateRange();
+  const { start, end } = tripSpan(trip);
+  const status = tripStatus(trip, today);
+  const days = tripDays(trip);
+  const countries = tripCountries(trip);
+  const until = start ? daysBetween(today, start) : undefined;
+  const countdown =
+    status === 'ongoing'
+      ? messages.trips.ongoing
+      : status === 'upcoming' && until !== undefined
+        ? until === 1
+          ? messages.trips.tomorrow
+          : format(messages.trips.countdown, { count: until })
+        : status !== 'past' && until === 0
+          ? messages.trips.today
+          : undefined;
+
+  return (
+    <Link href={`/${locale}/trips/${trip.id}`} className={styles.card} data-status={status}>
+      <span className={styles.cardFlags} aria-hidden="true">
+        {countries.slice(0, 4).map((code) => (
+          <span key={code} className={styles.flagChip}>
+            <Flag code={code} />
+          </span>
+        ))}
+        {countries.length > 4 && <span className={styles.more}>+{countries.length - 4}</span>}
+      </span>
+      <span className={styles.cardTitle}>{trip.title}</span>
+      <span className={styles.cardMeta}>
+        {[
+          range(start, end) ?? messages.trips.datesNone,
+          days ? format(messages.trips.days, { count: days }) : undefined,
+          trip.stops.length
+            ? format(messages.trips.stopsCount, { count: trip.stops.length })
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </span>
+      {countdown && <span className={styles.countdown}>{countdown}</span>}
+    </Link>
+  );
+}
+
+/** "Yeni seyahat": a name, dates and the first stop; the trip page takes it from there. */
+function NewTripForm({
+  onCreate,
+  onCancel,
+}: {
+  onCreate: (input: {
+    title: string;
+    start?: string;
+    end?: string;
+    country?: CountryCode;
+  }) => Promise<boolean>;
+  onCancel: () => void;
+}) {
+  const messages = useMessages();
+  const id = useId();
+  const [title, setTitle] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [country, setCountry] = useState<CountryCode>();
+  const endBeforeStart = Boolean(start && end && end < start);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await onCreate({
+      title: title.trim(),
+      ...(start ? { start } : {}),
+      ...(end ? { end } : {}),
+      ...(country ? { country } : {}),
+    });
+  }
+
+  return (
+    <form
+      className={styles.form}
+      aria-labelledby={`${id}-title`}
+      onSubmit={(event) => void submit(event)}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onCancel();
+      }}
+    >
+      <h2 id={`${id}-title`} className={styles.sectionTitle}>
+        {messages.trips.newTitle}
+      </h2>
+      <div className={styles.fields}>
+        <label className={styles.field}>
+          <span className={styles.label}>{messages.trips.name}</span>
+          <input
+            className={styles.input}
+            value={title}
+            maxLength={60}
+            placeholder={messages.trips.namePlaceholder}
+            // The form opens because the user asked for a new trip.
+            autoFocus
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </label>
+        <CountryPicker
+          label={messages.trips.firstStop}
+          placeholder={messages.trips.countryPlaceholder}
+          onPick={setCountry}
+        />
+        <label className={styles.field}>
+          <span className={styles.label}>{messages.trips.start}</span>
+          <input
+            type="date"
+            className={styles.input}
+            value={start}
+            onChange={(event) => setStart(event.target.value)}
+          />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.label}>{messages.trips.end}</span>
+          <input
+            type="date"
+            className={styles.input}
+            value={end}
+            min={start || undefined}
+            aria-invalid={endBeforeStart || undefined}
+            onChange={(event) => setEnd(event.target.value)}
+          />
+        </label>
+      </div>
+      {endBeforeStart && (
+        <p className={styles.error} role="alert">
+          {messages.trips.endBeforeStart}
+        </p>
+      )}
+      <div className={styles.buttons}>
+        <button type="button" className={styles.secondary} onClick={onCancel}>
+          {messages.trips.cancel}
+        </button>
+        <button
+          type="submit"
+          className={styles.primary}
+          disabled={endBeforeStart || (!title.trim() && !country)}
+        >
+          {messages.trips.create}
+        </button>
+      </div>
+    </form>
+  );
+}

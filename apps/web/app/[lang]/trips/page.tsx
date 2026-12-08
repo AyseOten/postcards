@@ -1,8 +1,8 @@
-import { getMessages } from '@postcards/i18n';
-import { ComingSoon } from '../../../components/shell/ComingSoon';
+import { TripsView } from '../../../components/trips/TripsView';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
 
+/** The Seyahatler tab (Phase 3 spec §5.1). */
 export default async function Page(props: LocaleParams) {
-  const messages = getMessages(await pageLocale(props));
-  return <ComingSoon tab="trips" messages={messages} />;
+  await pageLocale(props);
+  return <TripsView />;
 }

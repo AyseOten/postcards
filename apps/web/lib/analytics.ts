@@ -16,6 +16,9 @@ export type AnalyticsEvent =
   | { name: 'list_copied'; kind: ListKind }
   /** A memory was written (Phase 2 spec §5.8). Nothing about it: no text, names, places or date. */
   | { name: 'memory_added' }
+  /** Trips (Phase 3 spec §5.9): counts only, never dates, countries, airports or amounts. */
+  | { name: 'trip_created' }
+  | { name: 'trip_marked_visited' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }
