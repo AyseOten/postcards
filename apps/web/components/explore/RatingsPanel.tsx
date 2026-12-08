@@ -78,7 +78,7 @@ export function RatingsPanel({ rating, canRate, onTap }: RatingsPanelProps) {
         </p>
       </div>
       {canRate ? (
-        <p className={styles.hint}>{messages.ratings.hint}</p>
+        <p className="visually-hidden">{messages.ratings.hint}</p>
       ) : (
         <p className={styles.locked}>
           <strong>{messages.ratings.locked}</strong>

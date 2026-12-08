@@ -7,6 +7,20 @@ import type { CuratedList, CuratedTip } from './types';
  */
 
 export const CURATED_LISTS: readonly CuratedList[] = [
+  // Draft for the product owner's review (2026-12-08, Stitch design).
+  {
+    countryCode: 'DE',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Ritter Sport çeşitleri', en: 'Ritter Sport flavours' } },
+      {
+        name: { tr: 'DM bakım ürünleri', en: 'DM toiletries' },
+        note: { tr: 'Balea gibi uygun fiyatlı markalar', en: 'Low-cost brands such as Balea' },
+      },
+      { name: { tr: 'Ampelmann hatırası', en: 'Ampelmann souvenir' } },
+    ],
+  },
   {
     countryCode: 'JP',
     kind: 'buy',
@@ -429,13 +443,41 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       en: 'Split, Hvar and Dubrovnik fine people walking around the town centre in swimwear or shirtless.',
     },
   },
+  // Drafts for the product owner's review (2026-12-08, Stitch design): season, tipping, transport.
+  {
+    countryCode: 'DE',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–Eylül ılıman; aralıkta Noel pazarları.',
+      en: 'Mild from May to September; Christmas markets in December.',
+    },
+  },
+  {
+    countryCode: 'DE',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda hesabın %5–10’u kadar yuvarlanır.',
+      en: 'In restaurants, round up by about 5–10%.',
+    },
+  },
+  {
+    countryCode: 'DE',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'U-Bahn, S-Bahn ve bölgesel trenler tek biletle geçerli.',
+      en: 'U-Bahn, S-Bahn and regional trains run on one ticket.',
+    },
+  },
   {
     countryCode: 'DE',
     topic: 'customs',
     checked: '2026-12',
     text: {
-      tr: 'Pazar günleri ve resmî tatillerde mağazaların çoğu kapalıdır; istasyon ve havalimanı dükkânları açıktır.',
-      en: 'Most shops close on Sundays and public holidays; shops at stations and airports stay open.',
+      tr: 'Pazar ve resmî tatillerde mağazaların çoğu kapalıdır.',
+      en: 'Most shops close on Sundays and public holidays.',
     },
   },
   {

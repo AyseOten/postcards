@@ -250,6 +250,14 @@ export function TripPage({
                   .filter(Boolean)
                   .join(' · ')}
               </p>
+              {!start && (
+                <button type="button" className={styles.ghost} onClick={() => setEditing(true)}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M8 3.5v9M3.5 8h9" />
+                  </svg>
+                  {messages.trips.addDates}
+                </button>
+              )}
             </>
           )}
           {saveFailed && (

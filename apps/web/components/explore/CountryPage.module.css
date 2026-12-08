@@ -341,19 +341,20 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 5 / 2;
   object-fit: cover;
 }
 
 @media (min-width: 768px) {
   .photo img {
-    aspect-ratio: 3 / 1;
+    aspect-ratio: 4 / 1;
   }
 }
 
+/* A thin band on large screens, as in the Stitch design (2026-12-08). */
 @media (min-width: 1200px) {
   .photo img {
-    aspect-ratio: 4 / 1;
+    aspect-ratio: 13 / 2;
   }
 }
 
@@ -378,98 +379,88 @@
   text-decoration: none;
 }
 
+/* "Kısaca" as in the Stitch design (2026-12-08): the title with the last check beside it, then
+   four even tiles (label, the answer in bold, a small note or link). */
 .facts {
-  margin-block-start: var(--space-md);
-  padding-block-start: var(--space-sm);
-  border-block-start: 1px solid var(--color-border);
+  display: grid;
+  gap: var(--space-md);
 }
 
-.factsTitle {
-  margin: 0 0 var(--space-xs);
+.factsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.sectionHeading {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.factsChecked {
   color: var(--color-text-muted);
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--text-label-sm-font-size);
 }
 
 .factList {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--space-xs);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
   margin: 0;
 }
 
 .fact {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  /* The label on top, then the value (2026-12-08: labels at the bottom read upside down). */
-  justify-content: flex-start;
-  padding: var(--space-xs) var(--space-sm);
+  gap: 4px;
+  padding: var(--space-md);
   border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
+  background: var(--color-background);
 }
 
 .fact dt {
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
-  font-weight: var(--font-weight-strong);
 }
 
 .fact dd {
   display: grid;
   justify-items: start;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--text-body-md-font-size);
-  font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
   overflow-wrap: anywhere;
 }
 
-/* The visa tile in lilac, like visa tips; its source link small under the answer. */
-.fact[data-kind='visa'] {
-  background: var(--stamp-lilac-paper);
-}
-
-.fact[data-kind='visa'] dt {
-  color: var(--stamp-lilac-ink);
-}
-
-.factRate {
+.factValue {
+  color: var(--color-accent-text);
+  font-size: var(--text-body-lg-font-size);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-body-lg-line-height);
   font-variant-numeric: tabular-nums;
 }
 
 .factNote {
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
-  font-weight: var(--font-weight-regular);
 }
 
 .factText {
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
   line-height: var(--text-body-md-line-height);
-}
-
-.fact[data-kind='cascade'] {
-  grid-column: 1 / -1;
-}
-
-.fact[data-kind='schengen'],
-.fact[data-kind='cascade'] {
-  background: var(--stamp-sky-paper);
-}
-
-.fact[data-kind='schengen'] dt,
-.fact[data-kind='cascade'] dt {
-  color: var(--stamp-sky-ink);
 }
 
 .fact dd a {
   color: var(--color-accent-text);
-  font-size: var(--text-label-md-font-size);
+  font-size: var(--text-label-sm-font-size);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* "İlk ziyaret yılı" under the statuses, for a visited or lived country: the year the passport
@@ -502,7 +493,7 @@
   outline-offset: 1px;
 }
 
-/* In the "Kısaca" card the tiles sit two by two once it is wide enough (after .factList). */
+/* Two by two once the card is wide enough (after .factList). */
 @container (min-width: 30rem) {
   .factList {
     grid-template-columns: repeat(2, minmax(0, 1fr));

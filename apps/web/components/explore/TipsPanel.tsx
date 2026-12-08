@@ -3,7 +3,7 @@
 import { getCuratedTips, type CountryCode, type TipTopic } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { useLocale, useMessages } from '../I18nProvider';
-import { checkedMonth } from './CuratedPanel';
+import { checkedMonth } from './checked-month';
 import styles from './CuratedPanel.module.css';
 
 /** 24×24 line icons per tip topic. */
@@ -25,7 +25,16 @@ const ICONS: Record<TipTopic, string> = {
  * practical tips written by Postcards, each with its topic, an official source where one
  * exists, and when it was last checked. The visa note is shown in "Kısaca" instead.
  */
-export function TipsPanel({ code, titleClass }: { code: CountryCode; titleClass?: string }) {
+export function TipsPanel({
+  code,
+  titleClass,
+  checkedLine = true,
+}: {
+  code: CountryCode;
+  titleClass?: string;
+  /** False when the last check already shows beside "Kısaca" (2026-12-08 design). */
+  checkedLine?: boolean;
+}) {
   const messages = useMessages();
   const locale = useLocale();
   const all = getCuratedTips(code);
@@ -79,10 +88,12 @@ export function TipsPanel({ code, titleClass }: { code: CountryCode; titleClass?
           ))}
         </ul>
       )}
-      <p className={styles.checked}>
-        {hasVisa && `${messages.curated.checkBeforeTravel} `}
-        {format(messages.curated.checked, { month: checkedMonth(latest, locale) })}
-      </p>
+      {checkedLine && (
+        <p className={styles.checked}>
+          {hasVisa && `${messages.curated.checkBeforeTravel} `}
+          {format(messages.curated.checked, { month: checkedMonth(latest, locale) })}
+        </p>
+      )}
     </div>
   );
 }

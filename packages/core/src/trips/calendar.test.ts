@@ -42,7 +42,9 @@ describe('Takvime ekle (Phase 3 spec §5.7)', () => {
   it('folds long lines and has nothing for a trip without dates', () => {
     const long = tripCalendar(trip({ title: 'A'.repeat(120) }), options) ?? '';
     for (const line of long.split('\r\n')) expect([...line].length).toBeLessThanOrEqual(75);
-    expect(tripCalendar(trip({ start: undefined, end: undefined }), options)).toBeUndefined();
+    expect(
+      tripCalendar(trip({ start: undefined, end: undefined, flights: [] }), options),
+    ).toBeUndefined();
   });
 });
 
