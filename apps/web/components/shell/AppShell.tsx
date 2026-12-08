@@ -7,14 +7,19 @@ import { ThemeButton } from '../ThemeButton';
 import styles from './AppShell.module.css';
 import { TabNav } from './TabNav';
 
-/** A postmark: a round stamp with wavy cancel lines. Decorative; the name is next to it. */
+/**
+ * A globe in a navy circle (2026-12-08, the product owner liked Stitch's mark): a meridian, an
+ * equator and two parallels. Decorative; the name is next to it.
+ */
 function BrandMark() {
   return (
-    <svg className={styles.mark} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <circle cx="13" cy="16" r="10" />
-      <circle cx="13" cy="16" r="6.5" strokeDasharray="2 2" />
-      <path d="M17 11c2-1.6 3.6-1.6 5.6 0s3.6 1.6 5.6 0M17 16c2-1.6 3.6-1.6 5.6 0s3.6 1.6 5.6 0M17 21c2-1.6 3.6-1.6 5.6 0s3.6 1.6 5.6 0" />
-    </svg>
+    <span className={styles.mark} aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <circle cx="12" cy="12" r="8" />
+        <ellipse cx="12" cy="12" rx="3.6" ry="8" />
+        <path d="M4 12h16M5.6 7.5h12.8M5.6 16.5h12.8" />
+      </svg>
+    </span>
   );
 }
 
