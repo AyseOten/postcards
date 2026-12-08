@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { getMapViewBox, type CountryCode, type CountryMark } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
-import { getMessages } from '@postcards/i18n';
+import { format, getMessages } from '@postcards/i18n';
 import ComparePage from '../app/[lang]/friends/compare/page';
 import { CompareCreate } from '../components/compare/CompareCreate';
 import { CompareView } from '../components/compare/CompareView';
@@ -151,19 +151,31 @@ describe('Compare page (SPEC.md §5.12)', () => {
     expect(events).toEqual([{ name: 'compare_opened', hasMarks: false }]);
   });
 
-  it('puts both maps side by side, the one ahead in bold', async () => {
+  it('puts the two of you side by side with the match, shared stamps and continents', async () => {
     await renderCompare([mark('TR'), mark('FR'), mark('IS', 'wishlist')]);
-    const table = screen.getByRole('table', { name: m.compare.sideBySide });
-    expect(within(table).getByRole('columnheader', { name: 'Ayşe' })).toBeInTheDocument();
-    expect(within(table).getByRole('columnheader', { name: m.compare.you })).toBeInTheDocument();
-    const row = within(table).getByRole('row', { name: new RegExp(m.compare.rows.countries) });
-    const [them, me] = within(row).getAllByRole('cell');
-    expect(them).toHaveTextContent('3');
-    expect(them).toHaveAttribute('data-lead');
-    expect(me).toHaveTextContent('2');
-    expect(me).not.toHaveAttribute('data-lead');
-    const common = within(table).getByRole('row', { name: new RegExp(m.compare.inCommon) });
-    expect(common).toHaveTextContent('1');
+    const pair = screen.getByRole('region', { name: m.compare.sideBySide });
+    expect(pair).toHaveTextContent(m.compare.you);
+    expect(pair).toHaveTextContent('Ayşe');
+    // Both have been to Türkiye; five places between the two maps (with Antarctica): %20.
+    expect(pair).toHaveTextContent('%20 uyum · 1 ortak ülke');
+    expect(screen.getByText(format(m.compare.sharedStamps, { count: 1 }))).toBeInTheDocument();
+
+    const continents = screen.getByRole('table', { name: m.compare.continentsTitle });
+    const europe = within(continents).getByRole('row', { name: /Avrupa/ });
+    const [me, them] = within(europe).getAllByRole('cell');
+    expect(me?.textContent).toMatch(/^%\d+$/);
+    fireEvent.click(screen.getByRole('button', { name: m.compare.unitCount }));
+    // France only: Türkiye counts in Asia in the country data.
+    expect(me).toHaveTextContent('1');
+    expect(them).toHaveTextContent(/\d/);
+  });
+
+  it('shows only one group on the map when its filter is chosen', async () => {
+    const { container } = await renderCompare([mark('TR'), mark('FR')]);
+    const filters = screen.getByRole('group', { name: m.compare.mapFilter });
+    fireEvent.click(within(filters).getByRole('button', { name: /^İkiniz de \d+$/ }));
+    expect(css(container)).toContain('compare-both-map-fill');
+    expect(css(container)).not.toContain('compare-them-map-fill');
   });
 
   it('splits both maps into four groups with counts and lists the places to go together', async () => {

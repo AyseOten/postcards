@@ -1,4 +1,10 @@
-import { compareMaps, profileStats } from './compare';
+import {
+  compareMaps,
+  compatibility,
+  continentComparison,
+  profileStats,
+  sharedWishContinent,
+} from './compare';
 
 describe('compareMaps (SPEC.md §5.12)', () => {
   const me = { been: ['TR', 'JP', 'FR'], wishlist: ['IS', 'PE', 'NO'] };
@@ -55,5 +61,33 @@ describe('profileStats (SPEC.md §5.12)', () => {
     const stats = profileStats({ been: [], wishlist: ['IS'] });
     expect(stats.countriesVisited).toBe(0);
     expect(stats.continentsVisited).toEqual([]);
+  });
+});
+
+describe('compatibility, continents and shared wishes (2026-12-08 design)', () => {
+  it('is the shared share of all countries either has been to, symmetric', () => {
+    const a = { been: ['TR', 'JP', 'FR', 'IT'], wishlist: [] };
+    const b = { been: ['TR', 'IT', 'PE'], wishlist: [] };
+    expect(compatibility(a, b)).toBeCloseTo(2 / 5);
+    expect(compatibility(b, a)).toBeCloseTo(2 / 5);
+    expect(compatibility({ been: [], wishlist: [] }, { been: [], wishlist: ['JP'] })).toBe(0);
+  });
+
+  it('counts each side per continent, only where someone has been, in continent order', () => {
+    const rows = continentComparison(
+      { been: ['TR', 'FR', 'JP'], wishlist: ['PE'] },
+      { been: ['IT', 'PE'], wishlist: [] },
+    );
+    expect(rows.map((r) => [r.continent, r.me, r.them])).toEqual([
+      ['AS', 2, 0],
+      ['EU', 1, 1],
+      ['SA', 0, 1],
+    ]);
+    expect(rows.every((r) => r.total > 0)).toBe(true);
+  });
+
+  it('finds the continent where most shared wishes are', () => {
+    expect(sharedWishContinent(['JP', 'IS', 'KR'])).toBe('AS');
+    expect(sharedWishContinent([])).toBeUndefined();
   });
 });
