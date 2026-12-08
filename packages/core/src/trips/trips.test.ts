@@ -1,4 +1,5 @@
 import {
+  mergeRates,
   checkTrip,
   convert,
   countriesToMark,
@@ -349,5 +350,23 @@ describe('tripSpan from flights (2026-12-08)', () => {
     };
     expect(tripSpan(t)).toEqual({ start: '2026-12-17', end: '2026-12-24' });
     expect(tripStatus(t, '2026-12-08')).toBe('upcoming');
+  });
+});
+
+describe('mergeRates: ECB first, gaps from a second source (2026-12-08)', () => {
+  const ecb = { date: '2026-12-08', perEuro: { TRY: 36, USD: 1.08 } };
+  const extra = { date: '2026-12-08', perEuro: { TRY: 99, MVR: 16.7, USD: 2 } };
+
+  it('keeps the ECB rate and adds only what the ECB lacks', () => {
+    expect(mergeRates(ecb, extra)).toEqual({
+      date: '2026-12-08',
+      perEuro: { TRY: 36, USD: 1.08, MVR: 16.7 },
+    });
+  });
+
+  it('uses whichever source answered', () => {
+    expect(mergeRates(undefined, extra)).toBe(extra);
+    expect(mergeRates(ecb, undefined)).toBe(ecb);
+    expect(mergeRates(undefined, undefined)).toBeUndefined();
   });
 });
