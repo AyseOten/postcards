@@ -9,6 +9,7 @@ import {
   noAccount,
   SupabaseAccountRepository,
   type AccountRepository,
+  type RemoteTables,
   withNotesMigrated,
   type ListsRepository,
   type MarksRepository,
@@ -18,6 +19,7 @@ import {
   type RatingsRepository,
   type TripsRepository,
 } from '@postcards/data';
+import { supabaseTables } from './remote-tables';
 import { browserSupabase } from './supabase';
 
 /**
@@ -61,3 +63,18 @@ export function accountRepository(): AccountRepository {
   }
   return account;
 }
+
+/** The signed-in user's tables in the account, or undefined without a backend (§5.2). */
+export function accountTables(): RemoteTables | undefined {
+  const client = browserSupabase();
+  return client ? supabaseTables(client) : undefined;
+}
+
+/** This device's stores, for the first sign-in upload (Phase 4 spec §5.2). */
+export const localStores = {
+  marks: marksRepository,
+  ratings: ratingsRepository,
+  lists: listsRepository,
+  memories: postcardsRepository,
+  trips: tripsRepository,
+};

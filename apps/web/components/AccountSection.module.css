@@ -87,3 +87,31 @@
   font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }
+
+/* The first sign-in upload: progress, summary or a retry (Phase 4 spec §5.2). */
+.status {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--stamp-sky-paper);
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+}
+
+.status p {
+  margin: 0;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}
