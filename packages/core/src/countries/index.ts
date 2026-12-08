@@ -13,6 +13,11 @@ export { DISPLAY_NAME_OVERRIDES, type NameLocale } from './names';
 export { REGION_IDS, REGIONS, type Region, type RegionId } from './regions';
 export { isSchengen, SCHENGEN_MEMBERS } from './schengen';
 export {
+  getSchengenVisaStats,
+  SCHENGEN_VISA_STATS_SOURCE,
+  type SchengenVisaStats,
+} from './schengen-visa-stats';
+export {
   COUNTRY_CODES,
   countsTowardWorldTotal,
   getWorldPercent,

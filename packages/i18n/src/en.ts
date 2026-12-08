@@ -391,6 +391,14 @@ export const en: Messages = {
     currency: 'Currency',
     visa: 'Visa · Turkish passport',
     visaCheck: 'Check with the Turkish foreign ministry',
+    schengenVisa: 'Schengen visa needed',
+    rateNote: 'Daily rate · {date}',
+    schengen: 'Schengen visas · Türkiye, {year}',
+    schengenStats: '{share} multiple-entry · {refusal} refused',
+    schengenApplied: '{count} applications · European Commission',
+    cascade: 'Visa cascade',
+    cascadeText:
+      'First visas cover the trip or six months. With 2 visas used lawfully in the last 3 years, a 1-year, then 3- and 5-year multiple-entry visa may follow (since July 2025).',
     photo: 'Photo: {author} · {licence}',
   },
   trips: {

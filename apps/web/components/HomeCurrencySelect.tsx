@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import type { PreferencesRepository } from '@postcards/data';
 import { preferencesRepository } from '../lib/repositories';
 import { useLocale, useMessages } from './I18nProvider';
-import { defaultHomeCurrency } from './trips/Spending';
+import { defaultHomeCurrency } from './useMoney';
 import styles from './HomeCurrencySelect.module.css';
 
 /** Common currencies first; any ECB currency can be chosen (Phase 3 spec §5.6). */

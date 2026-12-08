@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import {
   canRate,
+  convert,
+  getSchengenVisaStats,
+  SCHENGEN_VISA_STATS_SOURCE,
   FIRST_VISIT_YEAR_MIN,
   getVisaTip,
   getMarkable,
@@ -34,6 +37,7 @@ import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
+import { money, useMoney } from '../useMoney';
 import styles from './CountryPage.module.css';
 import { CuratedPanel } from './CuratedPanel';
 import { ListsPanel } from './ListsPanel';
@@ -49,6 +53,10 @@ const YEARS = Array.from(
   { length: new Date().getFullYear() - FIRST_VISIT_YEAR_MIN + 1 },
   (_, i) => new Date().getFullYear() - i,
 );
+
+/** The EU Delegation to Türkiye on the visa cascade for Turkish citizens (15 July 2025). */
+const CASCADE_INFO_URL =
+  'https://www.eeas.europa.eu/delegations/t%C3%BCrkiye/more-favourable-visa-rules-turkish-citizens-applying-schengen-visas_en';
 
 /** The Turkish foreign ministry's consular site, with visa rules by country. */
 const VISA_INFO_URL = 'https://www.konsolosluk.gov.tr/';
@@ -275,6 +283,28 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
     }
   };
   const currencies = facts.currencies ?? [];
+  const { home, rates } = useMoney();
+  const schengen = getSchengenVisaStats(code);
+  const percent = (value: number) =>
+    new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value);
+  /** "1 € = 41,23 ₺": the smallest round amount (1, 10, 100, 1000) worth at least 1 at home. */
+  const rateLine = (currency: string) => {
+    if (!rates || currency === home) return undefined;
+    for (const unit of [1, 10, 100, 1000]) {
+      const value = convert(unit, currency, home, rates);
+      if (value === undefined) return undefined;
+      if (value >= 1 || unit === 1000)
+        return `${money(locale, unit, currency, 0)} = ${money(locale, value, home)}`;
+    }
+    return undefined;
+  };
+  const rateDate = rates
+    ? new Date(`${rates.date}T12:00:00Z`).toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      })
+    : undefined;
   if (currencies.length === 0 && !visa && locale !== 'tr') return null;
   return (
     <div className={styles.facts}>
@@ -283,7 +313,22 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
         {currencies.length > 0 && (
           <div className={styles.fact}>
             <dt>{messages.facts.currency}</dt>
-            <dd>{currencies.map((c) => `${currencyName(c)} (${c})`).join(', ')}</dd>
+            <dd>
+              {currencies.map((c) => `${currencyName(c)} (${c})`).join(', ')}
+              {currencies.map((c) => {
+                const line = rateLine(c);
+                return line ? (
+                  <span key={c} className={styles.factRate}>
+                    {line}
+                  </span>
+                ) : null;
+              })}
+              {rateDate && currencies.some((c) => rateLine(c)) && (
+                <span className={styles.factNote}>
+                  {format(messages.facts.rateNote, { date: rateDate })}
+                </span>
+              )}
+            </dd>
           </div>
         )}
         {visa?.summary ? (
@@ -304,6 +349,8 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
             <div className={styles.fact} data-kind="visa">
               <dt>{messages.facts.visa}</dt>
               <dd>
+                {/* A Turkish ordinary passport needs a Schengen visa for every member. */}
+                {isSchengen(code) && messages.facts.schengenVisa}
                 <a href={VISA_INFO_URL} target="_blank" rel="noopener noreferrer">
                   {messages.facts.visaCheck}
                   <span aria-hidden="true"> ↗</span>
@@ -311,6 +358,35 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
               </dd>
             </div>
           )
+        )}
+        {schengen && (
+          <div className={styles.fact} data-kind="schengen">
+            <dt>{format(messages.facts.schengen, { year: schengen.year })}</dt>
+            <dd>
+              {format(messages.facts.schengenStats, {
+                share: percent(schengen.multipleEntryShare),
+                refusal: percent(schengen.refusalRate),
+              })}
+              <a href={SCHENGEN_VISA_STATS_SOURCE.url} target="_blank" rel="noopener noreferrer">
+                {format(messages.facts.schengenApplied, {
+                  count: schengen.applied.toLocaleString(locale),
+                })}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </dd>
+          </div>
+        )}
+        {isSchengen(code) && (
+          <div className={styles.fact} data-kind="cascade">
+            <dt>{messages.facts.cascade}</dt>
+            <dd>
+              <span className={styles.factText}>{messages.facts.cascadeText}</span>
+              <a href={CASCADE_INFO_URL} target="_blank" rel="noopener noreferrer">
+                {messages.curated.source}
+                <span aria-hidden="true"> ↗</span>
+              </a>
+            </dd>
+          </div>
         )}
       </dl>
     </div>
