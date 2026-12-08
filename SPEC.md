@@ -1,165 +1,170 @@
-# Spec: Postcards Phase 3 – Trips
+# Spec: Postcards Phase 4 – Account & sharing
 
-- **Status:** approved by the product owner (2026-12-07), with the answers in §6 and §7.
-- **Earlier phases:** `docs/specs/phase-1-map-and-passport.md`, `docs/specs/phase-2-country-pages-and-lists.md`. Code cites "Phase 3 spec §…".
-- Read `ARCHITECTURE.md` (§2, §9, §13) and ADR 0015, ADR 0023 and ADR 0026 first. Phase 3 is web only, has no sign-up, and keeps all data on the device. It works offline once loaded, except exchange rates (§5.6), which use the last ones saved.
+- **Status:** approved by the product owner (2026-12-08), with the answers in §7.
+- **Earlier phases:**
+  - `docs/specs/phase-1-map-and-passport.md`
+  - `docs/specs/phase-2-country-pages-and-lists.md`
+  - `docs/specs/phase-3-trips.md`
+- **Code cites** "Phase 4 spec §…".
+- **Read first:** `ARCHITECTURE.md` (§2, §10–§13) and ADR 0013, ADR 0014 and ADR 0026.
+  - ADR 0026 makes the account optional: guest mode stays forever and works offline.
+  - Phase 4 is web only. The mobile app (Phase 6) reuses the same backend.
 
 ## 1. Problem
 
-The map says where someone has been, but not when, how or with what. Trips live in calendar entries, boarding passes in mail and spending in a notes app. Before a trip there is nothing to look forward to in the app; after it, nothing ties the countries, flights and memories of that one trip together.
+Everything lives in one browser. A new phone, a cleared browser or a second device means starting again. Friends can compare maps through a link, but cannot follow each other, see each other's lists or comment. Memories have no photos.
 
 ## 2. Goal
 
-The "Seyahatler" tab stops being "coming soon":
+An **optional** account that:
 
-- trips by year, upcoming ones first with a countdown;
-- a trip with its stops (countries, in order, with dates), flights and spending;
-- one tap to put a finished trip's countries on the map;
-- a calendar file for any trip;
-- a yearly recap.
+- keeps the user's data safe and the same on every device;
+- lets memories carry photos;
+- lets lists be shared by a link that can be revoked;
+- adds a small, safe social layer: follow, comment, report and block.
 
-Success (analytics, §5.9):
+Without an account, nothing changes and nothing is lost.
 
-- at least a third of testers with marks create a trip;
-- at least half of the trips have dates.
+Success (analytics):
+
+- at least a third of testers with 5+ marks create an account;
+- no data is lost when a guest signs in (zero reports in the beta);
+- the sign-in flow takes under a minute on a phone.
 
 ## 3. Users
 
-The same travellers as Phases 1–2: they plan the next trip and remember the last one. They often travel with a phone in airplane mode, so offline use matters.
+- **Guests:** the same travellers as Phases 1–3. Many never want an account; they must not feel pushed.
+- **Account holders:** they use two devices, want a backup, want photos on memories or want to share lists with friends.
 
-## 4. Data (on the device)
+## 4. Data (Supabase, ARCHITECTURE §11)
 
-| Key | Content |
-|---|---|
-| `postcards.trips.v1` | Trips with their stops, flights and expenses |
-| `postcards.rates.v1` | The last exchange rates and their date |
-| `postcards.preferences.v1` | Adds the home currency (§5.6) |
+- **One Supabase project:**
+  - **Postgres:** a table per existing local collection:
+    - `country_marks`, `ratings`;
+    - `travel_lists` + `list_items`, routes;
+    - `postcards` (memories);
+    - `trips` + `trip_stops`, `flights`, `expenses`;
+    - `preferences`.
+  - **Profiles:** `profiles` (with `plan`, written only by the server, ADR 0014).
+  - **Social tables:** `follows`, `comments`, `reports`, `blocks` (step §5.6).
+- **Migrations:** plain SQL files in `supabase/migrations/`, numbered, reviewed in PRs, never edited after they are applied.
+- **Row Level Security on every table:**
+  - users read and write only their own rows;
+  - shared content follows §6;
+  - **access tests:** every table has tests that run the real migrations in Postgres (§5.1).
+- **Photos:** in Cloudflare R2 (ADR 0013).
+  - Only object keys are stored in Postgres.
+  - Upload and read go through short-lived signed URLs from the server.
+- **Every row has `updated_at`.** The sync rule in §5.3 uses it.
+- **The device keeps a full copy** (ADR 0026). The local keys stay as they are and gain a sync queue.
 
-- **Trip:**
-  - a title (up to 60 characters; it defaults to the first stop's country);
-  - optional start and end dates;
-  - stops;
-  - flights;
-  - expenses;
-  - created and updated times.
-- **No status field:** it follows from the dates. Upcoming if it starts after today; ongoing if today falls inside it; past if it has ended; "tarihsiz" without dates.
-- **Stop:** a markable country, an optional place line (free text up to 60 characters, until cities in Phase 5), optional arrival and departure dates, and how the traveller came from the previous stop (flight, train, car, bus, boat, other).
-- **Flight:** from and to IATA codes (ADR 0015), a date and an optional flight number.
-- **Expense:** an amount, its ISO 4217 currency (default: the stop country's currency), a category (Konaklama, Ulaşım, Yemek, Alışveriş, Aktivite, Diğer), an optional short note and an optional date.
-- **Limits:** 200 trips, 30 stops, 50 flights and 300 expenses per trip.
-- Who was there stays on memories (ADR 0023); a trip shows the memories of its countries that fall within its dates.
+## 5. Steps and acceptance criteria
 
-## 5. Features
+Each step is one branch and one PR, in this order.
 
-### 5.1 Seyahatler tab
+### 5.1 Supabase project, schema, RLS and access tests
 
-- **Top:**
-  - "Yeni seyahat" (free; opens the form, §5.2);
-  - a small summary of past trips: trips, countries, flights, km.
-- **Yaklaşan:** upcoming and ongoing trips, soonest first, each with a countdown ("12 gün kaldı", "Bugün başlıyor", "Şu an seyahattesin").
-- **Timeline:** past trips grouped by year, newest first, with month and country flags; each year ends with its recap (§5.8).
-- **Tarihsiz:** trips without dates, at the end.
-- **Empty state:** an invitation and "Yeni seyahat"; with marks, a suggestion to add the last visited country as a trip.
-- **AI trip plan:** not in this phase. "Yeni seyahat planı oluştur" comes with accounts and payments (ADR 0026).
+No user-visible change.
 
-### 5.2 A trip
+- **Accounts:** the product owner creates the Supabase project in the chosen region (§7). Claude writes a step-by-step guide in `docs/setup/supabase.md` and never asks for keys in chat.
+- **Keys:** only in environment variables (Vercel and `.env.local`). The `service_role` key is used only on the server.
+- **Migrations:** create the tables in §4 with checks that mirror the validators in `packages/core` (lengths, codes, statuses).
+- **Access tests:**
+  - they run the migrations in PGlite, a Postgres compiled to WebAssembly, so no Docker is needed locally or in CI;
+  - they act as `anon` and as two signed-in users;
+  - a user can read and write their own rows and never another user's;
+  - `anon` can read nothing private;
+  - no client can change `profiles.plan`.
+- **Done when:** the migrations apply cleanly to an empty database, every table has RLS enabled (a test fails otherwise) and the access tests pass in CI.
 
-- **Form:**
-  - title;
-  - dates (start, end; end not before start);
-  - stops, added by country search, ordered by dragging or the "…" menu (up, down, remove);
-  - each stop's dates and transport.
-  - It saves as you go, like lists, with undo for removals.
-- **Trip page:**
-  - a header with title, dates, length in days and country flags;
-  - the route as a small map (stops in order, with lines; flights as arcs);
-  - stops;
-  - flights;
-  - spending;
-  - the memories of its countries within its dates, linking to them.
-- **After a past trip is saved,** an offer: "Bu ülkeleri haritada Gittim olarak işaretle?" with the countries not yet visited or lived. One tap marks them, with undo. Never automatic.
-- **"…" menu:** Düzenle, Takvime ekle (§5.7), Sil (with undo).
+### 5.2 Sign-in, the invitation, deletion and export
 
-### 5.3 Flights
+- **Sign-in:** Google and Apple sign-in through Supabase Auth; no passwords (ARCHITECTURE §13).
+- **"Hesap" in the Passport settings:**
+  - signed out: "Giriş yap";
+  - signed in: the email, "Çıkış yap", "Verilerimi indir" and "Hesabımı sil".
+- **Invitation:**
+  - a soft card, never a wall, shown once after the 5th marked country and again after the first trip;
+  - "Daha sonra" hides it for 30 days.
+  - It says plainly what an account adds and that guest mode stays.
+- **First sign-in:**
+  - the guest data is uploaded once;
+  - when the account already has data from another device, both are merged per record: the newer `updated_at` wins, and nothing is deleted;
+  - a summary follows: "38 ülke, 4 seyahat ve 12 anı hesabına eklendi".
+- **Sign-out:** asks whether to keep a copy on this device (default: keep).
+- **Export:** a JSON file with everything the user owns, made on the server.
+- **Deletion:**
+  - two confirmations;
+  - the rows and R2 photos are removed (§7 for when);
+  - the local copy is kept or cleared at the user's choice.
+  - Apple requires in-app deletion, so it is on the web from the start.
+- **Done when:** a guest with marks, trips and memories signs in on a second browser and sees the same data. Deleting the account removes every row; a test checks each table.
 
-- Add a flight with two airport fields. Search works by code, airport name and city, without regard to case or accents, from the airport data (ADR 0015, generated and checked in, loaded only on the trips screens). Then a date and an optional flight number.
-- **Shown:** "IST → HND · 9.000 km" and the date.
-- **Flight stats** in the tab's summary and on the trip: flights, km (great-circle distance), airports.
+### 5.3 Sync and entitlements
 
-### 5.4 Countdown
+- **Repositories:** each repository gets a synced implementation behind the same interface. It writes locally first (the UI stays instant and works offline), then sends the change from a queue. On load and on reconnect it pulls the changes since the last sync.
+- **Conflicts:**
+  - on the same record, the newer `updated_at` wins (ADR 0026), and the losing version can be restored with "Geri al" for one session;
+  - a deletion wins over an older edit.
+- **Offline:** changes made offline are queued and shown as "Eşitlenmedi"; they are sent when the connection returns.
+- **Entitlements:**
+  - a pure function in `packages/core` maps a plan to entitlements (ADR 0014);
+  - everyone is on the free plan, and no payment code exists;
+  - the server checks quotas.
+- **Done when:**
+  - two browsers signed in to the same account converge after edits on both, including one made offline;
+  - the conflict rule has unit tests in `packages/data`.
 
-- Days to the start of upcoming trips, in the tab and on the trip page.
-- **Privacy:** never in a share link, card or preview (ARCHITECTURE §13).
+### 5.4 Photos on memories
 
-### 5.5 Map
+- **Adding:** up to the free quota per memory and in total (ADR 0013, ADR 0014; the numbers live in code).
+- **On the device:** the photo is resized (long edge 1600 px), EXIF and location are removed, and a ~400 px preview is made.
+- **Upload:** `POST /api/photos/upload-url` returns a short-lived signed URL after checking the user, the quota, the type and the size.
+- **Reading:** through `GET /api/photos/[id]`, only for the owner, or for viewers allowed by §6 when the memory is shared.
+- **Done when:** a photo uploads from a phone, shows on the memory on another device, carries no EXIF (a test reads it back) and cannot be opened by another user.
 
-- The trip page's small map draws the stops and flights of that trip only.
-- The main map does not change in this phase; marking stays the user's choice (§5.2).
+### 5.5 Shared lists and community ratings
 
-### 5.6 Spending
+- **Sharing a list:** creates a server copy with a long random `share_id`.
+  - `/l/[shareId]` shows it with a link preview.
+  - "Paylaşımı durdur" deletes the `share_id`, and the link stops working at once.
+  - The Phase 2 serverless list link keeps working.
+- **Community ratings:** a country's average per topic, from account holders who marked it visited or lived. The abuse rules from Phase 2 spec §5.2 apply:
+  - one rating per person per topic;
+  - shown only after a minimum number of ratings;
+  - no free text.
+- **Done when:** a list opened by link shows the latest version, a revoked link returns 404, and ratings from guests never count.
 
-- Add expenses on a trip (amount, currency, category, note, date).
-- **Totals:**
-  - by category and in all;
-  - in each currency as entered, and converted to the **home currency** (Pasaport → Ayarlar: TRY for Turkish, else EUR at first; any ISO currency).
-- **Rates:** the European Central Bank's daily reference rates (free, no key), fetched through our own route `/api/rates` (cached for 12 hours on the server) and saved on the device with their date. Offline, the last saved rates are used and their date is shown ("Kur: 6 Aralık").
-- **Rounding and gaps:** amounts are stored as entered and converted only for display, rounded to whole units. A currency the ECB does not publish is shown unconverted, with a note.
-- **Privacy:** spending is private. It never goes into a link, card or analytics.
+### 5.6 Following, comments, report and block; privacy pages
 
-### 5.7 Add to calendar
+- **Profiles:**
+  - a username, chosen only when the user first shares something publicly or follows someone;
+  - visibility "Takipçiler" (default) or "Herkese açık".
+- **Following:** follow requests need approval for "Takipçiler" profiles.
+- **Comments:** on shared lists and shared memories only. Text with a length limit; no links in the first version.
+- **Reporting and blocking:**
+  - "Bildir" on any profile, list, memory or comment;
+  - "Engelle" hides both people from each other everywhere.
+- **Privacy pages:** privacy policy, terms and `security.txt` before any public sharing goes live (KVKK, GDPR).
+- **Done when:**
+  - RLS tests prove a blocked user sees nothing of the blocker;
+  - followers see only what is shared with followers;
+  - no page shows upcoming trip dates (ARCHITECTURE §13).
 
-- "Takvime ekle" downloads an `.ics` file made on the device: the trip as an all-day event, plus each flight as an event on its date with the airports in the title.
-- Without dates the action is hidden.
+## 6. Privacy and security
 
-### 5.8 Yearly recap
+- **Private by default:** marks, ratings, lists, memories, trips and spending.
+- **Sharing is always a choice:** per list or memory, or a profile set to public.
+- **Upcoming trip dates** never reach a share link, public page, link preview, profile or comment (ARCHITECTURE §13).
+- **Secrets:** only in environment variables. The `service_role` key never reaches the browser, and secret scanning runs in CI.
+- **Input and abuse:** every input is checked on the server with the shared validators in `packages/core`, with rate limits on upload, comment and report endpoints.
+- **Logs:** no personal data, locations or tokens.
+- **Security review:** a checklist in `docs/security.md` before the beta.
 
-- At the end of each year in the timeline: trips, new countries, flights, km, days away and, privately, total spending in the home currency.
-- **"Yılı paylaş"** makes a share card (post and story, like the passport card): the year, trips, countries with flags, flights and km. It never shows spending, dates of upcoming trips or places (product owner, 2026-12-07).
+## 7. Decisions (product owner, 2026-12-08)
 
-### 5.9 Analytics
-
-`trip_created`, `trip_marked_visited`, `flight_added`, `expense_added`, `ics_downloaded`: counts only. They carry no dates, countries, airports, amounts or currencies.
-
-### 5.10 Layout and accessibility
-
-- As before: no fixed sizes and no sideways scroll; every text in TR and EN; tokens only (ADR 0024).
-- Forms work with the keyboard.
-- The countdown and totals are text, not color.
-
-## 6. Decided (2026-12-07)
-
-1. The status comes from the dates, not a field to keep in sync.
-2. Stops are countries picked from the list, with an optional free-text place ("Kyoto, Nara") until cities (Phase 5). The product owner chose this over country-only stops and over pulling a city list forward.
-3. Marking a trip's countries is offered, never automatic.
-4. The ECB is the only rates source (free, no account); currencies it does not cover are shown unconverted.
-5. The home currency starts as TRY in Turkish and EUR in English, and can be changed.
-
-## 7. Answered
-
-- The yearly recap gets a share card in this phase (§5.8).
-- Flights belong to a trip; a one-flight trip is fine. Loose flights are not supported.
-
-## 8. Build order (one step per PR)
-
-1. This spec.
-2. Core: trip, stop, flight and expense types, rules and checks; status from dates; countdown; stats; `TripsRepository` (local), with tests.
-3. Airport data (OurAirports, ADR 0015): generator with `--check`, search, distance.
-4. Seyahatler tab: list, timeline, countdown, trip form and page with stops, "mark as visited" offer.
-5. Flights on a trip: airport search, arcs on the trip map, flight stats.
-6. Spending: expenses, `/api/rates` with the ECB, home currency setting, totals offline.
-7. Takvime ekle (.ics) and the yearly recap with its share card.
-
-## 9. Out of scope
-
-- The AI trip plan (ADR 0026).
-- Automatic flight data and boarding-pass scans.
-- Cities (Phase 5).
-- Sharing trips; syncing (Phase 4).
-
-## 10. Acceptance criteria
-
-- A trip with three stops, two flights and five expenses in three currencies can be created, edited and deleted (with undo) on a phone and a desktop, and it stays after a reload.
-- Upcoming trips show a countdown, and past trips are grouped by year with a recap.
-- With the network off, everything works and totals use the last saved rates, with their date shown.
-- No trip date, amount or country appears in any link, card, preview or analytics event.
-- Lint, tests, build and e2e pass; contrast and keyboard checks pass.
+1. **Data region:** Supabase's EU region (Frankfurt). The privacy policy states the transfer outside Türkiye (KVKK) and its basis.
+2. **Sign-in:** Google and Apple only; no email link.
+3. **Invitation:** a soft card after the 5th marked country and after the first trip, as in §5.2; also always in the settings.
+4. **Deleting an account:** immediately, after two confirmations; no grace period.
+5. **Order:** 5.1 → 5.6 as written, sync before photos (the proposal; not asked separately, easy to change).
