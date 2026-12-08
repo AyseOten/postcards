@@ -78,6 +78,24 @@
 
 .tipsBlock {
   margin-block-start: var(--space-md);
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* In the wide "Kısaca" card (CountryPage .essentials) the tips sit two by two. */
+@container (min-width: 34rem) {
+  .tips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-lg);
+  }
+
+  .tip + .tip {
+    border-block-start: 0;
+  }
+
+  .tip:only-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .checked {

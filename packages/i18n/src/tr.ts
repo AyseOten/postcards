@@ -247,9 +247,11 @@ export const tr = {
     open: 'Ülke sayfası',
     title: '{country} · Keşfet',
     back: 'Geri',
+    crumbs: 'Konum',
   },
   /** The user's own ratings of a country (Phase 2 spec §5.2). */
   ratings: {
+    average: 'Ort. {value}',
     title: 'Senin puanların',
     hint: 'Bir damgaya dokun. Aynı damgaya tekrar dokunursan puan silinir.',
     locked: 'Gittiğinde puan verebilirsin',

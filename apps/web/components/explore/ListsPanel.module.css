@@ -262,15 +262,21 @@
 
 /* Add: one bar holding the field, any extra control and the button, all the same height.
    The bar shows focus for the field inside it. */
+/* A borderless bar (2026-12-08 design): a tinted ground, the field, a tonal "+ Ekle". */
 .add {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
   min-width: 0;
-  padding: 4px;
-  border: 1px solid var(--color-control-border);
+  padding: 4px 4px 4px var(--space-xs);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--color-background);
+}
+
+.add .addButton {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 .add:focus-within {

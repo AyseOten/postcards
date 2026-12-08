@@ -163,3 +163,12 @@ export function favouriteCountries(
   }
   return favourites;
 }
+
+/** The mean of a rating's scores (2026-12-08 design: "Ort. 4,3"), or undefined with none. */
+export function averageScore(rating: CountryRating | undefined): number | undefined {
+  const values = Object.values(rating?.scores ?? {}).filter(
+    (v): v is RatingScore => typeof v === 'number',
+  );
+  if (values.length === 0) return undefined;
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
