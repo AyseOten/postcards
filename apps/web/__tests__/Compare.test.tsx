@@ -198,7 +198,7 @@ describe('Compare page (SPEC.md §5.12)', () => {
   it('shows only one group on the map when its filter is chosen', async () => {
     const { container } = await renderCompare([mark('TR'), mark('FR')]);
     const filters = screen.getByRole('group', { name: m.compare.mapFilter });
-    fireEvent.click(within(filters).getByRole('button', { name: /^İkiniz de \d+$/ }));
+    fireEvent.click(within(filters).getByRole('button', { name: /^İkiniz de \(\d+\)$/ }));
     expect(css(container)).toContain('compare-both-map-fill');
     expect(css(container)).not.toContain('compare-them-map-fill');
   });
@@ -210,14 +210,14 @@ describe('Compare page (SPEC.md §5.12)', () => {
       mark('IS', 'wishlist'),
       mark('PE', 'wishlist'),
     ]);
-    expect(screen.getByRole('heading', { name: 'Ayşe ile haritanız' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ortak haritanız' })).toBeInTheDocument();
     const legend = screen.getByRole('list', { name: m.compare.legend });
     expect(legend).toHaveTextContent(`${m.compare.both} 1`);
     expect(legend).toHaveTextContent(`${m.compare.me} 1`);
     expect(legend).toHaveTextContent('Sadece Ayşe 3');
     expect(legend).toHaveTextContent(`${m.compare.together} 1`);
 
-    const together = screen.getByRole('region', { name: 'Birlikte gidebileceğiniz 1 ülke' });
+    const together = screen.getByRole('region', { name: 'İkiniz de istiyorsunuz' });
     expect(within(together).getByText('İzlanda')).toBeInTheDocument();
     expect(css(container)).toContain(
       '[data-code="IS"]>circle[data-dot]{fill:var(--compare-together-map-fill)',
@@ -241,7 +241,7 @@ describe('Compare page (SPEC.md §5.12)', () => {
     expect(repository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ countryCode: 'JP', status: 'visited' }),
     );
-    expect(screen.getByRole('heading', { name: 'Ayşe ile haritanız' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ortak haritanız' })).toBeInTheDocument();
     expect(css(container)).toContain(
       '[data-code="JP"]>circle[data-dot]{fill:var(--compare-both-map-fill)',
     );

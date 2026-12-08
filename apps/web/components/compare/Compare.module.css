@@ -1012,6 +1012,9 @@ th[data-side='them'] .who {
 }
 
 .insightBox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
   margin: 0;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
@@ -1098,5 +1101,46 @@ th[data-side='them'] .who {
   width: 100%;
   height: 100%;
   border-radius: 2px;
+  object-fit: cover;
+}
+
+/* Sparkle before the insight (Stitch design, 2026-12-08). */
+.insightBox svg {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--color-accent-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* "İkiniz de istiyorsunuz" with a coral dot on the end side. */
+.togetherHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.coralDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--compare-together-map-stroke);
+}
+
+/* A row with the country's photo on the start side, as in the design. */
+.place[data-photo] {
+  min-height: 4.5rem;
+  padding-block: var(--space-sm);
+  padding-inline-start: var(--space-sm);
+}
+
+.placePhoto {
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-md);
   object-fit: cover;
 }

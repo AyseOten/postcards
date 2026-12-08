@@ -140,8 +140,10 @@ const light: Theme = {
   },
   compare: {
     both: { mapFill: p.teal, mapStroke: p.tealDeep },
-    me: { mapFill: p.slate, mapStroke: p.deepNavy },
-    them: { mapFill: p.sand, mapStroke: p.sandInk },
+    // Stitch design (2026-12-08): only you navy, only your friend grey (light enough to stay
+    // apart from navy and teal in the colour-blindness checks).
+    me: { mapFill: p.deepNavy, mapStroke: p.livedInk },
+    them: { mapFill: mix(p.explorerControl, p.white, 0.4), mapStroke: p.explorerTextSecondary },
     together: { mapFill: p.coralLight, mapStroke: p.coralInk },
   },
   stamp: {
@@ -206,8 +208,8 @@ const dark: Theme = {
   },
   compare: {
     both: { mapFill: p.tealBright, mapStroke: p.tealPale },
-    me: { mapFill: p.slate, mapStroke: p.slateLight },
-    them: { mapFill: p.sandDark, mapStroke: p.sandSoft },
+    me: { mapFill: p.livedBlueNight, mapStroke: p.livedLineNight },
+    them: { mapFill: mix(p.nightControl, p.white, 0.2), mapStroke: p.nightTextSecondary },
     together: { mapFill: p.coralNightFill, mapStroke: p.coralLight },
   },
   stamp: {
