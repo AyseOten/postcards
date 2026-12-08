@@ -65,6 +65,9 @@ function paint(
   svg.setAttribute('viewBox', toViewBox(view));
   // The box's shape is set by CSS; the viewBox already has the same shape.
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  // Drawings laid over the map (the compare page's dream routes) move with it.
+  for (const overlay of element.querySelectorAll('svg[data-map-overlay]'))
+    overlay.setAttribute('viewBox', toViewBox(view));
   element.style.setProperty('--zoom', String(zoom));
   showLabels(element, svg, view, zoom);
   // A grab cursor only when part of the world is out of view, so dragging does something.

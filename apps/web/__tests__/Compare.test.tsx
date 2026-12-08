@@ -170,6 +170,31 @@ describe('Compare page (SPEC.md §5.12)', () => {
     expect(them).toHaveTextContent(/\d/);
   });
 
+  it('draws a dream route from my home to each shared wish, only with a home and points', async () => {
+    const points = { TR: { x: 500, y: 200 }, IS: { x: 400, y: 100 }, NO: { x: 450, y: 110 } };
+    const view = (marks: CountryMark[]) =>
+      render(
+        <CompareView
+          them={them}
+          places={buildPlaces('tr')}
+          world={getMapViewBox()}
+          points={points}
+          repository={repo(marks)}
+        >
+          <WorldMap />
+        </CompareView>,
+      );
+    const lived = view([mark('TR', 'lived'), mark('IS', 'wishlist')]);
+    await act(async () => {});
+    // Iceland is wanted by both; Norway only by Ayşe.
+    expect(lived.container.querySelectorAll('svg[data-map-overlay] path')).toHaveLength(1);
+    lived.unmount();
+
+    const visitor = view([mark('TR'), mark('IS', 'wishlist')]);
+    await act(async () => {});
+    expect(visitor.container.querySelector('svg[data-map-overlay]')).toBeNull();
+  });
+
   it('shows only one group on the map when its filter is chosen', async () => {
     const { container } = await renderCompare([mark('TR'), mark('FR')]);
     const filters = screen.getByRole('group', { name: m.compare.mapFilter });
