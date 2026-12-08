@@ -21,6 +21,21 @@
   gap: var(--space-sm);
 }
 
+.top .title {
+  margin-inline-end: auto;
+}
+
+/* "Ort. 4,3" beside the title (2026-12-08 design). */
+.average {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
 .title {
   margin: 0;
   font-size: var(--text-title-md-font-size);

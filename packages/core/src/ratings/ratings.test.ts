@@ -1,5 +1,6 @@
 import type { CountryMark } from '../types';
 import {
+  averageScore,
   canRate,
   favouriteCountries,
   checkRating,
@@ -172,5 +173,16 @@ describe('favouriteCountries: "Favorilerin" (Phase 2 spec §5.2)', () => {
         marks,
       ),
     ).toEqual([]);
+  });
+});
+
+describe('averageScore (2026-12-08 design)', () => {
+  it('is the mean of the given scores, and undefined without any', () => {
+    const at = '2026-01-01T00:00:00.000Z';
+    expect(averageScore({ countryCode: 'JP', scores: { food: 5, nature: 4 }, updatedAt: at })).toBe(
+      4.5,
+    );
+    expect(averageScore({ countryCode: 'JP', scores: {}, updatedAt: at })).toBeUndefined();
+    expect(averageScore(undefined)).toBeUndefined();
   });
 });

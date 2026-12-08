@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import {
+  averageScore,
   RATING_CATEGORIES,
   RATING_SCORES,
   type CountryRating,
@@ -10,7 +11,7 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import type { StampInkKey } from '@postcards/tokens';
-import { useMessages } from '../I18nProvider';
+import { useLocale, useMessages } from '../I18nProvider';
 import { RatingIcon } from './RatingIcon';
 import styles from './RatingsPanel.module.css';
 
@@ -47,7 +48,9 @@ export function RatingsPanel({ rating, canRate, onTap }: RatingsPanelProps) {
   const titleId = useId();
   const [expanded, setExpanded] = useState(false);
   const [saved, setSaved] = useState(0);
+  const locale = useLocale();
   const scores = rating?.scores ?? {};
+  const average = averageScore(rating);
   // A hidden category that has a score is never hidden.
   const hiddenScored = RATING_CATEGORIES.slice(FIRST_SHOWN).some((c) => scores[c]);
   const open = expanded || hiddenScored;
@@ -63,6 +66,13 @@ export function RatingsPanel({ rating, canRate, onTap }: RatingsPanelProps) {
         <h2 id={titleId} className={styles.title}>
           {messages.ratings.title}
         </h2>
+        {average !== undefined && (
+          <span className={styles.average}>
+            {format(messages.ratings.average, {
+              value: average.toLocaleString(locale, { maximumFractionDigits: 1 }),
+            })}
+          </span>
+        )}
         <p className={styles.saved} role="status" key={saved} data-visible={saved > 0 || undefined}>
           {saved > 0 ? messages.ratings.saved : ''}
         </p>

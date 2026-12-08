@@ -26,7 +26,6 @@ import type {
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { photoSrcSet } from '../../lib/country-photo';
-import { canGoBackInApp } from '../../lib/nav-history';
 import {
   listsRepository,
   marksRepository,
@@ -34,6 +33,7 @@ import {
   ratingsRepository,
 } from '../../lib/repositories';
 import { Flag } from '../Flag';
+import { canGoBackInApp } from '../../lib/nav-history';
 import { useLocale, useMessages } from '../I18nProvider';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
@@ -114,30 +114,48 @@ export function CountryPage({
       className={styles.page}
       data-loaded={(loaded && ratingsLoaded && listsLoaded && memories.loaded) || undefined}
     >
-      {/* A real "back": to the map, the Bu yıl card or a list, wherever the user came from
-          (bug, 2026-12-07); a page opened on its own goes to Explore. */}
-      <Link
-        href={`/${locale}/explore`}
-        className={styles.back}
-        onClick={(event) => {
-          if (canGoBackInApp()) {
-            event.preventDefault();
-            window.history.back();
-          }
-        }}
-      >
-        <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
-          <path
-            d="M15 5l-7 7 7 7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        {messages.countryPage.back}
-      </Link>
+      {/* Where the page sits (2026-12-08 design): "← Geri" first, a real back to the map, the
+          Bu yıl card or a list, wherever the user came from (bug, 2026-12-07; a page opened on
+          its own goes to Explore), then Keşfet / the continent / the country. */}
+      <nav className={styles.crumbs} aria-label={messages.countryPage.crumbs}>
+        <Link
+          href={`/${locale}/explore`}
+          className={styles.back}
+          onClick={(event) => {
+            if (canGoBackInApp()) {
+              event.preventDefault();
+              window.history.back();
+            }
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {messages.countryPage.back}
+        </Link>
+        <span className={styles.crumbTrail}>
+          <Link href={`/${locale}/explore`} className={styles.crumbLink}>
+            {messages.explore.title}
+          </Link>
+          {continent && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span>{messages.continents[continent]}</span>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span className={styles.crumbHere} aria-current="page">
+            {name}
+          </span>
+        </span>
+      </nav>
 
       <section className={styles.header} aria-labelledby="country-title">
         {facts.photo && (
@@ -226,14 +244,15 @@ export function CountryPage({
               </select>
             </label>
           )}
-          <div className={styles.essentials}>
-            <Facts code={code} facts={facts} />
-            <TipsPanel code={code} titleClass={styles.factsTitle} />
-          </div>
         </div>
       </section>
 
       <div className={styles.lists}>
+        {/* "Kısaca" and "Bilmen gerekenler" in one card under the hero (2026-12-08 design). */}
+        <section className={styles.essentials} aria-label={messages.facts.title}>
+          <Facts code={code} facts={facts} />
+          <TipsPanel code={code} titleClass={styles.factsTitle} />
+        </section>
         {listsLoaded && (
           <ListsPanel code={code} lists={lists} onSave={save} onRemove={removeList} />
         )}

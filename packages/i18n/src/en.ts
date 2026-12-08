@@ -236,9 +236,11 @@ export const en: Messages = {
     open: 'Country page',
     title: '{country} · Explore',
     back: 'Back',
+    crumbs: 'Where you are',
   },
   /** The user's own ratings of a country (Phase 2 spec §5.2). */
   ratings: {
+    average: 'Avg. {value}',
     title: 'Your ratings',
     hint: 'Tap a stamp. Tap the same stamp again to clear it.',
     locked: 'You can rate it once you have been',

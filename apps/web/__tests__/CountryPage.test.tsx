@@ -45,14 +45,23 @@ describe('country page (Phase 2 spec §5.1)', () => {
   it('shows the country, its continent and the three statuses', async () => {
     await open([mark('JP', 'visited')]);
     expect(screen.getByRole('heading', { level: 1, name: 'Japonya' })).toBeInTheDocument();
-    expect(screen.getByText(m.continents.AS)).toBeInTheDocument();
+    const crumbs = screen.getByRole('navigation', { name: m.countryPage.crumbs });
+    expect(crumbs).toHaveTextContent(`${m.explore.title}/${m.continents.AS}/Japonya`);
+    expect(within(crumbs).getByRole('link', { name: m.explore.title })).toHaveAttribute(
+      'href',
+      '/tr/explore',
+    );
+    // The back link of the 2026-12-07 fix stays first.
+    expect(within(crumbs).getByRole('link', { name: m.countryPage.back })).toHaveAttribute(
+      'href',
+      '/tr/explore',
+    );
+    expect(
+      within(screen.getByRole('region', { name: 'Japonya' })).getByText(m.continents.AS),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: m.status.visited })).toHaveAttribute(
       'aria-pressed',
       'true',
-    );
-    expect(screen.getByRole('link', { name: m.countryPage.back })).toHaveAttribute(
-      'href',
-      '/tr/explore',
     );
   });
 
