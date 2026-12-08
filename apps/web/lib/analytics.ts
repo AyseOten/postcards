@@ -21,6 +21,8 @@ export type AnalyticsEvent =
   | { name: 'trip_marked_visited' }
   | { name: 'flight_added' }
   | { name: 'expense_added' }
+  | { name: 'ics_downloaded' }
+  | { name: 'recap_shared'; method: 'download' | 'share' }
   | { name: 'collection_completed'; collection: string }
   /** A compare link was created on the Friends tab. */
   | { name: 'compare_created' }

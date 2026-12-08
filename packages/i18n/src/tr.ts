@@ -502,6 +502,13 @@ export const tr = {
     ratesMissing: 'Kurlar yüklenemedi; tutarlar girildiği para biriminde gösteriliyor.',
     notConverted: '{codes} çevrilemedi.',
     removedExpense: 'Harcama silindi',
+    calendar: 'Takvime ekle',
+    recapTitle: '{year} özeti',
+    recapSpending: 'Harcama',
+    recapPrivate: 'yalnızca sen görürsün',
+    shareYear: 'Yılı paylaş',
+    cardKicker: 'Seyahat yılım',
+    cardShareText: '{year} seyahat yılım',
     saveFailed: 'Kaydedilemedi. Tarayıcının depolama alanı dolu olabilir.',
   },
   memories: {
