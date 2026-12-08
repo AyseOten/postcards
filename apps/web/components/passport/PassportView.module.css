@@ -88,6 +88,7 @@
 }
 
 .cover::before {
+  display: none;
   content: '';
   position: absolute;
   inset: var(--space-sm);
@@ -105,18 +106,19 @@
   text-transform: uppercase;
 }
 
+/* A straight, outlined badge (Stitch design, 2026-12-08). */
 .titleStamp {
   margin: 0;
-  padding: 3px;
-  border: 1.5px solid var(--color-rare-edge);
+  padding: 0;
+  /* Light coral (the İstiyorum fill), readable as a thin line on the navy cover. */
+  border: 1px solid var(--compare-together-map-fill);
   border-radius: var(--radius-md);
-  transform: rotate(-3deg);
 }
 
 .titleStamp > span {
   display: block;
   padding: var(--space-xs) var(--space-md);
-  border: 1.5px dashed var(--color-rare-edge);
+  border: 0;
   border-radius: var(--radius-base);
   font-size: var(--text-body-md-font-size);
   font-weight: var(--font-weight-strong);
@@ -162,6 +164,8 @@
 .tile {
   display: flex;
   flex-direction: column-reverse;
+  /* Value and label at the top of the tile, whatever the neighbour's height (2026-12-08). */
+  justify-content: flex-end;
   gap: 2px;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
@@ -175,10 +179,9 @@
 }
 
 .tile dd {
-  display: flex;
-  align-items: center;
+  /* Inline, so a long name ("Amerika Birleşik Devletleri") wraps after the flag like text. */
+  display: block;
   text-align: start;
-  gap: 6px;
   margin: 0;
   color: var(--color-text);
   font-size: var(--text-body-md-font-size);
@@ -237,21 +240,12 @@
   list-style: none;
 }
 
-@media (max-width: 479px) {
-  .stamps[data-collapsed] > li:nth-child(n + 10) {
-    display: none;
-  }
-}
 
 @media (min-width: 480px) {
   .stamps {
     grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
     gap: var(--space-md);
     padding: var(--space-md);
-  }
-
-  .showAll[data-phone-only] {
-    display: none;
   }
 }
 
@@ -266,11 +260,22 @@
  * "Pullarım" and "Kilitli" as a tab bar with an underline (2026-12-08): two rows of pills, one
  * for the album and one for the continents, looked alike and crowded each other.
  */
+/* "Damgalar · 21" with the Pullarım / Kilitli tabs on the end side (Stitch design). */
+.stampsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.stampsHead .heading {
+  margin: 0;
+}
+
 .albumTabs {
   display: flex;
-  gap: var(--space-lg);
-  /* Room before the continent chips, so they do not sit on the underline (2026-12-08). */
-  margin-block-end: var(--space-sm);
+  gap: var(--space-md);
   border-block-end: 1px solid var(--color-border);
 }
 
@@ -311,15 +316,14 @@
 .stampCaption {
   display: block;
   margin-block-start: 6px;
-  color: var(--color-text-muted);
+  color: var(--color-accent-text);
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--font-weight-strong);
   text-align: center;
 }
 
-/* The mask cuts the shadow too, so the shadow sits on the list item. */
-.stamps > li {
-  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.12));
+.stampCaption[data-status='lived'] {
+  color: var(--color-text);
 }
 
 /* The button around a stamp: no frame of its own; tapping opens the country detail. */
@@ -622,8 +626,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-md);
-  background: var(--stamp-blush-paper);
-  color: var(--stamp-blush-ink);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .favouriteText {
@@ -653,4 +657,24 @@
   font-size: var(--text-label-sm-font-size);
   font-weight: var(--font-weight-strong);
   font-variant-numeric: tabular-nums;
+}
+
+/* "Kalan kıtalar: Güney Amerika · Okyanusya" under "Bütün kıtalar". */
+.missingLine {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+/* Five cards in a row from 640px, as in the design. */
+@media (min-width: 640px) {
+  .stamps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.tile dd > * {
+  display: inline-block;
+  margin-inline-end: 6px;
+  vertical-align: -0.1em;
 }

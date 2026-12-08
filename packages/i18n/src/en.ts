@@ -53,7 +53,7 @@ export const en: Messages = {
     backup: 'Back up with Google / Apple',
     title: 'Account',
     intro:
-      'An account is optional. With one, your data is backed up and shows on your other devices; you can keep using the app without one.',
+      'Your data stays on your device; connect an account if you want a backup.',
     google: 'Continue with Google',
     apple: 'Continue with Apple',
     signedInAs: 'Signed in as {email}',
@@ -220,6 +220,9 @@ export const en: Messages = {
     livedCount: 'Countries lived in',
     wishlistCount: 'Wishlist',
     stamps: 'Stamps',
+    stampsCount: 'Stamps · {count}',
+    allCollections: 'All collections ({count})',
+    missingContinents: 'Continents to go: {list}',
     filter: 'By continent',
     all: 'All',
     emptyStamps: 'Earn your first stamp on the map',
@@ -230,7 +233,7 @@ export const en: Messages = {
     collections: 'Collections',
     progress: '{current}/{total}',
     completedOn: 'Completed {date}',
-    missing: 'Up next',
+    missing: 'Countries up next:',
     more: '+{count}',
     albumTabs: 'Stamps',
     earned: 'My stamps',
@@ -443,7 +446,7 @@ export const en: Messages = {
   /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
   favourites: {
     title: 'Your favourites',
-    hint: 'Categories where you gave a country you visited a 4 or 5.',
+    hint: 'The countries you rated highest',
     score: '{score}/5',
   },
   /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */

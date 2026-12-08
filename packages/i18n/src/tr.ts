@@ -59,7 +59,7 @@ export const tr = {
     backup: 'Google / Apple ile yedekle',
     title: 'Hesap',
     intro:
-      'Hesap isteğe bağlı. Açarsan verilerin yedeklenir ve diğer cihazlarında da görünür; hesapsız kullanmaya devam edebilirsin.',
+      'Verilerin cihazında saklanır; dilersen yedeklemek için hesap bağlayabilirsin.',
     google: 'Google ile devam et',
     apple: 'Apple ile devam et',
     signedInAs: '{email} ile giriş yaptın',
@@ -229,6 +229,9 @@ export const tr = {
     livedCount: 'Yaşadığın ülke',
     wishlistCount: 'Hayal listesi',
     stamps: 'Damgalar',
+    stampsCount: 'Damgalar · {count}',
+    allCollections: 'Tüm koleksiyonlar ({count})',
+    missingContinents: 'Kalan kıtalar: {list}',
     filter: 'Kıtaya göre',
     all: 'Tümü',
     emptyStamps: 'İlk damganı haritadan kazan',
@@ -239,7 +242,7 @@ export const tr = {
     collections: 'Koleksiyonlar',
     progress: '{current}/{total}',
     completedOn: '{date} tamamlandı',
-    missing: 'Sıradakiler',
+    missing: 'Sıradaki ülkeler:',
     more: '+{count}',
     albumTabs: 'Pullar',
     earned: 'Pullarım',
@@ -454,7 +457,7 @@ export const tr = {
   /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
   favourites: {
     title: 'Favorilerin',
-    hint: 'Gittiğin ülkelere 4 ya da 5 verdiğin başlıklar.',
+    hint: 'En yüksek puan verdiğin ülkeler',
     score: '{score}/5',
   },
   /** A country's short fact sheet and photo (Phase 2 spec §5.1, ADR 0022). */

@@ -25,6 +25,19 @@
 }
 
 .label {
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-size: var(--text-body-md-font-size);
+}
+
+/* The currency as a plain value on the end side ("₺ TRY"), as in the Stitch design; still a
+   select, with the arrow kept so it reads as changeable. */
+.row select {
+  min-height: var(--min-tap-size);
+  border-color: transparent;
+  background-color: transparent;
+  text-align: end;
+}
+
+.row:first-of-type {
+  border-block-start: 0;
 }

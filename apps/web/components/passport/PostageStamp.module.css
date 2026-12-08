@@ -198,3 +198,69 @@
 .stamp[data-state='unvisited'] .native {
   padding-inline-end: 0;
 }
+
+/* The album card (Stitch design, 2026-12-08): a plain rounded card, no perforation or postmark;
+   the code in a ring on the top end, the outline drawn straight on the card. */
+.stamp[data-variant='card'] {
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  -webkit-mask: none;
+  mask: none;
+}
+
+.stamp[data-variant='card']::after {
+  display: none;
+}
+
+.stamp[data-variant='card'] .native {
+  min-height: 1.5rem;
+  padding-inline-end: 1.9rem;
+  color: var(--color-text-muted);
+  line-height: 1.5rem;
+}
+
+.stamp[data-variant='card'] .picture {
+  aspect-ratio: 3 / 2;
+  border: 0;
+  background: none;
+}
+
+.stamp[data-variant='card'] .outline,
+.stamp[data-variant='card'] .illustration,
+.stamp[data-variant='card'] .code {
+  margin-block-end: 0;
+}
+
+.stamp[data-variant='card'] .waves {
+  display: none;
+}
+
+.stamp[data-variant='card'] .name {
+  font-weight: var(--font-weight-regular, 400);
+}
+
+.ring {
+  position: absolute;
+  inset-block-start: var(--space-sm);
+  inset-inline-end: var(--space-sm);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-full);
+  color: var(--ink);
+  font-size: 0.6rem;
+  font-weight: var(--font-weight-strong);
+  line-height: 1;
+}
+
+.year {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
