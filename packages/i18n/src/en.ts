@@ -350,6 +350,9 @@ export const en: Messages = {
     lists: '{count} lists',
     items: '{count} items',
     rated: 'Rated',
+    schengen: 'Schengen',
+    markCountry: '{country}: choose a status',
+    changeMark: '{country}: {status}, change',
   },
   /** Sharing a list or route by link (Phase 2 spec §5.4). */
   share_list: {
