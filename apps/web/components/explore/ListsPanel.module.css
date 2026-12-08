@@ -294,7 +294,7 @@
 
 /* Inside the bar the field has no frame of its own. */
 .add .input {
-  min-height: 2.5rem;
+  min-height: 2.25rem;
   padding: 0 var(--space-sm);
   border: 0;
   outline: none;

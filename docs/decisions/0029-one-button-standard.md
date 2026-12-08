@@ -13,7 +13,7 @@ The product owner compared the account card with "Kartını paylaş" and asked f
 ## Decision
 - **One shared module:** `apps/web/components/ui/Button.module.css`. Each screen's action buttons pull it in with CSS Modules `composes`, so the markup stays the same and the look lives in one file.
 - **Size and shape:**
-  - 40 px visible and 44 px to tap (an `::after` extends the target);
+  - 36 px visible and 44 px to tap (an `::after` extends the target). A first try at 40 px looked heavy in the trip cards;
   - `radius-md`;
   - label-md text in strong weight.
 - **Four kinds:**
@@ -31,5 +31,4 @@ The product owner compared the account card with "Kartını paylaş" and asked f
 
 ## Consequences
 - A new action button composes `primary`, `tonal` or `danger` instead of writing its own size and colors.
-- The add bar on the lists panel grew from 36 to 40 px, so its field matches the button.
 - The icon circle on "Kartını paylaş" is gone; the icon sits plain, like on every other button.

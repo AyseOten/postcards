@@ -2,7 +2,7 @@
  * The one button standard (2026-12-08, product owner: "bütün butonlara bir standart").
  * Action buttons compose one of these from their own module:
  *   .primary { composes: primary from '../ui/Button.module.css'; }
- * 40 px visible and 44 px to tap (the ::after), radius-md, no grey outline. Tokens only.
+ * 36 px visible and 44 px to tap (the ::after; 40 px looked heavy, product owner 2026-12-08), radius-md, no grey outline. Tokens only.
  * Not for chips, filters, segmented toggles, stamps or icon-only buttons: those keep their shape.
  */
 .button {
@@ -10,8 +10,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
-  min-height: 2.5rem;
+  gap: 6px;
+  min-height: 2.25rem;
   padding: 0 var(--space-md);
   border: 0;
   border-radius: var(--radius-md);
@@ -30,7 +30,7 @@
 .button::after {
   content: '';
   position: absolute;
-  inset: calc((2.5rem - var(--min-tap-size)) / 2) 0;
+  inset: calc((2.25rem - var(--min-tap-size)) / 2) 0;
 }
 
 .button:focus-visible {
