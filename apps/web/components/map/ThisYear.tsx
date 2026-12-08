@@ -30,6 +30,9 @@ export function ThisYear({ marks, nameOf, loaded = true }: ThisYearProps) {
   const summary = useMemo(() => getYearSummary(marks, year), [marks, year]);
   const flags = summary.firstVisits.slice(-MAX_FLAGS).reverse();
   const hidden = summary.firstVisits.length - flags.length;
+  const withoutYear = summary.firstVisits.find(
+    (code) => !marks.find((m) => m.countryCode === code)?.firstVisitYear,
+  );
 
   return (
     <section className={styles.card} aria-labelledby="this-year-title">
@@ -70,8 +73,18 @@ export function ThisYear({ marks, nameOf, loaded = true }: ThisYearProps) {
         <p className={styles.none}>{messages.year.none}</p>
       )}
       {loaded && summary.byMarkedYear > 0 && (
+        // A quiet footer (2026-12-08 design), not a grey banner; the link opens the first country
+        // whose year is missing, where the first visit is chosen.
         <p className={styles.missing}>
-          {format(messages.year.byMarkedYear, { count: summary.byMarkedYear })}
+          <span>{format(messages.year.byMarkedYear, { count: summary.byMarkedYear })}</span>
+          {withoutYear && (
+            <Link
+              href={`/${locale}/explore/${withoutYear.toLowerCase()}`}
+              className={styles.pickYear}
+            >
+              {messages.year.pickYear} <span aria-hidden="true">→</span>
+            </Link>
+          )}
         </p>
       )}
     </section>
