@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
-import { compareQuery, countCountries, getMapViewBox, parseCompareQuery } from '@postcards/core';
+import {
+  compareQuery,
+  countCountries,
+  getMapLabels,
+  getMapViewBox,
+  parseCompareQuery,
+} from '@postcards/core';
 import { format, getMessages } from '@postcards/i18n';
 import { CompareView } from '../../../../components/compare/CompareView';
 import styles from '../../../../components/compare/Compare.module.css';
 import { buildPlaces } from '../../../../components/map/places';
 import { WorldMap } from '../../../../components/map/WorldMap';
+import { countryPhotos } from '../../../../lib/country-photos.server';
 import { pageLocale } from '../../../../lib/page-locale';
 
 type Props = {
@@ -75,7 +82,13 @@ export default async function Page(props: Props) {
   return (
     <>
       <h1 className="visually-hidden">{messages.compare.title}</h1>
-      <CompareView them={result.profile} places={buildPlaces(locale)} world={getMapViewBox()}>
+      <CompareView
+        them={result.profile}
+        places={buildPlaces(locale)}
+        world={getMapViewBox()}
+        points={Object.fromEntries(getMapLabels().map((l) => [l.code, { x: l.x, y: l.y }]))}
+        photos={countryPhotos(500)}
+      >
         <WorldMap locale={locale} />
       </CompareView>
     </>

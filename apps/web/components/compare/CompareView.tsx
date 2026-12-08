@@ -15,6 +15,7 @@ import {
   compatibility,
   continentComparison,
   countCountries,
+  arcPath,
   getMarkable,
   getTravelStats,
   profileStats,
@@ -23,6 +24,7 @@ import {
   type CompareProfile,
   type CountryCode,
   type CountryMark,
+  type MapPoint,
   type MarkStatus,
 } from '@postcards/core';
 import type { MarksRepository } from '@postcards/data';
@@ -39,6 +41,7 @@ import { useMarks } from '../map/useMarks';
 import { useMapViewport } from '../map/viewport/useMapViewport';
 import type { Size } from '../map/viewport/view';
 import { ZoomControls } from '../map/ZoomControls';
+import type { CardPhoto } from '../explore/ExploreView';
 import { CompareLinkForm } from './CompareLinkForm';
 import styles from './Compare.module.css';
 
@@ -73,6 +76,10 @@ function groupStyles(
 
 interface CompareViewProps {
   them: CompareProfile;
+  /** Where each place sits on the flat map (its label point), for the dream routes. */
+  points?: Readonly<Record<string, MapPoint>>;
+  /** Small country photos, for the polaroids in the header. */
+  photos?: Readonly<Record<string, CardPhoto>>;
   places: Record<CountryCode, PlaceInfo>;
   world: Size;
   /** The server-rendered WorldMap SVG. */
@@ -90,6 +97,8 @@ export function CompareView({
   places,
   world,
   children,
+  points = {},
+  photos = {},
   repository = marksRepository,
 }: CompareViewProps) {
   const messages = useMessages();
@@ -134,6 +143,18 @@ export function CompareView({
     [groups, menu?.code, filter],
   );
   const match = useMemo(() => compatibility(me, them), [me, them]);
+  /** Dream routes (2026-12-08 design): from the viewer's home, their first "Yaşadım" country. */
+  const home = marks.find((m) => m.status === 'lived')?.countryCode;
+  const arcs = useMemo(() => {
+    const from = home ? points[home] : undefined;
+    if (!from) return [];
+    return groups.together.flatMap((code) => {
+      const to = points[code];
+      return to ? [{ code, d: arcPath(from, to), to }] : [];
+    });
+  }, [home, points, groups.together]);
+  /** Two shared countries with a photo, as tilted polaroids beside the match. */
+  const polaroids = groups.both.filter((code) => photos[code]).slice(0, 2);
   const continentRows = useMemo(() => continentComparison(me, them), [me, them]);
   const wishContinent = useMemo(() => sharedWishContinent(groups.together), [groups.together]);
   const theirCount = countCountries(them.been);
@@ -267,6 +288,16 @@ export function CompareView({
             </span>
           </p>
         </div>
+        {polaroids.length > 0 && (
+          <span className={styles.polaroids} aria-hidden="true">
+            {polaroids.map((code) => (
+              <span key={code} className={styles.polaroid}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small static copy, like the cards */}
+                <img src={photos[code]?.src} alt="" loading="lazy" decoding="async" />
+              </span>
+            ))}
+          </span>
+        )}
         <a href="#compare-reply" className={styles.secondary}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
@@ -324,6 +355,36 @@ export function CompareView({
             }}
           >
             {children}
+            {arcs.length > 0 && (!filter || filter === 'together') && (
+              <svg
+                className={styles.arcs}
+                data-map-overlay
+                viewBox={`0 0 ${world.width} ${world.height}`}
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+                focusable="false"
+              >
+                {arcs.map((arc) => (
+                  <path key={arc.code} d={arc.d} />
+                ))}
+                {home && points[home] && (
+                  <circle
+                    cx={points[home].x}
+                    cy={points[home].y}
+                    r={world.width * 0.004}
+                    data-end="home"
+                  />
+                )}
+                {arcs.map((arc) => (
+                  <circle
+                    key={`${arc.code}-end`}
+                    cx={arc.to.x}
+                    cy={arc.to.y}
+                    r={world.width * 0.004}
+                  />
+                ))}
+              </svg>
+            )}
             <ZoomControls
               canZoomIn={viewport.canZoomIn}
               canZoomOut={viewport.canZoomOut}
