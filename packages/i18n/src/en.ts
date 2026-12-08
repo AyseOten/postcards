@@ -280,6 +280,7 @@ export const en: Messages = {
   },
   /** The user's lists on a country page (Phase 2 spec §5.3). */
   lists: {
+    suggested: 'Suggested',
     title: 'Your lists',
     kinds: {
       buy: 'To buy',
@@ -292,9 +293,9 @@ export const en: Messages = {
       see: 'Done',
     },
     placeholder: {
-      buy: 'e.g. Shiseido sunscreen',
-      eat: 'e.g. Ichiran ramen',
-      see: 'e.g. Fushimi Inari, early morning',
+      buy: 'e.g. local cosmetics, coffee beans…',
+      eat: 'e.g. a street food, a local sweet…',
+      see: 'e.g. the old town, a museum…',
     },
     count: '{count} items',
     add: 'Add',
@@ -347,7 +348,7 @@ export const en: Messages = {
       money: 'Money and tipping',
       transport: 'Getting around',
       customs: 'Customs',
-      season: 'When to go',
+      season: 'Best time',
       laws: 'Rules and fines',
     },
   },
@@ -455,6 +456,7 @@ export const en: Messages = {
     schengenStats: '{share} multiple-entry · {refusal} refused',
     schengenApplied: '{count} applications · European Commission',
     cascade: 'Visa cascade',
+    cascadeShort: 'After 2 visas used lawfully, 1-, 3- and 5-year visas can follow.',
     cascadeText:
       'First visas cover the trip or six months. With 2 visas used lawfully in the last 3 years, a 1-year, then 3- and 5-year multiple-entry visa may follow (since July 2025).',
     photo: 'Photo: {author} · {licence}',
@@ -535,6 +537,7 @@ export const en: Messages = {
     memoriesUpcoming: 'Once the trip starts, collect your memories here.',
     memoriesUpcomingText: 'Every note you write joins this journal in date order.',
     memoryCountry: 'Which country?',
+    addDates: 'Add dates',
     datesNone: 'No dates',
     endBeforeStart: 'The end cannot be before the start.',
     flights: 'Flights',

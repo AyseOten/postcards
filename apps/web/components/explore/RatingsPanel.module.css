@@ -77,9 +77,7 @@
   list-style: none;
 }
 
-.rows > li + li {
-  border-block-start: 1px solid var(--color-border);
-}
+/* No rules between rows, as in the Stitch design (2026-12-08). */
 
 /* Phones: name above the stamps. From 480px: name on the start side, stamps on the end. */
 .row {
@@ -111,9 +109,9 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border-radius: var(--radius-md);
-  background: var(--paper);
-  color: var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-accent-text);
 }
 
 /* Each category has its own pastel ink (tokens STAMP_INKS), set on the row. */
@@ -153,6 +151,8 @@
   gap: var(--space-sm);
 }
 
+/* As in the Stitch design (2026-12-08): plain round buttons; the scores up to the chosen one
+   tinted, the chosen one navy, the rest lighter. */
 .stamp {
   position: relative;
   display: grid;
@@ -160,9 +160,9 @@
   width: calc(var(--min-tap-size) - var(--space-sm));
   height: calc(var(--min-tap-size) - var(--space-sm));
   padding: 0;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
+  background: var(--color-background);
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--text-label-md-font-size);
@@ -177,18 +177,13 @@
 }
 
 .stamp[data-filled] {
-  border-width: 1.5px;
-  border-color: var(--ink);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--color-surface-muted);
+  color: var(--color-accent-text);
 }
 
-/* The chosen score is pressed in: a small tilt and an inner dashed ring, like a rubber stamp. */
 .stamp[aria-checked='true'] {
-  border-width: 2px;
-  outline: 1.5px dashed var(--ink);
-  outline-offset: -6px;
-  transform: rotate(-8deg);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .stamp:focus-visible {

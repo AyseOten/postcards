@@ -15,6 +15,7 @@ import {
   tripAirports,
   tripRoute,
   tripDays,
+  tripSpan,
   tripStatus,
   type Trip,
 } from './index';
@@ -329,5 +330,24 @@ describe('tripAirports: the route as airport codes (2026-12-08 design)', () => {
     expect(tripAirports({ ...base, stops: [{ id: 's', countryCode: 'JP' }], flights: [] })).toEqual(
       [],
     );
+  });
+});
+
+describe('tripSpan from flights (2026-12-08)', () => {
+  it('takes the dates of the flights when the trip and its stops have none', () => {
+    const t = {
+      id: 't',
+      title: 'Maldivler',
+      stops: [{ id: 's', countryCode: 'MV' }],
+      flights: [
+        { id: 'out', from: 'IST', to: 'MLE', date: '2026-12-17' },
+        { id: 'home', from: 'MLE', to: 'IST', date: '2026-12-24' },
+      ],
+      expenses: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    expect(tripSpan(t)).toEqual({ start: '2026-12-17', end: '2026-12-24' });
+    expect(tripStatus(t, '2026-12-08')).toBe('upcoming');
   });
 });

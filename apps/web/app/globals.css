@@ -87,3 +87,15 @@ input[type='date']::-webkit-calendar-picker-indicator {
 input[type='date']::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
+
+/*
+ * Everything clickable shows the hand (2026-12-08 feedback): buttons, links, selects, switches and
+ * toggles, in every browser. Disabled controls show "not allowed" instead.
+ */
+:where(button:not(:disabled), a[href], select:not(:disabled), summary, [role='switch'], [role='button'], label:has(> input[type='checkbox']), label:has(> input[type='radio'])) {
+  cursor: pointer;
+}
+
+:where(button:disabled, select:disabled) {
+  cursor: not-allowed;
+}

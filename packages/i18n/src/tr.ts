@@ -291,6 +291,7 @@ export const tr = {
   },
   /** The user's lists on a country page (Phase 2 spec §5.3). */
   lists: {
+    suggested: 'Önerilenler',
     title: 'Listelerin',
     kinds: {
       buy: 'Alınacaklar',
@@ -303,9 +304,9 @@ export const tr = {
       see: 'Gittim',
     },
     placeholder: {
-      buy: 'ör. Shiseido güneş kremi',
-      eat: 'ör. Ichiran ramen',
-      see: 'ör. Fushimi Inari, sabah erken',
+      buy: 'ör. yerel kozmetik, kahve çekirdeği…',
+      eat: 'ör. bir sokak lezzeti, yerel tatlı…',
+      see: 'ör. eski şehir, bir müze…',
     },
     count: '{count} madde',
     add: 'Ekle',
@@ -358,7 +359,7 @@ export const tr = {
       money: 'Para ve bahşiş',
       transport: 'Ulaşım',
       customs: 'Gelenekler',
-      season: 'Ne zaman gidilir',
+      season: 'En iyi dönem',
       laws: 'Kurallar ve cezalar',
     },
   },
@@ -466,6 +467,7 @@ export const tr = {
     schengenStats: '{share} çok girişli · {refusal} ret',
     schengenApplied: '{count} başvuru · Avrupa Komisyonu',
     cascade: 'Kademeli vize',
+    cascadeShort: '2 vizeyi usulüne uygun kullandıysan 1, 3 ve 5 yıllık vize verilebilir.',
     cascadeText:
       'İlk vizeler seyahat kadar ya da 6 aylık. Son 3 yılda 2 vizeni usulüne uygun kullandıysan 1 yıllık, sonra 3 ve 5 yıllık çok girişli vize verilebilir (Temmuz 2025’ten beri).',
     photo: 'Fotoğraf: {author} · {licence}',
@@ -548,6 +550,7 @@ export const tr = {
     memoriesUpcoming: 'Seyahat başlayınca anılarını burada topla.',
     memoriesUpcomingText: 'Yazdığın her not tarih sırasıyla bu günlüğe eklenir.',
     memoryCountry: 'Hangi ülkede?',
+    addDates: 'Tarih ekle',
     datesNone: 'Tarih yok',
     endBeforeStart: 'Dönüş, gidişten önce olamaz.',
     flights: 'Uçuşlar',
