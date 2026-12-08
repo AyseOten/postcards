@@ -67,6 +67,18 @@ export const en: Messages = {
     syncSoon: 'Syncing later changes comes in the next version.',
     signOut: 'Sign out',
     signOutNote: 'Signing out keeps your data on this device.',
+    exportData: 'Download my data',
+    exportFailed: 'Could not download your data. Check your connection and try again.',
+    deleteAccount: 'Delete my account',
+    deleteWarning:
+      'Your account and all the data in it are deleted for good. This cannot be undone.',
+    deleteKeepLocal: 'Keep my data on this device',
+    deleteContinue: 'Continue',
+    deleteConfirm: 'Last step: we delete your account for good now.',
+    deleteFinal: 'Delete my account for good',
+    deleteCancel: 'Cancel',
+    deleted: 'Your account was deleted.',
+    deleteFailed: 'Could not delete your account. Check your connection and try again.',
     failed: 'Could not start signing in. Check your connection and try again.',
   },
   settings: {

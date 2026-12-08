@@ -52,6 +52,8 @@ export {
 } from './account-repository';
 export {
   ACCOUNT_UPLOAD_KEY,
+  clearLocalData,
+  exportAccount,
   hasUploaded,
   uploadGuestData,
   type LocalStores,

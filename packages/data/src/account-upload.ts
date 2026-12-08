@@ -368,5 +368,38 @@ export async function uploadGuestData(
   };
 }
 
+/**
+ * "Verilerimi indir" (Phase 4 spec §5.2): everything the account holds, as one JSON document.
+ * Read through RLS, so it is exactly the user's own rows; deleted rows are left out.
+ */
+export async function exportAccount(
+  remote: RemoteTables,
+  now: Date = new Date(),
+): Promise<{
+  app: 'postcards';
+  version: 1;
+  exportedAt: string;
+  tables: Record<SyncTable, RemoteRow[]>;
+}> {
+  const names: SyncTable[] = ['country_marks', 'ratings', 'travel_lists', 'memories', 'trips'];
+  const pulled = await Promise.all(names.map((name) => remote.pull(name)));
+  const tables = Object.fromEntries(
+    names.map((name, i) => [name, (pulled[i] ?? []).filter((row) => !row.deleted_at)]),
+  ) as Record<SyncTable, RemoteRow[]>;
+  return { app: 'postcards', version: 1, exportedAt: now.toISOString(), tables };
+}
+
+/**
+ * Clears this device's marks, ratings, lists, memories and trips, when the user asks for it on
+ * deleting the account or signing out (Phase 4 spec §5.2). Settings stay.
+ */
+export async function clearLocalData(local: LocalStores): Promise<void> {
+  for (const m of await local.marks.list()) await local.marks.remove(m.countryCode);
+  for (const r of await local.ratings.list()) await local.ratings.remove(r.countryCode);
+  for (const l of await local.lists.list()) await local.lists.remove(l.id);
+  for (const p of await local.memories.list()) await local.memories.remove(p.id);
+  for (const t of await local.trips.list()) await local.trips.remove(t.id);
+}
+
 /** The codecs, for the sync step (§5.3) and tests. */
 export const CODECS = { marks, ratings, lists, memories, trips } as const;

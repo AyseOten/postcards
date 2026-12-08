@@ -7,7 +7,11 @@ const m = getMessages('tr');
 
 function fakeAccount(initial: Account | null) {
   let listener: ((a: Account | null) => void) | undefined;
-  const repo: AccountRepository & { signIn: jest.Mock; signOut: jest.Mock } = {
+  const repo: AccountRepository & {
+    signIn: jest.Mock;
+    signOut: jest.Mock;
+    deleteAccount: jest.Mock;
+  } = {
     available: true,
     current: jest.fn(async () => initial),
     subscribe: (cb) => {
@@ -16,6 +20,7 @@ function fakeAccount(initial: Account | null) {
     },
     signIn: jest.fn(async () => {}),
     signOut: jest.fn(async () => listener?.(null)),
+    deleteAccount: jest.fn(async () => listener?.(null)),
   };
   return { repo, emit: (a: Account | null) => listener?.(a) };
 }
@@ -111,6 +116,79 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
       });
       expect(upload).toHaveBeenCalledTimes(2);
       expect(screen.getByText(/38 ülke/)).toBeInTheDocument();
+    });
+  });
+
+  describe('downloading data and deleting the account', () => {
+    const signedIn = () => fakeAccount({ id: 'u1', email: 'ayse@example.com' });
+
+    it('downloads the account’s data, and says so when it fails', async () => {
+      const { repo } = signedIn();
+      const download = jest
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error());
+      render(<AccountSection repository={repo} uploaded={() => true} download={download} />);
+      await act(async () => {});
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: m.account.exportData }));
+      });
+      expect(download).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: m.account.exportData }));
+      });
+      expect(screen.getByRole('status')).toHaveTextContent(m.account.exportFailed);
+    });
+
+    it('deletes only after two confirmations, keeping this device’s data by default', async () => {
+      const { repo } = signedIn();
+      const clearLocal = jest.fn(async () => {});
+      render(<AccountSection repository={repo} uploaded={() => true} clearLocal={clearLocal} />);
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
+      expect(screen.getByText(m.account.deleteWarning)).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: m.account.deleteKeepLocal })).toBeChecked();
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteContinue }));
+      expect(repo.deleteAccount).not.toHaveBeenCalled();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: m.account.deleteFinal }));
+      });
+      expect(repo.deleteAccount).toHaveBeenCalledTimes(1);
+      expect(clearLocal).not.toHaveBeenCalled();
+      expect(screen.getByText(m.account.deleted)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: m.account.google })).toBeInTheDocument();
+    });
+
+    it('clears this device too when asked, and can be cancelled', async () => {
+      const { repo } = signedIn();
+      const clearLocal = jest.fn(async () => {});
+      render(<AccountSection repository={repo} uploaded={() => true} clearLocal={clearLocal} />);
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteCancel }));
+      expect(screen.queryByText(m.account.deleteWarning)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
+      fireEvent.click(screen.getByRole('checkbox', { name: m.account.deleteKeepLocal }));
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteContinue }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: m.account.deleteFinal }));
+      });
+      expect(clearLocal).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the account and says so when deleting fails', async () => {
+      const { repo } = signedIn();
+      repo.deleteAccount.mockRejectedValueOnce(new Error('offline'));
+      render(<AccountSection repository={repo} uploaded={() => true} clearLocal={jest.fn()} />);
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
+      fireEvent.click(screen.getByRole('button', { name: m.account.deleteContinue }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: m.account.deleteFinal }));
+      });
+      expect(screen.getByRole('status')).toHaveTextContent(m.account.deleteFailed);
+      expect(screen.getByText('ayse@example.com ile giriş yaptın')).toBeInTheDocument();
     });
   });
 });
