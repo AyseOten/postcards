@@ -214,9 +214,9 @@
 }
 
 .filter[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
-  background: var(--stamp-sky-paper);
-  color: var(--color-text);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .filter[aria-pressed='true'] .count {
@@ -282,6 +282,8 @@
 .albumTabs {
   display: flex;
   gap: var(--space-lg);
+  /* Room before the continent chips, so they do not sit on the underline (2026-12-08). */
+  margin-block-end: var(--space-sm);
   border-block-end: 1px solid var(--color-border);
 }
 
