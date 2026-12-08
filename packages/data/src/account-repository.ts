@@ -19,6 +19,11 @@ export interface AccountRepository {
   /** Leaves the page for the provider and comes back to `returnTo`. */
   signIn(provider: SignInProvider, returnTo: string): Promise<void>;
   signOut(): Promise<void>;
+  /**
+   * Deletes the account and everything in it on the server, then ends the session here. The
+   * data on this device is not touched (the caller decides, Phase 4 spec §5.2).
+   */
+  deleteAccount(): Promise<void>;
 }
 
 /**
@@ -32,6 +37,7 @@ interface AuthUser {
 }
 interface AuthSession {
   user: AuthUser;
+  access_token?: string;
 }
 export interface AuthClient {
   auth: {
@@ -43,7 +49,7 @@ export interface AuthClient {
       provider: SignInProvider;
       options?: { redirectTo?: string };
     }): Promise<{ error: unknown }>;
-    signOut(): Promise<{ error: unknown }>;
+    signOut(options?: { scope?: 'global' | 'local' | 'others' }): Promise<{ error: unknown }>;
   };
 }
 
@@ -57,6 +63,18 @@ function toAccount(session: AuthSession | null): Account | null {
   };
 }
 
+/** The part of `fetch` used here, so this package needs no DOM types. */
+export type Fetcher = (
+  url: string,
+  init: { method: string; headers: Record<string, string> },
+) => Promise<{ ok: boolean; status: number }>;
+
+const defaultFetcher: Fetcher = (url, init) => {
+  const f = (globalThis as { fetch?: Fetcher }).fetch;
+  if (!f) return Promise.reject(new AccountError('no network'));
+  return f(url, init);
+};
+
 export class AccountError extends Error {
   constructor(message: string, cause?: unknown) {
     super(message, { cause });
@@ -67,7 +85,12 @@ export class AccountError extends Error {
 export class SupabaseAccountRepository implements AccountRepository {
   readonly available = true;
 
-  constructor(private readonly client: AuthClient) {}
+  constructor(
+    private readonly client: AuthClient,
+    /** The server route that deletes the signed-in account (apps/web/app/api/account/delete). */
+    private readonly deleteUrl = '/api/account/delete',
+    private readonly fetcher: Fetcher = defaultFetcher,
+  ) {}
 
   async current(): Promise<Account | null> {
     const { data, error } = await this.client.auth.getSession();
@@ -95,6 +118,19 @@ export class SupabaseAccountRepository implements AccountRepository {
     const { error } = await this.client.auth.signOut();
     if (error) throw new AccountError('sign-out failed', error);
   }
+
+  async deleteAccount(): Promise<void> {
+    const { data } = await this.client.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new AccountError('not signed in');
+    const response = await this.fetcher(this.deleteUrl, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new AccountError(`delete failed: ${response.status}`);
+    // The account is gone on the server, so only this device's session is ended.
+    await this.client.auth.signOut({ scope: 'local' });
+  }
 }
 
 /** Guest-only builds (no Supabase keys): no account, nothing to show. */
@@ -106,4 +142,7 @@ export const noAccount: AccountRepository = {
     throw new AccountError('no backend configured');
   },
   signOut: async () => {},
+  deleteAccount: async () => {
+    throw new AccountError('no backend configured');
+  },
 };

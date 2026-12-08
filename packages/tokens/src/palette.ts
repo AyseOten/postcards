@@ -98,6 +98,7 @@ export const palette = {
   mapLandLine: '#B9C6D4', // borders between unvisited countries
   mapUnavailable: '#C5CED9', // territories and disputed areas
   gold: '#B8912F', // thin edge of a rare stamp
+  dangerRed: '#B42318', // destructive actions (delete account); white text on it
 
   // "Modern Explorer", dark theme.
   nightBg: '#0E1621',
@@ -122,4 +123,5 @@ export const palette = {
   nightLand: '#243243',
   nightUnavailable: '#1B2633',
   goldLight: '#D9B85C',
+  dangerNight: '#C8392E', // destructive actions on dark grounds; white text on it
 } as const satisfies Record<string, Hex>;

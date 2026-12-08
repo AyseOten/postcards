@@ -24,6 +24,9 @@ export interface PreferencesRepository {
    */
   getHomeCurrency(): Promise<string | undefined>;
   setHomeCurrency(code: string): Promise<void>;
+  /** Until when the account invitation stays hidden ("Daha sonra", Phase 4 spec §5.2), ISO 8601. */
+  getInviteSnoozedUntil(): Promise<string | undefined>;
+  setInviteSnoozedUntil(until: string): Promise<void>;
 }
 
 /** At most this many celebrated keys are kept (there are far fewer possible moments). */
@@ -34,6 +37,7 @@ interface StoredPreferences {
   mapView?: unknown;
   celebrated?: unknown;
   homeCurrency?: unknown;
+  inviteSnoozedUntil?: unknown;
 }
 
 const isCurrency = (value: unknown): value is string =>
@@ -78,6 +82,7 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     mapView?: MapView;
     celebrated?: string[];
     homeCurrency?: string;
+    inviteSnoozedUntil?: string;
   } = {};
 
   constructor(
@@ -149,6 +154,26 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     if (!isCurrency(upper)) throw new Error(`Unknown currency: ${code}`);
     this.session.homeCurrency = upper;
     this.write({ homeCurrency: upper });
+  }
+
+  async getInviteSnoozedUntil(): Promise<string | undefined> {
+    if (this.session.inviteSnoozedUntil) return this.session.inviteSnoozedUntil;
+    try {
+      const { inviteSnoozedUntil } = parseStored(
+        this.getStorage()?.getItem(PREFERENCES_STORAGE_KEY),
+      );
+      return typeof inviteSnoozedUntil === 'string' && !Number.isNaN(Date.parse(inviteSnoozedUntil))
+        ? inviteSnoozedUntil
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async setInviteSnoozedUntil(until: string): Promise<void> {
+    if (Number.isNaN(Date.parse(until))) throw new Error(`Not a date: ${until}`);
+    this.session.inviteSnoozedUntil = until;
+    this.write({ inviteSnoozedUntil: until });
   }
 
   /** Merges a change into the stored object, keeping the other preferences. */

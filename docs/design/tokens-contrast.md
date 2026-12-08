@@ -24,6 +24,7 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 | secondaryText / surface | `#147D78` / `#FFFFFF` | 4.96 | ✅ | `#8EDBD4` / `#16212E` | 10.25 | ✅ |
 | onPrimary / primary | `#FFFFFF` / `#183B56` | 11.67 | ✅ | `#FFFFFF` / `#2F6191` | 6.48 | ✅ |
 | onSecondary / secondary | `#FFFFFF` / `#147D78` | 4.96 | ✅ | `#FFFFFF` / `#16706B` | 5.89 | ✅ |
+| onDanger / danger | `#FFFFFF` / `#B42318` | 6.57 | ✅ | `#FFFFFF` / `#C8392E` | 5.15 | ✅ |
 | visited: chipText / chipBackground | `#0D5552` / `#E3F2F1` | 7.48 | ✅ | `#8EDBD4` / `#1A3C45` | 7.45 | ✅ |
 | visited: background / mapStroke (selected tile) | `#F6F8FB` / `#0D5552` | 8.10 | ✅ | `#0E1621` / `#8EDBD4` | 11.45 | ✅ |
 | lived: chipText / chipBackground | `#132F4A` / `#E5EAF0` | 11.32 | ✅ | `#C9DCF2` / `#20354D` | 8.94 | ✅ |
@@ -42,6 +43,7 @@ WCAG 2.2 SC 1.4.11, AA: at least 3:1 against adjacent colors. Map status is carr
 
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
+| danger / surface | `#B42318` / `#FFFFFF` | 6.57 | ✅ | `#C8392E` / `#16212E` | 3.16 | ✅ |
 | controlBorder / surface | `#7A8899` / `#FFFFFF` | 3.61 | ✅ | `#7D8B9C` / `#16212E` | 4.68 | ✅ |
 | controlBorder / surfaceMuted | `#7A8899` / `#E8EEF4` | 3.09 | ✅ | `#7D8B9C` / `#1F2C3B` | 4.08 | ✅ |
 | controlBorder / background | `#7A8899` / `#F6F8FB` | 3.40 | ✅ | `#7D8B9C` / `#0E1621` | 5.23 | ✅ |

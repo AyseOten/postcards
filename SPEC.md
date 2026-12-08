@@ -92,7 +92,7 @@ No user-visible change.
   - when the account already has data from another device, both are merged per record: the newer `updated_at` wins, and nothing is deleted;
   - a summary follows: "38 ülke, 4 seyahat ve 12 anı hesabına eklendi".
 - **Sign-out:** asks whether to keep a copy on this device (default: keep).
-- **Export:** a JSON file with everything the user owns, made on the server.
+- **Export:** a JSON file with everything the user owns. It is read in the browser through RLS, so it holds exactly the user's own rows and needs no extra server route (decided while building, 2026-12-08).
 - **Deletion:**
   - two confirmations;
   - the rows and R2 photos are removed (§7 for when);

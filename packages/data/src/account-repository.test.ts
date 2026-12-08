@@ -5,7 +5,10 @@ import {
   type AuthClient,
 } from './account-repository';
 
-type Session = { user: { id: string; email?: string; app_metadata?: { provider?: string } } };
+type Session = {
+  user: { id: string; email?: string; app_metadata?: { provider?: string } };
+  access_token?: string;
+};
 
 function fakeClient(session: Session | null, failures: { getSession?: boolean } = {}) {
   let listener: ((event: string, session: Session | null) => void) | undefined;
@@ -24,7 +27,10 @@ function fakeClient(session: Session | null, failures: { getSession?: boolean } 
         calls.push(options);
         return { error: null };
       },
-      signOut: async () => ({ error: null }),
+      signOut: async (options) => {
+        calls.push({ signOut: options ?? {} });
+        return { error: null };
+      },
     },
   };
   return { client, calls, emit: (s: Session | null) => listener?.('SIGNED_IN', s) };
@@ -81,5 +87,36 @@ describe('the account (Phase 4 spec §5.2)', () => {
     expect(noAccount.available).toBe(false);
     expect(await noAccount.current()).toBeNull();
     await expect(noAccount.signIn('google', '/tr')).rejects.toBeInstanceOf(AccountError);
+  });
+
+  describe('deleting the account (Phase 4 spec §5.2)', () => {
+    const signedIn: Session = { ...alice, access_token: 'token-1' };
+
+    it('asks the server with the session token, then ends the session on this device', async () => {
+      const fake = fakeClient(signedIn);
+      const fetcher = jest.fn(async () => ({ ok: true, status: 204 }));
+      await new SupabaseAccountRepository(
+        fake.client,
+        '/api/account/delete',
+        fetcher,
+      ).deleteAccount();
+      expect(fetcher).toHaveBeenCalledWith('/api/account/delete', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer token-1' },
+      });
+      expect(fake.calls).toContainEqual({ signOut: { scope: 'local' } });
+    });
+
+    it('keeps the session when the server refuses, and needs a session to start', async () => {
+      const fake = fakeClient(signedIn);
+      const fetcher = jest.fn(async () => ({ ok: false, status: 500 }));
+      await expect(
+        new SupabaseAccountRepository(fake.client, '/api/account/delete', fetcher).deleteAccount(),
+      ).rejects.toBeInstanceOf(AccountError);
+      expect(fake.calls).not.toContainEqual({ signOut: { scope: 'local' } });
+      await expect(
+        new SupabaseAccountRepository(fakeClient(null).client, '/x', fetcher).deleteAccount(),
+      ).rejects.toBeInstanceOf(AccountError);
+    });
   });
 });

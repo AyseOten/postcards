@@ -22,3 +22,4 @@ export {
   type SharedList,
 } from './lists/share';
 export * from './trips';
+export * from './account';

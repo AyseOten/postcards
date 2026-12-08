@@ -226,8 +226,13 @@
   padding-inline-start: calc(1.75rem + var(--space-sm));
 }
 
-.actions button,
+/* The one button standard (ui/Button.module.css) for Vazgeç and the like. */
 .secondary {
+  composes: tonal from '../ui/Button.module.css';
+}
+
+/* Row actions on an item: smaller, inside the list. */
+.actions button {
   min-height: 2.25rem;
   padding: 0 var(--space-sm);
   border: 1px solid var(--color-border);
@@ -241,8 +246,7 @@
 }
 
 @media (pointer: coarse) {
-  .actions button,
-  .secondary {
+  .actions button {
     min-height: var(--min-tap-size);
   }
 }
@@ -328,37 +332,11 @@
   border-color: var(--status-visited-map-stroke);
 }
 
+/* The main action, in the one button standard; the field in the bar matches its height. */
 .addButton {
-  position: relative;
-  display: inline-flex;
+  composes: primary from '../ui/Button.module.css';
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 2.25rem;
-  padding-block: 0;
   padding-inline: var(--space-sm) var(--space-md);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  line-height: 1;
-  cursor: pointer;
-}
-
-/* 36 px visible, 44 px to tap. */
-.addButton::after {
-  content: '';
-  position: absolute;
-  inset: calc((2.25rem - var(--min-tap-size)) / 2) 0;
-}
-
-.addButton:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
 }
 
 /* Disabled until there is text: the same button, faded, so its shape never changes. */

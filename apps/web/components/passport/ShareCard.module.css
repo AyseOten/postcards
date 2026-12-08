@@ -21,101 +21,27 @@
   font-size: var(--text-body-md-font-size);
 }
 
-/* The opener: the same compact pill as "Kartını paylaş" above the map (TravelStats). */
+/* The opener and the dialog's actions: the one button standard (ui/Button.module.css). */
 .cta {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  /* Compact on screen; the ::after below keeps a 44 px tap target (SPEC.md §5.16). */
-  min-height: 2rem;
+  composes: primary from '../ui/Button.module.css';
   justify-self: start;
-  padding: 0 var(--space-md) 0 var(--space-sm);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  box-shadow: var(--elevation-level1);
-  font: inherit;
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    transform 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease;
 }
 
-.cta::after {
-  content: '';
-  position: absolute;
-  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
-}
-
-/* The icon sits in a small paper circle, like a stamp on the pill. */
 .ctaIcon {
   display: grid;
   place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
-}
-
-@media (hover: hover) {
-  .cta:hover {
-    background: color-mix(in srgb, var(--color-primary) 88%, var(--color-text));
-    box-shadow: var(--elevation-level2);
-    transform: translateY(-1px);
-  }
-}
-
-.cta:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: var(--elevation-level1);
-}
-
-.cta:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cta {
-    transition: none;
-  }
-}
-
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: start;
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-weight: var(--font-weight-strong);
-  text-decoration: none;
-  cursor: pointer;
 }
 
 .primary {
-  border: 0;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  composes: primary from '../ui/Button.module.css';
+  justify-self: start;
 }
 
 .secondary {
-  border: 1px solid var(--color-control-border);
-  background: var(--color-surface);
-  color: var(--color-text);
+  composes: tonal from '../ui/Button.module.css';
+  justify-self: start;
 }
 
-.primary:focus-visible,
-.secondary:focus-visible,
 .format:focus-visible,
 .close:focus-visible {
   outline: 3px solid var(--color-focus-ring);

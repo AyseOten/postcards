@@ -268,6 +268,53 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(section).not.toHaveTextContent('Eski');
   });
 
+  it('adds a memory from a past trip, in the chosen country and the trip’s month', async () => {
+    const saved: Postcard[] = [];
+    const repository = tripsRepo([
+      trip({
+        start: '2025-04-01',
+        end: '2025-04-10',
+        stops: [
+          { id: 'a', countryCode: 'JP' },
+          { id: 'b', countryCode: 'KR' },
+        ],
+      }),
+    ]);
+    render(
+      <TripPage
+        id="t1"
+        repository={repository}
+        marks={marksRepo()}
+        postcards={{ ...postcardsRepo(), upsert: async (p: Postcard) => void saved.push(p) }}
+      />,
+    );
+    await act(async () => {});
+    const section = screen.getByRole('region', { name: m.trips.memories });
+    expect(section).toHaveTextContent(m.trips.memoriesInvite);
+    expect(screen.getByText(m.trips.done)).toBeInTheDocument();
+    fireEvent.click(within(section).getByRole('button', { name: m.memories.add }));
+    fireEvent.change(within(section).getByRole('combobox', { name: m.trips.memoryCountry }), {
+      target: { value: 'KR' },
+    });
+    fireEvent.change(within(section).getByRole('textbox', { name: new RegExp(m.memories.text) }), {
+      target: { value: 'Seul’de ilk akşam' },
+    });
+    await act(async () => {
+      fireEvent.click(within(section).getByRole('button', { name: m.memories.save }));
+    });
+    expect(saved).toEqual([
+      expect.objectContaining({ countryCode: 'KR', date: '2025-04', text: 'Seul’de ilk akşam' }),
+    ]);
+    expect(section).toHaveTextContent('Seul’de ilk akşam');
+  });
+
+  it('asks nothing of an upcoming trip’s memories yet', async () => {
+    await open(trip({ start: day(30), stops: [{ id: 'a', countryCode: 'JP' }] }));
+    const section = screen.getByRole('region', { name: m.trips.memories });
+    expect(section).toHaveTextContent(m.trips.memoriesUpcoming);
+    expect(within(section).queryByRole('button', { name: m.memories.add })).not.toBeInTheDocument();
+  });
+
   it('adds a flight by airport search and shows its distance', async () => {
     const { repository } = await open(trip());
     fireEvent.click(screen.getByRole('button', { name: m.trips.addFlight }));
@@ -289,7 +336,7 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(repository.stored.get('t1')?.flights).toEqual([
       expect.objectContaining({ from: 'IST', to: 'HND', flightNumber: 'TK198' }),
     ]);
-    const flights = screen.getByRole('region', { name: m.trips.flights });
+    const flights = screen.getByRole('region', { name: m.trips.route });
     expect(flights).toHaveTextContent('IST → HND');
     // Turkish digit grouping: "8.9xx km".
     expect(flights).toHaveTextContent(/8\.9\d\d km/);

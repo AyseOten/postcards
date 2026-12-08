@@ -15,6 +15,7 @@ import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
 import { useLocale, useMessages } from '../I18nProvider';
 import { money, useMoney } from '../useMoney';
+import { RowMenu } from './RowMenu';
 import styles from './Trips.module.css';
 
 /**
@@ -63,81 +64,85 @@ export function Spending({
     [currencies, home, rates],
   );
 
+  const sum = byCategory.reduce((all, c) => all + c.total, 0);
+
   return (
     <section className={styles.card2} aria-labelledby="trip-spending">
-      <h2 id="trip-spending" className={styles.sectionTitle}>
-        {messages.trips.spending}
-      </h2>
-      <p className={styles.hintLine}>{messages.trips.spendingPrivate}</p>
+      <div className={styles.sectionHead}>
+        <h2 id="trip-spending" className={styles.sectionTitle}>
+          {messages.trips.spending}
+        </h2>
+        {expenses.length > 0 && (
+          <p className={styles.spendTotal}>
+            <span className={styles.visuallyHidden}>{messages.trips.total}: </span>
+            {money(locale, total, home)}
+          </p>
+        )}
+      </div>
 
-      {expenses.length > 0 && (
-        <div className={styles.totals}>
-          <p className={styles.total}>
-            <span>{messages.trips.total}</span>
-            <strong>{money(locale, total, home)}</strong>
-          </p>
-          {byCategory.length > 1 && (
-            <ul className={styles.categoryTotals}>
-              {byCategory.map((c) => (
-                <li key={c.category}>
-                  <span>{messages.trips.categories[c.category]}</span>
-                  <span>{money(locale, c.total, home)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className={styles.hintLine}>
-            {[
-              dateLabel
-                ? format(messages.trips.rateDate, { date: dateLabel })
-                : messages.trips.ratesMissing,
-              missing.length
-                ? format(messages.trips.notConverted, { codes: missing.join(', ') })
-                : undefined,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          </p>
+      {byCategory.length > 0 && sum > 0 && (
+        <div className={styles.split}>
+          {/* Decorative: the legend below says the same in words and numbers. */}
+          <div className={styles.splitBar} aria-hidden="true">
+            {byCategory.map((c) => (
+              <span
+                key={c.category}
+                data-category={c.category}
+                style={{ inlineSize: `${(c.total / sum) * 100}%` }}
+              />
+            ))}
+          </div>
+          <ul className={styles.splitLegend}>
+            {byCategory.map((c) => (
+              <li key={c.category} data-category={c.category}>
+                {messages.trips.categories[c.category]} {money(locale, c.total, home)}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
       {expenses.length === 0 ? (
         <p className={styles.muted}>{messages.trips.noExpenses}</p>
       ) : (
-        <ul className={styles.flights}>
+        <ul className={styles.expenses}>
           {expenses.map((expense) => {
             const converted =
               expense.currency !== home && rates
                 ? convert(expense.amount, expense.currency, home, rates)
                 : undefined;
+            const amount = money(locale, expense.amount, expense.currency);
             return (
-              <li key={expense.id} className={styles.flight}>
+              <li key={expense.id} className={styles.expense}>
                 <span className={styles.stopText}>
-                  <span className={styles.flightRoute}>
-                    {money(locale, expense.amount, expense.currency)}
-                    {converted !== undefined && (
-                      <span className={styles.converted}> ≈ {money(locale, converted, home)}</span>
-                    )}
+                  <span className={styles.expenseName}>
+                    {expense.note ?? messages.trips.categories[expense.category]}
                   </span>
                   <span className={styles.stopMeta}>
-                    {[messages.trips.categories[expense.category], expense.note]
+                    {[
+                      expense.note ? messages.trips.categories[expense.category] : undefined,
+                      converted !== undefined ? `≈ ${money(locale, converted, home)}` : undefined,
+                    ]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  aria-label={`${messages.trips.remove}: ${money(locale, expense.amount, expense.currency)}`}
-                  onClick={() => {
-                    const before = [...expenses];
-                    void onChange(expenses.filter((e) => e.id !== expense.id)).then(
-                      (ok) => ok && onRemoved(expense, before),
-                    );
-                  }}
-                >
-                  {messages.trips.remove}
-                </button>
+                <span className={styles.expenseAmount}>{amount}</span>
+                <RowMenu
+                  label={format(messages.trips.actions, { item: amount })}
+                  items={[
+                    {
+                      label: messages.trips.remove,
+                      danger: true,
+                      onSelect: () => {
+                        const before = [...expenses];
+                        void onChange(expenses.filter((e) => e.id !== expense.id)).then(
+                          (ok) => ok && onRemoved(expense, before),
+                        );
+                      },
+                    },
+                  ]}
+                />
               </li>
             );
           })}
@@ -163,6 +168,22 @@ export function Spending({
           {messages.trips.addExpense}
         </button>
       )}
+
+      <p className={styles.hintLine}>
+        {[
+          messages.trips.spendingPrivate,
+          expenses.length > 0
+            ? dateLabel
+              ? format(messages.trips.rateDate, { date: dateLabel })
+              : messages.trips.ratesMissing
+            : undefined,
+          missing.length
+            ? format(messages.trips.notConverted, { codes: missing.join(', ') })
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      </p>
     </section>
   );
 }

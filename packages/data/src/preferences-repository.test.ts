@@ -125,3 +125,22 @@ describe('LocalPreferencesRepository', () => {
     });
   });
 });
+
+describe('the account invitation snooze (Phase 4 spec §5.2)', () => {
+  it('remembers "Daha sonra" with the other preferences, and ignores a broken value', async () => {
+    const { storage, items } = memoryStorage();
+    const repo = new LocalPreferencesRepository(() => storage);
+    expect(await repo.getInviteSnoozedUntil()).toBeUndefined();
+    await repo.setHomeCurrency('EUR');
+    await repo.setInviteSnoozedUntil('2027-01-07T12:00:00.000Z');
+    const fresh = new LocalPreferencesRepository(() => storage);
+    expect(await fresh.getInviteSnoozedUntil()).toBe('2027-01-07T12:00:00.000Z');
+    expect(await fresh.getHomeCurrency()).toBe('EUR');
+
+    items.set(PREFERENCES_STORAGE_KEY, JSON.stringify({ inviteSnoozedUntil: 'yarın' }));
+    expect(
+      await new LocalPreferencesRepository(() => storage).getInviteSnoozedUntil(),
+    ).toBeUndefined();
+    await expect(repo.setInviteSnoozedUntil('yarın')).rejects.toThrow();
+  });
+});
