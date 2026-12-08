@@ -202,7 +202,8 @@ describe('photo, "Kısaca" and tips (ADR 0022, Phase 2 spec §5.1, §5.7a)', () 
   });
 
   it('links to the foreign ministry where Postcards has no visa note', async () => {
-    render(<CountryPage code="DE" name="Almanya" marks={marksRepo()} ratings={ratingsRepo()} />);
+    // Peru: no visa note and no tips in the Postcards content.
+    render(<CountryPage code="PE" name="Peru" marks={marksRepo()} ratings={ratingsRepo()} />);
     await act(async () => {});
     expect(screen.getByRole('link', { name: /Dışişleri’nden bak/ })).toHaveAttribute(
       'href',
