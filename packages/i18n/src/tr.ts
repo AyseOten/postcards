@@ -84,6 +84,11 @@ export const tr = {
     deleteCancel: 'Vazgeç',
     deleted: 'Hesabın silindi.',
     deleteFailed: 'Hesabın silinemedi. Bağlantını kontrol edip yeniden dene.',
+    inviteTitle: 'Haritan güvende kalsın',
+    inviteText:
+      'Ücretsiz bir hesapla ülkelerin, seyahatlerin ve anıların yedeklenir, diğer cihazlarında da görünür. Hesapsız kullanmaya devam edebilirsin.',
+    inviteOpen: 'Hesap aç',
+    inviteLater: 'Daha sonra',
     failed: 'Giriş başlatılamadı. Bağlantını kontrol edip yeniden dene.',
   },
   settings: {

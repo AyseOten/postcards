@@ -79,6 +79,11 @@ export const en: Messages = {
     deleteCancel: 'Cancel',
     deleted: 'Your account was deleted.',
     deleteFailed: 'Could not delete your account. Check your connection and try again.',
+    inviteTitle: 'Keep your map safe',
+    inviteText:
+      'A free account backs up your countries, trips and memories and shows them on your other devices. You can keep using the app without one.',
+    inviteOpen: 'Create an account',
+    inviteLater: 'Later',
     failed: 'Could not start signing in. Check your connection and try again.',
   },
   settings: {

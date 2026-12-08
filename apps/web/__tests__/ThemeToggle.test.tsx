@@ -21,6 +21,8 @@ function fakeRepository(initial: ThemePreference = 'system') {
     addCelebrated: jest.fn(async () => {}),
     getHomeCurrency: async () => undefined,
     setHomeCurrency: async () => {},
+    getInviteSnoozedUntil: async () => undefined,
+    setInviteSnoozedUntil: async () => {},
   };
   return repository;
 }
