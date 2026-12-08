@@ -531,6 +531,7 @@ export const tr = {
     firstTrip: 'İlk seyahat',
     lastTrip: 'Son seyahat',
     memoryCount: '{count} anı',
+    routeMap: 'Rota haritası: {route}',
     saveFailed: 'Kaydedilemedi. Tarayıcının depolama alanı dolu olabilir.',
   },
   memories: {

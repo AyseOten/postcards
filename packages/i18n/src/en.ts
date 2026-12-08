@@ -517,6 +517,7 @@ export const en: Messages = {
     firstTrip: 'First trip',
     lastTrip: 'Latest trip',
     memoryCount: '{count} memories',
+    routeMap: 'Route map: {route}',
     saveFailed: 'Could not save. The browser storage may be full.',
   },
   memories: {
