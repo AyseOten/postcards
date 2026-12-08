@@ -1,14 +1,18 @@
 import type { CountryCode } from '../types';
 import { COUNTRY_FACTS } from './facts.generated';
+import { CURATED_PHOTOS } from './photos.curated';
 
-/** A free photo from Wikimedia Commons, with what its licence asks us to show (ADR 0022). */
+/**
+ * A free photo with what its licence asks us to show: from Wikimedia Commons (ADR 0022) or a
+ * hand-picked Unsplash photo served from our site (ADR 0030).
+ */
 export interface CountryPhoto {
-  /** A copy up to 1920 px wide on upload.wikimedia.org. */
+  /** A copy up to 1920 px wide on upload.wikimedia.org, or `/photos/<code>.jpg` on our site. */
   url: string;
-  /** The file's page on Commons, linked from the credit. */
+  /** The file's page on Commons or Unsplash, linked from the credit. */
   page: string;
   author: string;
-  /** e.g. "CC BY-SA 4.0" or "Public domain". */
+  /** e.g. "CC BY-SA 4.0", "Public domain" or "Unsplash License". */
   licence: string;
   /** Size of that copy in pixels; a wide Wikivoyage banner is about 7:1. */
   width: number;
@@ -40,7 +44,22 @@ export interface CountryFacts {
 
 /** The fact sheet for a markable place, or an empty one when Wikidata had nothing. */
 export function getCountryFacts(code: CountryCode): CountryFacts {
-  const facts = COUNTRY_FACTS[code] ?? {};
+  const curated = CURATED_PHOTOS[code];
+  const generated = COUNTRY_FACTS[code] ?? {};
+  // A hand-picked Unsplash photo wins over the Commons one (ADR 0030).
+  const facts: CountryFacts = curated
+    ? {
+        ...generated,
+        photo: {
+          url: `/photos/${code.toLowerCase()}.jpg`,
+          page: `https://unsplash.com/photos/${curated.id}`,
+          author: curated.author,
+          licence: 'Unsplash License',
+          width: curated.width,
+          height: curated.height,
+        },
+      }
+    : generated;
   const focus = PHOTO_FOCUS[code];
   return focus && facts.photo ? { ...facts, photo: { ...facts.photo, focus } } : facts;
 }

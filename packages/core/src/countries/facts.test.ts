@@ -1,6 +1,7 @@
 import { listMarkable } from './index';
 import { FACTS_SOURCE_DATE, getCountryFacts, PHOTO_FOCUS } from './facts';
 import { COUNTRY_FACTS } from './facts.generated';
+import { CURATED_PHOTOS } from './photos.curated';
 
 const FREE = /^(CC0|Public domain|CC BY(-SA)? [0-9.]+( [a-z]{2})?)$/;
 
@@ -25,6 +26,25 @@ describe('country facts and photos (ADR 0022)', () => {
       expect(author.length).toBeGreaterThan(0);
       expect(facts.photo.width).toBeGreaterThanOrEqual(facts.photo.height);
       expect(facts.photo.height).toBeGreaterThan(0);
+    }
+  });
+
+  it('prefers a hand-picked Unsplash photo served from our site, credited (ADR 0030)', () => {
+    for (const [code, curated] of Object.entries(CURATED_PHOTOS)) {
+      const photo = getCountryFacts(code).photo;
+      expect(photo).toEqual({
+        url: `/photos/${code.toLowerCase()}.jpg`,
+        page: `https://unsplash.com/photos/${curated?.id}`,
+        author: curated?.author,
+        licence: 'Unsplash License',
+        width: curated?.width,
+        height: curated?.height,
+      });
+      expect(curated?.id).toMatch(/^[A-Za-z0-9_-]{11}$/);
+      expect(curated?.author.trim().length).toBeGreaterThan(0);
+      expect(photo?.width).toBeGreaterThan(photo?.height ?? Infinity);
+      // The currency still comes from Wikidata.
+      expect(getCountryFacts(code).currencies).toEqual(COUNTRY_FACTS[code]?.currencies);
     }
   });
 
