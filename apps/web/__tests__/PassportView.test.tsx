@@ -79,6 +79,23 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     expect(all().length).toBeGreaterThan(12);
   });
 
+  it('shows wishlist countries as locked stamps, and the native name on earned ones', async () => {
+    await renderPassport([
+      mark('IT', 'visited', '2024-01-01T00:00:00.000Z', { firstVisitYear: 2019 }),
+      mark('IS', 'wishlist', '2025-01-01T00:00:00.000Z'),
+    ]);
+    const italy = stamps().getByRole('button', { name: 'İtalya, 2019' });
+    expect(italy).toHaveTextContent('ITALIA');
+    expect(italy).toHaveTextContent('Gittim · 2019');
+    fireEvent.click(stamps().getByRole('button', { name: /^Kilitli/ }));
+    expect(stamps().getByText(/1 ülkenin pulu seni bekliyor/)).toBeInTheDocument();
+    expect(
+      stamps()
+        .getByRole('button', { name: /İzlanda/ })
+        .querySelector('[data-state]'),
+    ).toHaveAttribute('data-state', 'unvisited');
+  });
+
   it('gives Antarctica a polar stamp without counting it as a country', async () => {
     await renderPassport([mark('AQ', 'visited', '2025-01-01T00:00:00.000Z')]);
     expect(screen.getByText(m.passport.polar)).toBeInTheDocument();

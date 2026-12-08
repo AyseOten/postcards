@@ -67,6 +67,7 @@ export function PassportView({
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
   const [continent, setContinent] = useState<Continent | 'all'>('all');
   const [allStamps, setAllStamps] = useState(false);
+  const [album, setAlbum] = useState<'earned' | 'locked'>('earned');
   const [detail, setDetail] = useState<CountryCode>();
   const closeDetail = useCallback(() => setDetail(undefined), []);
 
@@ -86,6 +87,10 @@ export function PassportView({
   }
   const shown =
     continent === 'all' ? stamps : stamps.filter((s) => continentOf(s.countryCode) === continent);
+  /** "Kilitli": the countries marked "İstiyorum", newest first, as faded stamps (Stitch album). */
+  const locked = [...marks]
+    .filter((m) => m.status === 'wishlist')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const collectionName = (c: Collection) =>
     c.kind === 'region'
@@ -235,7 +240,55 @@ export function PassportView({
             </div>
           )}
 
-          {stamps.length > 0 ? (
+          <div className={styles.albumTabs} role="group" aria-label={messages.passport.albumTabs}>
+            <button
+              type="button"
+              className={styles.albumTab}
+              aria-pressed={album === 'earned'}
+              onClick={() => setAlbum('earned')}
+            >
+              {messages.passport.earned} <span className={styles.count}>{stamps.length}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.albumTab}
+              aria-pressed={album === 'locked'}
+              onClick={() => setAlbum('locked')}
+            >
+              {messages.passport.locked} <span className={styles.count}>{locked.length}</span>
+            </button>
+          </div>
+
+          {album === 'locked' ? (
+            locked.length > 0 ? (
+              <>
+                <p className={styles.lockedHint}>
+                  {format(messages.passport.lockedHint, { count: locked.length })}
+                </p>
+                <ul className={styles.stamps}>
+                  {locked.map((mark) => (
+                    <li key={mark.countryCode}>
+                      <button
+                        type="button"
+                        className={styles.stamp}
+                        aria-label={`${name(mark.countryCode)}, ${messages.status.wishlistShort}`}
+                        onClick={() => setDetail(mark.countryCode)}
+                      >
+                        <PostageStamp
+                          code={mark.countryCode}
+                          name={name(mark.countryCode)}
+                          state="unvisited"
+                          outline={hasStampShape(mark.countryCode)}
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className={styles.lockedHint}>{messages.passport.lockedEmpty}</p>
+            )
+          ) : stamps.length > 0 ? (
             <>
               <div className={styles.filters} role="group" aria-label={messages.passport.filter}>
                 {(['all', ...CONTINENTS.filter((c) => counts.has(c))] as const).map((c) => (
@@ -276,6 +329,16 @@ export function PassportView({
                           lived={mark?.status === 'lived'}
                           outline={hasStampShape(stamp.countryCode)}
                         />
+                        <span className={styles.stampCaption} aria-hidden="true">
+                          {[
+                            mark?.status === 'lived'
+                              ? messages.status.lived
+                              : messages.status.visited,
+                            mark?.firstVisitYear,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
                       </button>
                     </li>
                   );

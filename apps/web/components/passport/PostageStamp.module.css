@@ -112,6 +112,20 @@
   opacity: 0.45;
 }
 
+/* The country's own name, small, on top like on a real stamp ("ITALIA", "日本"). */
+.native {
+  overflow: hidden;
+  margin-block-end: -2px;
+  padding-inline-end: 2.4rem;
+  color: var(--ink);
+  font-size: 0.62rem;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Long names end with "…" on one line. */
 .name {
   overflow: hidden;
@@ -178,4 +192,9 @@
     height: 2.5rem;
     font-size: 0.64rem;
   }
+}
+
+/* No postmark before a visit: the native name can use the whole width. */
+.stamp[data-state='unvisited'] .native {
+  padding-inline-end: 0;
 }
