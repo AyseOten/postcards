@@ -56,6 +56,9 @@ export interface ThemeColors {
   onPrimary: Hex;
   secondary: Hex;
   onSecondary: Hex;
+  /** Destructive actions only (delete the account). Red, never coral (coral is an accent). */
+  danger: Hex;
+  onDanger: Hex;
   focusRing: Hex;
   mapOcean: Hex;
   mapLand: Hex;
@@ -104,6 +107,8 @@ const light: Theme = {
     onPrimary: p.white,
     secondary: p.teal,
     onSecondary: p.white,
+    danger: p.dangerRed,
+    onDanger: p.white,
     focusRing: p.deepNavy,
     mapOcean: p.mapSea,
     mapLand: p.surfaceSecondary,
@@ -169,6 +174,8 @@ const dark: Theme = {
     onPrimary: p.white,
     secondary: p.tealNight,
     onSecondary: p.white,
+    danger: p.dangerNight,
+    onDanger: p.white,
     focusRing: p.navyLight,
     mapOcean: p.nightSea,
     mapLand: p.nightLand,
