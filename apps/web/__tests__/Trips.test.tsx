@@ -209,6 +209,8 @@ describe('a trip (Phase 3 spec §5.2)', () => {
       fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
     });
     expect(repository.stored.get('t1')?.stops.map((s) => s.countryCode)).toEqual(['JP', 'KR']);
+    // Saved: the form closes, so an empty form never looks like nothing was saved.
+    expect(screen.queryByRole('form', { name: m.trips.addStop })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Japonya için seçenekler/ }));
     await act(async () => {

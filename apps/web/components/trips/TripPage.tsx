@@ -602,7 +602,6 @@ function StopRow({
 function AddStop({ onAdd }: { onAdd: (stop: TripStop) => Promise<boolean> }) {
   const messages = useMessages();
   const [open, setOpen] = useState(false);
-  const [key, setKey] = useState(0);
   if (!open) {
     return (
       <button type="button" className={styles.secondary} onClick={() => setOpen(true)}>
@@ -615,12 +614,12 @@ function AddStop({ onAdd }: { onAdd: (stop: TripStop) => Promise<boolean> }) {
   }
   return (
     <StopForm
-      key={key}
       onCancel={() => setOpen(false)}
       onSubmit={async (stop) => {
         const ok = await onAdd(stop);
-        // A fresh form for the next stop.
-        if (ok) setKey((k) => k + 1);
+        // Close once saved (2026-12-08): an empty form left open looked as if nothing was saved.
+        // The new stop shows in the list; "Durak ekle" opens a form for the next one.
+        if (ok) setOpen(false);
         return ok;
       }}
     />
