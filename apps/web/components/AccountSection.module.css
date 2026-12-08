@@ -34,6 +34,27 @@
   gap: var(--space-sm);
 }
 
+/* Inside "Hesap ve ayarlar": no card of its own (2026-12-08 design). */
+.embedded {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block-end: var(--space-sm);
+}
+
+.embedded .secondary {
+  justify-self: start;
+}
+
+.secondary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Buttons: the app's one standard (ui/Button.module.css). */
 .primary {
   composes: primary from './ui/Button.module.css';

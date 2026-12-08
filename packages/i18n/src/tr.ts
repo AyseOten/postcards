@@ -56,6 +56,7 @@ export const tr = {
   },
   /** The optional account (Phase 4 spec §5.2, ADR 0026). */
   account: {
+    backup: 'Google / Apple ile yedekle',
     title: 'Hesap',
     intro:
       'Hesap isteğe bağlı. Açarsan verilerin yedeklenir ve diğer cihazlarında da görünür; hesapsız kullanmaya devam edebilirsin.',
@@ -92,6 +93,7 @@ export const tr = {
     failed: 'Giriş başlatılamadı. Bağlantını kontrol edip yeniden dene.',
   },
   settings: {
+    accountTitle: 'Hesap ve ayarlar',
     title: 'Ayarlar',
     homeCurrency: 'Ana para birimi',
     homeCurrencyHint: 'Seyahat harcamaları bu para birimine çevrilir.',

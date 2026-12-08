@@ -50,6 +50,7 @@ export const en: Messages = {
   },
   /** The optional account (Phase 4 spec §5.2, ADR 0026). */
   account: {
+    backup: 'Back up with Google / Apple',
     title: 'Account',
     intro:
       'An account is optional. With one, your data is backed up and shows on your other devices; you can keep using the app without one.',
@@ -87,6 +88,7 @@ export const en: Messages = {
     failed: 'Could not start signing in. Check your connection and try again.',
   },
   settings: {
+    accountTitle: 'Account and settings',
     title: 'Settings',
     homeCurrency: 'Home currency',
     homeCurrencyHint: 'Trip spending is converted to this currency.',
