@@ -194,7 +194,7 @@ export function AccountSection({
           <div className={styles.actions}>
             <button
               type="button"
-              className={styles.secondary}
+              className={styles.primary}
               disabled={busy}
               onClick={() => void exportData()}
             >
@@ -280,17 +280,14 @@ export function AccountSection({
               disabled={busy}
               onClick={() => void signIn('google')}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M21 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5a4.3 4.3 0 0 1-1.9 2.8v2.3h3A9 9 0 0 0 21 12.2Z" />
-                <path d="M12 21a8.9 8.9 0 0 0 6.1-2.2l-3-2.3a5.6 5.6 0 0 1-8.3-2.9H3.7v2.4A9 9 0 0 0 12 21Z" />
-                <path d="M6.8 13.6a5.4 5.4 0 0 1 0-3.5V7.7H3.7a9 9 0 0 0 0 8.1l3.1-2.2Z" />
-                <path d="M12 6.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 3.7 7.7l3.1 2.4A5.4 5.4 0 0 1 12 6.6Z" />
-              </svg>
+              {/* Google's colored G, kept as a file: brand colors are not theme tokens. */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static SVG, like the flags */}
+              <img src="/brand/google-g.svg" alt="" width={18} height={18} />
               {messages.account.google}
             </button>
             <button
               type="button"
-              className={styles.provider}
+              className={`${styles.provider} ${styles.apple}`}
               disabled={busy}
               onClick={() => void signIn('apple')}
             >

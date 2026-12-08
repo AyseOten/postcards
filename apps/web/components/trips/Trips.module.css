@@ -53,47 +53,15 @@
   gap: var(--space-sm);
 }
 
-/* Buttons: navy primary, quiet secondary; 40 px visible, 44 px to tap. */
-.primary,
-.secondary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: start;
-  gap: 6px;
-  min-height: 2.5rem;
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-size: var(--text-label-md-font-size);
-  font-weight: var(--font-weight-strong);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.primary::after,
-.secondary::after {
-  content: '';
-  position: absolute;
-  inset: calc((2.5rem - var(--min-tap-size)) / 2) 0;
-}
-
+/* Buttons: the one standard (ui/Button.module.css): navy primary, tonal secondary. */
 .primary {
-  border: 0;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  composes: primary from '../ui/Button.module.css';
+  justify-self: start;
 }
 
 .secondary {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.primary:disabled {
-  cursor: default;
-  opacity: 0.45;
+  composes: tonal from '../ui/Button.module.css';
+  justify-self: start;
 }
 
 .primary svg,
@@ -106,8 +74,6 @@
   stroke-linecap: round;
 }
 
-.primary:focus-visible,
-.secondary:focus-visible,
 .card:focus-visible,
 .memory:focus-visible,
 .back:focus-visible {

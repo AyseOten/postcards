@@ -118,18 +118,11 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* The one button standard (ui/Button.module.css). */
 .continue {
+  composes: primary from '../ui/Button.module.css';
   min-width: 9rem;
-  min-height: var(--min-tap-size);
   margin-block-start: var(--space-sm);
-  padding: 0 var(--space-lg);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: inherit;
-  font-weight: var(--font-weight-strong);
-  cursor: pointer;
 }
 
 .actions {
@@ -145,22 +138,8 @@
 }
 
 .secondary {
+  composes: tonal from '../ui/Button.module.css';
   min-width: 7rem;
-  min-height: var(--min-tap-size);
-  padding: 0 var(--space-lg);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: var(--font-weight-strong);
-  cursor: pointer;
-}
-
-.secondary:focus-visible,
-.continue:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
 }
 
 /* Confetti: hidden unless motion is welcome. */
