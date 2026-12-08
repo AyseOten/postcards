@@ -341,6 +341,8 @@ interface MarksRepository {
 
 ## 11. Database (from Phase 4)
 
+> **Phase 4 (ADR 0028):** the schema actually built is in `supabase/migrations/`. A trip's stops, flights and expenses and a list's items are `jsonb` columns of their record, not separate tables, and every synced row carries `updated_at` and `deleted_at`. The sketch below remains the plan for the social tables.
+
 ```sql
 create table profiles (
   id uuid primary key references auth.users,
