@@ -35,5 +35,46 @@ In *Project Settings → API*:
 - **Vercel:** *Project → Settings → Environment Variables*. Add all three for Production and Preview. Mark the `service_role` key as Sensitive.
 - **This computer:** create `apps/web/.env.local` with the same three lines. It is git-ignored; never commit it.
 
-## 4. Sign-in providers (step 5.2)
-These come with the sign-in step and will be added here then: Google OAuth client, Apple "Sign in with Apple" service ID and key.
+## 4. Where sign-in may return (step 5.2)
+In *Authentication → URL Configuration*:
+- **Site URL:** the production address of the app (the Vercel domain for now).
+- **Redirect URLs:** add three, each ending with `/**`:
+  - the production address, e.g. `https://<your-domain>/**`;
+  - `http://localhost:3000/**`, for running the app on your computer;
+  - your Vercel preview addresses, e.g. `https://*-<vercel-team>.vercel.app/**`.
+
+## 5. Google sign-in
+1. Open [Google Cloud Console](https://console.cloud.google.com) and create a project named `postcards`.
+2. *APIs & Services → OAuth consent screen*:
+   - user type: External;
+   - app name, support email and developer email;
+   - scopes: `email`, `profile`, `openid`;
+   - publish it when the beta starts. Until then, add yourself and the testers as test users.
+3. *Credentials → Create credentials → OAuth client ID*:
+   - type: **Web application**;
+   - authorized JavaScript origins: your production address and `http://localhost:3000`;
+   - authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. Copy the **Client ID** and **Client secret** into Supabase: *Authentication → Sign In / Providers → Google*. Turn it on and save. They go only there, not into the repo or chat.
+
+## 6. Apple sign-in
+These steps need your paid Apple Developer membership.
+
+1. At [developer.apple.com](https://developer.apple.com) → *Certificates, Identifiers & Profiles → Identifiers*:
+   1. **App ID:** e.g. `com.<you>.postcards`, with the *Sign in with Apple* capability.
+   2. **Services ID:** e.g. `com.<you>.postcards.web`. This is the "client ID" for the web.
+      - Turn on *Sign in with Apple* and configure it.
+      - Primary App ID: the one above.
+      - Domain: `<project-ref>.supabase.co`.
+      - Return URL: `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. *Keys*:
+   - create a key with *Sign in with Apple*, linked to the App ID;
+   - download the `.p8` file. **It can be downloaded only once**, so keep it in your password manager;
+   - note the **Key ID** and your **Team ID** (top right of the developer site).
+3. In Supabase, *Authentication → Sign In / Providers → Apple*: turn it on and enter the Services ID as the client ID.
+   - For the secret, use the generator on Supabase's "Login with Apple" guide page with the `.p8` file, Key ID, Team ID and Services ID. Generate it in your browser; do not paste the `.p8` anywhere else.
+4. **The Apple secret expires after 6 months.** Put a reminder in your calendar to make a new one.
+
+## 7. Check
+1. Open the app (Vercel preview or production) → *Pasaport*. The "Hesap" card appears.
+2. Try "Google ile devam et" and "Apple ile devam et". After signing in you come back to the passport, signed in.
+3. In Supabase, *Authentication → Users* shows the account, and *Table Editor → profiles* has a row for it with plan `free`.

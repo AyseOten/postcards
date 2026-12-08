@@ -1,0 +1,89 @@
+/* "Hesap" in the Passport (Phase 4 spec §5.2). The same card as the settings. Tokens only. */
+.card {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.who {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-body-md-line-height);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.provider,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+.provider {
+  flex: 1 1 12rem;
+}
+
+.provider svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.provider:disabled,
+.secondary:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.provider:focus-visible,
+.secondary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .provider:hover:not(:disabled),
+  .secondary:hover:not(:disabled) {
+    background: var(--color-surface-muted);
+  }
+}
+
+.error {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}

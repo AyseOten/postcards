@@ -1,5 +1,6 @@
 import { getStampShape, listMarkable } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
+import { AccountSection } from '../../../components/AccountSection';
 import { HomeCurrencySelect } from '../../../components/HomeCurrencySelect';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { PassportView } from '../../../components/passport/PassportView';
@@ -18,6 +19,7 @@ export default async function Page(props: LocaleParams) {
           .filter((c) => getStampShape(c.code))
           .map((c) => c.code)}
       >
+        <AccountSection />
         <section className={styles.settings} aria-labelledby="settings-title">
           <h2 id="settings-title" className={styles.title}>
             {messages.settings.title}

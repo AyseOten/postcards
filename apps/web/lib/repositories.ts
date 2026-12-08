@@ -6,6 +6,9 @@ import {
   LocalRatesRepository,
   LocalRatingsRepository,
   LocalTripsRepository,
+  noAccount,
+  SupabaseAccountRepository,
+  type AccountRepository,
   withNotesMigrated,
   type ListsRepository,
   type MarksRepository,
@@ -15,10 +18,11 @@ import {
   type RatingsRepository,
   type TripsRepository,
 } from '@postcards/data';
+import { browserSupabase } from './supabase';
 
 /**
  * The repositories the web app uses. Components get them from here (or as props in tests)
- * and never touch storage directly (CLAUDE.md). v0.2 swaps in Supabase implementations.
+ * and never touch storage directly (CLAUDE.md). Phase 4 adds the account and, later, synced versions.
  */
 export const preferencesRepository: PreferencesRepository = new LocalPreferencesRepository();
 
@@ -43,3 +47,17 @@ export const tripsRepository: TripsRepository = new LocalTripsRepository();
 
 /** The last ECB exchange rates, for spending totals offline (Phase 3 spec §5.6). */
 export const ratesRepository: RatesRepository = new LocalRatesRepository();
+
+let account: AccountRepository | undefined;
+
+/**
+ * The optional account (Phase 4 spec §5.2). In the browser with Supabase keys it signs in with
+ * Google or Apple; on the server and in guest-only builds it is `noAccount` (hidden UI).
+ */
+export function accountRepository(): AccountRepository {
+  if (!account) {
+    const client = browserSupabase();
+    account = client ? new SupabaseAccountRepository(client) : noAccount;
+  }
+  return account;
+}

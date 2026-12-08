@@ -54,6 +54,21 @@ export const tr = {
     friends: 'Arkadaşlar',
     passport: 'Pasaport',
   },
+  /** The optional account (Phase 4 spec §5.2, ADR 0026). */
+  account: {
+    title: 'Hesap',
+    intro:
+      'Hesap isteğe bağlı. Açarsan verilerin yedeklenir ve diğer cihazlarında da görünür; hesapsız kullanmaya devam edebilirsin.',
+    google: 'Google ile devam et',
+    apple: 'Apple ile devam et',
+    signedInAs: '{email} ile giriş yaptın',
+    signedIn: 'Giriş yaptın',
+    syncSoon:
+      'Verilerinin hesaba yüklenmesi ve eşitleme bir sonraki sürümde geliyor; şimdilik verilerin bu cihazda.',
+    signOut: 'Çıkış yap',
+    signOutNote: 'Çıkış yapınca bu cihazdaki verilerin yerinde kalır.',
+    failed: 'Giriş başlatılamadı. Bağlantını kontrol edip yeniden dene.',
+  },
   settings: {
     title: 'Ayarlar',
     homeCurrency: 'Ana para birimi',
