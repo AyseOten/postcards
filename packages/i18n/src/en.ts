@@ -477,6 +477,7 @@ export const en: Messages = {
     planCount: '{count} plans',
     past: 'Past trips',
     undated: 'No dates',
+    undatedHint: 'Countries you mark land here as trips. Add dates to put them on your timeline and set your first-visit year.',
     emptyTitle: 'No trips yet',
     emptyText: 'Add your first trip: where, when and which stops.',
     suggest: 'Add your last visit, {country}, as a trip?',

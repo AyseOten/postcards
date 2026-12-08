@@ -455,6 +455,7 @@ export function totalIn(
   return { total, missing: [...missing].sort() };
 }
 export * from './calendar';
+export * from './auto';
 
 /**
  * The memories that belong to a trip (Phase 3 spec §5.2): their country is a stop and their
