@@ -1,5 +1,6 @@
 /* The route map on a trip’s page (Phase 3 spec §5.5). Colours from the map tokens. */
 .figure {
+  position: relative;
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -56,4 +57,19 @@
 .stopNumber {
   fill: var(--color-on-primary);
   font-weight: var(--font-weight-strong);
+}
+
+/* "IST → NRT · 8.981 km" in the bottom corner (Stitch, 2026-12-09). The map's own label says
+   the route for screen readers, so this one is hidden from them. */
+.caption {
+  position: absolute;
+  inset-block-end: var(--space-sm);
+  inset-inline-start: var(--space-sm);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
 }

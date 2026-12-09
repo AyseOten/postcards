@@ -44,7 +44,7 @@ import {
   postcardsRepository,
   tripsRepository,
 } from '../../lib/repositories';
-import { flightKm } from '@postcards/core/airports';
+import { flightKm, getAirport } from '@postcards/core/airports';
 import { MemoryForm } from '../explore/MemoriesPanel';
 import { useMemories } from '../explore/useMemories';
 import { Flag } from '../Flag';
@@ -73,6 +73,9 @@ interface Undo {
  * has happened, and the memories from its countries and dates. Changes save at once; removing a
  * stop or the trip can be undone.
  */
+/** The airport list spells cities in English; Turkish readers expect the dotted capital İ. */
+const TURKISH_CITY: Readonly<Record<string, string>> = { Istanbul: 'İstanbul', Izmir: 'İzmir' };
+
 export function TripPage({
   id,
   currencies = {},
@@ -141,6 +144,12 @@ export function TripPage({
 
   const today = localDay(new Date());
   const status = tripStatus(trip, today);
+  /** The city of the first flight's airport, for "İstanbul çıkışlı". */
+  const departureCity = trip.flights[0] ? getAirport(trip.flights[0].from)?.city : undefined;
+  const departure =
+    departureCity && locale === 'tr'
+      ? (TURKISH_CITY[departureCity] ?? departureCity)
+      : departureCity;
   /** Before and during the trip the page also helps getting ready (Phase 3.5 spec §5.1). */
   const preparing = status === 'upcoming' || status === 'ongoing';
   const { start, end } = tripSpan(trip);
@@ -150,6 +159,8 @@ export function TripPage({
   const tripMemories = memoriesOfTrip(trip, memories);
 
   const route = tripRoute(trip);
+  /** Flights after the last stop fly home: a landing plane (Stitch, 2026-12-09). */
+  const lastStop = route.map((e) => e.kind).lastIndexOf('stop');
   const countdown = countdownOf(trip, today);
 
   const moveStop = (index: number, to: number) => {
@@ -263,12 +274,15 @@ export function TripPage({
                 {trip.title}
               </h1>
               <p className={styles.muted}>
+                {/* "21–28 Ara 2026 · 7 gece · İstanbul çıkışlı" (Stitch, 2026-12-09). */}
                 {[
                   range(start, end) ?? messages.trips.datesNone,
-                  days ? format(messages.trips.days, { count: days }) : undefined,
-                  tripMemories.length
-                    ? format(messages.trips.memoriesCount, { count: tripMemories.length })
-                    : undefined,
+                  days && days > 1
+                    ? format(messages.trips.nights, { count: days - 1 })
+                    : days
+                      ? format(messages.trips.days, { count: days })
+                      : undefined,
+                  departure ? format(messages.trips.departsFrom, { city: departure }) : undefined,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -354,10 +368,9 @@ export function TripPage({
         </section>
       )}
 
-      {/* Before and during a trip (Phase 3.5, Stitch 2026-12-09): getting ready and Anılar on the
-          left (product owner, 2026-12-09: the left column looked empty); Rota and Harcamalar on
-          the right. After it: Rota and Harcamalar on the left,
-          Anılar on the right, as before. */}
+      {/* Before and during a trip (final Stitch design, 2026-12-09): Hazırlık, Rezervasyonlar and
+          Belgeler on the left; Rota, Harcamalar and Anılar on the right. After it: Rota and
+          Harcamalar on the left, Anılar on the right. */}
       <div className={styles.tripBody} data-workspace={preparing || undefined}>
         {preparing && (
           <div className={styles.tripColumn}>
@@ -382,13 +395,6 @@ export function TripPage({
               tripId={trip.id}
               repository={documentsRepo}
               onRemoved={(text, undo) => setUndo({ text, run: () => void undo() })}
-            />
-            <TripMemories
-              countries={countries}
-              start={start}
-              upcoming={status === 'upcoming'}
-              memories={tripMemories}
-              onSave={saveMemory}
             />
           </div>
         )}
@@ -417,7 +423,7 @@ export function TripPage({
               <p className={styles.muted}>{messages.trips.noRoute}</p>
             ) : (
               <ol className={styles.route}>
-                {route.map((entry) =>
+                {route.map((entry, at) =>
                   entry.kind === 'stop' ? (
                     <StopRow
                       key={entry.stop.id}
@@ -436,6 +442,7 @@ export function TripPage({
                     <FlightRow
                       key={entry.flight.id}
                       flight={entry.flight}
+                      landing={at > lastStop && lastStop >= 0}
                       onSave={(next) =>
                         change({
                           flights: trip.flights.map((f) => (f.id === next.id ? next : f)),
@@ -470,6 +477,15 @@ export function TripPage({
               })
             }
           />
+          {preparing && (
+            <TripMemories
+              countries={countries}
+              start={start}
+              upcoming={status === 'upcoming'}
+              memories={tripMemories}
+              onSave={saveMemory}
+            />
+          )}
           {/* A past trip keeps its documents (spec §5.4), shown only when there are any. */}
           {!preparing && (
             <TripDocuments
@@ -608,9 +624,6 @@ function TripMemories({
                 <span className={styles.memoryText}>{memory.text}</span>
                 <span className={styles.journalFoot}>
                   <span className={styles.journalMeta}>
-                    <span className={styles.flagChip} aria-hidden="true">
-                      <Flag code={memory.countryCode} />
-                    </span>
                     {[when(memory.date), memory.places ?? name(memory.countryCode)]
                       .filter(Boolean)
                       .join(' · ')}
@@ -788,13 +801,9 @@ function StopRow({
         {index + 1}
       </span>
       <span className={styles.stopText}>
-        <span className={styles.stopName}>
-          <span className={styles.flagChip} aria-hidden="true">
-            <Flag code={stop.countryCode} />
-          </span>
-          {country}
-          {stop.place ? ` · ${stop.place}` : ''}
-        </span>
+        {/* "Tokyo" with "21–23 Ara 2026 · Uçak" under it (Stitch, 2026-12-09); the country
+            when no place was typed. */}
+        <span className={styles.stopName}>{stop.place || country}</span>
         <span className={styles.stopMeta}>
           {[
             range(stop.arrival, stop.departure),
@@ -959,12 +968,17 @@ function cleanFlightNumber(value: string): string | null {
   return number === '' || /^[A-Z0-9]{1,8}$/.test(number) ? number : null;
 }
 
+/** "TK293" → "TK 293", as printed on tickets. */
+const spacedNumber = (number?: string) => number?.replace(/^([A-Z]+)(\d)/, '$1 $2');
+
 function FlightRow({
   flight,
+  landing = false,
   onSave,
   onRemove,
 }: {
   flight: Flight;
+  landing?: boolean;
   onSave: (flight: Flight) => Promise<boolean>;
   onRemove: () => void;
 }) {
@@ -988,14 +1002,20 @@ function FlightRow({
   return (
     <li className={styles.routeItem} data-editing={editing || undefined}>
       <span className={styles.flightIcon} aria-hidden="true">
+        {/* Taking off, or landing on the way home (Stitch, 2026-12-09). */}
         <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M2.5 13.5 21 6l-5.5 13-3-6.5z" />
-          <path d="m12.5 12.5 3-3" />
+          {landing ? (
+            <path d="M3 21h18M5.5 13.2l1.4-3.6 1.6.4.9 2.9 4 1.1-.9-6.7 2.1.6 3.4 7 3.3.9a1.4 1.4 0 0 1-.7 2.7L5.5 15.2z" />
+          ) : (
+            <path d="M3 21h18M4.5 14.6 3 10.8l1.5-.4 2.4 1.9 3.9-1.1L7.5 5l2.1-.6 5.4 5.5 3.3-.9a1.4 1.4 0 0 1 .7 2.7L5.9 15.5z" />
+          )}
         </svg>
       </span>
       <span className={styles.stopText}>
         <span className={styles.flightRoute}>
-          {[route, range(flight.date), flight.flightNumber].filter(Boolean).join(' · ')}
+          {[route, range(flight.date), spacedNumber(flight.flightNumber)]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
         {details.length > 0 && <span className={styles.stopMeta}>{details.join(' · ')}</span>}
         {km !== undefined && (

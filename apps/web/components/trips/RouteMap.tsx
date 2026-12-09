@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { getMapShapes, getPlaceName, type CountryCode, type Trip } from '@postcards/core';
-import { tripRouteMap } from '@postcards/core/airports';
+import { flightKm, tripRouteMap } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './RouteMap.module.css';
@@ -32,6 +32,20 @@ export function RouteMap({ trip }: { trip: Trip }) {
     if (near) near.text = `${near.text} · ${airport.code}`;
     else labels.push({ x: airport.x, y: airport.y, text: airport.code });
   }
+
+  // "IST → NRT · 8.981 km" on the map, from the first flight (Stitch, 2026-12-09).
+  const first = trip.flights[0];
+  const firstKm = first ? flightKm(first.from, first.to) : undefined;
+  const caption = first
+    ? [
+        `${first.from} → ${first.to}`,
+        firstKm !== undefined
+          ? format(messages.trips.km, { count: firstKm.toLocaleString(locale) })
+          : undefined,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined;
 
   return (
     <figure className={styles.figure}>
@@ -111,6 +125,11 @@ export function RouteMap({ trip }: { trip: Trip }) {
           </text>
         ))}
       </svg>
+      {caption && (
+        <figcaption className={styles.caption} aria-hidden="true">
+          {caption}
+        </figcaption>
+      )}
     </figure>
   );
 }
