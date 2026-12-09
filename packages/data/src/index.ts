@@ -78,3 +78,4 @@ export {
   type CachedForecast,
   type WeatherRepository,
 } from './weather-repository';
+export { OUTBOX_STORAGE_KEY, SyncOutbox, withOutbox, type OutboxEntry } from './sync-outbox';
