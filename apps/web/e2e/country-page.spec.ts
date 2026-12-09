@@ -69,7 +69,7 @@ test.describe('Lists on the country page (Phase 2 spec §5.3)', () => {
 test.describe('Routes (Phase 2 spec §5.3a)', () => {
   test('a route with stops and days stays after a reload', async ({ page }) => {
     await page.goto('/tr/explore/es');
-    await page.getByRole('button', { name: 'Rotalar' }).click();
+    await page.getByRole('button', { name: 'Rota fikirleri' }).click();
     await page.getByRole('textbox', { name: 'Yeni rota' }).fill('Endülüs');
     await page.getByRole('button', { name: /Oluştur/ }).click();
     const stop = page.getByRole('textbox', { name: 'Endülüs rotasına durak ekle' });
@@ -85,7 +85,7 @@ test.describe('Routes (Phase 2 spec §5.3a)', () => {
       await expect(page.getByRole('article', { name: 'Endülüs' })).toContainText(name);
     }
     await page.reload();
-    await page.getByRole('button', { name: /Rotalar/ }).click();
+    await page.getByRole('button', { name: /Rota fikirleri/ }).click();
     await expect(page.getByRole('article', { name: 'Endülüs' })).toContainText('3 durak · 7 gün');
     await expectNoSidewaysScroll(page);
   });
@@ -98,7 +98,7 @@ test.describe('Narrow phones', () => {
     await page.setViewportSize({ width: 340, height: 800 });
     for (const code of ['jp', 'es']) {
       await page.goto(`/tr/explore/${code}`);
-      await page.getByRole('button', { name: /Rotalar/ }).click();
+      await page.getByRole('button', { name: /Rota fikirleri/ }).click();
       await expectNoSidewaysScroll(page);
     }
   });

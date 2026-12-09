@@ -335,11 +335,10 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(section).toHaveTextContent('Seul’de ilk akşam');
   });
 
-  it('asks nothing of an upcoming trip’s memories yet', async () => {
+  it('shows no memories card on an upcoming trip without memories (2026-12-09)', async () => {
     await open(trip({ start: day(30), stops: [{ id: 'a', countryCode: 'JP' }] }));
-    const section = screen.getByRole('region', { name: m.trips.memories });
-    expect(section).toHaveTextContent(m.trips.memoriesUpcoming);
-    expect(within(section).queryByRole('button', { name: m.memories.add })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: m.trips.memories })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.memories.add })).not.toBeInTheDocument();
   });
 
   it('adds a flight by airport search and shows its distance', async () => {

@@ -203,18 +203,18 @@ export function AccountSection({
           />
           {/* One calm row of actions (2026-12-09 review): download, sign out, and the delete the
               App Store asks for (5.1.1(v)) as a quieter red text button. */}
-          <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.backupButton}
+            disabled={busy}
+            onClick={() => void exportData()}
+          >
+            {messages.account.exportData}
+          </button>
+          <div className={styles.accountRow}>
             <button
               type="button"
-              className={styles.secondary}
-              disabled={busy}
-              onClick={() => void exportData()}
-            >
-              {messages.account.exportData}
-            </button>
-            <button
-              type="button"
-              className={styles.secondary}
+              className={styles.quietText}
               disabled={busy}
               aria-describedby="account-signout-note"
               onClick={() => void signOut()}

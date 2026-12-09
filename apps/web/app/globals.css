@@ -61,13 +61,14 @@ select:not([multiple]):dir(rtl) {
  * One focus look for every text field, select and textarea (2026-12-08): the components' outline
  * with an offset drew a grey edge inside a navy ring, like two frames. Now the border itself turns
  * navy and a soft halo follows the corners. `:not(#_)` outranks every component rule, so this is
- * the one place to change it.
+ * the one place to change it. Inside an add bar (`data-bar`) the bar shows the focus instead, so
+ * there is one frame, not two (2026-12-09).
  */
 :is(
     input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
     select,
     textarea
-  ):focus-visible:not(#_) {
+  ):focus-visible:not(#_):not([data-bar] *) {
   border-color: var(--color-primary);
   outline: none;
   box-shadow:

@@ -97,7 +97,7 @@ export function RoutesEditor({
         <label htmlFor={titleId} className={styles.createLabel}>
           {messages.routes.newTitle}
         </label>
-        <div className={lists.add}>
+        <div className={lists.add} data-bar>
           <input
             id={titleId}
             className={lists.input}
@@ -409,7 +409,7 @@ function StopForm({
 
   if (compact) {
     return (
-      <form className={`${lists.add} ${styles.addStop}`} onSubmit={(event) => void submit(event)}>
+      <form className={`${lists.add} ${styles.addStop}`} data-bar onSubmit={(event) => void submit(event)}>
         <label htmlFor={nameId} className="visually-hidden">
           {label}
         </label>
@@ -505,6 +505,7 @@ function RenameRoute({
   return (
     <form
       className={`${lists.add} ${styles.rename}`}
+      data-bar
       onSubmit={(event) => {
         event.preventDefault();
         if (cleanText(value) && !tooLong) void onSave(cleanText(value));

@@ -97,13 +97,10 @@
 
 .empty {
   margin: 0;
-  padding: var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: var(--space-xs) 0;
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
   line-height: var(--text-label-md-line-height);
-  text-align: center;
 }
 
 .items {
@@ -281,7 +278,7 @@
 
 .add:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .input,

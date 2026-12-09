@@ -422,8 +422,9 @@ export const en: Messages = {
   },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
-    tab: 'Routes',
-    empty: 'No route for this country yet. Give it a name and add its stops.',
+    tab: 'Route ideas',
+    empty:
+      'No route ideas yet. Sketch a route before you go; trips you have taken live in Trips.',
     newTitle: 'New route',
     titleLabel: 'Route name',
     titlePlaceholder: 'e.g. Andalusia',

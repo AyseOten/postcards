@@ -247,7 +247,8 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  /* Two cards a row on desktop, as in the Stitch design (2026-12-09). */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: var(--space-md);
   margin: 0;
   padding: 0;
@@ -859,6 +860,15 @@
 @media (min-width: 56rem) {
   .tripBody {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  /* Upcoming: Rota and Harcamalar as two even columns. */
+  .tripBody[data-upcoming] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tripBody[data-upcoming] > .tripColumn {
+    display: contents;
   }
 }
 

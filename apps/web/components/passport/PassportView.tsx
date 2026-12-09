@@ -288,12 +288,14 @@ export function PassportView({
                         aria-label={`${name(mark.countryCode)}, ${messages.status.wishlistShort}`}
                         onClick={() => setDetail(mark.countryCode)}
                       >
-                        <PostageStamp
-                          code={mark.countryCode}
-                          name={name(mark.countryCode)}
-                          state="unvisited"
-                          outline={hasStampShape(mark.countryCode)}
-                        />
+                        <span className={styles.stampShadow}>
+                          <PostageStamp
+                            code={mark.countryCode}
+                            name={name(mark.countryCode)}
+                            state="unvisited"
+                            outline={hasStampShape(mark.countryCode)}
+                          />
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -333,13 +335,15 @@ export function PassportView({
                           .join(', ')}
                         onClick={() => setDetail(stamp.countryCode)}
                       >
-                        <PostageStamp
-                          code={stamp.countryCode}
-                          name={name(stamp.countryCode)}
-                          {...(mark?.firstVisitYear ? { year: mark.firstVisitYear } : {})}
-                          lived={mark?.status === 'lived'}
-                          outline={hasStampShape(stamp.countryCode)}
-                        />
+                        <span className={styles.stampShadow}>
+                          <PostageStamp
+                            code={stamp.countryCode}
+                            name={name(stamp.countryCode)}
+                            {...(mark?.firstVisitYear ? { year: mark.firstVisitYear } : {})}
+                            lived={mark?.status === 'lived'}
+                            outline={hasStampShape(stamp.countryCode)}
+                          />
+                        </span>
                         <span
                           className={styles.stampCaption}
                           data-status={mark?.status}

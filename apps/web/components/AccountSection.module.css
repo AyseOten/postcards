@@ -190,3 +190,16 @@
   composes: ghost from './ui/Button.module.css';
   color: var(--color-danger-text);
 }
+
+/* Çıkış yap on the start side, Hesabımı sil on the end (2026-12-09, Stitch layout). */
+.accountRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.quietText {
+  composes: ghost from './ui/Button.module.css';
+}

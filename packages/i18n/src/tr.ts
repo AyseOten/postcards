@@ -433,8 +433,9 @@ export const tr = {
   },
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
-    tab: 'Rotalar',
-    empty: 'Bu ülke için bir rotan yok. Bir ad ver ve duraklarını ekle.',
+    tab: 'Rota fikirleri',
+    empty:
+      'Henüz bir rota fikrin yok. Gitmeden önce aklındaki rotayı yaz; gittiğin yolculuklar Seyahatler’de durur.',
     newTitle: 'Yeni rota',
     titleLabel: 'Rotanın adı',
     titlePlaceholder: 'ör. Endülüs',
