@@ -35,6 +35,7 @@ describe('shareCardModel (SPEC.md §5.6)', () => {
         { value: '3/7', label: m.stats.continents },
       ],
       stamps: ['JP', 'FR', 'TR'],
+      stampNames: ['Japonya', 'Fransa', 'Türkiye'],
       moreStamps: 0,
       footer: 'example.org',
     });

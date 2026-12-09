@@ -259,7 +259,7 @@ export const tr = {
     albumTabs: 'Pullar',
     earned: 'Pullarım',
     locked: 'Kilitli',
-    lockedHint: 'Gitmek istediğin {count} ülkenin pulu seni bekliyor.',
+    lockedHint: 'Gitmek istediğin {count} ülkenin pulu seni bekliyor. “Gittim” deyince açılır.',
     lockedEmpty: 'İstiyorum diye işaretlediğin ülkeler burada kilitli pul olarak bekler.',
     showAll: 'Tüm damgaları göster ({count})',
     showLess: 'Daha az göster',

@@ -250,7 +250,7 @@ export const en: Messages = {
     albumTabs: 'Stamps',
     earned: 'My stamps',
     locked: 'Locked',
-    lockedHint: 'The stamps of {count} countries you want to visit are waiting.',
+    lockedHint: 'The stamps of {count} countries you want to visit are waiting. They unlock with “Been there”.',
     lockedEmpty: 'Countries you mark as want to go wait here as locked stamps.',
     showAll: 'Show all stamps ({count})',
     showLess: 'Show fewer',

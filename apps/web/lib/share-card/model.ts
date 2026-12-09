@@ -1,4 +1,5 @@
 import {
+  getPlaceName,
   getStamps,
   getTravelStats,
   normalizeMarks,
@@ -30,6 +31,8 @@ export interface ShareCardModel {
   numbers: { value: string; label: string }[];
   /** The newest stamps (visited or lived countries), newest first. */
   stamps: CountryCode[];
+  /** Their names in the card's language, for the postage stamps (2026-12-09). */
+  stampNames: string[];
   /** How many more stamps there are beyond `stamps`. */
   moreStamps: number;
   /** Places painted on the map: been there only, never the wishlist (it may be private). */
@@ -76,6 +79,7 @@ export function shareCardModel(
       },
     ],
     stamps: stamps.slice(0, CARD_STAMPS),
+    stampNames: stamps.slice(0, CARD_STAMPS).map((code) => getPlaceName(code)?.[locale] ?? code),
     moreStamps: Math.max(0, stamps.length - CARD_STAMPS),
     painted: normalizeMarks(marks).flatMap((m) =>
       m.status === 'wishlist' ? [] : [{ code: m.countryCode, status: m.status }],
