@@ -38,15 +38,17 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
       mark('JP', 'lived', '2025-01-01T00:00:00.000Z'),
       mark('IS', 'wishlist', '2025-06-01T00:00:00.000Z'),
     ]);
-    const list = stamps().getAllByRole('button', { name: /^(Japonya|Fransa|İzlanda)/ });
+    const list = stamps().getAllByRole('link', { name: /^(Japonya|Fransa|İzlanda)/ });
     // The year is the first-visit year; without one, none is shown (ADR 0025).
     expect(list.map((b) => b.getAttribute('aria-label'))).toEqual(['Japonya', 'Fransa, 2015']);
   });
 
-  it('opens the country detail from a stamp', async () => {
+  it('links each stamp to its own page (2026-12-09)', async () => {
     await renderPassport([mark('JP', 'lived', '2025-01-01T00:00:00.000Z')]);
-    fireEvent.click(stamps().getByRole('button', { name: 'Japonya' }));
-    expect(screen.getByRole('dialog', { name: 'Japonya' })).toBeInTheDocument();
+    expect(stamps().getByRole('link', { name: 'Japonya' })).toHaveAttribute(
+      'href',
+      '/tr/passport/jp',
+    );
   });
 
   it('filters stamps by continent', async () => {
@@ -55,8 +57,8 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
       mark('JP', 'visited', '2025-01-01T00:00:00.000Z'),
     ]);
     fireEvent.click(stamps().getByRole('button', { name: `${m.continents.EU} 1` }));
-    expect(stamps().getByRole('button', { name: 'Fransa' })).toBeInTheDocument();
-    expect(stamps().queryByRole('button', { name: 'Japonya' })).not.toBeInTheDocument();
+    expect(stamps().getByRole('link', { name: 'Fransa' })).toBeInTheDocument();
+    expect(stamps().queryByRole('link', { name: 'Japonya' })).not.toBeInTheDocument();
   });
 
   it('shows ten stamps first, then all of them on "Tüm damgaları göster"', async () => {
@@ -64,19 +66,19 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     await renderPassport(
       codes.map((code, i) => mark(code, 'visited', `2024-01-${String(i + 10)}T00:00:00.000Z`)),
     );
-    const all = () => stamps().getAllByRole('button', { name: /^(?!Tümü|Avrupa|Asya)/ });
+    const all = () => stamps().getAllByRole('link');
     const toggle = stamps().getByRole('button', {
       name: m.passport.showAll.replace('{count}', '12'),
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(stamps().queryByRole('button', { name: 'Türkiye' })).not.toBeInTheDocument();
+    expect(stamps().queryByRole('link', { name: 'Türkiye' })).not.toBeInTheDocument();
     fireEvent.click(toggle);
-    expect(stamps().getByRole('button', { name: 'Türkiye' })).toBeInTheDocument();
+    expect(stamps().getByRole('link', { name: 'Türkiye' })).toBeInTheDocument();
     expect(stamps().getByRole('button', { name: m.passport.showLess })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
-    expect(all().length).toBeGreaterThan(12);
+    expect(all().length).toBe(12);
   });
 
   it('shows wishlist countries as locked stamps, and the native name on earned ones', async () => {
@@ -84,14 +86,14 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
       mark('IT', 'visited', '2024-01-01T00:00:00.000Z', { firstVisitYear: 2019 }),
       mark('IS', 'wishlist', '2025-01-01T00:00:00.000Z'),
     ]);
-    const italy = stamps().getByRole('button', { name: 'İtalya, 2019' });
+    const italy = stamps().getByRole('link', { name: 'İtalya, 2019' });
     expect(italy).toHaveTextContent('ITALIA');
     expect(italy).toHaveTextContent('Gittim · 2019');
     fireEvent.click(stamps().getByRole('button', { name: /^Kilitli/ }));
     expect(stamps().getByText(/1 ülkenin pulu seni bekliyor/)).toBeInTheDocument();
     expect(
       stamps()
-        .getByRole('button', { name: /İzlanda/ })
+        .getByRole('link', { name: /İzlanda/ })
         .querySelector('[data-state]'),
     ).toHaveAttribute('data-state', 'unvisited');
   });
@@ -102,7 +104,7 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     const cover = screen.getByRole('region', { name: m.passport.title });
     expect(within(cover).getByText(m.stats.countries).nextSibling).toHaveTextContent('0');
     // Only the polar stamp: no ordinary postage stamp for Antarctica.
-    expect(stamps().queryByRole('button', { name: /^Antarktika/ })).not.toBeInTheDocument();
+    expect(stamps().queryByRole('link', { name: /^Antarktika/ })).not.toBeInTheDocument();
   });
 
   it('lists collections with progress, completed ones first, and missing flags', async () => {
@@ -143,10 +145,10 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
       />,
     );
     await act(async () => {});
-    const japan = stamps().getByRole('button', { name: /Japonya/ });
+    const japan = stamps().getByRole('link', { name: /Japonya/ });
     const outline = japan.querySelector<HTMLElement>('[style*="--shape"]');
     expect(outline?.style.getPropertyValue('--shape')).toBe('url(/api/stamp/jp)');
-    const monaco = stamps().getByRole('button', { name: /Monako/ });
+    const monaco = stamps().getByRole('link', { name: /Monako/ });
     expect(monaco.querySelector('[style*="--shape"]')).toBeNull();
   });
 });

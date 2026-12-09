@@ -75,6 +75,7 @@ const PAGES = [
   '/tr/explore/jp',
   '/tr/friends',
   '/tr/passport',
+  '/tr/passport/de',
 ];
 
 test.describe('Responsive: every page at every width', () => {

@@ -61,8 +61,7 @@ export const en: Messages = {
     deleteForever: 'Delete my account permanently',
     backup: 'Back up with Google / Apple',
     title: 'Account',
-    intro:
-      'Your data stays on your device; connect an account if you want a backup.',
+    intro: 'Your data stays on your device; connect an account if you want a backup.',
     google: 'Continue with Google',
     apple: 'Continue with Apple',
     signedInAs: 'Signed in as {email}',
@@ -434,12 +433,12 @@ export const en: Messages = {
   /** Routes on a country page (Phase 2 spec §5.3a). */
   routes: {
     tab: 'Route ideas',
-    empty:
-      'No route ideas yet. Sketch a route before you go; trips you have taken live in Trips.',
+    empty: 'No route ideas yet. Sketch a route before you go; trips you have taken live in Trips.',
     newTitle: 'New route',
     toTrip: 'Turn into a trip',
     toTripStart: 'Start date (optional)',
-    toTripHint: 'With a date, each stop is dated from its days. Add flights and spending on the trip page; the route idea stays here.',
+    toTripHint:
+      'With a date, each stop is dated from its days. Add flights and spending on the trip page; the route idea stays here.',
     toTripCreate: 'Create trip',
     toTripFailed: 'The trip could not be saved. Try again in a moment.',
     titleLabel: 'Route name',
@@ -476,6 +475,22 @@ export const en: Messages = {
     bannerText:
       'Sign in with Google or Apple to back up your countries and memories on all your devices, or carry on without an account.',
     later: 'Remind me later',
+  },
+  /** One stamp on its own page (Stitch design, 2026-12-09). */
+  stampDetail: {
+    title: '{country} stamp',
+    back: 'Back to the passport',
+    counter: '{index} / {total} stamps',
+    previous: 'Previous stamp',
+    next: 'Next stamp',
+    locked: 'Locked stamp',
+    lockedNote:
+      'Unlocks with “Been there”: mark this country as visited or lived and its stamp joins your passport.',
+    firstYear: 'First visit',
+    trips: 'Trips',
+    memories: 'Memories',
+    countryPage: 'Go to the country page',
+    others: 'Other stamps',
   },
   favourites: {
     title: 'Your favourites',
@@ -515,7 +530,8 @@ export const en: Messages = {
     planCount: '{count} plans',
     past: 'Past trips',
     undated: 'No dates',
-    undatedHint: 'Countries you mark land here as trips. Add dates to put them on your timeline and set your first-visit year.',
+    undatedHint:
+      'Countries you mark land here as trips. Add dates to put them on your timeline and set your first-visit year.',
     emptyTitle: 'No trips yet',
     emptyText: 'Add your first trip: where, when and which stops.',
     suggest: 'Add your last visit, {country}, as a trip?',
@@ -693,7 +709,8 @@ export const en: Messages = {
     subtitle: 'Countries you first visited in {year}',
     newCountries: 'New countries',
     none: 'No first visits this year.',
-    byMarkedYear: '{count} countries without a first-visit year are counted by the year you added them.',
+    byMarkedYear:
+      '{count} countries without a first-visit year are counted by the year you added them.',
     pickYear: 'Set the year',
     choose: 'Year',
   },
