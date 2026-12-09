@@ -193,6 +193,21 @@ describe('the first sign-in on a device (Phase 4 spec §5.2)', () => {
     expect(storage.getItem(ACCOUNT_UPLOAD_KEY)).toBeNull();
   });
 
+  it('carries a trip’s checklist and reservations, and reads rows from before they existed (Phase 3.5)', () => {
+    const t = {
+      ...trip('t5', NEW),
+      checklist: [{ id: 'c', text: 'Pasaport', done: false, category: 'documents' as const }],
+      reservations: [{ id: 'r', kind: 'hotel' as const, name: 'Granbell' }],
+    };
+    const row = CODECS.trips.toRow(t, USER);
+    expect(row).toMatchObject({ checklist: t.checklist, reservations: t.reservations });
+    expect(CODECS.trips.fromRow(row)).toEqual(t);
+    const old: Record<string, unknown> = { ...row };
+    delete old.checklist;
+    delete old.reservations;
+    expect(CODECS.trips.fromRow(old as typeof row)).toEqual(trip('t5', NEW));
+  });
+
   it('round-trips every kind of record through its row', () => {
     const t = trip('t1', NEW);
     expect(CODECS.trips.fromRow(CODECS.trips.toRow(t, USER))).toEqual(t);

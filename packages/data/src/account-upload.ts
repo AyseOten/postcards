@@ -176,6 +176,9 @@ const trips: Codec<Trip> = {
     stops: t.stops,
     flights: t.flights,
     expenses: t.expenses,
+    // Phase 3.5: always sent, so clearing the list on one device clears it everywhere.
+    checklist: t.checklist ?? [],
+    reservations: t.reservations ?? [],
     created_at: t.createdAt,
     updated_at: t.updatedAt,
     deleted_at: null,
@@ -189,6 +192,9 @@ const trips: Codec<Trip> = {
       stops: r.stops,
       flights: r.flights,
       expenses: r.expenses,
+      // Rows written before the Phase 3.5 migration have no such columns.
+      ...(r.checklist !== undefined ? { checklist: r.checklist } : {}),
+      ...(r.reservations !== undefined ? { reservations: r.reservations } : {}),
       createdAt: iso(r.created_at),
       updatedAt: iso(r.updated_at),
     });
