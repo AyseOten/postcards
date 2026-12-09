@@ -280,3 +280,120 @@
 .canvas[data-mode='globe'] > svg[data-map='flat'] {
   display: none;
 }
+
+/* The chosen country, raised above its neighbours with a soft shadow (2026-12-09). Taps go
+   through to the real shape underneath. */
+.canvas :global([data-raised]) {
+  pointer-events: none;
+  stroke: var(--color-surface);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 2.5px color-mix(in srgb, var(--color-primary) 45%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas :global([data-raised]) {
+    animation: raise 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes raise {
+  from {
+    filter: none;
+  }
+}
+
+/* "Portekiz · Gittim": the chosen country's name on the map (Stitch, 2026-12-09). */
+.chosen {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(var(--space-sm) + 2.25rem);
+  inset-inline-start: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 2 * var(--space-sm));
+  margin: 0;
+  padding: 4px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.chosenDot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.chosenDot[data-status='visited'] {
+  background: var(--status-visited-map-fill);
+}
+
+.chosenDot[data-status='lived'] {
+  background: var(--status-lived-map-fill);
+}
+
+.chosenDot[data-status='wishlist'] {
+  background: var(--status-wishlist-map-stroke);
+}
+
+.yearColumn {
+  min-width: 0;
+}
+
+/* Phones (Stitch, 2026-12-09): the map in a white card with "Kartını paylaş" under it. */
+@media (max-width: 767px) {
+  .mapCard {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--elevation-level1);
+  }
+
+  .mapCard .canvas {
+    border: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .mapCard .below {
+    margin: 0;
+  }
+
+  .chosen {
+    inset-block-start: var(--space-sm);
+    inset-block-end: auto;
+    max-width: calc(100% - 9rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .view {
+    grid-template-areas:
+      'map search'
+      'map side'
+      'year side';
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .yearColumn {
+    grid-area: year;
+  }
+}
+
+@media (max-width: 767px) {
+  .mapCard .share {
+    flex: 1 1 100%;
+  }
+}

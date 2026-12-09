@@ -714,6 +714,7 @@ export const tr = {
   /** Country list under the map (SPEC.md §5.3). */
   list: {
     title: 'Ülkeler',
+    sheetTitle: 'Kıtalar · {count}/{total}',
     expand: 'Listeyi aç',
     collapse: 'Listeyi kapat',
     unmarked: 'Henüz işaretlenmeyenler',

@@ -39,6 +39,7 @@ export function ZoomControls({
     <button
       type="button"
       className={styles.button}
+      data-key={key}
       aria-label={label}
       title={label}
       disabled={disabled}

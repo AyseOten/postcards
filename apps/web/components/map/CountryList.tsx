@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from 'react';
 import {
+  type Continent,
   MARK_STATUSES,
   CONTINENTS,
   getContinentProgress,
@@ -49,6 +50,8 @@ interface CountryListProps {
   onSelect: (code: CountryCode, anchor: { x: number; y: number }) => void;
   /** One tap on a status stamp; tapping the selected one removes the mark. */
   onChoose: (code: CountryCode, status: MarkStatus) => void;
+  /** A continent was opened: the map moves to it (2026-12-09). */
+  onContinent?: (continent: Continent) => void;
 }
 
 /**
@@ -63,11 +66,13 @@ export function CountryList({
   selected,
   onSelect,
   onChoose,
+  onContinent,
 }: CountryListProps) {
   const messages = useMessages();
   const locale = useLocale();
   const [filter, setFilter] = useState<ListFilter>('all');
-  const [open, setOpen] = useState(false);
+  // Open from the start: on phones the list is a sheet under the map (Stitch, 2026-12-09).
+  const [open, setOpen] = useState(true);
   const [openContinents, setOpenContinents] = useState<ReadonlySet<string>>(new Set());
   const bodyId = useId();
 
@@ -128,10 +133,13 @@ export function CountryList({
     );
   };
 
-  const toggle = (continent: string) => {
+  const toggle = (continent: Continent) => {
     const next = new Set(openContinents);
     if (next.has(continent)) next.delete(continent);
-    else next.add(continent);
+    else {
+      next.add(continent);
+      onContinent?.(continent);
+    }
     setOpenContinents(next);
   };
 
@@ -204,10 +212,14 @@ export function CountryList({
         aria-controls={bodyId}
         onClick={() => setOpen(!open)}
       >
-        <span>{messages.list.title}</span>
-        <span className={styles.toggleAction}>
-          {open || searching ? messages.list.collapse : messages.list.expand}
+        <span className={styles.handle} aria-hidden="true" />
+        <span className={styles.sheetTitle}>
+          {format(messages.list.sheetTitle, {
+            count: progress.filter((p) => p.visited > 0).length,
+            total: CONTINENTS.length,
+          })}
         </span>
+        <span className={styles.chevron} data-open={open || searching} aria-hidden="true" />
       </button>
 
       <div id={bodyId} className={styles.body} data-open={open || searching}>
