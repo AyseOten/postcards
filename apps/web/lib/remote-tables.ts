@@ -31,6 +31,20 @@ export function supabaseTables(client: SupabaseClient): RemoteTables {
         if (!data || data.length < PAGE) return rows;
       }
     },
+    async pullSince(table, since) {
+      // Rows written after the cursor, by the server's own clock (synced_at, ADR 0034).
+      const rows: RemoteRow[] = [];
+      for (let from = 0; ; from += PAGE) {
+        let query = client.from(table).select('*');
+        if (since) query = query.gt('synced_at', since);
+        const { data, error } = await query
+          .order('synced_at', { ascending: true })
+          .range(from, from + PAGE - 1);
+        if (error) throw new Error(`pull ${table}: ${error.message}`);
+        rows.push(...(data ?? []));
+        if (!data || data.length < PAGE) return rows;
+      }
+    },
     async push(table, rows) {
       if (rows.length === 0) return;
       const { error } = await client.from(table).upsert(rows, { onConflict: CONFLICT[table] });
