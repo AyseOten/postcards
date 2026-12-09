@@ -93,10 +93,47 @@ input[type='date']::-webkit-calendar-picker-indicator:hover {
  * Everything clickable shows the hand (2026-12-08 feedback): buttons, links, selects, switches and
  * toggles, in every browser. Disabled controls show "not allowed" instead.
  */
-:where(button:not(:disabled), a[href], select:not(:disabled), summary, [role='switch'], [role='button'], label:has(> input[type='checkbox']), label:has(> input[type='radio'])) {
+:where(
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  summary,
+  [role='switch'],
+  [role='button'],
+  label:has(> input[type='checkbox']),
+  label:has(> input[type='radio'])
+) {
   cursor: pointer;
 }
 
 :where(button:disabled, select:disabled) {
   cursor: not-allowed;
+}
+
+/*
+ * After a click or a tap there is no focus frame anywhere (2026-12-09, product owner); keyboard
+ * users still get every ring above (InputModality sets data-input). Text fields keep a plain
+ * navy edge while typing, so it is clear where the text goes.
+ */
+html[data-input='pointer'] :focus-visible:not(#_),
+html[data-input='pointer'] :focus-within:not(#_) {
+  outline: none;
+}
+
+html[data-input='pointer']
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    select,
+    textarea
+  ):focus:not(#_) {
+  box-shadow: none;
+}
+
+html[data-input='pointer'] select:focus:not(#_) {
+  border-color: transparent;
+}
+
+/* Add bars and the search field show focus with their own halo; after a click, only the edge. */
+html[data-input='pointer'] [data-bar]:focus-within:not(#_) {
+  box-shadow: none;
 }
