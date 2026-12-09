@@ -11,7 +11,8 @@ import styles from './ThemeButton.module.css';
 export function SettingsButton() {
   const messages = useMessages();
   const locale = useLocale();
-  const label = messages.settings.accountTitle;
+  // "Ayarlar": true with or without accounts (the card is "Hesap ve ayarlar" only with them).
+  const label = messages.settings.title;
   return (
     <Link
       href={`/${locale}/passport#account`}

@@ -11,7 +11,7 @@ describe('SettingsButton (2026-12-09)', () => {
         <SettingsButton />
       </I18nProvider>,
     );
-    expect(screen.getByRole('link', { name: messages.settings.accountTitle })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: messages.settings.title })).toHaveAttribute(
       'href',
       `/${locale}/passport#account`,
     );

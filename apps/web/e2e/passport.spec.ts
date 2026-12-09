@@ -36,9 +36,10 @@ test.describe('Pasaport (SPEC.md §5.5, 2026-12-09 design)', () => {
   });
 });
 
-test('the header gear opens "Hesap ve ayarlar" from any page (2026-12-09)', async ({ page }) => {
+test('the header gear opens the settings card from any page (2026-12-09)', async ({ page }) => {
   await page.goto('/tr/trips');
-  await page.getByRole('link', { name: 'Hesap ve ayarlar' }).click();
+  await page.getByRole('link', { name: 'Ayarlar', exact: true }).click();
   await expect(page).toHaveURL(/\/tr\/passport#account$/);
-  await expect(page.getByRole('heading', { name: 'Hesap ve ayarlar' })).toBeInViewport();
+  // The card is "Hesap ve ayarlar" with accounts and "Ayarlar" without (CI has no keys).
+  await expect(page.locator('#account')).toBeInViewport();
 });
