@@ -488,6 +488,22 @@ export const tr = {
       'Google veya Apple ile giriş yap, ülkelerin ve anıların tüm cihazlarında yedeklensin; istemezsen hesapsız devam edebilirsin.',
     later: 'Daha sonra hatırlat',
   },
+  /** Travel Replay (Replay spec, 2026-12-09): lines from templates, no AI. */
+  replay: {
+    lines: {
+      opening: '{year} seyahatlerim',
+      countries: '{count} ülke, {continents} {continentWord}.',
+      countriesOne: '1 ülke, {continents} {continentWord}.',
+      continentOne: 'kıta',
+      continentMany: 'kıta',
+      firstTime: 'İlk kez {country}.',
+      firstTimeMore: 'İlk kez {country} ve {more} yeni ülke daha.',
+      longestFlight: 'En uzun uçuş: {from} → {to}, {km} km.',
+      daysAway: '{days} gün yolda.',
+      daysAwayOne: '1 gün yolda.',
+      ending: 'Dünyam, anılarım. Postcards ile.',
+    },
+  },
   /** One stamp on its own page (Stitch design, 2026-12-09). */
   stampDetail: {
     title: '{country} pulu',

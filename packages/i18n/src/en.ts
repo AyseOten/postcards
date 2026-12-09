@@ -476,6 +476,22 @@ export const en: Messages = {
       'Sign in with Google or Apple to back up your countries and memories on all your devices, or carry on without an account.',
     later: 'Remind me later',
   },
+  /** Travel Replay (Replay spec, 2026-12-09): lines from templates, no AI. */
+  replay: {
+    lines: {
+      opening: 'My {year} in travel',
+      countries: '{count} countries, {continents} {continentWord}.',
+      countriesOne: '1 country, {continents} {continentWord}.',
+      continentOne: 'continent',
+      continentMany: 'continents',
+      firstTime: 'First time in {country}.',
+      firstTimeMore: 'First time in {country}, and {more} more new countries.',
+      longestFlight: 'Longest flight: {from} → {to}, {km} km.',
+      daysAway: '{days} days on the road.',
+      daysAwayOne: '1 day on the road.',
+      ending: 'My world, my memories. Made with Postcards.',
+    },
+  },
   /** One stamp on its own page (Stitch design, 2026-12-09). */
   stampDetail: {
     title: '{country} stamp',
