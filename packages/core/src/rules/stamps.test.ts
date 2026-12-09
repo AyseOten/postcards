@@ -1,4 +1,4 @@
-import { getStamps } from './stamps';
+import { getStamps, stampAlbum } from './stamps';
 import { mark } from './test-helpers';
 
 describe('getStamps (SPEC.md §5.5)', () => {
@@ -34,5 +34,22 @@ describe('getStamps (SPEC.md §5.5)', () => {
 
   it('gives Northern Cyprus and Kosovo stamps like any country', () => {
     expect(getStamps([mark('XN'), mark('XK')]).map((s) => s.countryCode)).toEqual(['XN', 'XK']);
+  });
+});
+
+describe('stampAlbum (2026-12-09)', () => {
+  it('lists earned stamps newest first, then wished-for ones as locked', () => {
+    const marks = [
+      { countryCode: 'TR', status: 'lived' as const, createdAt: '2026-01-01T00:00:00.000Z' },
+      { countryCode: 'IS', status: 'wishlist' as const, createdAt: '2026-01-02T00:00:00.000Z' },
+      { countryCode: 'JP', status: 'visited' as const, createdAt: '2026-01-03T00:00:00.000Z' },
+      { countryCode: 'PE', status: 'wishlist' as const, createdAt: '2026-01-04T00:00:00.000Z' },
+    ];
+    expect(stampAlbum(marks)).toEqual([
+      { countryCode: 'JP', locked: false },
+      { countryCode: 'TR', locked: false },
+      { countryCode: 'PE', locked: true },
+      { countryCode: 'IS', locked: true },
+    ]);
   });
 });

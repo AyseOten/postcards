@@ -67,8 +67,7 @@ export const tr = {
     deleteForever: 'Hesabımı kalıcı olarak sil',
     backup: 'Google / Apple ile yedekle',
     title: 'Hesap',
-    intro:
-      'Verilerin cihazında saklanır; dilersen yedeklemek için hesap bağlayabilirsin.',
+    intro: 'Verilerin cihazında saklanır; dilersen yedeklemek için hesap bağlayabilirsin.',
     google: 'Google ile devam et',
     apple: 'Apple ile devam et',
     signedInAs: '{email} ile giriş yaptın',
@@ -450,7 +449,8 @@ export const tr = {
     newTitle: 'Yeni rota',
     toTrip: 'Seyahate dönüştür',
     toTripStart: 'Başlangıç tarihi (isteğe bağlı)',
-    toTripHint: 'Tarih girersen duraklar günlerine göre tarihlenir. Uçuş ve harcamaları seyahat sayfasında eklersin; rota fikrin burada kalır.',
+    toTripHint:
+      'Tarih girersen duraklar günlerine göre tarihlenir. Uçuş ve harcamaları seyahat sayfasında eklersin; rota fikrin burada kalır.',
     toTripCreate: 'Seyahat oluştur',
     toTripFailed: 'Seyahat kaydedilemedi. Biraz sonra yeniden dene.',
     titleLabel: 'Rotanın adı',
@@ -487,6 +487,22 @@ export const tr = {
     bannerText:
       'Google veya Apple ile giriş yap, ülkelerin ve anıların tüm cihazlarında yedeklensin; istemezsen hesapsız devam edebilirsin.',
     later: 'Daha sonra hatırlat',
+  },
+  /** One stamp on its own page (Stitch design, 2026-12-09). */
+  stampDetail: {
+    title: '{country} pulu',
+    back: 'Pasaporta dön',
+    counter: '{index} / {total} pul',
+    previous: 'Önceki pul',
+    next: 'Sonraki pul',
+    locked: 'Kilitli pul',
+    lockedNote:
+      'Gittim deyince açılır: bu ülkeyi “Gittim” ya da “Yaşadım” olarak işaretlediğinde pulun pasaportuna eklenir.',
+    firstYear: 'İlk ziyaret yılı',
+    trips: 'Seyahat sayısı',
+    memories: 'Anı sayısı',
+    countryPage: 'Ülke sayfasına git',
+    others: 'Diğer pullar',
   },
   favourites: {
     title: 'Favorilerin',
@@ -528,7 +544,8 @@ export const tr = {
     planCount: '{count} plan',
     past: 'Geçmiş seyahatler',
     undated: 'Tarihsiz',
-    undatedHint: 'İşaretlediğin ülkeler buraya seyahat olarak eklenir. Tarih ekle, zaman çizelgene girsin ve ilk ziyaret yılın güncellensin.',
+    undatedHint:
+      'İşaretlediğin ülkeler buraya seyahat olarak eklenir. Tarih ekle, zaman çizelgene girsin ve ilk ziyaret yılın güncellensin.',
     emptyTitle: 'Henüz seyahat yok',
     emptyText: 'İlk seyahatini ekle: nereye, ne zaman, hangi duraklarla.',
     suggest: 'Son gittiğin yer {country} bir seyahat olarak eklensin mi?',

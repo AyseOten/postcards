@@ -282,11 +282,10 @@ export function PassportView({
                 <ul className={styles.stamps}>
                   {locked.map((mark) => (
                     <li key={mark.countryCode}>
-                      <button
-                        type="button"
+                      <Link
+                        href={`/${locale}/passport/${mark.countryCode.toLowerCase()}`}
                         className={styles.stamp}
                         aria-label={`${name(mark.countryCode)}, ${messages.status.wishlistShort}`}
-                        onClick={() => setDetail(mark.countryCode)}
                       >
                         <span className={styles.stampShadow}>
                           <PostageStamp
@@ -296,7 +295,7 @@ export function PassportView({
                             outline={hasStampShape(mark.countryCode)}
                           />
                         </span>
-                      </button>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -327,13 +326,12 @@ export function PassportView({
                   const mark = byCode.get(stamp.countryCode);
                   return (
                     <li key={stamp.countryCode}>
-                      <button
-                        type="button"
+                      <Link
+                        href={`/${locale}/passport/${stamp.countryCode.toLowerCase()}`}
                         className={styles.stamp}
                         aria-label={[name(stamp.countryCode), mark?.firstVisitYear]
                           .filter(Boolean)
                           .join(', ')}
-                        onClick={() => setDetail(stamp.countryCode)}
                       >
                         <span className={styles.stampShadow}>
                           <PostageStamp
@@ -358,7 +356,7 @@ export function PassportView({
                             .filter(Boolean)
                             .join(' · ')}
                         </span>
-                      </button>
+                      </Link>
                     </li>
                   );
                 })}

@@ -16,3 +16,24 @@ export function getStamps(marks: readonly CountryMark[]): Stamp[] {
     .sort(byCreatedAt)
     .map((mark) => ({ countryCode: mark.countryCode, earnedAt: mark.createdAt }));
 }
+
+/** A place in the stamp album: earned (visited or lived) or locked (wished for). */
+export interface AlbumStamp {
+  countryCode: CountryCode;
+  locked: boolean;
+}
+
+/**
+ * The album's order, shared by the passport and the stamp detail (2026-12-09): earned stamps
+ * newest first, then the locked ones ("İstiyorum") newest first.
+ */
+export function stampAlbum(marks: readonly CountryMark[]): AlbumStamp[] {
+  const earned = [...getStamps(marks)]
+    .reverse()
+    .map((stamp) => ({ countryCode: stamp.countryCode, locked: false }));
+  const locked = marks
+    .filter((mark) => mark.status === 'wishlist')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((mark) => ({ countryCode: mark.countryCode, locked: true }));
+  return [...earned, ...locked];
+}
