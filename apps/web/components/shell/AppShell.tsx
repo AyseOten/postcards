@@ -4,6 +4,7 @@ import { BRAND } from '@postcards/core';
 import type { Locale } from '@postcards/i18n';
 import { LanguageButton } from '../LanguageButton';
 import { SettingsButton } from '../SettingsButton';
+import { SyncProvider } from '../SyncProvider';
 import { ThemeButton } from '../ThemeButton';
 import styles from './AppShell.module.css';
 import { TabNav } from './TabNav';
@@ -43,7 +44,10 @@ export function AppShell({ locale, children }: { locale: Locale; children: React
           <SettingsButton />
         </div>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        {/* Ongoing sync for a signed-in device, on every page (ADR 0034). */}
+        <SyncProvider>{children}</SyncProvider>
+      </main>
     </div>
   );
 }

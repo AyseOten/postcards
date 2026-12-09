@@ -9,6 +9,7 @@ import {
   type RatingScore,
 } from '@postcards/core';
 import type { RatingsRepository } from '@postcards/data';
+import { useDataVersion } from '../../lib/data-changed';
 
 /**
  * The user's ratings, loaded from and saved through a RatingsRepository. A tap shows at once
@@ -25,6 +26,8 @@ export function useRatings(repository: RatingsRepository) {
     setRatings(next);
   }, []);
 
+  // Read again when the sync brought changes from another device.
+  const version = useDataVersion();
   useEffect(() => {
     let active = true;
     repository.list().then((stored) => {
@@ -35,7 +38,7 @@ export function useRatings(repository: RatingsRepository) {
     return () => {
       active = false;
     };
-  }, [repository, update]);
+  }, [repository, update, version]);
 
   /** A tap on a score: sets it, or clears it when it is the current score (§5.2). */
   const tap = useCallback(

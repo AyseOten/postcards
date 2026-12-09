@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Postcard } from '@postcards/core';
 import type { PostcardsRepository } from '@postcards/data';
+import { useDataVersion } from '../../lib/data-changed';
 
 /**
  * The user's memories ("Anıların", Phase 2 spec §5.8), loaded from and saved through a
@@ -19,6 +20,8 @@ export function useMemories(repository: PostcardsRepository) {
     setMemories(next);
   }, []);
 
+  // Read again when the sync brought changes from another device.
+  const version = useDataVersion();
   useEffect(() => {
     let active = true;
     repository.list().then((stored) => {
@@ -29,7 +32,7 @@ export function useMemories(repository: PostcardsRepository) {
     return () => {
       active = false;
     };
-  }, [repository, update]);
+  }, [repository, update, version]);
 
   /** Adds or replaces a memory. False when it could not be saved (full storage, 50 memories). */
   const save = useCallback(

@@ -17,6 +17,7 @@ import type { MarksRepository, TripsRepository } from '@postcards/data';
 import { newId } from '../../lib/id';
 import { tripsRepository } from '../../lib/repositories';
 import { useLocale } from '../I18nProvider';
+import { useDataVersion } from '../../lib/data-changed';
 
 /**
  * The user's marks, loaded from and saved through a MarksRepository.
@@ -41,6 +42,8 @@ export function useMarks(
     setMarks(next);
   }, []);
 
+  // Read again when the sync brought changes from another device.
+  const version = useDataVersion();
   useEffect(() => {
     let active = true;
     repository.list().then((stored) => {
@@ -51,7 +54,7 @@ export function useMarks(
     return () => {
       active = false;
     };
-  }, [repository, update]);
+  }, [repository, update, version]);
 
   /** Adds the automatic trip; a failure here never undoes the mark. */
   const addAutoTrip = useCallback(

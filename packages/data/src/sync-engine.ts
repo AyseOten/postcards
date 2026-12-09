@@ -51,6 +51,8 @@ export interface SyncResult {
 interface Cursors {
   userId: string;
   tables: Partial<Record<SyncTable, string>>;
+  /** ISO time of the last sync that finished, for "Son eşitleme: 14:32". */
+  lastAt?: string;
 }
 
 /**
@@ -69,7 +71,13 @@ export class SyncEngine {
     private readonly remote: RemoteTables,
     private readonly outbox: SyncOutbox,
     private readonly getStorage: () => KeyValueStorage | undefined = browserLocalStorage,
+    private readonly now: () => Date = () => new Date(),
   ) {}
+
+  /** When the last sync for this user finished, if any (ISO). */
+  lastSynced(): string | undefined {
+    return this.cursors().lastAt;
+  }
 
   private parts(): Part<unknown>[] {
     const s = this.local;
@@ -129,6 +137,7 @@ export class SyncEngine {
     for (const part of this.parts()) {
       result.sent += await this.push(part);
     }
+    this.saveCursors({ ...cursors, lastAt: this.now().toISOString() });
     return result;
   }
 

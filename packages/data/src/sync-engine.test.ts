@@ -177,6 +177,7 @@ describe('SyncEngine (Phase 4 sync spec §4, ADR 0034)', () => {
     expect(cursor.userId).toBe('u1');
     const second = await phone.engine.sync();
     expect(second).toEqual({ sent: 0, received: 0 });
+    expect(phone.engine.lastSynced()).toEqual(expect.stringMatching(/^2026-/));
   });
 
   it('runs one sync at a time, and once more for a change made meanwhile', async () => {

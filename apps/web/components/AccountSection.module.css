@@ -250,6 +250,33 @@
   color: var(--status-visited-chip-text);
 }
 
+/* Syncing or offline: quiet, no tick (ADR 0034). */
+.chipWaiting,
+.chipFailed {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 4px var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.chipWaiting {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+/* "Eşitlenemedi · Tekrar dene": a button, so it can be tapped. */
+.chipFailed {
+  border: 0;
+  background: var(--status-wishlist-chip-background);
+  color: var(--color-text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .chipBacked svg,
 .email {
   overflow: hidden;
