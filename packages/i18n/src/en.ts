@@ -616,6 +616,8 @@ export const en: Messages = {
     notConverted: '{codes} could not be converted.',
     removedExpense: 'Spending deleted',
     calendar: 'Add to calendar',
+    recapCountries: 'This year’s countries',
+    recapOpenTrip: '{country}: open the trip {trip}',
     recapTitle: '{year} in review',
     recapSpending: 'Spending',
     recapPrivate: 'only you see this',

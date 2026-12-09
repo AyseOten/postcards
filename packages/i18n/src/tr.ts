@@ -629,6 +629,8 @@ export const tr = {
     notConverted: '{codes} çevrilemedi.',
     removedExpense: 'Harcama silindi',
     calendar: 'Takvime ekle',
+    recapCountries: 'Bu yılın ülkeleri',
+    recapOpenTrip: '{country}: {trip} seyahatini aç',
     recapTitle: '{year} özeti',
     recapSpending: 'Harcama',
     recapPrivate: 'yalnızca sen görürsün',

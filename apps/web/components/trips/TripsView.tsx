@@ -549,6 +549,36 @@ function YearRecapPanel({ year, trips, today }: { year: number; trips: Trip[]; t
           </div>
         )}
       </dl>
+      {/* The year's countries; each flag opens that year's trip there (2026-12-09). */}
+      {recap.countries.length > 0 && (
+        <ul className={styles.recapFlags} aria-label={messages.trips.recapCountries}>
+          {recap.countries.map((code) => {
+            const trip = trips.find((t) => tripCountries(t).includes(code));
+            const label = getPlaceName(code)?.[locale] ?? code;
+            return (
+              <li key={code}>
+                {trip ? (
+                  <Link
+                    href={`/${locale}/trips/${trip.id}`}
+                    className={styles.recapFlag}
+                    aria-label={format(messages.trips.recapOpenTrip, {
+                      country: label,
+                      trip: trip.title,
+                    })}
+                    title={label}
+                  >
+                    <Flag code={code} />
+                  </Link>
+                ) : (
+                  <span className={styles.recapFlag} title={label}>
+                    <Flag code={code} />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <button type="button" className={styles.secondary} onClick={() => void share()}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
