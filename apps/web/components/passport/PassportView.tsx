@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   CONTINENTS,
   favouriteCountries,
@@ -64,6 +64,19 @@ export function PassportView({
   const hasStampShape = (code: CountryCode) => !outlineSet || outlineSet.has(code);
   const { marks, byCode, loaded, setStatus, remove, saveDetails } = useMarks(repository);
   const { ratings } = useRatings(ratingsRepo);
+
+  // The header's gear links to "#account" (2026-12-09). The card is drawn only after the marks
+  // load, too late for the browser's own jump, so scroll to it once the page is ready.
+  useEffect(() => {
+    if (!loaded) return;
+    const go = () => {
+      if (window.location.hash !== '#account') return;
+      document.getElementById('account')?.scrollIntoView({ block: 'start' });
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, [loaded]);
   const favourites = useMemo(() => favouriteCountries(ratings, marks), [ratings, marks]);
   const [continent, setContinent] = useState<Continent | 'all'>('all');
   const [allStamps, setAllStamps] = useState(false);
