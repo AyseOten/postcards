@@ -1,0 +1,127 @@
+/* "Ayarlar" (Stitch design, 2026-12-09): one focused column. All values from tokens. */
+.page {
+  display: grid;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 42.5rem;
+  margin-inline: auto;
+}
+
+.head {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline-lg-font-size);
+  line-height: var(--text-headline-lg-line-height);
+  font-weight: var(--font-weight-bold);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+}
+
+/* A preference: its name and a hint on the left, the control on the right; rules between. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  padding-block: var(--space-md);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.row:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.row:last-child {
+  padding-block-end: 0;
+}
+
+.label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.label strong {
+  color: var(--color-text);
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+/* Dil and Tema: small segmented choices, the current one on white (as in the design). */
+.row ul,
+.row fieldset {
+  gap: 4px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.row a,
+.row fieldset label {
+  min-height: 2rem;
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.row a[aria-current],
+.row fieldset label:has(input:checked):not(#_) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level1);
+}
+
+/* The design shows the theme choices as words only, in the order Açık, Koyu, Otomatik. */
+.row fieldset svg {
+  display: none;
+}
+
+.row fieldset label:has(input[value='light']) {
+  order: 1;
+}
+
+.row fieldset label:has(input[value='dark']) {
+  order: 2;
+}
+
+.row fieldset label:has(input[value='system']) {
+  order: 3;
+}
+
+/* Phones: the theme choices take the full width under their name. */
+@media (max-width: 599px) {
+  .row[data-theme-row] {
+    display: grid;
+    justify-content: stretch;
+  }
+
+  .row[data-theme-row] .label span {
+    display: none;
+  }
+
+  .row[data-theme-row] fieldset {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .row .label span {
+    display: none;
+  }
+}

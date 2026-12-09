@@ -61,6 +61,11 @@ type Upload =
   | { state: 'done'; summary: UploadSummary }
   | { state: 'failed' };
 
+/** Accounts exist where the Supabase keys are set (Phase 4); inlined at build time. */
+const HAS_ACCOUNTS = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+);
+
 export function AccountSection({
   repository,
   upload = uploadToAccount,
@@ -68,7 +73,6 @@ export function AccountSection({
   download = downloadAccountData,
   clearLocal = () => clearLocalData(localStores),
   embedded = false,
-  title,
   downloadLocal = downloadLocalData,
   children,
 }: {
@@ -83,8 +87,6 @@ export function AccountSection({
    * between the account and its actions when signed in (2026-12-09).
    */
   children?: ReactNode;
-  /** The card's heading when embedded ("Hesap ve ayarlar" or "Ayarlar"). */
-  title?: string;
   /** For tests: the guest's export. */
   downloadLocal?: () => Promise<void>;
   /** For tests: the first sign-in upload and the "already uploaded" check. */
@@ -202,103 +204,101 @@ export function AccountSection({
   const { account } = state;
   if (embedded)
     return (
-      <div id="account" className={styles.settingsCard}>
-        {/* "Hesap ve ayarlar", signed in and as a guest (Stitch design, 2026-12-09). */}
-        <div className={styles.cardHead}>
-          <h2 id="settings-title" className={styles.cardTitle}>
-            {title ?? messages.settings.accountTitle}
-          </h2>
-          {account ? (
-            <span className={styles.chipBacked}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="12" r="9" />
-                <path d="m8 12.5 2.8 2.8L16.5 9.5" />
-              </svg>
-              {messages.account.backedUp}
-            </span>
-          ) : (
-            <span className={styles.chipDevice}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <rect x="7" y="3" width="10" height="18" rx="2" />
-                <path d="M11 18h2" />
-              </svg>
-              {messages.account.onDevice}
-            </span>
-          )}
-        </div>
-
+      // The Ayarlar page (Stitch design, 2026-12-09): the account, the app's preferences, then
+      // the data and, last, the account actions.
+      <div id="account" className={styles.page}>
         {notice && (
           <p className={styles.status} role="status">
             {notice}
           </p>
         )}
 
-        {account ? (
-          <div className={styles.identityBox}>
-            <span className={styles.avatar} aria-hidden="true">
-              {(account.email ?? '?').charAt(0).toLocaleUpperCase()}
-            </span>
-            <span className={styles.identityText}>
-              <span className={styles.email}>{account.email ?? messages.account.signedIn}</span>
-              <span className={styles.via}>
-                {account.provider === 'apple'
-                  ? messages.account.viaApple
-                  : messages.account.viaGoogle}
+        <section className={styles.pageCard} aria-label={messages.account.title}>
+          {account ? (
+            <div className={styles.accountRow}>
+              <span className={styles.avatar} aria-hidden="true">
+                {(account.email ?? '?').charAt(0).toLocaleUpperCase()}
               </span>
-            </span>
-          </div>
-        ) : (
-          repo.available &&
-          state.ready && (
-            <div className={styles.guestBox}>
-              <div className={styles.guestText}>
-                <span className={styles.guestIcon} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    <path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18Z" />
-                    <path d="m9.5 13.5 2.5-2.5 2.5 2.5M12 11v5" />
-                  </svg>
+              <span className={styles.identityText}>
+                <span className={styles.email}>{account.email ?? messages.account.signedIn}</span>
+                <span className={styles.via}>
+                  {account.provider === 'apple'
+                    ? messages.account.viaApple
+                    : messages.account.viaGoogle}
                 </span>
-                <span>
-                  <strong>{messages.account.guestTitle}</strong>
-                  <span>{messages.account.guestText}</span>
-                </span>
-              </div>
-              <button type="button" className={styles.signInWide} onClick={() => setDialog(true)}>
+              </span>
+              <span className={styles.chipBacked}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" />
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m8 12.5 2.8 2.8L16.5 9.5" />
                 </svg>
-                {messages.account.guestSignIn}
-              </button>
-              <SignInDialog repository={repo} open={dialog} onClose={() => setDialog(false)} />
+                {messages.account.backedUp}
+              </span>
             </div>
-          )
-        )}
+          ) : (
+            <div className={styles.connectRow}>
+              <span className={styles.connectText}>
+                <h2 className={styles.connectTitle}>
+                  {/* Decided by the build's keys, the same on the server and in the browser (the
+                      repository is only known in the browser: a hydration mismatch otherwise). */}
+                  {(state.ready ? repo.available : HAS_ACCOUNTS)
+                    ? messages.settings.connectTitle
+                    : messages.account.guestTitle}
+                </h2>
+                <span>{messages.settings.connectText}</span>
+              </span>
+              {repo.available && state.ready && (
+                <>
+                  <button
+                    type="button"
+                    className={styles.signInWide}
+                    onClick={() => setDialog(true)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18Z" />
+                      <path d="m9.5 13.5 2.5-2.5 2.5 2.5M12 11v5" />
+                    </svg>
+                    {messages.account.guestSignIn}
+                  </button>
+                  <SignInDialog repository={repo} open={dialog} onClose={() => setDialog(false)} />
+                </>
+              )}
+            </div>
+          )}
+          {account && (
+            <UploadStatus
+              upload={progress}
+              already={progress.state === 'idle'}
+              onRetry={() => setAttempt((n) => n + 1)}
+              quiet
+            />
+          )}
+        </section>
 
-        {account && (
-          <UploadStatus
-            upload={progress}
-            already={progress.state === 'idle'}
-            onRetry={() => setAttempt((n) => n + 1)}
-            quiet
-          />
-        )}
+        <section className={styles.pageCard} aria-label={messages.settings.prefsLabel}>
+          <div className={styles.prefs}>{children}</div>
+        </section>
 
-        <div className={styles.prefs}>{children}</div>
-
-        {account ? (
-          <>
-            <div className={styles.actionGrid}>
-              <button
-                type="button"
-                className={styles.secondary}
-                disabled={busy}
-                onClick={() => void exportData('account')}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
-                </svg>
-                {messages.account.exportData}
-              </button>
+        <section className={styles.pageCard} aria-label={messages.settings.dataLabel}>
+          <div className={styles.dataRow}>
+            <span className={styles.rowText}>
+              <span className={styles.rowTitle}>{messages.account.exportData}</span>
+              <span className={styles.rowHint}>{messages.settings.exportHint}</span>
+            </span>
+            <button
+              type="button"
+              className={styles.secondary}
+              disabled={busy}
+              onClick={() => void exportData(account ? 'account' : 'device')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
+              </svg>
+              {messages.account.exportData}
+            </button>
+          </div>
+          {account && (
+            <div className={styles.accountFoot}>
               <button
                 type="button"
                 className={styles.secondary}
@@ -311,18 +311,19 @@ export function AccountSection({
                 </svg>
                 {messages.account.signOut}
               </button>
-            </div>
-            <p id="account-signout-note" className="visually-hidden">
-              {messages.account.signOutNote}
-            </p>
-            <div className={styles.dangerFoot}>
+              <p id="account-signout-note" className="visually-hidden">
+                {messages.account.signOutNote}
+              </p>
               <button
                 type="button"
                 className={styles.deleteLink}
                 disabled={busy}
                 onClick={() => setRemoving('warn')}
               >
-                {messages.account.deleteForever}
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                </svg>
+                {messages.account.deleteAccount}
               </button>
               <DeleteAccountDialog
                 step={removing}
@@ -334,23 +335,8 @@ export function AccountSection({
                 onClose={() => setRemoving(undefined)}
               />
             </div>
-          </>
-        ) : (
-          <div className={styles.guestFoot}>
-            <button
-              type="button"
-              className={styles.secondary}
-              disabled={busy}
-              onClick={() => void exportData('device')}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
-              </svg>
-              {messages.account.exportData}
-            </button>
-            <span className={styles.guestNote}>{messages.account.guestActive}</span>
-          </div>
-        )}
+          )}
+        </section>
       </div>
     );
 

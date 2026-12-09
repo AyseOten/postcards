@@ -1,21 +1,25 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLocale, useMessages } from './I18nProvider';
 import styles from './ThemeButton.module.css';
 
 /**
- * "Hesap ve ayarlar" from every page (2026-12-09): the account card stays in the Passport, but
- * a small gear in the header leads to it in one tap, so nobody has to look for it.
+ * The gear in the header (2026-12-09): opens the Ayarlar page (account, preferences, data) from
+ * every page.
  */
 export function SettingsButton() {
   const messages = useMessages();
   const locale = useLocale();
-  // "Ayarlar": true with or without accounts (the card is "Hesap ve ayarlar" only with them).
+  const href = `/${locale}/settings`;
+  const current = usePathname() === href;
+  // "Ayarlar", with or without accounts.
   const label = messages.settings.title;
   return (
     <Link
-      href={`/${locale}/passport#account`}
+      href={href}
+      aria-current={current ? 'page' : undefined}
       className={styles.button}
       aria-label={label}
       title={label}

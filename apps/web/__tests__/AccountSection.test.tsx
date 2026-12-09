@@ -44,12 +44,12 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
     expect(repo.signIn).toHaveBeenCalledWith('apple', window.location.href);
   });
 
-  it('as a guest, the card says "Bu cihazda" and signs in through the sign-in window (2026-12-09)', async () => {
+  it('as a guest, the Ayarlar page says "Hesabını bağla" and signs in through the sign-in window (2026-12-09)', async () => {
     const { repo } = fakeAccount(null);
     render(<AccountSection repository={repo} embedded />);
     await act(async () => {});
-    expect(screen.getByText(m.account.onDevice)).toBeInTheDocument();
-    expect(screen.getByText(m.account.guestActive)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: m.settings.connectTitle })).toBeInTheDocument();
+    expect(screen.getByText(m.settings.connectText)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: m.account.guestSignIn }));
     expect(screen.getByRole('dialog', { name: m.signIn.title })).toBeInTheDocument();
     await act(async () => {
@@ -58,7 +58,7 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
     expect(repo.signIn).toHaveBeenCalledWith('google', expect.any(String));
   });
 
-  it('signed in, the card says "Yedeklendi", downloads, signs out, and deletes from the foot (2026-12-09)', async () => {
+  it('signed in, the Ayarlar page says "Yedeklendi", downloads, and signs out and deletes last (2026-12-09)', async () => {
     const { repo } = fakeAccount({ id: 'u1', email: 'ayse@example.com', provider: 'google' });
     const download = jest.fn(async () => {});
     render(
@@ -78,16 +78,19 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
       fireEvent.click(screen.getByRole('button', { name: m.account.exportData }));
     });
     expect(download).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: m.account.deleteForever }));
+    expect(screen.getByRole('button', { name: m.account.signOut })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
     // A modal dialog, not a panel inside the card (2026-12-09).
     const dialog = screen.getByRole('dialog', { name: m.account.deleteAccount });
     expect(dialog).toHaveTextContent(m.account.deleteWarning);
     expect(within(dialog).getByRole('button', { name: m.account.deleteCancel })).toHaveFocus();
   });
 
-  it('as a guest without a backend, still offers the device export', async () => {
+  it('as a guest without a backend, says the data is on this device and still offers the export', async () => {
     const downloadLocal = jest.fn(async () => {});
     render(<AccountSection repository={noAccount} embedded downloadLocal={downloadLocal} />);
+    expect(screen.getByRole('heading', { name: m.account.guestTitle })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.account.guestSignIn })).not.toBeInTheDocument();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: m.account.exportData }));
     });

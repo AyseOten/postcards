@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { getMessages, type Locale } from '@postcards/i18n';
 import ExplorePage from '../app/[lang]/explore/page';
-import PassportPage from '../app/[lang]/passport/page';
+import SettingsPage from '../app/[lang]/settings/page';
 import TripsPage from '../app/[lang]/trips/page';
 import { I18nProvider } from '../components/I18nProvider';
 import { TabNav } from '../components/shell/TabNav';
@@ -31,6 +31,8 @@ describe('tabs (SPEC.md §5.13)', () => {
   it('maps paths to tabs and back', () => {
     expect(tabFromPath('/tr')).toBe('map');
     expect(tabFromPath('/en/passport')).toBe('passport');
+    // Ayarlar opens from the header's gear and belongs to no tab (2026-12-09).
+    expect(tabFromPath('/tr/settings')).toBeUndefined();
     expect(tabFromPath('/tr/l')).toBe('friends');
     expect(tabFromPath('/en/trips/2026')).toBe('trips');
     expect(tabFromPath('/en/unknown')).toBe('map');
@@ -83,16 +85,19 @@ describe('tabs (SPEC.md §5.13)', () => {
     expect(screen.getByRole('heading', { level: 1, name: m.explore.title })).toBeInTheDocument();
   });
 
-  it('has the language and currency settings in Pasaport; the theme is in the header', async () => {
+  it('has the language, currency and theme settings on the Ayarlar page (2026-12-09)', async () => {
     const m = getMessages('tr');
-    pathname = '/tr/passport';
-    render(await PassportPage(params('tr')));
-    const settings = screen.getByRole('region', { name: m.settings.title });
-    expect(
-      within(settings).getByRole('navigation', { name: m.language.label }),
-    ).toBeInTheDocument();
-    expect(within(settings).queryByRole('group', { name: m.theme.label })).not.toBeInTheDocument();
-    expect(within(settings).getByText(m.settings.homeCurrency)).toBeInTheDocument();
+    pathname = '/tr/settings';
+    render(
+      <I18nProvider locale="tr" messages={m}>
+        {await SettingsPage(params('tr'))}
+      </I18nProvider>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: m.settings.title })).toBeInTheDocument();
+    const prefs = screen.getByRole('region', { name: m.settings.prefsLabel });
+    expect(within(prefs).getByRole('navigation', { name: m.language.label })).toBeInTheDocument();
+    expect(within(prefs).getByRole('group', { name: m.theme.label })).toBeInTheDocument();
+    expect(within(prefs).getByText(m.settings.homeCurrency)).toBeInTheDocument();
   });
 
   it('rejects an unknown language', async () => {
