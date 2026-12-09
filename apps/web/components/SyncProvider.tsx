@@ -2,9 +2,11 @@
 
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -68,7 +70,22 @@ export function SyncProvider({
 }) {
   const [repo] = useState(() => repository ?? accountRepository());
   const [userId, setUserId] = useState<string>();
-  const [state, setState] = useState<SyncState>({ phase: 'off' });
+  const [state, setRawState] = useState<SyncState>({ phase: 'off' });
+  /**
+   * Every change of this state is a transition, and an unchanged state is not set again
+   * (2026-12-09, found in CI): an urgent update above a page that is still streaming in makes
+   * React drop the server HTML of that part and render it again, and the server's late copy
+   * was left in a hidden element: two maps, the second one in `div#S:0`. A transition lets
+   * React finish hydrating first.
+   */
+  const setState = useCallback((next: SyncState | ((s: SyncState) => SyncState)) => {
+    startTransition(() =>
+      setRawState((s) => {
+        const value = typeof next === 'function' ? next(s) : next;
+        return value.phase === s.phase && value.lastAt === s.lastAt ? s : value;
+      }),
+    );
+  }, []);
   const run = useRef<() => void>(() => undefined);
   // Fixed for the provider's life (props only in tests).
   const [deps] = useState(() => ({ engineFor, uploaded, upload, outbox }));
@@ -76,8 +93,9 @@ export function SyncProvider({
   useEffect(() => {
     if (!repo.available) return;
     let active = true;
-    void repo.current().then((account) => active && setUserId(account?.id));
-    const stop = repo.subscribe((account) => active && setUserId(account?.id));
+    const signedIn = (id: string | undefined) => active && startTransition(() => setUserId(id));
+    void repo.current().then((account) => signedIn(account?.id));
+    const stop = repo.subscribe((account) => signedIn(account?.id));
     return () => {
       active = false;
       stop();
@@ -87,8 +105,8 @@ export function SyncProvider({
   useEffect(() => {
     if (!userId) {
       run.current = () => undefined;
-      const id = setTimeout(() => setState({ phase: 'off' }), 0);
-      return () => clearTimeout(id);
+      setState({ phase: 'off' });
+      return;
     }
     const engine = deps.engineFor(userId);
     if (!engine) return;
@@ -141,8 +159,10 @@ export function SyncProvider({
       window.removeEventListener('offline', offline);
       stop();
     };
-  }, [userId, deps]);
+  }, [userId, deps, setState]);
 
   const syncNow = useCallback(() => run.current(), []);
-  return <SyncContext.Provider value={{ state, syncNow }}>{children}</SyncContext.Provider>;
+  // The same object while nothing changed, so pages under the provider are not updated for nothing.
+  const value = useMemo(() => ({ state, syncNow }), [state, syncNow]);
+  return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

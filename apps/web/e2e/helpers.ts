@@ -58,18 +58,6 @@ export function country(page: Page, code: string) {
  */
 export async function tapCountry(page: Page, code: string, touch: boolean) {
   await mapReady(page);
-  // TEMPORARY diagnosis for #169 (CI only sees two shapes): print where each one lives.
-  const where = await page.evaluate((c) => {
-    const nodes = [...document.querySelectorAll(`svg[data-map="flat"] [data-code="${c}"]:not([data-raised])`)];
-    return nodes.map((n) => {
-      const chain: string[] = [];
-      for (let e: Element | null = n; e && chain.length < 8; e = e.parentElement) {
-        chain.push(`${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.getAttribute('class') ?? '').slice(0, 20)}[${[...e.attributes].filter((a) => a.name.startsWith('data-')).map((a) => a.name + '=' + a.value.slice(0, 10)).join(',')}]`);
-      }
-      return chain.join(' < ');
-    });
-  }, code);
-  if (where.length > 1) console.log(`DIAG ${code} x${where.length}:\n${where.join('\n')}\nsvgs=${await page.locator('svg[data-map="flat"]').count()}`);
   await expect(country(page, code)).toBeVisible();
   const box = await country(page, code).boundingBox();
   if (!box) throw new Error(`${code} is not on screen`);
