@@ -29,13 +29,6 @@
   background: var(--color-surface-muted);
 }
 
-/* 32 px visible, 44 px to tap. */
-.wrap::after {
-  content: '';
-  position: absolute;
-  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
-}
-
 .value {
   display: inline-flex;
   align-items: center;
@@ -46,9 +39,14 @@
   white-space: nowrap;
 }
 
+/* The invisible select itself takes the taps, over the value and a little beyond it: 32 px
+   visible, 44 px to tap. (2026-12-09: an ::after meant to enlarge the target sat on top of the
+   select and swallowed every click.) */
 .wrap .select {
   position: absolute;
-  inset: 0;
+  z-index: 1;
+  inset: calc((2rem - var(--min-tap-size)) / 2) 0;
+  height: auto;
   width: 100%;
   min-height: 0;
   opacity: 0;
