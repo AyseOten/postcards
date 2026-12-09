@@ -29,11 +29,21 @@ import {
   type Trip,
   type TripStop,
 } from '@postcards/core';
-import type { MarksRepository, PostcardsRepository, TripsRepository } from '@postcards/data';
+import type {
+  DocumentsRepository,
+  MarksRepository,
+  PostcardsRepository,
+  TripsRepository,
+} from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
-import { marksRepository, postcardsRepository, tripsRepository } from '../../lib/repositories';
+import {
+  documentsRepository,
+  marksRepository,
+  postcardsRepository,
+  tripsRepository,
+} from '../../lib/repositories';
 import { flightKm } from '@postcards/core/airports';
 import { MemoryForm } from '../explore/MemoriesPanel';
 import { useMemories } from '../explore/useMemories';
@@ -46,6 +56,7 @@ import { CountryPicker } from './CountryPicker';
 import { RouteMap } from './RouteMap';
 import { Spending } from './Spending';
 import { TripChecklist } from './TripChecklist';
+import { TripDocuments } from './TripDocuments';
 import { TripReservations } from './TripReservations';
 import { RowMenu } from './RowMenu';
 import { useCountdown, useDateRange } from './TripsView';
@@ -68,6 +79,7 @@ export function TripPage({
   repository = tripsRepository,
   marks: marksRepo = marksRepository,
   postcards: postcardsRepo = postcardsRepository,
+  documents: documentsRepo = documentsRepository,
 }: {
   id: string;
   /** Each country's currencies (from the facts, on the server), offered first for spending. */
@@ -75,6 +87,7 @@ export function TripPage({
   repository?: TripsRepository;
   marks?: MarksRepository;
   postcards?: PostcardsRepository;
+  documents?: DocumentsRepository;
 }) {
   const messages = useMessages();
   const locale = useLocale();
@@ -365,6 +378,11 @@ export function TripPage({
                 setUndo({ text, run: () => void change({ reservations: before }) })
               }
             />
+            <TripDocuments
+              tripId={trip.id}
+              repository={documentsRepo}
+              onRemoved={(text, undo) => setUndo({ text, run: () => void undo() })}
+            />
             <TripMemories
               countries={countries}
               start={start}
@@ -452,6 +470,15 @@ export function TripPage({
               })
             }
           />
+          {/* A past trip keeps its documents (spec §5.4), shown only when there are any. */}
+          {!preparing && (
+            <TripDocuments
+              tripId={trip.id}
+              repository={documentsRepo}
+              hideWhenEmpty
+              onRemoved={(text, undo) => setUndo({ text, run: () => void undo() })}
+            />
+          )}
         </div>
 
         {!preparing && (

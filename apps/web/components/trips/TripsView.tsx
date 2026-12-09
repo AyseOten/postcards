@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import {
   daysBetween,
   getPlaceName,
@@ -23,11 +23,21 @@ import {
   type Trip,
 } from '@postcards/core';
 import { flightKm } from '@postcards/core/airports';
-import type { MarksRepository, PostcardsRepository, TripsRepository } from '@postcards/data';
+import type {
+  DocumentsRepository,
+  MarksRepository,
+  PostcardsRepository,
+  TripsRepository,
+} from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
-import { marksRepository, postcardsRepository, tripsRepository } from '../../lib/repositories';
+import {
+  documentsRepository,
+  marksRepository,
+  postcardsRepository,
+  tripsRepository,
+} from '../../lib/repositories';
 import { useMemories } from '../explore/useMemories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -63,15 +73,24 @@ export function TripsView({
   repository = tripsRepository,
   marks: marksRepo = marksRepository,
   postcards: postcardsRepo = postcardsRepository,
+  documents: documentsRepo = documentsRepository,
 }: {
   repository?: TripsRepository;
   marks?: MarksRepository;
   postcards?: PostcardsRepository;
+  documents?: DocumentsRepository;
 }) {
   const messages = useMessages();
   const locale = useLocale();
   const router = useRouter();
   const { trips, loaded, save } = useTrips(repository);
+  // Documents of trips that are gone (deleted here or on another device) are freed here, not at
+  // deletion time, so a deleted trip can still be brought back with its documents (spec §5.4).
+  const tripIds = loaded ? trips.map((t) => t.id).join(',') : undefined;
+  useEffect(() => {
+    if (tripIds === undefined) return;
+    void documentsRepo.keepOnly(tripIds ? tripIds.split(',') : []).catch(() => undefined);
+  }, [documentsRepo, tripIds]);
   const { marks } = useMarks(marksRepo);
   const { memories } = useMemories(postcardsRepo);
   const [creating, setCreating] = useState(false);

@@ -45,6 +45,29 @@ export interface DocumentsRepository {
   clear(): Promise<void>;
 }
 
+/**
+ * A file as stored: its bytes and type, not a Blob. Safari refuses Blobs in IndexedDB in private
+ * and ephemeral sessions ("Error preparing Blob/File data"), but takes an ArrayBuffer everywhere.
+ */
+interface StoredFile {
+  type: string;
+  data: ArrayBuffer;
+}
+
+const toBlob = (stored: StoredFile | undefined) =>
+  stored ? new Blob([stored.data], { type: stored.type }) : undefined;
+
+/** Blob.arrayBuffer, with a FileReader fallback for older engines. */
+function bytesOf(blob: Blob): Promise<ArrayBuffer> {
+  if (typeof blob.arrayBuffer === 'function') return blob.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the file'));
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 const request = <T>(r: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
     r.onsuccess = () => resolve(r.result);
@@ -135,8 +158,10 @@ export class IndexedDbDocumentsRepository implements DocumentsRepository {
   async file(id: string): Promise<Blob | undefined> {
     if (!this.available) return undefined;
     const db = await this.open();
-    return request(
-      db.transaction(FILES).objectStore(FILES).get(id) as IDBRequest<Blob | undefined>,
+    return toBlob(
+      await request(
+        db.transaction(FILES).objectStore(FILES).get(id) as IDBRequest<StoredFile | undefined>,
+      ),
     );
   }
 
@@ -147,7 +172,9 @@ export class IndexedDbDocumentsRepository implements DocumentsRepository {
     const document = await request(
       tx.objectStore(META).get(id) as IDBRequest<TripDocument | undefined>,
     );
-    const file = await request(tx.objectStore(FILES).get(id) as IDBRequest<Blob | undefined>);
+    const file = toBlob(
+      await request(tx.objectStore(FILES).get(id) as IDBRequest<StoredFile | undefined>),
+    );
     tx.objectStore(META).delete(id);
     tx.objectStore(FILES).delete(id);
     await done(tx);
@@ -155,11 +182,14 @@ export class IndexedDbDocumentsRepository implements DocumentsRepository {
   }
 
   async restore(document: TripDocument, file: Blob): Promise<void> {
+    // Read the bytes before the transaction: an IndexedDB transaction closes at the first await
+    // that is not one of its own requests.
+    const stored: StoredFile = { type: file.type || document.type, data: await bytesOf(file) };
     const db = await this.open();
     const tx = db.transaction([META, FILES], 'readwrite');
     // Both or neither: one transaction, so a description never points at a missing file.
     tx.objectStore(META).put(document);
-    tx.objectStore(FILES).put(file, document.id);
+    tx.objectStore(FILES).put(stored, document.id);
     await done(tx);
   }
 
