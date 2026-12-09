@@ -122,9 +122,9 @@
     var(--color-surface-muted) 100%
   );
   box-shadow: var(--elevation-level1);
-  /* Pinch and drag move the map, not the page. */
+  /* Pinch and drag move the map, not the page. (No overscroll-behavior: contain here: it kept a
+     wheel over the fully zoomed-out map from scrolling the page, 2026-12-09.) */
   touch-action: none;
-  overscroll-behavior: contain;
 }
 
 .canvas[data-pannable='true'] {

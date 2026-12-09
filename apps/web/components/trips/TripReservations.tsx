@@ -16,6 +16,7 @@ import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
 import { useLocale, useMessages } from '../I18nProvider';
+import { TimeField } from '../TimeField';
 import { RowMenu } from './RowMenu';
 import styles from './TripReservations.module.css';
 
@@ -276,11 +277,7 @@ export function TripReservations({
             </label>
             <label className={styles.field}>
               <span>{t.time}</span>
-              <input
-                type="time"
-                value={draft.checkInTime ?? ''}
-                onChange={(e) => set('checkInTime', e.target.value)}
-              />
+              <TimeField value={draft.checkInTime ?? ''} onChange={(v) => set('checkInTime', v)} />
             </label>
           </div>
           <div className={styles.pair}>
@@ -294,10 +291,9 @@ export function TripReservations({
             </label>
             <label className={styles.field}>
               <span>{t.time}</span>
-              <input
-                type="time"
+              <TimeField
                 value={draft.checkOutTime ?? ''}
-                onChange={(e) => set('checkOutTime', e.target.value)}
+                onChange={(v) => set('checkOutTime', v)}
               />
             </label>
           </div>

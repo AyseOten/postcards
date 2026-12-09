@@ -124,6 +124,8 @@ export function useMapViewport(
   });
   /** Centre of the start view on tall boxes; replaced by Türkiye's centre once measured. */
   const focus = useRef({ x: world.width * 0.58, y: world.height * 0.35 });
+  /** The zoom last drawn, for the wheel (the React state above may lag a frame). */
+  const zoomRef = useRef(MIN_ZOOM);
   /** True after a drag, pinch or long press, so the click that follows is ignored. */
   const suppressClick = useRef(false);
 
@@ -132,6 +134,7 @@ export function useMapViewport(
       viewRef.current = next;
       const zoom = paint(canvas, next, world, boxRef.current);
       if (zoom === undefined) return;
+      zoomRef.current = zoom;
       const state: ControlState = {
         canZoomIn: zoom < MAX_ZOOM - 0.001,
         canZoomOut: zoom > MIN_ZOOM + 0.001,
@@ -286,6 +289,10 @@ export function useMapViewport(
 
     function wheel(event: WheelEvent) {
       if (!active.current) return;
+      // Scrolling down over a map that is already fully zoomed out scrolls the page instead of
+      // being swallowed (2026-12-09: the map "stuck" on its start view and the page would not
+      // move). A pinch (ctrl + wheel) still never zooms the page.
+      if (!event.ctrlKey && event.deltaY > 0 && zoomRef.current <= MIN_ZOOM + 0.001) return;
       event.preventDefault();
       // Lines (Firefox) and pages become pixels; a trackpad pinch arrives as ctrl + wheel with
       // small steps, so it gets a stronger factor. Each step is capped so a fast flick stays smooth.
