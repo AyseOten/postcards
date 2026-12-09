@@ -242,7 +242,7 @@ export async function renderShareCard(model: ShareCardModel, fontFamily: string)
  * edges, a tinted picture box with the country's outline in its ink (or its code for places
  * drawn as dots), and its name under it.
  */
-function drawPostageStamp(
+export function drawPostageStamp(
   ctx: CanvasRenderingContext2D,
   code: string,
   name: string,

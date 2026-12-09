@@ -3,7 +3,7 @@
  * orthographic projection. A separate entry point (`@postcards/core/globe`) so the ~140 KB of
  * longitude/latitude data loads only when the globe is opened.
  */
-import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
+import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo';
 import type { CountryCode } from '../types';
 import type { MapShapeKind } from '../map/types';
 import { GLOBE_DOTS, GLOBE_LABELS, GLOBE_SHAPES } from './globe.generated';
@@ -115,4 +115,39 @@ export function zoomGlobe(view: GlobeView, factor: number): GlobeView {
 /** Longitude in −180…180. */
 function wrap(lon: number): number {
   return ((((lon + 180) % 360) + 360) % 360) - 180;
+}
+
+/** Where a place's name sits on the globe: a good centre to turn the globe to (Replay, 2026-12-10). */
+export function placeCentre(code: CountryCode): { lon: number; lat: number } | undefined {
+  const label = GLOBE_LABELS.find((l) => l.code === code);
+  return label ? { lon: label.lon, lat: label.lat } : undefined;
+}
+
+/** A point on the globe's visible side in pixels, or undefined behind it. */
+export function globePoint(
+  view: GlobeView,
+  lon: number,
+  lat: number,
+): { x: number; y: number } | undefined {
+  if (geoDistance([lon, lat], [view.centre.lon, view.centre.lat]) > Math.PI / 2) return undefined;
+  const xy = projectionFor(view)([lon, lat]);
+  return xy ? { x: xy[0], y: xy[1] } : undefined;
+}
+
+/**
+ * The great-circle route from a to b as an SVG path, drawn up to `fraction` (0–1) of its length,
+ * clipped to the visible side: a flight being drawn in the Replay.
+ */
+export function globeArc(
+  view: GlobeView,
+  a: { lon: number; lat: number },
+  b: { lon: number; lat: number },
+  fraction = 1,
+): string {
+  const along = geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
+  const steps = 48;
+  const end = Math.max(0, Math.min(1, fraction));
+  const points: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) points.push(along((i / steps) * end));
+  return geoPath(projectionFor(view)).digits(1)({ type: 'LineString', coordinates: points }) ?? '';
 }

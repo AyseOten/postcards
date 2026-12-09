@@ -504,6 +504,13 @@ export const tr = {
   },
   /** Travel Replay (Replay spec, 2026-12-09): lines from templates, no AI. */
   replay: {
+    labels: {
+      countries: 'ülke',
+      newCountries: 'yeni ülke',
+      continents: 'kıta',
+      km: 'km uçuş',
+      days: 'gün yolda',
+    },
     lines: {
       opening: '{year} seyahatlerim',
       countries: '{count} ülke, {continents} {continentWord}.',

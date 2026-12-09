@@ -493,6 +493,13 @@ export const en: Messages = {
   },
   /** Travel Replay (Replay spec, 2026-12-09): lines from templates, no AI. */
   replay: {
+    labels: {
+      countries: 'countries',
+      newCountries: 'new countries',
+      continents: 'continents',
+      km: 'km flown',
+      days: 'days away',
+    },
     lines: {
       opening: 'My {year} in travel',
       countries: '{count} countries, {continents} {continentWord}.',
