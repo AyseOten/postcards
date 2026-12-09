@@ -67,8 +67,7 @@ export const tr = {
     deleteForever: 'Hesabımı kalıcı olarak sil',
     backup: 'Google / Apple ile yedekle',
     title: 'Hesap',
-    intro:
-      'Verilerin cihazında saklanır; dilersen yedeklemek için hesap bağlayabilirsin.',
+    intro: 'Verilerin cihazında saklanır; dilersen yedeklemek için hesap bağlayabilirsin.',
     google: 'Google ile devam et',
     apple: 'Apple ile devam et',
     signedInAs: '{email} ile giriş yaptın',
@@ -450,7 +449,8 @@ export const tr = {
     newTitle: 'Yeni rota',
     toTrip: 'Seyahate dönüştür',
     toTripStart: 'Başlangıç tarihi (isteğe bağlı)',
-    toTripHint: 'Tarih girersen duraklar günlerine göre tarihlenir. Uçuş ve harcamaları seyahat sayfasında eklersin; rota fikrin burada kalır.',
+    toTripHint:
+      'Tarih girersen duraklar günlerine göre tarihlenir. Uçuş ve harcamaları seyahat sayfasında eklersin; rota fikrin burada kalır.',
     toTripCreate: 'Seyahat oluştur',
     toTripFailed: 'Seyahat kaydedilemedi. Biraz sonra yeniden dene.',
     titleLabel: 'Rotanın adı',
@@ -487,6 +487,22 @@ export const tr = {
     bannerText:
       'Google veya Apple ile giriş yap, ülkelerin ve anıların tüm cihazlarında yedeklensin; istemezsen hesapsız devam edebilirsin.',
     later: 'Daha sonra hatırlat',
+  },
+  /** Travel Replay (Replay spec, 2026-12-09): lines from templates, no AI. */
+  replay: {
+    lines: {
+      opening: '{year} seyahatlerim',
+      countries: '{count} ülke, {continents} {continentWord}.',
+      countriesOne: '1 ülke, {continents} {continentWord}.',
+      continentOne: 'kıta',
+      continentMany: 'kıta',
+      firstTime: 'İlk kez {country}.',
+      firstTimeMore: 'İlk kez {country} ve {more} yeni ülke daha.',
+      longestFlight: 'En uzun uçuş: {from} → {to}, {km} km.',
+      daysAway: '{days} gün yolda.',
+      daysAwayOne: '1 gün yolda.',
+      ending: 'Dünyam, anılarım. Postcards ile.',
+    },
   },
   favourites: {
     title: 'Favorilerin',
@@ -528,7 +544,8 @@ export const tr = {
     planCount: '{count} plan',
     past: 'Geçmiş seyahatler',
     undated: 'Tarihsiz',
-    undatedHint: 'İşaretlediğin ülkeler buraya seyahat olarak eklenir. Tarih ekle, zaman çizelgene girsin ve ilk ziyaret yılın güncellensin.',
+    undatedHint:
+      'İşaretlediğin ülkeler buraya seyahat olarak eklenir. Tarih ekle, zaman çizelgene girsin ve ilk ziyaret yılın güncellensin.',
     emptyTitle: 'Henüz seyahat yok',
     emptyText: 'İlk seyahatini ekle: nereye, ne zaman, hangi duraklarla.',
     suggest: 'Son gittiğin yer {country} bir seyahat olarak eklensin mi?',
