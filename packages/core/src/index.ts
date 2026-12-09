@@ -24,3 +24,4 @@ export {
 export * from './trips';
 export * from './account';
 export * from './replay';
+export * from './places';

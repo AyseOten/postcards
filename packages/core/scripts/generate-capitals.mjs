@@ -1,0 +1,136 @@
+/**
+ * Writes src/places/capitals.generated.ts: for every markable country, its capital's name,
+ * position and IANA time zone (Phase 3.5 spec §5.5: weather and local time).
+ *
+ * - Capitals and coordinates: Wikidata (CC0), the current capital (P36 without an end date).
+ * - Time zones: the IANA tz database's zone.tab (public domain); for countries with several
+ *   zones, the one whose reference point is nearest the capital.
+ *
+ * Run: pnpm --filter @postcards/core generate:capitals
+ */
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { listMarkable } from '../src/countries/index.ts';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = join(HERE, '../src/places/capitals.generated.ts');
+const USER_AGENT = 'postcards-data-script/1.0';
+const ZONE_TAB = 'https://raw.githubusercontent.com/eggert/tz/main/zone.tab';
+/** Codes that are not ISO 3166-1 in Wikidata: our code → Wikidata item. */
+const ITEMS_BY_HAND = { XK: 'Q1246', XN: 'Q23681' };
+
+async function sparql(query) {
+  const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}`;
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {
+      headers: { Accept: 'application/sparql-results+json', 'User-Agent': USER_AGENT },
+    });
+    if (response.ok) {
+      const json = await response.json();
+      return json.results.bindings.map((row) =>
+        Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value.value])),
+      );
+    }
+    if (attempt >= 3) throw new Error(`Wikidata ${response.status}`);
+    await new Promise((resolve) => setTimeout(resolve, 10000 * (attempt + 1)));
+  }
+}
+
+/** "+3507+13945" → degrees, from zone.tab's ISO 6709 coordinates. */
+function iso6709(text) {
+  const m = /^([+-]\d{4,6})([+-]\d{5,7})$/.exec(text);
+  if (!m) return undefined;
+  const part = (s, degDigits) => {
+    const sign = s[0] === '-' ? -1 : 1;
+    const d = Number(s.slice(1, 1 + degDigits));
+    const min = Number(s.slice(1 + degDigits, 3 + degDigits));
+    const sec = s.length > 3 + degDigits ? Number(s.slice(3 + degDigits)) : 0;
+    return sign * (d + min / 60 + sec / 3600);
+  };
+  return { lat: part(m[1], 2), lon: part(m[2], 3) };
+}
+
+const zoneText = await (await fetch(ZONE_TAB, { headers: { 'User-Agent': USER_AGENT } })).text();
+const zones = new Map();
+for (const line of zoneText.split('\n')) {
+  if (!line || line.startsWith('#')) continue;
+  const [code, coords, tz] = line.split('\t');
+  const at = iso6709(coords);
+  if (!at) continue;
+  if (!zones.has(code)) zones.set(code, []);
+  zones.get(code).push({ tz, ...at });
+}
+
+const rows = await sparql(`
+  SELECT ?iso ?item ?capital ?coord ?en ?tr WHERE {
+    ?item wdt:P31/wdt:P279* wd:Q6256 .
+    OPTIONAL { ?item wdt:P297 ?iso . }
+    ?item p:P36 ?statement . ?statement ps:P36 ?capital .
+    FILTER NOT EXISTS { ?statement pq:P582 ?end . }
+    ?capital wdt:P625 ?coord .
+    OPTIONAL { ?capital rdfs:label ?en . FILTER(LANG(?en) = "en") }
+    OPTIONAL { ?capital rdfs:label ?tr . FILTER(LANG(?tr) = "tr") }
+  }`);
+const extra = await sparql(`
+  SELECT ?item ?capital ?coord ?en ?tr WHERE {
+    VALUES ?item { ${Object.values(ITEMS_BY_HAND)
+      .map((q) => `wd:${q}`)
+      .join(' ')} }
+    ?item p:P36 ?statement . ?statement ps:P36 ?capital .
+    FILTER NOT EXISTS { ?statement pq:P582 ?end . }
+    ?capital wdt:P625 ?coord .
+    OPTIONAL { ?capital rdfs:label ?en . FILTER(LANG(?en) = "en") }
+    OPTIONAL { ?capital rdfs:label ?tr . FILTER(LANG(?tr) = "tr") }
+  }`);
+
+/** Our code → the first capital row found (the statement order is stable enough). */
+const byCode = new Map();
+for (const row of rows) if (row.iso && !byCode.has(row.iso)) byCode.set(row.iso, row);
+for (const [code, q] of Object.entries(ITEMS_BY_HAND)) {
+  const row = extra.find((r) => r.item.endsWith(`/${q}`));
+  if (row && !byCode.has(code)) byCode.set(code, row);
+}
+
+const point = (wkt) => {
+  const m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(wkt);
+  return m ? { lon: Number(m[1]), lat: Number(m[2]) } : undefined;
+};
+const round = (n) => Math.round(n * 100) / 100;
+
+const out = {};
+const missing = [];
+for (const { code } of listMarkable()) {
+  const row = byCode.get(code);
+  const at = row && point(row.coord);
+  // Kosovo and Northern Cyprus share their neighbours' zones.
+  const candidates = zones.get(code) ?? zones.get({ XK: 'RS', XN: 'CY' }[code]) ?? [];
+  if (!at || candidates.length === 0) {
+    missing.push(code);
+    continue;
+  }
+  const tz = candidates.reduce((best, z) =>
+    Math.hypot(z.lat - at.lat, z.lon - at.lon) < Math.hypot(best.lat - at.lat, best.lon - at.lon)
+      ? z
+      : best,
+  ).tz;
+  out[code] = [round(at.lat), round(at.lon), tz, row.en ?? '', row.tr ?? row.en ?? ''];
+}
+
+const body = Object.entries(out)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([code, v]) => `  ${code}: ${JSON.stringify(v)},`)
+  .join('\n');
+writeFileSync(
+  OUT,
+  `// Generated by scripts/generate-capitals.mjs on ${new Date().toISOString().slice(0, 10)}. Do not edit.
+// Capitals: Wikidata (CC0). Time zones: IANA tz database zone.tab (public domain).
+import type { CapitalRow } from './types';
+
+/** Country code → [latitude, longitude, IANA time zone, capital (en), capital (tr)]. */
+export const CAPITALS: Readonly<Record<string, CapitalRow>> = {
+${body}
+};
+`,
+);
+console.log(`${Object.keys(out).length} capitals; missing: ${missing.join(', ') || 'none'}`);
