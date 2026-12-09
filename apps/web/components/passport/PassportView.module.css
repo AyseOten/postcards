@@ -313,28 +313,18 @@
 }
 
 /* Under a stamp: how and when ("Gittim · 2019"). */
-.stampCaption {
-  display: block;
-  margin-block-start: 6px;
-  color: var(--color-accent-text);
-  font-size: var(--text-label-sm-font-size);
-  font-weight: var(--font-weight-strong);
-  text-align: center;
-}
-
-.stampCaption[data-status='lived'] {
-  color: var(--color-text);
-}
-
 /* No shadow on the stamps (2026-12-09): a shadow cast downwards filled the bottom holes with
    grey, so the bottom edge looked broken. The white stamp stands out on the grey panel. */
 .stampShadow {
   display: block;
 }
 
-/* The button around a stamp: no frame of its own; tapping opens the country detail. */
+/* The link around a stamp: no frame and no underline of its own (2026-12-09: the link's
+   underline ran under every word on the stamp); tapping opens the stamp's page. */
 .stamp {
   display: block;
+  color: inherit;
+  text-decoration: none;
   width: 100%;
   padding: 0;
   border: 0;

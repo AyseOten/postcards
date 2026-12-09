@@ -342,20 +342,6 @@ export function PassportView({
                             outline={hasStampShape(stamp.countryCode)}
                           />
                         </span>
-                        <span
-                          className={styles.stampCaption}
-                          data-status={mark?.status}
-                          aria-hidden="true"
-                        >
-                          {[
-                            mark?.status === 'lived'
-                              ? messages.status.lived
-                              : messages.status.visited,
-                            mark?.firstVisitYear,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
                       </Link>
                     </li>
                   );
