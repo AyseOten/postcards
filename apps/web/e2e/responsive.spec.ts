@@ -102,7 +102,7 @@ test.describe('Responsive: every page at every width', () => {
         );
         expect({ path, sideways, past: await overflowing(page) }).toEqual({
           path,
-          sideways: expect.any(Number) as number,
+          sideways: expect.any(Number),
           past: [],
         });
         expect(sideways, `${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(0);
