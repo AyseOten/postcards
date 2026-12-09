@@ -538,3 +538,80 @@ describe('Hazırlık on a trip (Phase 3.5 spec §5.2)', () => {
     expect(screen.queryByRole('region', { name: m.prep.title })).not.toBeInTheDocument();
   });
 });
+
+describe('flight details (Phase 3.5 spec §5.6)', () => {
+  async function openTrip(t: Trip) {
+    const repository = tripsRepo([t]);
+    render(
+      <TripPage
+        id={t.id}
+        repository={repository}
+        marks={marksRepo()}
+        postcards={postcardsRepo([])}
+      />,
+    );
+    await act(async () => {});
+    return repository;
+  }
+  const withFlight = () =>
+    trip({
+      id: 'a',
+      start: day(10),
+      flights: [{ id: 'f', from: 'IST', to: 'HND', date: day(10) }],
+    });
+
+  it('adds the airline, times, terminal and gate, and shows them on the row', async () => {
+    const repository = await openTrip(withFlight());
+    fireEvent.click(screen.getByRole('button', { name: /IST → HND için seçenekler/ }));
+    fireEvent.click(screen.getByRole('button', { name: m.flight.details }));
+    const form = screen.getByRole('form', { name: 'IST → HND ayrıntıları' });
+    const set = (name: string, value: string) =>
+      fireEvent.change(within(form).getByLabelText(name), { target: { value } });
+    set(m.trips.flightNumber, 'tk 52');
+    set(m.flight.airline, 'Türk Hava Yolları');
+    set(m.flight.departTime, '01:55');
+    set(m.flight.arriveTime, '19:15');
+    set(m.flight.terminal, '3');
+    set(m.flight.gate, 'B12');
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        flights: [
+          {
+            id: 'f',
+            from: 'IST',
+            to: 'HND',
+            date: day(10),
+            flightNumber: 'TK52',
+            airline: 'Türk Hava Yolları',
+            departTime: '01:55',
+            arriveTime: '19:15',
+            terminal: '3',
+            gate: 'B12',
+          },
+        ],
+      }),
+    );
+    expect(screen.queryByRole('form', { name: 'IST → HND ayrıntıları' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Türk Hava Yolları · 01:55 → 19:15 · Terminal 3 · Kapı B12'),
+    ).toBeInTheDocument();
+  });
+
+  it('refuses a flight number the trip would drop, instead of losing the flight', async () => {
+    const repository = await openTrip(withFlight());
+    fireEvent.click(screen.getByRole('button', { name: /IST → HND için seçenekler/ }));
+    fireEvent.click(screen.getByRole('button', { name: m.flight.details }));
+    const form = screen.getByRole('form', { name: 'IST → HND ayrıntıları' });
+    fireEvent.change(within(form).getByLabelText(m.trips.flightNumber), {
+      target: { value: 'TK-52' },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(within(form).getByRole('alert')).toHaveTextContent(m.flight.badNumber);
+    expect(repository.upsert).not.toHaveBeenCalled();
+  });
+});
