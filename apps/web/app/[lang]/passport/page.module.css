@@ -1,6 +1,8 @@
 /* Settings as compact rows: label on the left, control on the right. All values from tokens. */
 .settings {
-  /* Same card as the passport's own sections. */
+  /* Same card as the passport's own sections; never wider than its column (320 px phones). */
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-lg);
   border: 0;
   border-radius: var(--radius-xl);

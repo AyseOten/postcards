@@ -34,12 +34,12 @@ async function renderMap(initial: CountryMark[] = []) {
 const list = () => screen.getByRole('region', { name: m.list.title });
 
 describe('country list (SPEC.md §5.3)', () => {
-  it('opens and closes on phones', async () => {
+  it('on phones is a sheet "Kıtalar · 2/7", open at first, that closes and opens (2026-12-09)', async () => {
     await renderMap([mark('FR', 'visited'), mark('JP', 'lived'), mark('IS', 'wishlist')]);
-    const toggle = within(list()).getByRole('button', { name: new RegExp(m.list.title) });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(toggle);
+    const toggle = within(list()).getByRole('button', { name: 'Kıtalar · 2/7' });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('groups by continent with progress; continents open and close', async () => {
