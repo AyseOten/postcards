@@ -50,7 +50,10 @@
 
 .section {
   display: grid;
+  /* Never wider than the screen, whatever the content's natural width (2026-12-09). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
+  min-width: 0;
 }
 
 /* Buttons: the one standard (ui/Button.module.css): navy primary, tonal secondary. */
@@ -875,9 +878,11 @@
 
 .sectionHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: 2px var(--space-sm);
+  min-width: 0;
 }
 
 .sectionHeadText {

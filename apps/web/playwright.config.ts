@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * End-to-end tests in a real browser (ADR 0009 asked for them before release; ADR 0020).
  * They run against the production build (`pnpm build` first), on an Android phone (Chromium), an
- * iPhone (WebKit, as Safari) and a desktop, so CSS, pointer and touch behaviour that jsdom cannot see is covered.
+ * iPhone (WebKit, as Safari) and desktop Chrome, Firefox and Safari (2026-12-09: cross-browser),
+ * so CSS, pointer and touch behaviour that jsdom cannot see is covered in every engine.
  */
 const PORT = 3200;
 const CI = Boolean(process.env.CI);
@@ -26,6 +27,14 @@ export default defineConfig({
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: 'safari',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
     },
   ],
   webServer: {
