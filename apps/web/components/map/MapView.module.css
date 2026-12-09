@@ -43,6 +43,11 @@
     0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent);
 }
 
+/* After a click, only the card's own shadow (2026-12-09). */
+:global(html[data-input='pointer']) .search:focus-within {
+  box-shadow: var(--elevation-level1);
+}
+
 /* The field inside has no frame of its own; the card shows focus (above). */
 .searchInput:not(#_) {
   flex: 1;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   clearLocalData,
   exportAccount,
@@ -56,6 +56,7 @@ export function AccountSection({
   download = downloadAccountData,
   clearLocal = () => clearLocalData(localStores),
   embedded = false,
+  children,
 }: {
   repository?: AccountRepository;
   /**
@@ -63,6 +64,11 @@ export function AccountSection({
    * sign-in buttons wait behind one "Google / Apple ile yedekle".
    */
   embedded?: boolean;
+  /**
+   * The settings rows (Dil, Ana para birimi) inside the card: under the account when signed out,
+   * between the account and its actions when signed in (2026-12-09).
+   */
+  children?: ReactNode;
   /** For tests: the first sign-in upload and the "already uploaded" check. */
   upload?: (userId: string) => Promise<UploadSummary>;
   uploaded?: (userId: string) => boolean;
@@ -121,7 +127,8 @@ export function AccountSection({
         ? { state: 'running' }
         : { state: 'idle' };
 
-  if (!repo.available || !state.ready) return null;
+  // Without a backend (or before the account is known) only the settings rows show.
+  if (!repo.available || !state.ready) return children ? <>{children}</> : null;
 
   async function signIn(provider: SignInProvider) {
     setBusy(true);
@@ -191,30 +198,41 @@ export function AccountSection({
       )}
       {account ? (
         <>
-          <p className={styles.who}>
-            {account.email
-              ? format(messages.account.signedInAs, { email: account.email })
-              : messages.account.signedIn}
-          </p>
-          <UploadStatus
-            upload={progress}
-            already={progress.state === 'idle'}
-            onRetry={() => setAttempt((n) => n + 1)}
-          />
-          {/* One calm row of actions (2026-12-09 review): download, sign out, and the delete the
-              App Store asks for (5.1.1(v)) as a quieter red text button. */}
+          {/* Laid out like a settings screen (2026-12-09 review): who you are, the settings, a
+              row to download your data, and the account actions last, as full-width buttons. */}
+          <div className={styles.identity}>
+            <span className={styles.avatar} aria-hidden="true">
+              {(account.email ?? '?').charAt(0).toLocaleUpperCase()}
+            </span>
+            <span className={styles.identityText}>
+              <span className={styles.who}>
+                {account.email
+                  ? format(messages.account.signedInAs, { email: account.email })
+                  : messages.account.signedIn}
+              </span>
+              <UploadStatus
+                upload={progress}
+                already={progress.state === 'idle'}
+                onRetry={() => setAttempt((n) => n + 1)}
+              />
+            </span>
+          </div>
+          {children}
           <button
             type="button"
-            className={styles.backupButton}
+            className={styles.settingsRow}
             disabled={busy}
             onClick={() => void exportData()}
           >
-            {messages.account.exportData}
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
+            </svg>
+            <span>{messages.account.exportData}</span>
           </button>
-          <div className={styles.accountRow}>
+          <div className={styles.accountActions}>
             <button
               type="button"
-              className={styles.quietText}
+              className={styles.signOutButton}
               disabled={busy}
               aria-describedby="account-signout-note"
               onClick={() => void signOut()}
@@ -224,17 +242,17 @@ export function AccountSection({
             {!removing && (
               <button
                 type="button"
-                className={styles.dangerText}
+                className={styles.deleteButton}
                 disabled={busy}
                 onClick={() => setRemoving('warn')}
               >
                 {messages.account.deleteAccount}
               </button>
             )}
+            <p id="account-signout-note" className={styles.actionsNote}>
+              {messages.account.signOutNote}
+            </p>
           </div>
-          <p id="account-signout-note" className="visually-hidden">
-            {messages.account.signOutNote}
-          </p>
           {removing && (
             <div
               className={styles.confirm}
@@ -331,6 +349,7 @@ export function AccountSection({
               {messages.account.failed}
             </p>
           )}
+          {children}
         </>
       )}
     </section>

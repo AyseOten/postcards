@@ -1,3 +1,4 @@
+import { InputModality } from '../../components/InputModality';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
@@ -73,6 +74,7 @@ export default async function RootLayout({
           <AppShell locale={lang}>{children}</AppShell>
         </I18nProvider>
         <ThemeKeeper locale={lang} />
+        <InputModality />
         <VercelAnalytics />
       </body>
     </html>

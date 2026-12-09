@@ -27,20 +27,21 @@ export default async function Page(props: LocaleParams) {
           <h2 id="settings-title" className={styles.title}>
             {hasAccounts ? messages.settings.accountTitle : messages.settings.title}
           </h2>
-          <AccountSection embedded />
-          {/* Visible row labels; the controls carry the same names for screen readers. */}
-          <div className={styles.row}>
-            <span className={styles.label} aria-hidden="true">
-              {messages.language.label}
-            </span>
-            <LanguageSwitcher />
-          </div>
-          <div className={styles.row}>
-            <span className={styles.label} aria-hidden="true">
-              {messages.settings.homeCurrency}
-            </span>
-            <HomeCurrencySelect />
-          </div>
+          <AccountSection embedded>
+            {/* Visible row labels; the controls carry the same names for screen readers. */}
+            <div className={styles.row}>
+              <span className={styles.label} aria-hidden="true">
+                {messages.language.label}
+              </span>
+              <LanguageSwitcher />
+            </div>
+            <div className={styles.row}>
+              <span className={styles.label} aria-hidden="true">
+                {messages.settings.homeCurrency}
+              </span>
+              <HomeCurrencySelect />
+            </div>
+          </AccountSection>
         </section>
       </PassportView>
     </>

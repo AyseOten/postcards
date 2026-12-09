@@ -326,11 +326,10 @@
   color: var(--color-text);
 }
 
-/* The perforation mask cuts the shadow too, so the shadow sits on a wrapper around the stamp
-   only, not on the caption under it (2026-12-09: the caption looked blurred). */
+/* No shadow on the stamps (2026-12-09): a shadow cast downwards filled the bottom holes with
+   grey, so the bottom edge looked broken. The white stamp stands out on the grey panel. */
 .stampShadow {
   display: block;
-  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.12));
 }
 
 /* The button around a stamp: no frame of its own; tapping opens the country detail. */
