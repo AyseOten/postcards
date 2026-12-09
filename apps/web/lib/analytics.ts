@@ -5,6 +5,8 @@ import type { ListKind, MarkStatus, RatingCategory } from '@postcards/core';
  * dates or anything else that identifies a person or their travels.
  */
 export type AnalyticsEvent =
+  /** A trip's forecast was shown (Phase 3.5 spec §5.7); no place. */
+  | { name: 'weather_viewed' }
   /** A document was added to a trip (Phase 3.5 spec §5.7); nothing about the file. */
   | { name: 'document_added' }
   /** Flight details were saved (Phase 3.5 spec §5.7); nothing from the flight itself. */

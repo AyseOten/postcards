@@ -622,6 +622,28 @@ export const en: Messages = {
     invalid: 'Could not save: check-out cannot be before check-in.',
     privateNote: 'Reservations never go into a share.',
   },
+  /** "Hava ve saat" on a trip (Phase 3.5 spec §5.5). */
+  weather: {
+    title: 'Weather and time',
+    difference: '{hours} h',
+    sameTime: 'same time',
+    later: 'The forecast appears 9 days before the trip.',
+    loading: 'Loading the weather…',
+    failed: 'The weather could not be loaded right now.',
+    temps: '{high}°/{low}°',
+    chance: '{value}%',
+    mm: '{value} mm',
+    credit: 'Weather: MET Norway',
+    icons: {
+      sun: 'Sunny',
+      partly: 'Partly cloudy',
+      cloud: 'Cloudy',
+      fog: 'Fog',
+      rain: 'Rain',
+      snow: 'Snow',
+      storm: 'Thunderstorm',
+    },
+  },
   /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
   prep: {
     title: 'Preparation',

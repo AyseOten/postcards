@@ -1,0 +1,117 @@
+/* "Hava ve saat" (Stitch design, 2026-12-09). All values from tokens. */
+.card {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 4px var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--status-visited-map-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* One tile per day, as many as the forecast covers (up to nine); a sideways scroll on narrow
+   phones rather than squeezed tiles. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(3.75rem, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.day {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: var(--space-sm) 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  text-align: center;
+}
+
+.weekday,
+.rain {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.temps {
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon[data-icon='rain'],
+.icon[data-icon='storm'],
+.icon[data-icon='snow'] {
+  stroke: var(--status-visited-map-stroke);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+}
+
+.credit {
+  justify-self: start;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  text-decoration: none;
+}
+
+.credit:hover {
+  text-decoration: underline;
+}

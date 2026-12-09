@@ -634,6 +634,28 @@ export const tr = {
     invalid: 'Kaydedilemedi: çıkış tarihi girişten önce olamaz.',
     privateNote: 'Rezervasyonlar hiçbir paylaşıma girmez.',
   },
+  /** "Hava ve saat" on a trip (Phase 3.5 spec §5.5). */
+  weather: {
+    title: 'Hava ve saat',
+    difference: '{hours} saat',
+    sameTime: 'aynı saat',
+    later: 'Hava tahmini seyahatten 9 gün önce görünür.',
+    loading: 'Hava durumu yükleniyor…',
+    failed: 'Hava durumu şu an alınamadı.',
+    temps: '{high}°/{low}°',
+    chance: '%{value}',
+    mm: '{value} mm',
+    credit: 'Hava: MET Norway',
+    icons: {
+      sun: 'Güneşli',
+      partly: 'Parçalı bulutlu',
+      cloud: 'Bulutlu',
+      fog: 'Sisli',
+      rain: 'Yağmurlu',
+      snow: 'Karlı',
+      storm: 'Fırtınalı',
+    },
+  },
   /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
   prep: {
     title: 'Hazırlık',

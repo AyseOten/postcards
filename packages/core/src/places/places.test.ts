@@ -14,7 +14,8 @@ import {
 
 const AIRPORTS: Record<string, AirportPoint> = {
   IST: { lat: 41.26, lon: 28.74, city: 'Istanbul', countryCode: 'TR' },
-  NRT: { lat: 35.76, lon: 140.39, city: 'Tokyo', countryCode: 'JP' },
+  NRT: { lat: 35.76, lon: 140.39, city: 'Narita', countryCode: 'JP' },
+  AYT: { lat: 36.9, lon: 30.8, city: 'Antalya', countryCode: 'TR' },
 };
 const airport = (code: string) => AIRPORTS[code];
 const trip = (extra: Partial<Trip> = {}): Trip => ({
@@ -62,7 +63,7 @@ describe('capitals and time (Phase 3.5 spec §5.5)', () => {
 });
 
 describe('where to ask the weather for', () => {
-  it('uses the airport a flight lands at in the next stop’s country', () => {
+  it('uses the airport a flight lands at in the next stop’s country, named after the capital when near it', () => {
     const t = trip({
       stops: [{ id: 's', countryCode: 'JP', place: 'Kyoto' }],
       flights: [{ id: 'f', from: 'IST', to: 'NRT' }],
@@ -73,6 +74,18 @@ describe('where to ask the weather for', () => {
       lon: 140.39,
       name: 'Tokyo',
       timeZone: 'Asia/Tokyo',
+    });
+  });
+
+  it('keeps the airport’s own city far from the capital', () => {
+    const t = trip({
+      stops: [{ id: 's', countryCode: 'TR' }],
+      flights: [{ id: 'f', from: 'NRT', to: 'AYT' }],
+    });
+    expect(weatherPlace(t, '2026-12-10', 'tr', airport)).toMatchObject({
+      name: 'Antalya',
+      lat: 36.9,
+      timeZone: 'Europe/Istanbul',
     });
   });
 
@@ -125,11 +138,12 @@ describe('summarizing a MET Norway forecast', () => {
   it('gives each day its high, low, daytime sky and chance of rain, in local time', () => {
     // 2026-12-21 in Tokyo (UTC+9): 00:00–23:59 local is 15:00 the day before to 14:59 UTC.
     const steps = [
-      // Local 00:00, 09:00, 12:00, 21:00 on the 21st; the six-hour amounts at 00 and 12 count.
+      // Local 00:00, 09:00, 12:00, 21:00 on the 21st: the windows from 00:00 (0), 09:00 (2.3)
+      // and 21:00 (0) count; 12:00 falls inside the 09:00 window.
       { time: '2026-12-20T15:00:00Z', temp: 3.4, symbol: 'clearsky_night', rain: 0, mm: 0 },
-      { time: '2026-12-21T00:00:00Z', temp: 8.6, symbol: 'partlycloudy_day', rain: 12, mm: 9 },
-      { time: '2026-12-21T03:00:00Z', temp: 10.6, symbol: 'lightrain', rain: 64, mm: 2.3 },
-      { time: '2026-12-21T12:00:00Z', temp: 5, symbol: 'clearsky_night', rain: 0, mm: 0.4 },
+      { time: '2026-12-21T00:00:00Z', temp: 8.6, symbol: 'partlycloudy_day', rain: 12, mm: 2.3 },
+      { time: '2026-12-21T03:00:00Z', temp: 10.6, symbol: 'lightrain', rain: 64, mm: 9 },
+      { time: '2026-12-21T12:00:00Z', temp: 5, symbol: 'clearsky_night', rain: 0, mm: 0 },
       { time: '2026-12-21T15:00:00Z', temp: 2, symbol: 'clearsky_night', mm: 0 },
       // Outside the Nordics MET gives no chance of rain: only the amount.
       { time: '2026-12-22T03:00:00Z', temp: 9, symbol: 'clearsky_day', mm: 0 },

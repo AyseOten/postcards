@@ -4,6 +4,7 @@ import {
   LocalPostcardsRepository,
   LocalPreferencesRepository,
   LocalRatesRepository,
+  LocalWeatherRepository,
   LocalRatingsRepository,
   LocalTripsRepository,
   IndexedDbDocumentsRepository,
@@ -18,6 +19,7 @@ import {
   type PostcardsRepository,
   type PreferencesRepository,
   type RatesRepository,
+  type WeatherRepository,
   type RatingsRepository,
   type TripsRepository,
 } from '@postcards/data';
@@ -54,6 +56,9 @@ export const documentsRepository: DocumentsRepository = new IndexedDbDocumentsRe
 
 /** The last ECB exchange rates, for spending totals offline (Phase 3 spec §5.6). */
 export const ratesRepository: RatesRepository = new LocalRatesRepository();
+
+/** The last forecasts per place, for offline use (Phase 3.5 spec §5.5). */
+export const weatherRepository: WeatherRepository = new LocalWeatherRepository();
 
 let account: AccountRepository | undefined;
 
