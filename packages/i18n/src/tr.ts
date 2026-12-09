@@ -590,6 +590,8 @@ export const tr = {
     memoriesUpcomingText: 'Yazdığın her not tarih sırasıyla bu günlüğe eklenir.',
     memoryCountry: 'Hangi ülkede?',
     addDates: 'Tarih ekle',
+    datesOutside: 'Duraklar ve uçuşlar {range} arasında.',
+    datesUpdate: 'Seyahat tarihini güncelle',
     datesNone: 'Tarih yok',
     endBeforeStart: 'Dönüş, gidişten önce olamaz.',
     flights: 'Uçuşlar',
