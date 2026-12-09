@@ -263,6 +263,8 @@ export interface LocalStores {
   lists: ListsRepository;
   memories: PostcardsRepository;
   trips: TripsRepository;
+  /** Trip documents, on the device only (Phase 3.5 spec §5.4): never uploaded, but cleared. */
+  documents?: { clear(): Promise<void> };
 }
 
 export interface UploadSummary {
@@ -441,6 +443,7 @@ export async function clearLocalData(local: LocalStores): Promise<void> {
   for (const l of await local.lists.list()) await local.lists.remove(l.id);
   for (const p of await local.memories.list()) await local.memories.remove(p.id);
   for (const t of await local.trips.list()) await local.trips.remove(t.id);
+  await local.documents?.clear();
 }
 
 /** The codecs, for the sync step (§5.3) and tests. */

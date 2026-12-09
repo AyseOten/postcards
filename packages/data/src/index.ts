@@ -63,3 +63,10 @@ export {
   type SyncTable,
   type UploadSummary,
 } from './account-upload';
+export {
+  DOCUMENTS_DB,
+  IndexedDbDocumentsRepository,
+  type AddResult,
+  type DocumentsRepository,
+  type PickedFile,
+} from './documents-repository';

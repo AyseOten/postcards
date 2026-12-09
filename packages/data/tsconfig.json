@@ -1,6 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    // DOM types for the IndexedDB document store (Phase 3.5 spec §5.4). packages/core stays
+    // free of them; this package already holds the browser-facing implementations.
+    "lib": ["ES2022", "DOM"],
     "types": ["jest"]
   },
   "include": ["src"]

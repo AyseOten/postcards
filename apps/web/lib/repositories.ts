@@ -6,6 +6,8 @@ import {
   LocalRatesRepository,
   LocalRatingsRepository,
   LocalTripsRepository,
+  IndexedDbDocumentsRepository,
+  type DocumentsRepository,
   noAccount,
   SupabaseAccountRepository,
   type AccountRepository,
@@ -47,6 +49,9 @@ export const listsRepository: ListsRepository = new LocalListsRepository();
 /** The user's trips, with stops, flights and spending (Phase 3 spec §4). */
 export const tripsRepository: TripsRepository = new LocalTripsRepository();
 
+/** Trip documents, in IndexedDB on this device only (Phase 3.5 spec §5.4). */
+export const documentsRepository: DocumentsRepository = new IndexedDbDocumentsRepository();
+
 /** The last ECB exchange rates, for spending totals offline (Phase 3 spec §5.6). */
 export const ratesRepository: RatesRepository = new LocalRatesRepository();
 
@@ -77,4 +82,5 @@ export const localStores = {
   lists: listsRepository,
   memories: postcardsRepository,
   trips: tripsRepository,
+  documents: documentsRepository,
 };
