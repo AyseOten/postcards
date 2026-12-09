@@ -201,11 +201,12 @@ export function AccountSection({
             already={progress.state === 'idle'}
             onRetry={() => setAttempt((n) => n + 1)}
           />
-          <p className={styles.note}>{messages.account.syncSoon}</p>
+          {/* One calm row of actions (2026-12-09 review): download, sign out, and the delete the
+              App Store asks for (5.1.1(v)) as a quieter red text button. */}
           <div className={styles.actions}>
             <button
               type="button"
-              className={styles.primary}
+              className={styles.secondary}
               disabled={busy}
               onClick={() => void exportData()}
             >
@@ -215,24 +216,25 @@ export function AccountSection({
               type="button"
               className={styles.secondary}
               disabled={busy}
+              aria-describedby="account-signout-note"
               onClick={() => void signOut()}
             >
               {messages.account.signOut}
             </button>
-          </div>
-          <p className={styles.note}>{messages.account.signOutNote}</p>
-          {!removing && (
-            <div className={styles.actions}>
+            {!removing && (
               <button
                 type="button"
-                className={styles.danger}
+                className={styles.dangerText}
                 disabled={busy}
                 onClick={() => setRemoving('warn')}
               >
                 {messages.account.deleteAccount}
               </button>
-            </div>
-          )}
+            )}
+          </div>
+          <p id="account-signout-note" className="visually-hidden">
+            {messages.account.signOutNote}
+          </p>
           {removing && (
             <div
               className={styles.confirm}
@@ -345,7 +347,15 @@ function UploadStatus({
   onRetry: () => void;
 }) {
   const messages = useMessages();
-  if (already) return <p className={styles.status}>{messages.account.upToDate}</p>;
+  if (already)
+    return (
+      <p className={styles.synced}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+        {messages.account.upToDate}
+      </p>
+    );
   if (upload.state === 'running') {
     return (
       <p className={styles.status} role="status">

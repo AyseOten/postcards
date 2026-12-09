@@ -326,6 +326,11 @@
   color: var(--color-text);
 }
 
+/* The perforation mask cuts the shadow too, so the shadow sits on the list item. */
+.stamps > li {
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.12));
+}
+
 /* The button around a stamp: no frame of its own; tapping opens the country detail. */
 .stamp {
   display: block;

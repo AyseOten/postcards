@@ -86,9 +86,7 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     ]);
     const italy = stamps().getByRole('button', { name: 'İtalya, 2019' });
     expect(italy).toHaveTextContent('ITALIA');
-    // Album card (2026-12-08 design): the year on the card, the status under it.
-    expect(italy).toHaveTextContent('2019');
-    expect(italy).toHaveTextContent(/Gittim$/);
+    expect(italy).toHaveTextContent('Gittim · 2019');
     fireEvent.click(stamps().getByRole('button', { name: /^Kilitli/ }));
     expect(stamps().getByText(/1 ülkenin pulu seni bekliyor/)).toBeInTheDocument();
     expect(

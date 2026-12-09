@@ -292,7 +292,6 @@ export function PassportView({
                           code={mark.countryCode}
                           name={name(mark.countryCode)}
                           state="unvisited"
-                          variant="card"
                           outline={hasStampShape(mark.countryCode)}
                         />
                       </button>
@@ -339,7 +338,6 @@ export function PassportView({
                           name={name(stamp.countryCode)}
                           {...(mark?.firstVisitYear ? { year: mark.firstVisitYear } : {})}
                           lived={mark?.status === 'lived'}
-                          variant="card"
                           outline={hasStampShape(stamp.countryCode)}
                         />
                         <span
@@ -347,9 +345,14 @@ export function PassportView({
                           data-status={mark?.status}
                           aria-hidden="true"
                         >
-                          {mark?.status === 'lived'
-                            ? messages.status.lived
-                            : messages.status.visited}
+                          {[
+                            mark?.status === 'lived'
+                              ? messages.status.lived
+                              : messages.status.visited,
+                            mark?.firstVisitYear,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </span>
                       </button>
                     </li>

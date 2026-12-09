@@ -59,6 +59,8 @@ export interface ThemeColors {
   /** Destructive actions only (delete the account). Red, never coral (coral is an accent). */
   danger: Hex;
   onDanger: Hex;
+  /** Red text for a destructive text button (4.5:1 on the surface). */
+  dangerText: Hex;
   focusRing: Hex;
   mapOcean: Hex;
   mapLand: Hex;
@@ -108,6 +110,7 @@ const light: Theme = {
     secondary: p.teal,
     onSecondary: p.white,
     danger: p.dangerRed,
+    dangerText: p.dangerRed,
     onDanger: p.white,
     focusRing: p.deepNavy,
     mapOcean: p.mapSea,
@@ -177,6 +180,7 @@ const dark: Theme = {
     secondary: p.tealNight,
     onSecondary: p.white,
     danger: p.dangerNight,
+    dangerText: p.dangerTextNight,
     onDanger: p.white,
     focusRing: p.navyLight,
     mapOcean: p.nightSea,

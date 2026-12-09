@@ -29,11 +29,6 @@ interface PostageStampProps {
   state?: 'visited' | 'unvisited';
   /** False for places drawn as dots on the map: the code stands in for the outline. */
   outline?: boolean;
-  /**
-   * "card": the album's simple card from the Stitch design (2026-12-08): native name and the code
-   * in a ring on top, the outline, the name and the year; no perforation or postmark.
-   */
-  variant?: 'stamp' | 'card';
 }
 
 /**
@@ -50,7 +45,6 @@ export function PostageStamp({
   lived = false,
   state = 'visited',
   outline = true,
-  variant = 'stamp',
 }: PostageStampProps) {
   const Illustration = STAMP_ILLUSTRATIONS[code];
   const native = nativeCountryName(code);
@@ -59,7 +53,6 @@ export function PostageStamp({
       className={styles.stamp}
       data-ink={stampInk(code)}
       data-state={state}
-      data-variant={variant}
       data-rare={(state === 'visited' && isRareCountry(code)) || undefined}
     >
       {native && (
@@ -83,15 +76,7 @@ export function PostageStamp({
         <span className={styles.waves} />
       </span>
       <span className={styles.name}>{name}</span>
-      {variant === 'card' && (
-        <>
-          <span className={styles.ring} aria-hidden="true">
-            {code}
-          </span>
-          {year && <span className={styles.year}>{year}</span>}
-        </>
-      )}
-      {variant === 'stamp' && state === 'visited' && (
+      {state === 'visited' && (
         <span className={styles.postmark} aria-hidden="true">
           {lived && <StatusIcon status="lived" className={styles.lived} />}
           {year ?? code}

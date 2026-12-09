@@ -124,4 +124,5 @@ export const palette = {
   nightUnavailable: '#1B2633',
   goldLight: '#D9B85C',
   dangerNight: '#C8392E', // destructive actions on dark grounds; white text on it
+  dangerTextNight: '#F2877A', // red text on dark grounds (delete account as a text button)
 } as const satisfies Record<string, Hex>;
