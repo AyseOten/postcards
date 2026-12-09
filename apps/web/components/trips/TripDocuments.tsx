@@ -195,7 +195,7 @@ export function TripDocuments({
         <p className={styles.empty}>{t.empty}</p>
       ) : (
         <ul className={styles.grid}>
-          {documents.map((d) => (
+          {documents.map((d, i) => (
             <li key={d.id}>
               <button
                 type="button"
@@ -209,13 +209,13 @@ export function TripDocuments({
                   <span
                     className={styles.icon}
                     data-kind={d.type === 'application/pdf' ? 'pdf' : 'image'}
+                    data-tint={i % 2 ? 'teal' : 'coral'}
                     aria-hidden="true"
                   >
                     <FileIcon pdf={d.type === 'application/pdf'} />
                   </span>
                 )}
                 <span className={styles.name}>{d.name}</span>
-                <span className={styles.size}>{size(d.size)}</span>
               </button>
             </li>
           ))}
@@ -230,7 +230,8 @@ export function TripDocuments({
 
       <p className={styles.note}>
         {t.privateNote}
-        {documents.length > 0 &&
+        {/* The space used, once it starts to matter (half the device's share). */}
+        {used >= DOCUMENTS_MAX_BYTES / 2 &&
           ` · ${format(t.usage, { used: size(used), max: size(DOCUMENTS_MAX_BYTES) })}`}
       </p>
 

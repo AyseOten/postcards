@@ -9,6 +9,21 @@
   box-shadow: var(--elevation-level1);
 }
 
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.count,
+.stop {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
 .title {
   margin: 0;
   font-size: var(--text-title-md-font-size);
@@ -115,13 +130,14 @@
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
   overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
+/* Plain text as in the design; it still opens Maps, and says so on hover. */
 .address:hover {
   color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cancel {

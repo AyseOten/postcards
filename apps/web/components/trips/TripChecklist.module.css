@@ -39,12 +39,13 @@
   overflow: hidden;
   border-radius: var(--radius-full);
   background: var(--color-surface-muted)
-    linear-gradient(var(--status-visited-map-fill), var(--status-visited-map-fill)) no-repeat
-    0 0 / var(--progress) 100%;
+    linear-gradient(var(--status-visited-map-fill), var(--status-visited-map-fill)) no-repeat 0 0 /
+    var(--progress) 100%;
 }
 
 .groups {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
 }
@@ -102,8 +103,10 @@
 
 .text {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
   font-size: var(--text-body-md-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .text[data-done] {
@@ -126,7 +129,7 @@
 /* Desktop: quiet until the row is pointed at or focused; phones keep it visible. */
 @media (hover: hover) {
   .remove {
-    opacity: 0.35;
+    opacity: 0;
   }
 
   .item:hover .remove,

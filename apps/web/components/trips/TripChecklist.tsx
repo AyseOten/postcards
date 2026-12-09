@@ -110,7 +110,11 @@ export function TripChecklist({
                               )
                             }
                           />
-                          <span className={styles.text} data-done={item.done || undefined}>
+                          <span
+                            className={styles.text}
+                            data-done={item.done || undefined}
+                            title={item.text}
+                          >
                             {item.text}
                             {item.due && (
                               <span className={styles.due}>

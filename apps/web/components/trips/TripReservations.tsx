@@ -117,9 +117,16 @@ export function TripReservations({
 
   return (
     <section className={styles.card} aria-labelledby="trip-reservations">
-      <h2 id="trip-reservations" className={styles.title}>
-        {t.title}
-      </h2>
+      <div className={styles.head}>
+        <h2 id="trip-reservations" className={styles.title}>
+          {t.title}
+        </h2>
+        {reservations.length > 0 && (
+          <span className={styles.count}>
+            {format(messages.trips.reservationsCount, { count: reservations.length })}
+          </span>
+        )}
+      </div>
 
       {sorted.length === 0 && editing === undefined && <p className={styles.empty}>{t.empty}</p>}
 
@@ -138,19 +145,22 @@ export function TripReservations({
                   </span>
                   <div className={styles.body}>
                     <span className={styles.name}>{r.name}</span>
-                    <span className={styles.meta}>
-                      {[t.kinds[r.kind], stop && stopName(stop)].filter(Boolean).join(' · ')}
-                    </span>
-                    {(checkIn || checkOut) && (
+                    {/* "Giriş: 21 Ara 15:00 · Çıkış: 23 Ara 11:00" for a stay; "23 Ara 09:30 ·
+                        Nozomi 21 · Vagon 7" (the time and the note) for the rest (Stitch). */}
+                    {(r.kind === 'hotel' ? checkIn || checkOut : checkIn || r.note) && (
                       <span className={styles.meta}>
-                        {[
-                          checkIn && format(t.checkInAt, { when: checkIn }),
-                          checkOut && format(t.checkOutAt, { when: checkOut }),
-                        ]
+                        {(r.kind === 'hotel'
+                          ? [
+                              checkIn && format(t.checkInAt, { when: checkIn }),
+                              checkOut && format(t.checkOutAt, { when: checkOut }),
+                            ]
+                          : [checkIn, checkOut && `→ ${checkOut}`, r.note]
+                        )
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
                     )}
+                    {stop && <span className={styles.stop}>{stopName(stop)}</span>}
                   </div>
                   {r.confirmation && (
                     <button
@@ -205,7 +215,7 @@ export function TripReservations({
                     {left >= 0 && left <= 7 && ` · ${format(t.daysLeft, { count: left })}`}
                   </span>
                 )}
-                {r.note && <p className={styles.note}>{r.note}</p>}
+                {r.note && r.kind === 'hotel' && <p className={styles.note}>{r.note}</p>}
               </li>
             );
           })}
