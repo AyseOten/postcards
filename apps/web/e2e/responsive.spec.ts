@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, visited } from './helpers';
+import { visited } from './helpers';
 
 /**
  * Every screen at every common width (2026-12-09, product owner: high priority): small phone,
@@ -96,8 +96,16 @@ test.describe('Responsive: every page at every width', () => {
           .waitFor({ timeout: 3000 })
           .catch(() => {});
         await page.waitForTimeout(300);
-        await expectNoSidewaysScroll(page);
-        expect(await overflowing(page), `${path} at ${width}px`).toEqual([]);
+        // Report the page, how far it scrolls sideways and what sticks out, in one message.
+        const sideways = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect({ path, sideways, past: await overflowing(page) }).toEqual({
+          path,
+          sideways: expect.any(Number) as number,
+          past: [],
+        });
+        expect(sideways, `${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(0);
       }
     });
   }

@@ -10,7 +10,11 @@ test.describe('Pasaport (SPEC.md §5.5, 2026-12-09 design)', () => {
       '/tr/passport',
       visited(['TR', 'IT', 'DE', 'FR', 'ES', 'GR', 'PT', 'NO', 'JP', 'EG', 'US']),
     );
-    await expect(page.getByRole('heading', { name: 'Damgalar · 11' })).toBeVisible();
+    // Slow WebKit on CI: wait until the marks are read before counting the stamps.
+    await page.locator('[data-loaded]').first().waitFor();
+    await expect(page.getByRole('heading', { name: 'Damgalar · 11' })).toBeVisible({
+      timeout: 15_000,
+    });
     const collections = page.getByRole('region', { name: 'Koleksiyonlar' });
     await expect(collections).toContainText('İlk 10 Ülke');
     await expect(collections).not.toContainText('Schengen');
