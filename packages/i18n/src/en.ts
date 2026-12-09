@@ -644,6 +644,11 @@ export const en: Messages = {
       storm: 'Thunderstorm',
     },
   },
+  /** A typed time of day (2026-12-09). */
+  timeField: {
+    placeholder: 'HH:MM',
+    invalid: 'Write the time like 15:30.',
+  },
   /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
   prep: {
     title: 'Preparation',

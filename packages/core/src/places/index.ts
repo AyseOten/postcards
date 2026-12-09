@@ -292,3 +292,26 @@ export function parseMetForecast(raw: unknown): ForecastStep[] {
   }
   return steps;
 }
+
+/**
+ * A typed time made tidy: "1530" → "15:30", "9" → "09:00", "9:5" → "09:05", "" → "".
+ * Undefined when it is not a time of day.
+ */
+export function cleanTime(input: string): string | undefined {
+  const text = input.trim();
+  if (text === '') return '';
+  let hours: number;
+  let minutes: number;
+  const parts = /^(\d{1,2})[:.,\s](\d{1,2})$/.exec(text);
+  if (parts) {
+    hours = Number(parts[1]);
+    minutes = Number(parts[2]);
+  } else if (/^\d{1,4}$/.test(text)) {
+    hours = Number(text.length <= 2 ? text : text.slice(0, text.length - 2));
+    minutes = text.length <= 2 ? 0 : Number(text.slice(-2));
+  } else {
+    return undefined;
+  }
+  if (hours > 23 || minutes > 59) return undefined;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+}

@@ -656,6 +656,11 @@ export const tr = {
       storm: 'Fırtınalı',
     },
   },
+  /** A typed time of day (2026-12-09). */
+  timeField: {
+    placeholder: 'SS:DD',
+    invalid: 'Saati 15:30 gibi yaz.',
+  },
   /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
   prep: {
     title: 'Hazırlık',
