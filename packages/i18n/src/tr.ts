@@ -543,6 +543,21 @@ export const tr = {
     photo: 'Fotoğraf: {author} · {licence}',
   },
   /** "Anıların" on the country page (Phase 2 spec §5.8, ADR 0023). */
+  /** Flight details (Phase 3.5 spec §5.6). */
+  flight: {
+    details: 'Ayrıntılar',
+    detailsFor: '{route} ayrıntıları',
+    airline: 'Havayolu',
+    airlinePlaceholder: 'ör. Türk Hava Yolları',
+    departTime: 'Kalkış saati',
+    arriveTime: 'Varış saati',
+    terminal: 'Terminal',
+    gate: 'Kapı',
+    terminalShort: 'Terminal {value}',
+    gateShort: 'Kapı {value}',
+    localTimes: 'Saatler her havalimanının yerel saatiyle.',
+    badNumber: 'Uçuş numarası yalnızca harf ve rakam olabilir (en fazla 8), ör. TK198.',
+  },
   /** "Rezervasyonlar" on a trip (Phase 3.5 spec §5.3). */
   reservations: {
     title: 'Rezervasyonlar',

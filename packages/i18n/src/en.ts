@@ -531,6 +531,21 @@ export const en: Messages = {
       'First visas cover the trip or six months. With 2 visas used lawfully in the last 3 years, a 1-year, then 3- and 5-year multiple-entry visa may follow (since July 2025).',
     photo: 'Photo: {author} · {licence}',
   },
+  /** Flight details (Phase 3.5 spec §5.6). */
+  flight: {
+    details: 'Details',
+    detailsFor: '{route} details',
+    airline: 'Airline',
+    airlinePlaceholder: 'e.g. Turkish Airlines',
+    departTime: 'Departure time',
+    arriveTime: 'Arrival time',
+    terminal: 'Terminal',
+    gate: 'Gate',
+    terminalShort: 'Terminal {value}',
+    gateShort: 'Gate {value}',
+    localTimes: 'Times are local at each airport.',
+    badNumber: 'A flight number has only letters and digits (up to 8), e.g. TK198.',
+  },
   /** "Rezervasyonlar" on a trip (Phase 3.5 spec §5.3). */
   reservations: {
     title: 'Reservations',

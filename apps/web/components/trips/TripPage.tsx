@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useId, useState, type FormEvent } from 'react';
 import {
   tripDatesToFit,
+  AIRLINE_MAX_LENGTH,
+  GATE_MAX_LENGTH,
   BRAND,
   countriesToMark,
   editTrip,
@@ -401,6 +403,11 @@ export function TripPage({
                     <FlightRow
                       key={entry.flight.id}
                       flight={entry.flight}
+                      onSave={(next) =>
+                        change({
+                          flights: trip.flights.map((f) => (f.id === next.id ? next : f)),
+                        })
+                      }
                       onRemove={() => removeFlight(entry.flight)}
                     />
                   ),
@@ -913,14 +920,40 @@ function StopForm({
   );
 }
 
-function FlightRow({ flight, onRemove }: { flight: Flight; onRemove: () => void }) {
+/** A flight number the core keeps: letters and digits, spaces dropped (else the flight is lost). */
+function cleanFlightNumber(value: string): string | null {
+  const number = value.toUpperCase().replace(/\s/g, '');
+  return number === '' || /^[A-Z0-9]{1,8}$/.test(number) ? number : null;
+}
+
+function FlightRow({
+  flight,
+  onSave,
+  onRemove,
+}: {
+  flight: Flight;
+  onSave: (flight: Flight) => Promise<boolean>;
+  onRemove: () => void;
+}) {
   const messages = useMessages();
   const locale = useLocale();
   const range = useDateRange();
+  const [editing, setEditing] = useState(false);
   const km = flightKm(flight.from, flight.to);
   const route = `${flight.from} → ${flight.to}`;
+  const t = messages.flight;
+  const times =
+    flight.departTime || flight.arriveTime
+      ? `${flight.departTime ?? '–'} → ${flight.arriveTime ?? '–'}`
+      : undefined;
+  const details = [
+    flight.airline,
+    times,
+    flight.terminal && format(t.terminalShort, { value: flight.terminal }),
+    flight.gate && format(t.gateShort, { value: flight.gate }),
+  ].filter(Boolean);
   return (
-    <li className={styles.routeItem}>
+    <li className={styles.routeItem} data-editing={editing || undefined}>
       <span className={styles.flightIcon} aria-hidden="true">
         <svg viewBox="0 0 24 24" focusable="false">
           <path d="M2.5 13.5 21 6l-5.5 13-3-6.5z" />
@@ -931,6 +964,7 @@ function FlightRow({ flight, onRemove }: { flight: Flight; onRemove: () => void 
         <span className={styles.flightRoute}>
           {[route, range(flight.date), flight.flightNumber].filter(Boolean).join(' · ')}
         </span>
+        {details.length > 0 && <span className={styles.stopMeta}>{details.join(' · ')}</span>}
         {km !== undefined && (
           <span className={styles.stopMeta}>
             {format(messages.trips.km, { count: km.toLocaleString(locale) })}
@@ -939,9 +973,118 @@ function FlightRow({ flight, onRemove }: { flight: Flight; onRemove: () => void 
       </span>
       <RowMenu
         label={format(messages.trips.actions, { item: route })}
-        items={[{ label: messages.trips.remove, danger: true, onSelect: onRemove }]}
+        items={[
+          { label: t.details, onSelect: () => setEditing(true) },
+          { label: messages.trips.remove, danger: true, onSelect: onRemove },
+        ]}
       />
+      {editing && (
+        <FlightDetails
+          flight={flight}
+          onCancel={() => setEditing(false)}
+          onSave={async (next) => {
+            const ok = await onSave(next);
+            if (ok) setEditing(false);
+            return ok;
+          }}
+        />
+      )}
     </li>
+  );
+}
+
+/** "Ayrıntılar" (Phase 3.5 spec §5.6): typed in by hand; no live flight status. */
+function FlightDetails({
+  flight,
+  onSave,
+  onCancel,
+}: {
+  flight: Flight;
+  onSave: (flight: Flight) => Promise<boolean>;
+  onCancel: () => void;
+}) {
+  const messages = useMessages();
+  const t = messages.flight;
+  const [number, setNumber] = useState(flight.flightNumber ?? '');
+  const [airline, setAirline] = useState(flight.airline ?? '');
+  const [departTime, setDepartTime] = useState(flight.departTime ?? '');
+  const [arriveTime, setArriveTime] = useState(flight.arriveTime ?? '');
+  const [terminal, setTerminal] = useState(flight.terminal ?? '');
+  const [gate, setGate] = useState(flight.gate ?? '');
+  const [error, setError] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const clean = cleanFlightNumber(number);
+    if (clean === null) {
+      setError(true);
+      return;
+    }
+    const next: Flight = { id: flight.id, from: flight.from, to: flight.to };
+    if (flight.date) next.date = flight.date;
+    if (clean) next.flightNumber = clean;
+    if (airline.trim()) next.airline = airline.trim();
+    if (departTime) next.departTime = departTime;
+    if (arriveTime) next.arriveTime = arriveTime;
+    if (terminal.trim()) next.terminal = terminal.trim();
+    if (gate.trim()) next.gate = gate.trim();
+    setError(false);
+    if (await onSave(next)) track({ name: 'flight_details_saved' });
+  }
+
+  const field = (
+    label: string,
+    value: string,
+    set: (v: string) => void,
+    extra: { type?: string; maxLength?: number; placeholder?: string } = {},
+  ) => (
+    <label className={styles.field}>
+      <span className={styles.label}>{label}</span>
+      <input
+        className={styles.input}
+        value={value}
+        onChange={(event) => set(event.target.value)}
+        {...extra}
+      />
+    </label>
+  );
+
+  return (
+    <form
+      className={styles.form}
+      aria-label={format(t.detailsFor, { route: `${flight.from} → ${flight.to}` })}
+      onSubmit={(event) => void submit(event)}
+      onKeyDown={(event) => event.key === 'Escape' && onCancel()}
+    >
+      <div className={styles.fields}>
+        {field(messages.trips.flightNumber, number, setNumber, {
+          maxLength: 10,
+          placeholder: messages.trips.flightNumberPlaceholder,
+        })}
+        {field(t.airline, airline, setAirline, {
+          maxLength: AIRLINE_MAX_LENGTH,
+          placeholder: t.airlinePlaceholder,
+        })}
+        {field(t.departTime, departTime, setDepartTime, { type: 'time' })}
+        {field(t.arriveTime, arriveTime, setArriveTime, { type: 'time' })}
+        {field(t.terminal, terminal, setTerminal, { maxLength: GATE_MAX_LENGTH })}
+        {field(t.gate, gate, setGate, { maxLength: GATE_MAX_LENGTH })}
+      </div>
+      <p className={styles.stopMeta}>{t.localTimes}</p>
+      {error && (
+        <p className={styles.error} role="alert">
+          {t.badNumber}
+        </p>
+      )}
+      <div className={styles.buttons}>
+        <button type="button" className={styles.secondary} onClick={onCancel}>
+          {messages.trips.cancel}
+        </button>
+        <button type="submit" className={styles.primary}>
+          {messages.trips.save}
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -953,6 +1096,7 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
   const [to, setTo] = useState<string>();
   const [date, setDate] = useState('');
   const [number, setNumber] = useState('');
+  const [badNumber, setBadNumber] = useState(false);
   const same = Boolean(from && to && from === to);
 
   if (!open) {
@@ -969,12 +1113,18 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!from || !to || same) return;
+    const clean = cleanFlightNumber(number);
+    if (clean === null) {
+      setBadNumber(true);
+      return;
+    }
+    setBadNumber(false);
     const ok = await onAdd({
       id: newId(),
       from,
       to,
       ...(date ? { date } : {}),
-      ...(number.trim() ? { flightNumber: number.trim() } : {}),
+      ...(clean ? { flightNumber: clean } : {}),
     });
     if (ok) {
       // Saved: the form closes, as for stops (2026-12-08 feedback: an open form looked unsaved).
@@ -1021,7 +1171,7 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
           <input
             className={styles.input}
             value={number}
-            maxLength={8}
+            maxLength={10}
             placeholder={messages.trips.flightNumberPlaceholder}
             onChange={(event) => setNumber(event.target.value)}
           />
@@ -1030,6 +1180,11 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
       {same && (
         <p className={styles.error} role="alert">
           {messages.trips.sameAirport}
+        </p>
+      )}
+      {badNumber && (
+        <p className={styles.error} role="alert">
+          {messages.flight.badNumber}
         </p>
       )}
       <div className={styles.buttons}>
