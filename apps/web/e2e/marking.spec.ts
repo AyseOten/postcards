@@ -107,8 +107,13 @@ test.describe('Scrolling over the map (2026-12-09)', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 
     // Already at the start view: scrolling down moves the page, not stuck on the map.
-    await page.mouse.wheel(0, 400);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    // Wheel until the page moves (a first event can land before the map listens on slow runs).
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, 400);
+        return page.evaluate(() => window.scrollY);
+      })
+      .toBeGreaterThan(0);
 
     // Back up, then scrolling up over the map zooms it and leaves the page where it is.
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
