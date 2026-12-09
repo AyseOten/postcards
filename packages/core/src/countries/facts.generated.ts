@@ -128,12 +128,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   AZ: {
     currencies: ['AZN'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Azerbajiani_landscape_banner.jpg/1920px-Azerbajiani_landscape_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Azerbajiani_landscape_banner.jpg',
-      author: 'Azerbajiani_landscape_-_Another_version.jpg: *Original: Matthew Hadley (nickname',
-      licence: 'CC BY 1.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Centro_hist%C3%B3rico%2C_Baku%2C_Azerbaiy%C3%A1n%2C_2016-09-26%2C_DD_221-223_HDR.jpg/1920px-Centro_hist%C3%B3rico%2C_Baku%2C_Azerbaiy%C3%A1n%2C_2016-09-26%2C_DD_221-223_HDR.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Centro_hist%C3%B3rico,_Baku,_Azerbaiy%C3%A1n,_2016-09-26,_DD_221-223_HDR.jpg',
+      author: 'Diego Delso',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 274,
+      height: 1176,
     },
   },
   BA: {
@@ -326,12 +326,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   CA: {
     currencies: ['CAD'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Alberta_%28Canada%29_banner_Herbert_lake_shore.png/1920px-Alberta_%28Canada%29_banner_Herbert_lake_shore.png',
-      page: 'https://commons.wikimedia.org/wiki/File:Alberta_(Canada)_banner_Herbert_lake_shore.png',
-      author: 'User:Florian Fuchs',
-      licence: 'CC BY 3.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/1_moraine_lake_pano_2019.jpg/1920px-1_moraine_lake_pano_2019.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:1_moraine_lake_pano_2019.jpg',
+      author: 'Chensiyuan',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 275,
+      height: 1025,
     },
   },
   CD: {
@@ -370,12 +370,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   CH: {
     currencies: ['CHF'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/S%C3%B6renberg_banner.jpg/1920px-S%C3%B6renberg_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:S%C3%B6renberg_banner.jpg',
-      author: 'Waldemmental_Juli2007.jpg: Simon Koopmann derivative work: Jjtkk',
-      licence: 'CC BY-SA 2.0 de',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/1_lauterbrunnen_valley_2012.jpg/1920px-1_lauterbrunnen_valley_2012.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:1_lauterbrunnen_valley_2012.jpg',
+      author: 'chensiyuan',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 274,
+      height: 1281,
     },
   },
   CI: {
@@ -392,12 +392,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   CL: {
     currencies: ['CLF', 'CLP'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Macizo_Paine_al_Amanecer_Torres_del_Paine.jpg/1920px-Macizo_Paine_al_Amanecer_Torres_del_Paine.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Macizo_Paine_al_Amanecer_Torres_del_Paine.jpg',
-      author: 'Natalia Reyes Escobar',
-      licence: 'CC BY-SA 4.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/A_view_towards_Torres_Del_Paine.jpg/1920px-A_view_towards_Torres_Del_Paine.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:A_view_towards_Torres_Del_Paine.jpg',
+      author: 'Winky from Oxford, UK',
+      licence: 'CC BY 2.0',
       width: 1920,
-      height: 784,
+      height: 1280,
     },
   },
   CM: {
@@ -469,12 +469,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   CY: {
     currencies: ['EUR'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Vouni_%28Cyprus%29_banner.jpg/1920px-Vouni_%28Cyprus%29_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Vouni_(Cyprus)_banner.jpg',
-      author: 'Kaktus999',
-      licence: 'CC0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Petra_tou_romiou_5.jpg/1920px-Petra_tou_romiou_5.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Petra_tou_romiou_5.jpg',
+      author: 'This photo was taken by Anton Zelenov. Please credit this with : Photo : Anton Z',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 274,
+      height: 1280,
     },
   },
   CZ: {
@@ -788,12 +788,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   GY: {
     currencies: ['GYD'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Guyana_banner.jpg/1920px-Guyana_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Guyana_banner.jpg',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Kaieteur_Falls_Guyana_%282%29_2007.jpg/1920px-Kaieteur_Falls_Guyana_%282%29_2007.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Kaieteur_Falls_Guyana_(2)_2007.jpg',
       author: 'Bill Cameron',
       licence: 'CC BY-SA 3.0',
       width: 1920,
-      height: 274,
+      height: 1009,
     },
   },
   HN: {
@@ -843,12 +843,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   ID: {
     currencies: ['IDR'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Bali_banner_Sunset.jpg/1920px-Bali_banner_Sunset.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Bali_banner_Sunset.jpg',
-      author: 'Dohduhdah',
-      licence: 'CC0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Rice_terraces%2C_Bali.jpg/1920px-Rice_terraces%2C_Bali.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Rice_terraces,_Bali.jpg',
+      author: 'Vyacheslav Argenberg',
+      licence: 'CC BY 4.0',
       width: 1920,
-      height: 274,
+      height: 1280,
     },
   },
   IE: {
@@ -898,12 +898,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   IR: {
     currencies: ['IRR'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/North_of_tehran.jpg/1920px-North_of_tehran.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:North_of_tehran.jpg',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Naqsh-e_Jahan_Square_from_the_gheisariye_Vault.jpg/1920px-Naqsh-e_Jahan_Square_from_the_gheisariye_Vault.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Naqsh-e_Jahan_Square_from_the_gheisariye_Vault.jpg',
       author: 'Amir Pashaei',
       licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 759,
+      height: 1169,
     },
   },
   IS: {
@@ -931,12 +931,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   JM: {
     currencies: ['JMD'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Jamaica_banner.jpg/1920px-Jamaica_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Jamaica_banner.jpg',
-      author: 'Konstantin Papushin https://www.flickr.com/photos/papushin/',
-      licence: 'CC BY-SA 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Jamaica%2C_Negril%2C_Bloody_Bay_2013_%288488947867%29.jpg/1920px-Jamaica%2C_Negril%2C_Bloody_Bay_2013_%288488947867%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Jamaica,_Negril,_Bloody_Bay_2013_(8488947867).jpg',
+      author: 'wardyboy400',
+      licence: 'CC BY 2.0',
       width: 1920,
-      height: 274,
+      height: 1080,
     },
   },
   JO: {
@@ -986,12 +986,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   KH: {
     currencies: ['KHR'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Angkor_panorama_banner.jpg/1920px-Angkor_panorama_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Angkor_panorama_banner.jpg',
-      author: 'Chris https://www.flickr.com/photos/11581043@N00',
-      licence: 'CC BY-SA 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Angkor_Wat_with_its_reflection_%28cropped%29.jpg/1920px-Angkor_Wat_with_its_reflection_%28cropped%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Angkor_Wat_with_its_reflection_(cropped).jpg',
+      author: 'Satdeep Gill',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 274,
+      height: 967,
     },
   },
   KI: {
@@ -1052,23 +1052,23 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   KW: {
     currencies: ['KWD'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Kuwait_sunset_banner.jpg/1920px-Kuwait_sunset_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Kuwait_sunset_banner.jpg',
-      author: 'Jack Versloot https://www.flickr.com/photos/jackversloot/',
-      licence: 'CC BY 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Kuwait_City_Kuwait_Towers_View_to_the_al-Hamra_Tower.jpg/1920px-Kuwait_City_Kuwait_Towers_View_to_the_al-Hamra_Tower.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Kuwait_City_Kuwait_Towers_View_to_the_al-Hamra_Tower.jpg',
+      author: 'Zairon',
+      licence: 'CC BY 4.0',
       width: 1920,
-      height: 275,
+      height: 1344,
     },
   },
   KZ: {
     currencies: ['KZT'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Kazakhstan_banner_2.jpg/1920px-Kazakhstan_banner_2.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Kazakhstan_banner_2.jpg',
-      author: 'Dmitry A. Mottl (original) This derivative work (cropped): SHB2000',
-      licence: 'CC BY-SA 3.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/%D0%91%D0%90%D0%9E%2C_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B5_%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE._%28_Big_Almaty_Lake%29.jpg/1920px-%D0%91%D0%90%D0%9E%2C_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B5_%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE._%28_Big_Almaty_Lake%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:%D0%91%D0%90%D0%9E,_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B5_%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE._(_Big_Almaty_Lake).jpg',
+      author: 'Exxocette',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 275,
+      height: 1182,
     },
   },
   LA: {
@@ -1239,12 +1239,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   MG: {
     currencies: ['MGA'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Madagascar_banner.jpg/1920px-Madagascar_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Madagascar_banner.jpg',
-      author: 'Landscape_Madagascar_07.jpg: Bernard Gagnon derivative work: Jjtkk',
-      licence: 'CC BY-SA 3.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/%22_Avenue_of_the_Baobabs_%22_%28Adansonia_grandidieri%29_%289576865450%29.jpg/1920px-%22_Avenue_of_the_Baobabs_%22_%28Adansonia_grandidieri%29_%289576865450%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:%22_Avenue_of_the_Baobabs_%22_(Adansonia_grandidieri)_(9576865450).jpg',
+      author: 'Bernard DUPONT from FRANCE',
+      licence: 'CC BY-SA 2.0',
       width: 1920,
-      height: 274,
+      height: 1201,
     },
   },
   MH: {
@@ -1426,45 +1426,45 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   NI: {
     currencies: ['NIO'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Cattle_in_dry_season%2C_Nicaragua_banner.jpg/1920px-Cattle_in_dry_season%2C_Nicaragua_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Cattle_in_dry_season,_Nicaragua_banner.jpg',
-      author: 'Neil Palmer (CIAT)',
-      licence: 'CC BY-SA 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Catedral_de_Granada%2C_Nicaragua_2.jpg/1920px-Catedral_de_Granada%2C_Nicaragua_2.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Catedral_de_Granada,_Nicaragua_2.jpg',
+      author: 'ruben i',
+      licence: 'CC BY 2.0',
       width: 1920,
-      height: 274,
+      height: 1280,
     },
   },
   NL: {
     currencies: ['AWG', 'EUR', 'USD'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Leiden-NL-Banner-2.jpg/1920px-Leiden-NL-Banner-2.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Leiden-NL-Banner-2.jpg',
-      author: 'Traveler100',
-      licence: 'CC BY-SA 3.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/The_windmills_of_Kinderdijk.JPG/1920px-The_windmills_of_Kinderdijk.JPG',
+      page: 'https://commons.wikimedia.org/wiki/File:The_windmills_of_Kinderdijk.JPG',
+      author: 'Tarod',
+      licence: 'CC BY-SA 3.0 nl',
       width: 1920,
-      height: 275,
+      height: 1280,
     },
   },
   NO: {
     currencies: ['NOK'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Raftsundet_%28Lofoten%29_banner_Panorama.jpg/1920px-Raftsundet_%28Lofoten%29_banner_Panorama.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Raftsundet_(Lofoten)_banner_Panorama.jpg',
-      author: 'Ximonic, Simo Räsänen',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg/1920px-Geirangerfjord_from_%C3%98rnesvingen%2C_2013_June.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg',
+      author: 'Ximonic (Simo Räsänen)',
       licence: 'CC BY-SA 3.0',
       width: 1920,
-      height: 274,
+      height: 1078,
     },
   },
   NP: {
     currencies: ['NPR'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Nepal_banner2.jpg/1920px-Nepal_banner2.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Nepal_banner2.jpg',
-      author: 'Mountains_as_seen_from_Chisopani_-_panaroma_-_Flickr_-_thapa.laxman.jpg: Laxman ',
-      licence: 'CC BY-SA 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Kathmandu_Durbar_Square%2C_Shiva_Parvati_Temple%2C_Nepal_%28edit%29.jpg/1920px-Kathmandu_Durbar_Square%2C_Shiva_Parvati_Temple%2C_Nepal_%28edit%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Kathmandu_Durbar_Square,_Shiva_Parvati_Temple,_Nepal_(edit).jpg',
+      author: 'Original: Vyacheslav Argenberg Derivative work: UnpetitproleX',
+      licence: 'CC BY 4.0',
       width: 1920,
-      height: 274,
+      height: 1352,
     },
   },
   NR: {
@@ -1602,12 +1602,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   PY: {
     currencies: ['PYG'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Paraguay_Jesuit_Banner.jpg/1920px-Paraguay_Jesuit_Banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Paraguay_Jesuit_Banner.jpg',
-      author: 'Greg Schechter from San Francisco, USA',
-      licence: 'CC BY 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/00_3819_Asunci%C3%B3n_-_Paraguay_%28S%C3%BCdamerika%29.jpg/1920px-00_3819_Asunci%C3%B3n_-_Paraguay_%28S%C3%BCdamerika%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:00_3819_Asunci%C3%B3n_-_Paraguay_(S%C3%BCdamerika).jpg',
+      author: 'W. Bulach',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 275,
+      height: 1258,
     },
   },
   QA: {
@@ -1690,12 +1690,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   SC: {
     currencies: ['SCR'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/2005-03-13_08-55-02_Seychelles_-_Misere.jpg/1920px-2005-03-13_08-55-02_Seychelles_-_Misere.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:2005-03-13_08-55-02_Seychelles_-_Misere.jpg',
-      author: 'Hansueli Krapf This file was uploaded with Commonist. NOTE: This image is a pano',
-      licence: 'CC BY-SA 3.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Anse_Source_d%27Argent_-_La_Digue_-_Seychelles_-_04.jpg/1920px-Anse_Source_d%27Argent_-_La_Digue_-_Seychelles_-_04.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Anse_Source_d%27Argent_-_La_Digue_-_Seychelles_-_04.jpg',
+      author: 'NorbertNagel',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 273,
+      height: 1203,
     },
   },
   SD: {
@@ -1712,12 +1712,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   SE: {
     currencies: ['SEK'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Nykulla_banner.JPG/1920px-Nykulla_banner.JPG',
-      page: 'https://commons.wikimedia.org/wiki/File:Nykulla_banner.JPG',
-      author: 'User:Pieter Kuiper',
-      licence: 'Public domain',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Skeppsbrokajen_Gamla_Stan_from_Skeppsholmen_Stockholm_2016_01.jpg/1920px-Skeppsbrokajen_Gamla_Stan_from_Skeppsholmen_Stockholm_2016_01.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Skeppsbrokajen_Gamla_Stan_from_Skeppsholmen_Stockholm_2016_01.jpg',
+      author: 'Julian Herzog (Website)',
+      licence: 'CC BY 4.0',
       width: 1920,
-      height: 275,
+      height: 1080,
     },
   },
   SG: {
@@ -2053,12 +2053,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   UZ: {
     currencies: ['UZS'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Registan_banner.jpg/1920px-Registan_banner.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Registan_banner.jpg',
-      author: 'https://www.flickr.com/photos/dalbera/ Jean-Pierre Dalbéra',
-      licence: 'CC BY 2.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Memorial_complex_%22Registan%22_in_Samarkand_%280%29.jpg/1920px-Memorial_complex_%22Registan%22_in_Samarkand_%280%29.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Memorial_complex_%22Registan%22_in_Samarkand_(0).jpg',
+      author: 'Ziegler175',
+      licence: 'CC BY-SA 4.0',
       width: 1920,
-      height: 274,
+      height: 1224,
     },
   },
   VA: {
@@ -2097,12 +2097,12 @@ export const COUNTRY_FACTS: Readonly<Record<string, CountryFacts>> = {
   VN: {
     currencies: ['VND'],
     photo: {
-      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/R%C3%ADo_Saig%C3%B3n%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_29.JPG/1920px-R%C3%ADo_Saig%C3%B3n%2C_Ciudad_Ho_Chi_Minh%2C_Vietnam%2C_2013-08-14%2C_DD_29.JPG',
-      page: 'https://commons.wikimedia.org/wiki/File:R%C3%ADo_Saig%C3%B3n,_Ciudad_Ho_Chi_Minh,_Vietnam,_2013-08-14,_DD_29.JPG',
-      author: 'Diego Delso',
-      licence: 'CC BY-SA 3.0',
+      url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg/1920px-View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:View_of_sea_from_Titov_Island,_Ha_Long_Bay,_Vietnam,_20240128_1337_3732.jpg',
+      author: 'Jakub Hałun',
+      licence: 'CC BY 4.0',
       width: 1920,
-      height: 837,
+      height: 1282,
     },
   },
   VU: {

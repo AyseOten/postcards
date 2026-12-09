@@ -40,3 +40,6 @@ The product owner found the country page empty: "there should be a photo and at 
 3. the banner.
 
 Images from space (file names with "from ISS", "astronaut" or "NASA") no longer count as photos. 44 countries still use a banner; popular ones among them get a hand-picked Commons photo next.
+
+## Amendment (2026-12-09): hand-picked Commons photos for popular countries
+22 popular countries that still had a banner (or a weak pick) now use a Commons photo chosen by hand. Each is a large landscape photo of a well-known place, and no portraits of people were chosen. The list is `PHOTO_BY_HAND` in the generator, and each photo's licence is still checked. Banners left: 22 (Portugal among them uses its Unsplash photo), mostly smaller countries.
