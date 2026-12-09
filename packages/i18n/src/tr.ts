@@ -558,6 +558,33 @@ export const tr = {
     localTimes: 'Saatler her havalimanının yerel saatiyle.',
     badNumber: 'Uçuş numarası yalnızca harf ve rakam olabilir (en fazla 8), ör. TK198.',
   },
+  /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
+  documents: {
+    title: 'Belgeler',
+    add: '+ Belge ekle',
+    empty: 'Biletler, otel onayları ve QR kodları burada, internet olmasa da elinin altında.',
+    unavailable: 'Bu tarayıcı belgeleri saklayamıyor (gizli pencere olabilir).',
+    privateNote:
+      'Belgeler yalnızca bu cihazda saklanır; hesabına yüklenmez ve diğer cihazlarında görünmez.',
+    usage: '{used} / {max} kullanılıyor',
+    kb: '{count} KB',
+    mb: '{count} MB',
+    openLabel: '{name} belgesini aç',
+    download: 'İndir',
+    remove: 'Sil',
+    close: 'Kapat',
+    removed: '“{name}” silindi.',
+    noPreview: 'Bu dosya burada gösterilemiyor; indirip açabilirsin.',
+    saveFailed: 'Belge kaydedilemedi. Tarayıcının site verilerine izin verdiğinden emin ol.',
+    refused: {
+      type: '“{name}” eklenemedi: yalnızca PDF, JPG, PNG ve HEIC.',
+      empty: '“{name}” boş bir dosya.',
+      tooBig: '“{name}” çok büyük: en fazla 10 MB.',
+      tripFull: 'Bir seyahatte en fazla 30 belge olabilir.',
+      deviceFull: 'Bu cihazda belgeler için ayrılan 200 MB doldu.',
+      unavailable: 'Bu tarayıcı belgeleri saklayamıyor.',
+    },
+  },
   /** "Rezervasyonlar" on a trip (Phase 3.5 spec §5.3). */
   reservations: {
     title: 'Rezervasyonlar',

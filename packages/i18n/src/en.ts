@@ -546,6 +546,33 @@ export const en: Messages = {
     localTimes: 'Times are local at each airport.',
     badNumber: 'A flight number has only letters and digits (up to 8), e.g. TK198.',
   },
+  /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
+  documents: {
+    title: 'Documents',
+    add: '+ Add a document',
+    empty: 'Tickets, hotel confirmations and QR codes, at hand even offline.',
+    unavailable: 'This browser cannot keep documents (it may be a private window).',
+    privateNote:
+      'Documents stay on this device only; they are not uploaded to your account or shown on your other devices.',
+    usage: '{used} of {max} used',
+    kb: '{count} KB',
+    mb: '{count} MB',
+    openLabel: 'Open {name}',
+    download: 'Download',
+    remove: 'Delete',
+    close: 'Close',
+    removed: '“{name}” deleted.',
+    noPreview: 'This file cannot be shown here; download it to open it.',
+    saveFailed: 'The document could not be saved. Make sure the browser allows site data.',
+    refused: {
+      type: 'Could not add “{name}”: only PDF, JPG, PNG and HEIC.',
+      empty: '“{name}” is an empty file.',
+      tooBig: '“{name}” is too big: 10 MB at most.',
+      tripFull: 'A trip can have at most 30 documents.',
+      deviceFull: 'The 200 MB kept for documents on this device is full.',
+      unavailable: 'This browser cannot keep documents.',
+    },
+  },
   /** "Rezervasyonlar" on a trip (Phase 3.5 spec §5.3). */
   reservations: {
     title: 'Reservations',

@@ -1,0 +1,200 @@
+/* "Belgeler" (Stitch design, 2026-12-09). All values from tokens. */
+.card {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.add {
+  composes: tonal from '../ui/Button.module.css';
+}
+
+.empty,
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.note {
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-xs);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-md) var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.tile:hover {
+  background: var(--color-surface-muted);
+}
+
+.icon,
+.thumb {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  background: var(--status-visited-chip-background);
+  color: var(--color-primary);
+}
+
+.icon[data-kind='pdf'] {
+  background: var(--status-wishlist-chip-background);
+}
+
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thumb {
+  object-fit: cover;
+}
+
+.name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.size {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The viewer: a full-screen picture with a bar of actions. */
+.viewer {
+  width: min(100% - 2 * var(--space-md), 56rem);
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-md));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level3);
+}
+
+.viewer::backdrop {
+  background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.viewerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.viewerName {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghost {
+  composes: ghost from '../ui/Button.module.css';
+}
+
+.danger {
+  composes: ghost from '../ui/Button.module.css';
+  color: var(--color-danger);
+}
+
+.close {
+  composes: ghost from '../ui/Button.module.css';
+  width: 2.25rem;
+  padding: 0;
+}
+
+.close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.full {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 8rem);
+  object-fit: contain;
+  background: var(--color-background);
+}
+
+.noPreview {
+  margin: 0;
+  padding: var(--space-xl) var(--space-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}

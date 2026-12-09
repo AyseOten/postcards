@@ -26,7 +26,52 @@ test.describe('Trips (Phase 3 spec §5.1, §5.2)', () => {
     await page.reload();
     await expect(page.getByRole('region', { name: 'Rota' }).getByText('Güney Kore')).toBeVisible();
     await page.getByRole('link', { name: 'Seyahatler' }).first().click();
-    await expect(page.getByRole('region', { name: 'Yaklaşan seyahatler' })).toContainText(/gün kaldı/);
+    await expect(page.getByRole('region', { name: 'Yaklaşan seyahatler' })).toContainText(
+      /gün kaldı/,
+    );
+    await expectNoSidewaysScroll(page);
+  });
+});
+
+test.describe('Belgeler (Phase 3.5 spec §5.4)', () => {
+  test('a PDF added to an upcoming trip stays on this device after a reload', async ({ page }) => {
+    const start = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
+    const at = new Date().toISOString();
+    await page.goto('/tr/trips');
+    await page.evaluate(
+      ([s, a]) =>
+        localStorage.setItem(
+          'postcards.trips.v1',
+          JSON.stringify([
+            {
+              id: 'doc-trip',
+              title: 'Tokyo',
+              start: s,
+              stops: [],
+              flights: [],
+              expenses: [],
+              createdAt: a,
+              updatedAt: a,
+            },
+          ]),
+        ),
+      [start, at] as const,
+    );
+    await page.goto('/tr/trips/doc-trip');
+    const card = page.getByRole('region', { name: 'Belgeler' });
+    await expect(card.getByText(/yalnızca bu cihazda saklanır/)).toBeVisible();
+    await card.locator('input[type="file"]').setInputFiles({
+      name: 'e-Bilet.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4 test'),
+    });
+    await expect(card.getByRole('button', { name: 'e-Bilet.pdf belgesini aç' })).toBeVisible();
+    await page.reload();
+    await expect(
+      page
+        .getByRole('region', { name: 'Belgeler' })
+        .getByRole('button', { name: 'e-Bilet.pdf belgesini aç' }),
+    ).toBeVisible();
     await expectNoSidewaysScroll(page);
   });
 });
