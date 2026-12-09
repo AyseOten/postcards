@@ -7,6 +7,8 @@ import type { ListKind, MarkStatus, RatingCategory } from '@postcards/core';
 export type AnalyticsEvent =
   /** The trip checklist was changed (Phase 3.5 spec §5.7); no item text. */
   | { name: 'checklist_used' }
+  /** A reservation was saved (Phase 3.5 spec §5.7); the kind only, never its details. */
+  | { name: 'reservation_saved'; kind: 'hotel' | 'car' | 'rail' | 'activity' | 'other' }
   | { name: 'country_marked'; status: MarkStatus; source: 'map' | 'compare' | 'country-page' }
   /** A score was set on a country (Phase 2 spec §5.9). The category only, never the score. */
   | { name: 'country_rated'; category: RatingCategory }
