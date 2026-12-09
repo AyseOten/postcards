@@ -271,8 +271,15 @@ export function TripPage({
               {/* Stops or flights outside the trip's own dates (2026-12-09): offer the dates that
                   fit them, in one tap. */}
               {fit && (
-                <p className={styles.dateWarning} role="status">
-                  <span>
+                <div className={styles.dateWarning} role="status">
+                  <span className={styles.dateWarningIcon} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+                      <path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v2.5M12 18.5h.01" />
+                    </svg>
+                  </span>
+                  <span className={styles.dateWarningText}>
+                    <strong>{messages.trips.datesMismatch}</strong>
                     {format(messages.trips.datesOutside, {
                       range: range(fit.start, fit.end) ?? '',
                     })}
@@ -284,7 +291,7 @@ export function TripPage({
                   >
                     {messages.trips.datesUpdate}
                   </button>
-                </p>
+                </div>
               )}
             </>
           )}
@@ -334,8 +341,9 @@ export function TripPage({
         </section>
       )}
 
-      {/* Before and during a trip (Phase 3.5, Stitch 2026-12-09): getting ready on the left;
-          Rota, Harcamalar and Anılar on the right. After it: Rota and Harcamalar on the left,
+      {/* Before and during a trip (Phase 3.5, Stitch 2026-12-09): getting ready and Anılar on the
+          left (product owner, 2026-12-09: the left column looked empty); Rota and Harcamalar on
+          the right. After it: Rota and Harcamalar on the left,
           Anılar on the right, as before. */}
       <div className={styles.tripBody} data-workspace={preparing || undefined}>
         {preparing && (
@@ -356,6 +364,13 @@ export function TripPage({
               onRemoved={(before, text) =>
                 setUndo({ text, run: () => void change({ reservations: before }) })
               }
+            />
+            <TripMemories
+              countries={countries}
+              start={start}
+              upcoming={status === 'upcoming'}
+              memories={tripMemories}
+              onSave={saveMemory}
             />
           </div>
         )}
@@ -437,15 +452,6 @@ export function TripPage({
               })
             }
           />
-          {preparing && (
-            <TripMemories
-              countries={countries}
-              start={start}
-              upcoming={status === 'upcoming'}
-              memories={tripMemories}
-              onSave={saveMemory}
-            />
-          )}
         </div>
 
         {!preparing && (

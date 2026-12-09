@@ -88,7 +88,9 @@ describe('Pasaport tab (SPEC.md §5.5)', () => {
     ]);
     const italy = stamps().getByRole('link', { name: 'İtalya, 2019' });
     expect(italy).toHaveTextContent('ITALIA');
-    expect(italy).toHaveTextContent('Gittim · 2019');
+    // No "Gittim · 2019" caption under the stamp (2026-12-09): the year is on the stamp itself.
+    expect(italy).toHaveTextContent('2019');
+    expect(italy).not.toHaveTextContent('Gittim');
     fireEvent.click(stamps().getByRole('button', { name: /^Kilitli/ }));
     expect(stamps().getByText(/1 ülkenin pulu seni bekliyor/)).toBeInTheDocument();
     expect(
