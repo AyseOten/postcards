@@ -1428,4 +1428,41 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       en: 'Tipping is not expected; restaurants add service and tax.',
     },
   },
+  // Türkiye, for visitors from abroad (2026-12-09, product owner: the app is global).
+  {
+    countryCode: 'TR',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'İlkbahar (nisan–haziran) ve sonbahar (eylül–ekim) gezi için en rahat dönem; temmuz–ağustos kıyılar için.',
+      en: 'Spring (April–June) and autumn (September–October) suit sightseeing; July–August is for the coast.',
+    },
+  },
+  {
+    countryCode: 'TR',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda %5–10 bahşiş yaygındır; kart neredeyse her yerde geçer, çarşılarda pazarlık olağandır.',
+      en: 'Tips of 5–10% are usual in restaurants; cards work almost everywhere, and haggling is normal in bazaars.',
+    },
+  },
+  {
+    countryCode: 'TR',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'İstanbul’da İstanbulkart metro, tramvay, vapur ve otobüste geçer; şehirler arası otobüsler ve hızlı tren rahattır.',
+      en: 'In Istanbul, an Istanbulkart works on the metro, trams, ferries and buses; intercity coaches and high-speed trains are comfortable.',
+    },
+  },
+  {
+    countryCode: 'TR',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Camiye girerken ayakkabı çıkarılır; kadınlar başını örter, omuz ve diz kapalı olmalıdır.',
+      en: 'Take your shoes off in mosques; women cover their hair, and shoulders and knees should be covered.',
+    },
+  },
 ];
