@@ -29,6 +29,8 @@ test.describe('Pasaport (SPEC.md §5.5, 2026-12-09 design)', () => {
     // On the Ayarlar page since 2026-12-09.
     await page.goto('/tr/settings');
     const currency = page.getByRole('combobox', { name: 'Ana para birimi' });
+    // A real click must reach the select: nothing may cover it (bug, 2026-12-09).
+    await currency.click({ trial: true });
     await currency.selectOption('EUR');
     await page.reload();
     await expect(page.getByRole('combobox', { name: 'Ana para birimi' })).toHaveValue('EUR');
