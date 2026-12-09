@@ -1489,3 +1489,34 @@
   color: var(--color-text-muted);
   font-size: var(--text-label-md-font-size);
 }
+
+/* The year's flags in the recap, each a link to that year's trip there (2026-12-09). */
+.recapFlags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recapFlag {
+  position: relative;
+  display: inline-flex;
+  width: 1.6rem;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+a.recapFlag::after {
+  content: '';
+  position: absolute;
+  inset: calc((1.1rem - var(--min-tap-size)) / 2) -4px;
+}
+
+@media (hover: hover) {
+  a.recapFlag:hover {
+    transform: translateY(-1px);
+  }
+}

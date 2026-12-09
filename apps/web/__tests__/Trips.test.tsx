@@ -131,6 +131,34 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
     expect(within(recap).getByRole('button', { name: m.trips.shareYear })).toBeInTheDocument();
   });
 
+  it('links each flag in the year recap to that year’s trip there (2026-12-09)', async () => {
+    render(
+      <TripsView
+        repository={tripsRepo([
+          trip({
+            id: 'b',
+            title: 'Geçen',
+            start: '2024-05-01',
+            end: '2024-05-04',
+            stops: [
+              { id: 'x', countryCode: 'IT' },
+              { id: 'y', countryCode: 'FR' },
+            ],
+          }),
+        ])}
+        marks={marksRepo()}
+      />,
+    );
+    await act(async () => {});
+    const recap = screen.getByRole('complementary', { name: '2024 özeti' });
+    expect(
+      within(recap).getByRole('link', { name: 'İtalya: Geçen seyahatini aç' }),
+    ).toHaveAttribute('href', '/tr/trips/b');
+    expect(
+      within(recap).getByRole('link', { name: 'Fransa: Geçen seyahatini aç' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows each past trip as a card: done, dates, memories, route and money spent', async () => {
     render(
       <TripsView
@@ -162,7 +190,10 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
       />,
     );
     await act(async () => {});
-    const card = screen.getByRole('link', { name: /Japonya/ });
+    // The card, not the recap's flag link to the same trip.
+    const card = screen
+      .getAllByRole('link', { name: /Japonya/ })
+      .find((link) => !link.getAttribute('aria-label')?.includes(':')) as HTMLElement;
     expect(card).toHaveTextContent(m.trips.done);
     expect(card).toHaveTextContent('1 anı');
     expect(card).toHaveTextContent('IST → HND → KIX → IST');
