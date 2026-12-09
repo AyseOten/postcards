@@ -439,6 +439,11 @@ export const tr = {
     empty:
       'Henüz bir rota fikrin yok. Gitmeden önce aklındaki rotayı yaz; gittiğin yolculuklar Seyahatler’de durur.',
     newTitle: 'Yeni rota',
+    toTrip: 'Seyahate dönüştür',
+    toTripStart: 'Başlangıç tarihi (isteğe bağlı)',
+    toTripHint: 'Tarih girersen duraklar günlerine göre tarihlenir. Uçuş ve harcamaları seyahat sayfasında eklersin; rota fikrin burada kalır.',
+    toTripCreate: 'Seyahat oluştur',
+    toTripFailed: 'Seyahat kaydedilemedi. Biraz sonra yeniden dene.',
     titleLabel: 'Rotanın adı',
     titlePlaceholder: 'ör. Endülüs',
     create: 'Oluştur',

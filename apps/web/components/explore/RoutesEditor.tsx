@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import {
+  tripFromRoute,
   addItem,
   cleanText,
   ITEM_NAME_MAX_LENGTH,
@@ -23,7 +24,9 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { newId } from '../../lib/id';
-import { useMessages } from '../I18nProvider';
+import { useRouter } from 'next/navigation';
+import { tripsRepository } from '../../lib/repositories';
+import { useLocale, useMessages } from '../I18nProvider';
 import type { Undo } from './ListsPanel';
 import lists from './ListsPanel.module.css';
 import styles from './RoutesEditor.module.css';
@@ -344,7 +347,79 @@ function RouteCard({
           }}
         />
       )}
+      {stops.length > 0 && <RouteToTrip route={route} />}
     </article>
+  );
+}
+
+/**
+ * "Seyahate dönüştür" (2026-12-09, product owner): makes a trip from the route idea and opens
+ * it. A start date is optional; with one, each stop is dated from its days. Dates, flights and
+ * spending can then be added on the trip page. The route idea stays.
+ */
+function RouteToTrip({ route }: { route: TravelList }) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const router = useRouter();
+  const dateId = useId();
+  const [open, setOpen] = useState(false);
+  const [start, setStart] = useState('');
+  const [failed, setFailed] = useState(false);
+
+  async function create(event: FormEvent) {
+    event.preventDefault();
+    const trip = tripFromRoute(
+      route,
+      { trip: newId(), stop: newId },
+      new Date(),
+      start || undefined,
+    );
+    if (!trip) return;
+    try {
+      await tripsRepository.upsert(trip);
+      router.push(`/${locale}/trips/${trip.id}`);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  if (!open)
+    return (
+      <button type="button" className={styles.toTrip} onClick={() => setOpen(true)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2.5 13.5 21 6l-5.5 13-3-6.5z" />
+        </svg>
+        {messages.routes.toTrip}
+      </button>
+    );
+
+  return (
+    <form className={styles.toTripForm} onSubmit={(event) => void create(event)}>
+      <label htmlFor={dateId} className={styles.toTripLabel}>
+        {messages.routes.toTripStart}
+      </label>
+      <input
+        id={dateId}
+        type="date"
+        className={lists.input}
+        value={start}
+        onChange={(event) => setStart(event.target.value)}
+      />
+      <p className={lists.help}>{messages.routes.toTripHint}</p>
+      <div className={styles.toTripButtons}>
+        <button type="submit" className={styles.toTripCreate}>
+          {messages.routes.toTripCreate}
+        </button>
+        <button type="button" className={styles.toTripCancel} onClick={() => setOpen(false)}>
+          {messages.lists.cancel}
+        </button>
+      </div>
+      {failed && (
+        <p className={lists.error} role="alert">
+          {messages.routes.toTripFailed}
+        </p>
+      )}
+    </form>
   );
 }
 

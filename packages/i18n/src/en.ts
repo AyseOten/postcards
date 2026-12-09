@@ -428,6 +428,11 @@ export const en: Messages = {
     empty:
       'No route ideas yet. Sketch a route before you go; trips you have taken live in Trips.',
     newTitle: 'New route',
+    toTrip: 'Turn into a trip',
+    toTripStart: 'Start date (optional)',
+    toTripHint: 'With a date, each stop is dated from its days. Add flights and spending on the trip page; the route idea stays here.',
+    toTripCreate: 'Create trip',
+    toTripFailed: 'The trip could not be saved. Try again in a moment.',
     titleLabel: 'Route name',
     titlePlaceholder: 'e.g. Andalusia',
     create: 'Create',
