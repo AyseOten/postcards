@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { noAccount, type Account, type AccountRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { AccountSection } from '../components/AccountSection';
@@ -79,7 +79,10 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
     });
     expect(download).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: m.account.deleteForever }));
-    expect(screen.getByRole('group', { name: m.account.deleteAccount })).toBeInTheDocument();
+    // A modal dialog, not a panel inside the card (2026-12-09).
+    const dialog = screen.getByRole('dialog', { name: m.account.deleteAccount });
+    expect(dialog).toHaveTextContent(m.account.deleteWarning);
+    expect(within(dialog).getByRole('button', { name: m.account.deleteCancel })).toHaveFocus();
   });
 
   it('as a guest without a backend, still offers the device export', async () => {
@@ -193,7 +196,11 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
       render(<AccountSection repository={repo} uploaded={() => true} clearLocal={clearLocal} />);
       await act(async () => {});
       fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
-      expect(screen.getByText(m.account.deleteWarning)).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('dialog', { name: m.account.deleteAccount })).getByText(
+          m.account.deleteWarning,
+        ),
+      ).toBeInTheDocument();
       expect(screen.getByRole('checkbox', { name: m.account.deleteKeepLocal })).toBeChecked();
       fireEvent.click(screen.getByRole('button', { name: m.account.deleteContinue }));
       expect(repo.deleteAccount).not.toHaveBeenCalled();
@@ -214,6 +221,7 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
       fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
       fireEvent.click(screen.getByRole('button', { name: m.account.deleteCancel }));
       expect(screen.queryByText(m.account.deleteWarning)).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: m.account.deleteAccount }));
       fireEvent.click(screen.getByRole('checkbox', { name: m.account.deleteKeepLocal }));
