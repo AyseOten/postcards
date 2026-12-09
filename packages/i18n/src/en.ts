@@ -156,6 +156,8 @@ export const en: Messages = {
     you: 'You',
     match: '{percent} match · {count} in common',
     sharedWishes: '{count} shared wishes',
+    buddies: 'Travel buddies',
+    sharedRegions: 'You both love {regions} routes',
     pillLine: '{count} countries · {percent}',
     newLink: 'Make a new link',
     mapFilter: 'Map filter',

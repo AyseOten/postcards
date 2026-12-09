@@ -3,6 +3,7 @@ export {
   compatibility,
   continentComparison,
   profileStats,
+  sharedRegions,
   sharedWishContinent,
   type CompareSide,
   type Comparison,

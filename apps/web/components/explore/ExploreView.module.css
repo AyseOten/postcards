@@ -230,7 +230,8 @@
 .photo {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  /* A little flatter, as in the Stitch design (~160 px tall on desktop). */
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   border-start-start-radius: calc(var(--radius-xl) - 1px);
   border-start-end-radius: calc(var(--radius-xl) - 1px);

@@ -164,6 +164,8 @@ export const tr = {
     you: 'Sen',
     match: '{percent} uyum · {count} ortak ülke',
     sharedWishes: '{count} ortak hayal',
+    buddies: 'Yol arkadaşı eşleşmesi',
+    sharedRegions: 'İkiniz de {regions} rotalarını seviyorsunuz',
     pillLine: '{count} ülke · {percent}',
     newLink: 'Yeni link oluştur',
     mapFilter: 'Harita filtresi',

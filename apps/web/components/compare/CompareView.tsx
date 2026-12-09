@@ -19,6 +19,7 @@ import {
   getMarkable,
   getTravelStats,
   profileStats,
+  sharedRegions,
   sharedWishContinent,
   toCompareProfile,
   type CompareProfile,
@@ -143,6 +144,18 @@ export function CompareView({
     [groups, menu?.code, filter],
   );
   const match = useMemo(() => compatibility(me, them), [me, them]);
+  /** "Yol arkadaşı eşleşmesi · İkiniz de Akdeniz rotalarını seviyorsunuz" (Stitch design). */
+  const regions = sharedRegions(groups.both);
+  const matchLine = [
+    match >= 0.4 ? messages.compare.buddies : undefined,
+    regions.length
+      ? format(messages.compare.sharedRegions, {
+          regions: regions.map((r) => messages.regions[r]).join(', '),
+        })
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   /** Dream routes (2026-12-08 design): from the viewer's home, their first "Yaşadım" country. */
   const home = marks.find((m) => m.status === 'lived')?.countryCode;
   const arcs = useMemo(() => {
@@ -294,6 +307,7 @@ export function CompareView({
               {format(messages.compare.sharedWishes, { count: groups.together.length })}
             </span>
           </p>
+          {matchLine && <p className={styles.matchLine}>{matchLine}</p>}
         </div>
         {polaroids.length > 0 && (
           <span className={styles.polaroids} aria-hidden="true">
