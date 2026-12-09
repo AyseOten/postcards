@@ -37,7 +37,7 @@ import { canGoBackInApp } from '../../lib/nav-history';
 import { useLocale, useMessages } from '../I18nProvider';
 import { StatusIcon } from '../map/StatusIcon';
 import { useMarks } from '../map/useMarks';
-import { money, useMoney } from '../useMoney';
+import { money, useMoney, useTurkishVisaNotes } from '../useMoney';
 import styles from './CountryPage.module.css';
 import { checkedMonth } from './checked-month';
 import { ListsPanel } from './ListsPanel';
@@ -266,7 +266,6 @@ export function CountryPage({
 function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
   const messages = useMessages();
   const locale = useLocale();
-  const visa = getVisaTip(code);
   const currencyName = (currency: string) => {
     try {
       return new Intl.DisplayNames(locale, { type: 'currency' }).of(currency) ?? currency;
@@ -276,7 +275,10 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
   };
   const currencies = facts.currencies ?? [];
   const { home, rates } = useMoney();
-  const schengen = getSchengenVisaStats(code);
+  /** Visa, Schengen numbers and the cascade are for Turkish passports: only for visitors in TR. */
+  const forTurkey = useTurkishVisaNotes();
+  const visa = forTurkey ? getVisaTip(code) : undefined;
+  const schengen = forTurkey ? getSchengenVisaStats(code) : undefined;
   const percent = (value: number) =>
     new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value);
   /** "1 € = 41,23 ₺": the smallest round amount (1, 10, 100, 1000) worth at least 1 at home. */
@@ -347,7 +349,7 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
             </dd>
           </div>
         ) : (
-          locale === 'tr' && (
+          forTurkey && (
             <div className={styles.fact} data-kind="visa">
               <dt>{messages.facts.visa}</dt>
               <dd>
@@ -382,7 +384,7 @@ function Facts({ code, facts }: { code: CountryCode; facts: CountryFacts }) {
             </dd>
           </div>
         )}
-        {isSchengen(code) && (
+        {forTurkey && isSchengen(code) && (
           <div className={styles.fact} data-kind="cascade">
             <dt>{messages.facts.cascade}</dt>
             <dd>

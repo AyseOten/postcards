@@ -54,11 +54,11 @@ describe('a first guess at the home currency (2026-12-08)', () => {
       }),
     );
 
-  it('names the currency of the visitor’s country, privately', async () => {
+  it('names the currency and the country of the visitor, privately', async () => {
     const response = ask('DE');
-    expect(await response.json()).toEqual({ currency: 'EUR' });
+    expect(await response.json()).toEqual({ currency: 'EUR', country: 'DE' });
     expect(response.headers.get('Cache-Control')).toBe('private, no-store');
-    expect(await ask('tr').json()).toEqual({ currency: 'TRY' });
+    expect(await ask('tr').json()).toEqual({ currency: 'TRY', country: 'TR' });
   });
 
   it('says nothing without a country', async () => {
