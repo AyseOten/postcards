@@ -32,9 +32,14 @@ export interface RemoteTables {
   pull(table: SyncTable): Promise<RemoteRow[]>;
   /** Inserts or replaces rows by their key. */
   push(table: SyncTable, rows: RemoteRow[]): Promise<void>;
+  /**
+   * The rows written after a moment (`synced_at`, set by the server; ADR 0034), oldest first.
+   * Without it, the sync engine reads everything and filters.
+   */
+  pullSince?(table: SyncTable, since: string | undefined): Promise<RemoteRow[]>;
 }
 
-interface Codec<T> {
+export interface Codec<T> {
   table: SyncTable;
   key(record: T): string;
   /** The record's last change, ISO 8601. */
