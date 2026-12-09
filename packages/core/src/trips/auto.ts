@@ -73,3 +73,25 @@ export function firstVisitYearsFromTrips(
   }
   return changes;
 }
+
+/**
+ * When the trip's own dates do not cover its stops and flights (2026-12-09: a trip set to
+ * 11–13 December with stops on 21–28 December), the dates that would: from the first to the
+ * last stop or flight day. Undefined when everything fits or the trip
+ * has no dates of its own.
+ */
+export function tripDatesToFit(trip: Trip): { start: string; end: string } | undefined {
+  if (!trip.start) return undefined;
+  const own = [trip.start, trip.end ?? trip.start];
+  const inner = [
+    ...trip.stops.flatMap((s) => [s.arrival, s.departure]),
+    ...trip.flights.map((f) => f.date),
+  ].filter((day): day is string => Boolean(day));
+  if (inner.length === 0) return undefined;
+  const ownStart = own[0] as string;
+  const ownEnd = own[1] as string;
+  if (inner.every((day) => day >= ownStart && day <= ownEnd)) return undefined;
+  // The stops' and flights' days are the ones to trust: they were entered one by one.
+  const sorted = [...inner].sort();
+  return { start: sorted[0] as string, end: sorted.at(-1) as string };
+}

@@ -866,14 +866,6 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
-  /* Upcoming: Rota and Harcamalar as two even columns. */
-  .tripBody[data-upcoming] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tripBody[data-upcoming] > .tripColumn {
-    display: contents;
-  }
 }
 
 .sectionHead {
@@ -1525,4 +1517,23 @@ a.recapFlag::after {
   a.recapFlag:hover {
     transform: translateY(-1px);
   }
+}
+
+/* "Duraklar 21–28 Ara 2026 arasında; seyahat tarihini güncelle?" (2026-12-09). */
+.dateWarning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  margin: var(--space-xs) 0 0;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--stamp-blush-paper);
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+}
+
+.dateWarningButton {
+  composes: tonal from '../ui/Button.module.css';
+  background: var(--color-surface);
 }

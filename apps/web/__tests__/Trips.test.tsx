@@ -366,10 +366,28 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(section).toHaveTextContent('Seul’de ilk akşam');
   });
 
-  it('shows no memories card on an upcoming trip without memories (2026-12-09)', async () => {
+  it('offers the stops’ and flights’ dates when the trip’s own dates miss them (2026-12-09)', async () => {
+    const { repository } = await open(
+      trip({
+        start: day(2),
+        end: day(4),
+        stops: [{ id: 'a', countryCode: 'JP', arrival: day(12), departure: day(14) }],
+        flights: [{ id: 'f', from: 'IST', to: 'NRT', date: day(12) }],
+      }),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.trips.datesUpdate }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ start: day(12), end: day(14) }),
+    );
+  });
+
+  it('asks nothing of an upcoming trip’s memories yet', async () => {
     await open(trip({ start: day(30), stops: [{ id: 'a', countryCode: 'JP' }] }));
-    expect(screen.queryByRole('region', { name: m.trips.memories })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: m.memories.add })).not.toBeInTheDocument();
+    const section = screen.getByRole('region', { name: m.trips.memories });
+    expect(section).toHaveTextContent(m.trips.memoriesUpcoming);
+    expect(within(section).queryByRole('button', { name: m.memories.add })).not.toBeInTheDocument();
   });
 
   it('adds a flight by airport search and shows its distance', async () => {

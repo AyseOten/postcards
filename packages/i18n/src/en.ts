@@ -577,6 +577,8 @@ export const en: Messages = {
     memoriesUpcomingText: 'Every note you write joins this journal in date order.',
     memoryCountry: 'Which country?',
     addDates: 'Add dates',
+    datesOutside: 'Stops and flights are on {range}.',
+    datesUpdate: 'Update the trip dates',
     datesNone: 'No dates',
     endBeforeStart: 'The end cannot be before the start.',
     flights: 'Flights',
