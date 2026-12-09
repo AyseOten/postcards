@@ -543,6 +543,41 @@ export const tr = {
     photo: 'Fotoğraf: {author} · {licence}',
   },
   /** "Anıların" on the country page (Phase 2 spec §5.8, ADR 0023). */
+  /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
+  prep: {
+    title: 'Hazırlık',
+    progress: '{done}/{total} hazır',
+    empty: 'Seyahat öncesi yapılacakları burada topla.',
+    addSuggested: 'Önerilen listeyi ekle',
+    addItem: '+ Madde ekle',
+    add: 'Ekle',
+    copy: 'Önceki seyahatten kopyala',
+    items: '{count} madde',
+    itemLabel: 'Yeni madde',
+    placeholder: 'ör. Priz adaptörü',
+    categoryLabel: 'Grup',
+    remove: '{item} maddesini sil',
+    removed: '“{item}” silindi.',
+    visaNote: 'Vize ve pasaport koşullarını seyahatten önce resmî kaynaktan kontrol et.',
+    categories: {
+      documents: 'Belgeler',
+      transport: 'Ulaşım',
+      money: 'Para ve iletişim',
+      other: 'Diğer',
+    },
+    suggested: {
+      passport: 'Pasaport (en az 6 ay geçerli)',
+      visa: 'Vize / giriş izni',
+      insurance: 'Seyahat sigortası',
+      tickets: 'Biletler',
+      stay: 'Konaklama',
+      airportTransfer: 'Havalimanı ulaşımı',
+      money: 'Para birimi / kart',
+      sim: 'SIM / eSIM',
+      addresses: 'Önemli adresler',
+      emergency: 'Acil durum numaraları',
+    },
+  },
   /** Trips (Phase 3 spec §5.1, §5.2). */
   trips: {
     title: 'Seyahatlerin',
