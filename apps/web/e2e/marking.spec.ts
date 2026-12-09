@@ -91,3 +91,32 @@ test.describe('Zoom (SPEC.md §5.1)', () => {
     expect(zoom).toBeGreaterThan(23.9);
   });
 });
+
+test.describe('Scrolling over the map (2026-12-09)', () => {
+  test.skip(({ isMobile }) => isMobile, 'a mouse wheel');
+
+  test('scrolls the page once the map is fully zoomed out, and zooms in on the way up', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto('/tr');
+    await mapReady(page);
+    const map = page.locator('[data-mode="flat"][data-pannable]');
+    const box = await map.boundingBox();
+    if (!box) throw new Error('no map');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+
+    // Already at the start view: scrolling down moves the page, not stuck on the map.
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    // Back up, then scrolling up over the map zooms it and leaves the page where it is.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -300);
+    await expect(page.getByRole('button', { name: 'Uzaklaştır' })).toBeEnabled();
+    // The wheel's 300 px did not reach the page (a few px of layout settling are fine).
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(50);
+  });
+});
