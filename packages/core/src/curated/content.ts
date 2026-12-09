@@ -571,4 +571,861 @@ export const CURATED_TIPS: readonly CuratedTip[] = [
       en: 'Cash and foreign cards are not accepted everywhere; Alipay and WeChat Pay accept foreign cards. Google, WhatsApp and Instagram are blocked.',
     },
   },
+  // Drafts for the product owner's review (2026-12-09): the four everyday topics for the
+  // best-known countries, as on the Germany page.
+  {
+    countryCode: 'FR',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan–haziran ve eylül–ekim ılıman ve daha az kalabalık.',
+      en: 'April–June and September–October are mild and less crowded.',
+    },
+  },
+  {
+    countryCode: 'FR',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Servis ücreti hesaba dahildir; birkaç euro bırakmak nezakettir.',
+      en: 'Service is included in the bill; leaving a few euros is a kind gesture.',
+    },
+  },
+  {
+    countryCode: 'FR',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Paris’te metro ve RER; şehirler arası hızlı tren TGV, bileti erken almak ucuzdur.',
+      en: 'Metro and RER in Paris; TGV high-speed trains between cities are cheaper booked early.',
+    },
+  },
+  {
+    countryCode: 'FR',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Dükkâna girerken “Bonjour” demek beklenir; pazar günleri çoğu dükkân kapalıdır.',
+      en: 'Say “Bonjour” when you enter a shop; most shops close on Sundays.',
+    },
+  },
+  {
+    countryCode: 'IT',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Bölgesel tren biletini binmeden önce makinede onaylat; hızlı trenlerde koltuk numaralıdır.',
+      en: 'Validate regional train tickets before boarding; high-speed trains have reserved seats.',
+    },
+  },
+  {
+    countryCode: 'IT',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Kafede ayakta (al banco) içmek oturmaktan ucuzdur; kiliselerde omuz ve diz kapalı olmalı.',
+      en: 'Coffee at the bar costs less than at a table; cover shoulders and knees in churches.',
+    },
+  },
+  {
+    countryCode: 'ES',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş zorunlu değildir; küçük bir yuvarlama yeterlidir.',
+      en: 'Tipping is not expected; rounding up a little is enough.',
+    },
+  },
+  {
+    countryCode: 'ES',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Şehirler arası hızlı tren (AVE) ve otobüsler yaygın; biletleri önceden almak ucuzdur.',
+      en: 'High-speed AVE trains and buses link the cities; tickets are cheaper booked early.',
+    },
+  },
+  {
+    countryCode: 'GR',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–haziran ve eylül–ekim deniz ve gezi için ideal; temmuz–ağustos çok sıcak ve kalabalık.',
+      en: 'May–June and September–October suit beaches and sights; July–August is hot and crowded.',
+    },
+  },
+  {
+    countryCode: 'GR',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda bahşiş %5–10 kadardır; adalarda bazı yerler yalnızca nakit alır.',
+      en: 'Restaurant tips are about 5–10%; some places on the islands take cash only.',
+    },
+  },
+  {
+    countryCode: 'GR',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Adalar arası feribotlar yazın sıklaşır; yaz aylarında bileti önceden al.',
+      en: 'Island ferries run more often in summer; book ahead in high season.',
+    },
+  },
+  {
+    countryCode: 'PT',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan–haziran ve eylül–ekim ılıman; yazın Algarve kalabalıktır.',
+      en: 'April–June and September–October are mild; the Algarve is busy in summer.',
+    },
+  },
+  {
+    countryCode: 'PT',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş zorunlu değildir; hesabı yuvarlamak ya da %5–10 bırakmak yaygındır.',
+      en: 'Tipping is optional; rounding up or leaving 5–10% is common.',
+    },
+  },
+  {
+    countryCode: 'PT',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Lizbon’da günlük kart tramvay, metro ve otobüste geçer; Lizbon–Porto arası tren yaklaşık 3 saat.',
+      en: 'In Lisbon a day pass covers trams, metro and buses; Lisbon to Porto is about 3 hours by train.',
+    },
+  },
+  {
+    countryCode: 'PT',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Masaya gelen ekmek, zeytin gibi başlangıçlar (couvert) ücretlidir; istemiyorsan geri gönderebilirsin.',
+      en: 'Bread and olives brought to the table (couvert) are charged; you can send them back.',
+    },
+  },
+  {
+    countryCode: 'NL',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan–mayıs lale zamanı; yaz ılıman ama yağmur her mevsim olabilir.',
+      en: 'April–May is tulip season; summers are mild, but rain can come any time.',
+    },
+  },
+  {
+    countryCode: 'NL',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Birçok yer yalnızca kart alır; bahşiş zorunlu değildir.',
+      en: 'Many places take cards only; tipping is optional.',
+    },
+  },
+  {
+    countryCode: 'NL',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Tren, tramvay ve otobüste temassız banka kartıyla giriş ve çıkış yapabilirsin.',
+      en: 'Tap in and out with a contactless bank card on trains, trams and buses.',
+    },
+  },
+  {
+    countryCode: 'NL',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Kırmızı asfaltlı bisiklet yolları yayalar için değildir; yürürken dikkat et.',
+      en: 'Red-paved bike lanes are not for walking; watch out for cyclists.',
+    },
+  },
+  {
+    countryCode: 'GB',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–eylül en uzun ve ılık günler; yağmurluk her mevsim işe yarar.',
+      en: 'May–September has the longest, mildest days; a rain jacket helps all year.',
+    },
+  },
+  {
+    countryCode: 'GB',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda %10–12,5 servis ücreti genelde hesaba eklenir; barlarda bahşiş beklenmez.',
+      en: 'Restaurants often add 10–12.5% service; tips are not expected in pubs.',
+    },
+  },
+  {
+    countryCode: 'GB',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Sıraya girmek önemlidir; Londra’da yürüyen merdivende sağda dur.',
+      en: 'Queuing matters; on London escalators, stand on the right.',
+    },
+  },
+  {
+    countryCode: 'US',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'İlkbahar ve sonbahar çoğu şehir için en rahat dönem; yazın güney eyaletleri çok sıcak.',
+      en: 'Spring and autumn suit most cities; southern states are very hot in summer.',
+    },
+  },
+  {
+    countryCode: 'US',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda %15–20 bahşiş beklenir; satış vergisi çoğunlukla kasada eklenir.',
+      en: 'Restaurants expect 15–20% tips; sales tax is usually added at the till.',
+    },
+  },
+  {
+    countryCode: 'US',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Mesafeler uzundur; büyük şehirler dışında araç kiralamak çoğu zaman gerekir.',
+      en: 'Distances are long; outside big cities you usually need a car.',
+    },
+  },
+  {
+    countryCode: 'TH',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Kasım–şubat serin ve kuru; mayıs–ekim yağmur mevsimi.',
+      en: 'November–February is cool and dry; May–October is the rainy season.',
+    },
+  },
+  {
+    countryCode: 'TH',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş zorunlu değildir; bozuklukları bırakmak hoş karşılanır.',
+      en: 'Tipping is optional; leaving small change is appreciated.',
+    },
+  },
+  {
+    countryCode: 'TH',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Bangkok’ta BTS ve MRT trafikten hızlıdır; taksilerde taksimetre açtır.',
+      en: 'In Bangkok the BTS and MRT beat the traffic; ask taxis to use the meter.',
+    },
+  },
+  {
+    countryCode: 'TH',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Kimsenin başına dokunma, ayağınla bir şeyi gösterme; tapınaklarda ayakkabını çıkar.',
+      en: 'Do not touch anyone’s head or point with your feet; take your shoes off in temples.',
+    },
+  },
+  {
+    countryCode: 'AE',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Kasım–mart ılıktır; yazın sıcaklık 40 °C’yi geçer.',
+      en: 'November–March is warm; summer goes above 40 °C.',
+    },
+  },
+  {
+    countryCode: 'AE',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlar çoğu zaman servis ücreti ekler; ek bahşiş isteğe bağlıdır.',
+      en: 'Restaurants often add a service charge; extra tips are optional.',
+    },
+  },
+  {
+    countryCode: 'AE',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Dubai Metro hızlıdır; metroda yeme içme yasaktır ve kadınlara ayrılmış vagon vardır.',
+      en: 'Dubai Metro is fast; eating and drinking are banned, and there is a carriage for women.',
+    },
+  },
+  {
+    countryCode: 'AE',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Ramazan’da gündüz toplum içinde yeme içmeye dikkat et.',
+      en: 'During Ramadan, be careful about eating and drinking in public by day.',
+    },
+  },
+  {
+    countryCode: 'EG',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Ekim–nisan gezmek için en rahat dönem; yazın Luksor ve Asvan çok sıcaktır.',
+      en: 'October–April is the most comfortable; Luxor and Aswan are very hot in summer.',
+    },
+  },
+  {
+    countryCode: 'EG',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş (bakşiş) yaygındır; küçük banknot taşı.',
+      en: 'Tipping (baksheesh) is common; carry small notes.',
+    },
+  },
+  {
+    countryCode: 'EG',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Kahire’de uygulamalı taksiler pazarlığı ortadan kaldırır; Luksor–Asvan arası tren ya da Nil gemisiyle gidilir.',
+      en: 'In Cairo, ride-hailing apps avoid haggling; travel Luxor–Aswan by train or Nile cruise.',
+    },
+  },
+  {
+    countryCode: 'MA',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mart–mayıs ve eylül–kasım ılık; yazın iç bölgeler çok sıcaktır.',
+      en: 'March–May and September–November are warm; the interior is very hot in summer.',
+    },
+  },
+  {
+    countryCode: 'MA',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Dirhem yurt dışına çıkarılamaz; çarşıda pazarlık beklenir.',
+      en: 'Dirhams cannot be taken out of the country; haggling is expected in the souks.',
+    },
+  },
+  {
+    countryCode: 'MA',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Şehirler arası trenler (Al Boraq hızlı treni dahil) ve otobüsler rahattır; küçük taksilerde taksimetre iste.',
+      en: 'Trains (including the Al Boraq high-speed line) and coaches are comfortable; ask petit taxis for the meter.',
+    },
+  },
+  {
+    countryCode: 'HR',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Haziran ve eylül deniz için ideal; temmuz–ağustos kalabalıktır.',
+      en: 'June and September are ideal for the sea; July–August is crowded.',
+    },
+  },
+  {
+    countryCode: 'HR',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Para birimi euro; bahşiş %10 civarı, zorunlu değildir.',
+      en: 'The currency is the euro; tips of about 10% are optional.',
+    },
+  },
+  {
+    countryCode: 'HR',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Kıyı şehirleri ve adalar arasında feribot ve katamaran seferleri vardır; yazın bileti önceden al.',
+      en: 'Ferries and catamarans link the coast and islands; book ahead in summer.',
+    },
+  },
+  {
+    countryCode: 'CZ',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–eylül ılıman; aralıkta Noel pazarları kurulur.',
+      en: 'May–September is mild; Christmas markets open in December.',
+    },
+  },
+  {
+    countryCode: 'CZ',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Para birimi Çek korunası; döviz bürolarında kuru ve komisyonu kontrol et, sokakta para bozdurma.',
+      en: 'The currency is the Czech koruna; check rates and fees at exchange offices and never change money on the street.',
+    },
+  },
+  {
+    countryCode: 'CZ',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Prag’da toplu taşıma biletini binmeden önce al ve onaylat; kontrol sıktır.',
+      en: 'In Prague, buy and validate your ticket before boarding; checks are frequent.',
+    },
+  },
+  {
+    countryCode: 'AT',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Haziran–eylül dağ ve göller için; aralık–mart kayak ve Noel pazarları.',
+      en: 'June–September for mountains and lakes; December–March for skiing and Christmas markets.',
+    },
+  },
+  {
+    countryCode: 'AT',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş için hesabı %5–10 yuvarlamak yaygındır.',
+      en: 'Round the bill up by 5–10% as a tip.',
+    },
+  },
+  {
+    countryCode: 'AT',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Trenler dakik ve rahattır; otoyolda araç için vinyet gerekir.',
+      en: 'Trains are punctual and comfortable; motorways need a vignette.',
+    },
+  },
+  {
+    countryCode: 'AT',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Pazar günleri mağazaların çoğu kapalıdır.',
+      en: 'Most shops close on Sundays.',
+    },
+  },
+  {
+    countryCode: 'HU',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan–haziran ve eylül–ekim ılıman; kışın termal hamamlar keyiflidir.',
+      en: 'April–June and September–October are mild; thermal baths are lovely in winter.',
+    },
+  },
+  {
+    countryCode: 'HU',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Para birimi forint; restoranlar bazen servis ücreti ekler, hesabı kontrol et.',
+      en: 'The currency is the forint; restaurants sometimes add service, so check the bill.',
+    },
+  },
+  {
+    countryCode: 'HU',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Budapeşte’de biletini binmeden önce onaylat; 2 numaralı tramvay Tuna kıyısından geçer.',
+      en: 'In Budapest, validate tickets before boarding; tram 2 runs along the Danube.',
+    },
+  },
+  {
+    countryCode: 'CH',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Haziran–eylül yürüyüş için; aralık–mart kayak için.',
+      en: 'June–September for hiking; December–March for skiing.',
+    },
+  },
+  {
+    countryCode: 'CH',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Para birimi İsviçre frangı; fiyatlar yüksektir, servis fiyata dahildir.',
+      en: 'The currency is the Swiss franc; prices are high and service is included.',
+    },
+  },
+  {
+    countryCode: 'CH',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Trenler çok dakiktir; Swiss Travel Pass tren, otobüs ve gemide geçer.',
+      en: 'Trains are very punctual; the Swiss Travel Pass covers trains, buses and boats.',
+    },
+  },
+  {
+    countryCode: 'CH',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Pazar günleri dükkânlar kapalıdır ve sessizliğe dikkat edilir.',
+      en: 'Shops close on Sundays, and people keep the day quiet.',
+    },
+  },
+  {
+    countryCode: 'IE',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–eylül uzun günler; yağmur her mevsim olasıdır.',
+      en: 'May–September has long days; rain is possible any time.',
+    },
+  },
+  {
+    countryCode: 'IE',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Para birimi euro; restoranlarda %10–15 bahşiş yaygındır, barlarda beklenmez.',
+      en: 'The currency is the euro; 10–15% tips are usual in restaurants but not in pubs.',
+    },
+  },
+  {
+    countryCode: 'IE',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Dublin’de Leap Card ile otobüs, tramvay ve trende daha ucuza yolculuk edilir.',
+      en: 'In Dublin, a Leap Card makes buses, trams and trains cheaper.',
+    },
+  },
+  {
+    countryCode: 'IS',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Haziran–ağustos gece yarısı güneşi; eylül–mart kuzey ışıkları.',
+      en: 'June–August brings the midnight sun; September–March the northern lights.',
+    },
+  },
+  {
+    countryCode: 'IS',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Neredeyse her yerde kart geçer; bahşiş beklenmez.',
+      en: 'Cards work almost everywhere; tipping is not expected.',
+    },
+  },
+  {
+    countryCode: 'IS',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Çevre yolu için araç kiralamak en rahatıdır; F yollarına yalnızca 4x4 araçla girilir.',
+      en: 'Renting a car is easiest for the Ring Road; F-roads are for 4x4s only.',
+    },
+  },
+  {
+    countryCode: 'IS',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Termal havuzlara girmeden önce mayosuz duş almak zorunludur.',
+      en: 'You must shower without a swimsuit before entering thermal pools.',
+    },
+  },
+  {
+    countryCode: 'NO',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Haziran–ağustos fiyortlar için; eylül–mart kuzey ışıkları.',
+      en: 'June–August for the fjords; September–March for the northern lights.',
+    },
+  },
+  {
+    countryCode: 'NO',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Neredeyse her yerde kart geçer; şarap ve sert içki yalnızca Vinmonopolet dükkânlarında satılır.',
+      en: 'Cards work almost everywhere; wine and spirits are sold only at Vinmonopolet shops.',
+    },
+  },
+  {
+    countryCode: 'NO',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Fiyort bölgesinde tren, feribot ve otobüs birbirine bağlıdır; Bergen hattı çok manzaralıdır.',
+      en: 'In fjord country, trains, ferries and buses connect; the Bergen Line is very scenic.',
+    },
+  },
+  {
+    countryCode: 'MX',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Kasım–nisan kuru mevsim; haziran–ekim yağmur ve kasırga dönemi.',
+      en: 'November–April is the dry season; June–October brings rain and hurricanes.',
+    },
+  },
+  {
+    countryCode: 'MX',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda %10–15 bahşiş beklenir.',
+      en: 'Restaurants expect 10–15% tips.',
+    },
+  },
+  {
+    countryCode: 'MX',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Şehirler arası birinci sınıf otobüsler rahattır; sokak taksisi yerine uygulamalı araç tercih et.',
+      en: 'First-class coaches are comfortable between cities; prefer ride-hailing apps to street taxis.',
+    },
+  },
+  {
+    countryCode: 'MX',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Musluk suyunu içme; şişe su kullan.',
+      en: 'Do not drink tap water; use bottled water.',
+    },
+  },
+  {
+    countryCode: 'CA',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Haziran–eylül çoğu bölge için en rahat dönem; kış çok soğuktur.',
+      en: 'June–September suits most regions; winters are very cold.',
+    },
+  },
+  {
+    countryCode: 'CA',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Restoranlarda %15–20 bahşiş beklenir; vergiler kasada eklenir.',
+      en: 'Restaurants expect 15–20% tips; taxes are added at the till.',
+    },
+  },
+  {
+    countryCode: 'CA',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Mesafeler çok uzundur; şehirler arası uçmak ya da araç kiralamak gerekir.',
+      en: 'Distances are huge; fly between cities or rent a car.',
+    },
+  },
+  {
+    countryCode: 'AU',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mevsimler terstir: aralık–şubat yazdır; tropik kuzey için mayıs–ekim kuru dönemdir.',
+      en: 'Seasons are reversed: December–February is summer; May–October is the dry season in the tropical north.',
+    },
+  },
+  {
+    countryCode: 'AU',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş beklenmez; fiyatlara vergi dahildir.',
+      en: 'Tipping is not expected; prices include tax.',
+    },
+  },
+  {
+    countryCode: 'AU',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Şehirler arası mesafeler çok uzundur; iç hat uçuşları yaygındır.',
+      en: 'Cities are far apart; domestic flights are common.',
+    },
+  },
+  {
+    countryCode: 'AU',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Güneş çok güçlüdür; denizde bayrakların arasında yüz.',
+      en: 'The sun is very strong; swim between the flags at the beach.',
+    },
+  },
+  {
+    countryCode: 'KR',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan kiraz çiçekleri, ekim sonbahar renkleri için en güzel dönem.',
+      en: 'April for cherry blossoms and October for autumn colours are the best times.',
+    },
+  },
+  {
+    countryCode: 'KR',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş beklenmez.',
+      en: 'Tipping is not expected.',
+    },
+  },
+  {
+    countryCode: 'KR',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Seul metrosu çok kapsamlıdır; T-money kartı metro, otobüs ve taksilerde geçer.',
+      en: 'Seoul’s metro is extensive; a T-money card works on the metro, buses and taxis.',
+    },
+  },
+  {
+    countryCode: 'KR',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Bir şeyi verirken ya da alırken iki elini kullanmak nezakettir.',
+      en: 'Use both hands to give or receive something.',
+    },
+  },
+  {
+    countryCode: 'CN',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Nisan–mayıs ve eylül–ekim en rahat dönem; ekim başındaki bayram haftası çok kalabalıktır.',
+      en: 'April–May and September–October are best; the national holiday week in early October is very crowded.',
+    },
+  },
+  {
+    countryCode: 'CN',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Hızlı tren ağı çok geniştir; bilet alırken pasaport gerekir.',
+      en: 'The high-speed rail network is huge; you need your passport to buy tickets.',
+    },
+  },
+  {
+    countryCode: 'CN',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş beklenmez; yemekler masada ortaklaşa paylaşılır.',
+      en: 'Tipping is not expected; dishes are shared at the table.',
+    },
+  },
+  {
+    countryCode: 'ID',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–eylül kuru mevsimdir; Bali için de en rahat dönem.',
+      en: 'May–September is the dry season, also the best time for Bali.',
+    },
+  },
+  {
+    countryCode: 'ID',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Bali’de trafik yoğundur; şoförlü araç ya da uygulamalı taksi kullan.',
+      en: 'Bali’s traffic is heavy; hire a driver or use ride-hailing apps.',
+    },
+  },
+  {
+    countryCode: 'ID',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Bir şeyi sağ elinle ver ve al; sol el kaba sayılır.',
+      en: 'Give and take things with your right hand; the left is considered rude.',
+    },
+  },
+  {
+    countryCode: 'MV',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Kasım–nisan kuru ve güneşlidir; mayıs–ekim muson dönemidir.',
+      en: 'November–April is dry and sunny; May–October is the monsoon.',
+    },
+  },
+  {
+    countryCode: 'MV',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Resortlarda servis ücreti ve vergi fiyata eklenir; ABD doları yaygın kabul edilir.',
+      en: 'Resorts add service and tax to prices; US dollars are widely accepted.',
+    },
+  },
+  {
+    countryCode: 'MV',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Resortlara deniz uçağı ya da sürat teknesiyle gidilir; deniz uçakları yalnızca gündüz uçar.',
+      en: 'Resorts are reached by seaplane or speedboat; seaplanes fly only by day.',
+    },
+  },
+  {
+    countryCode: 'GE',
+    topic: 'season',
+    checked: '2026-12',
+    text: {
+      tr: 'Mayıs–haziran ve eylül–ekim (bağ bozumu) en güzel dönem.',
+      en: 'May–June and September–October (the grape harvest) are best.',
+    },
+  },
+  {
+    countryCode: 'GE',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Para birimi lari; restoranlar çoğu zaman %10 servis ücreti ekler.',
+      en: 'The currency is the lari; restaurants often add 10% service.',
+    },
+  },
+  {
+    countryCode: 'GE',
+    topic: 'transport',
+    checked: '2026-12',
+    text: {
+      tr: 'Şehirler arası marşrutka (minibüs) yaygın ve ucuzdur; Tiflis’te metro vardır.',
+      en: 'Marshrutka minibuses are cheap between towns; Tbilisi has a metro.',
+    },
+  },
+  {
+    countryCode: 'GE',
+    topic: 'customs',
+    checked: '2026-12',
+    text: {
+      tr: 'Supra denen sofralarda kadeh konuşmalarını tamada yönetir.',
+      en: 'At a supra feast, the tamada leads the toasts.',
+    },
+  },
+  {
+    countryCode: 'SG',
+    topic: 'money',
+    checked: '2026-12',
+    text: {
+      tr: 'Bahşiş beklenmez; restoranlar servis ücreti ve vergi ekler.',
+      en: 'Tipping is not expected; restaurants add service and tax.',
+    },
+  },
 ];
