@@ -16,6 +16,7 @@ import { format } from '@postcards/i18n';
 import { track } from '../lib/analytics';
 import { accountRepository, accountTables, localStores } from '../lib/repositories';
 import { useMessages } from './I18nProvider';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { SignInDialog } from './SignInDialog';
 import styles from './AccountSection.module.css';
 
@@ -315,63 +316,23 @@ export function AccountSection({
               {messages.account.signOutNote}
             </p>
             <div className={styles.dangerFoot}>
-              {!removing && (
-                <button
-                  type="button"
-                  className={styles.deleteLink}
-                  disabled={busy}
-                  onClick={() => setRemoving('warn')}
-                >
-                  {messages.account.deleteForever}
-                </button>
-              )}
-              {removing && (
-                <div
-                  className={styles.confirm}
-                  role="group"
-                  aria-label={messages.account.deleteAccount}
-                >
-                  {removing === 'warn' ? (
-                    <>
-                      <p>{messages.account.deleteWarning}</p>
-                      <label className={styles.check}>
-                        <input
-                          type="checkbox"
-                          checked={keepLocal}
-                          onChange={(event) => setKeepLocal(event.target.checked)}
-                        />
-                        {messages.account.deleteKeepLocal}
-                      </label>
-                    </>
-                  ) : (
-                    <p>
-                      <strong>{messages.account.deleteConfirm}</strong>
-                    </p>
-                  )}
-                  <div className={styles.actions}>
-                    <button
-                      type="button"
-                      className={styles.secondary}
-                      disabled={busy}
-                      onClick={() => setRemoving(undefined)}
-                    >
-                      {messages.account.deleteCancel}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.danger}
-                      disabled={busy}
-                      onClick={() =>
-                        removing === 'warn' ? setRemoving('confirm') : void deleteAccount()
-                      }
-                    >
-                      {removing === 'warn'
-                        ? messages.account.deleteContinue
-                        : messages.account.deleteFinal}
-                    </button>
-                  </div>
-                </div>
-              )}
+              <button
+                type="button"
+                className={styles.deleteLink}
+                disabled={busy}
+                onClick={() => setRemoving('warn')}
+              >
+                {messages.account.deleteForever}
+              </button>
+              <DeleteAccountDialog
+                step={removing}
+                busy={busy}
+                keepLocal={keepLocal}
+                onKeepLocal={setKeepLocal}
+                onContinue={() => setRemoving('confirm')}
+                onDelete={() => void deleteAccount()}
+                onClose={() => setRemoving(undefined)}
+              />
             </div>
           </>
         ) : (
@@ -450,67 +411,27 @@ export function AccountSection({
             >
               {messages.account.signOut}
             </button>
-            {!removing && (
-              <button
-                type="button"
-                className={styles.deleteButton}
-                disabled={busy}
-                onClick={() => setRemoving('warn')}
-              >
-                {messages.account.deleteAccount}
-              </button>
-            )}
+            <button
+              type="button"
+              className={styles.deleteButton}
+              disabled={busy}
+              onClick={() => setRemoving('warn')}
+            >
+              {messages.account.deleteAccount}
+            </button>
+            <DeleteAccountDialog
+              step={removing}
+              busy={busy}
+              keepLocal={keepLocal}
+              onKeepLocal={setKeepLocal}
+              onContinue={() => setRemoving('confirm')}
+              onDelete={() => void deleteAccount()}
+              onClose={() => setRemoving(undefined)}
+            />
             <p id="account-signout-note" className={styles.actionsNote}>
               {messages.account.signOutNote}
             </p>
           </div>
-          {removing && (
-            <div
-              className={styles.confirm}
-              role="group"
-              aria-label={messages.account.deleteAccount}
-            >
-              {removing === 'warn' ? (
-                <>
-                  <p>{messages.account.deleteWarning}</p>
-                  <label className={styles.check}>
-                    <input
-                      type="checkbox"
-                      checked={keepLocal}
-                      onChange={(event) => setKeepLocal(event.target.checked)}
-                    />
-                    {messages.account.deleteKeepLocal}
-                  </label>
-                </>
-              ) : (
-                <p>
-                  <strong>{messages.account.deleteConfirm}</strong>
-                </p>
-              )}
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  disabled={busy}
-                  onClick={() => setRemoving(undefined)}
-                >
-                  {messages.account.deleteCancel}
-                </button>
-                <button
-                  type="button"
-                  className={styles.danger}
-                  disabled={busy}
-                  onClick={() =>
-                    removing === 'warn' ? setRemoving('confirm') : void deleteAccount()
-                  }
-                >
-                  {removing === 'warn'
-                    ? messages.account.deleteContinue
-                    : messages.account.deleteFinal}
-                </button>
-              </div>
-            </div>
-          )}
         </>
       ) : (
         <>
