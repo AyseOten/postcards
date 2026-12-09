@@ -57,6 +57,10 @@ export const tr = {
   /** The optional account (Phase 4 spec §5.2, ADR 0026). */
   account: {
     backedUp: 'Yedeklendi',
+    syncing: 'Eşitleniyor…',
+    offline: 'Çevrimdışı · sonra gönderilecek',
+    syncFailed: 'Eşitlenemedi',
+    lastSync: 'Son eşitleme: {time}',
     onDevice: 'Bu cihazda',
     viaGoogle: 'Google ile bağlı · Verilerin güvende',
     viaApple: 'Apple ile bağlı · Verilerin güvende',

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TravelList } from '@postcards/core';
 import type { ListsRepository } from '@postcards/data';
+import { useDataVersion } from '../../lib/data-changed';
 
 /**
  * The user's lists and routes, loaded from and saved through a ListsRepository. A change shows
@@ -19,6 +20,8 @@ export function useLists(repository: ListsRepository) {
     setLists(next);
   }, []);
 
+  // Read again when the sync brought changes from another device.
+  const version = useDataVersion();
   useEffect(() => {
     let active = true;
     repository.list().then((stored) => {
@@ -29,7 +32,7 @@ export function useLists(repository: ListsRepository) {
     return () => {
       active = false;
     };
-  }, [repository, update]);
+  }, [repository, update, version]);
 
   /** Saves a new or changed list. Returns false, and shows the old state, if saving failed. */
   const save = useCallback(

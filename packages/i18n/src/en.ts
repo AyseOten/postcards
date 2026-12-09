@@ -51,6 +51,10 @@ export const en: Messages = {
   /** The optional account (Phase 4 spec §5.2, ADR 0026). */
   account: {
     backedUp: 'Backed up',
+    syncing: 'Syncing…',
+    offline: 'Offline · will send later',
+    syncFailed: 'Could not sync',
+    lastSync: 'Last synced: {time}',
     onDevice: 'On this device',
     viaGoogle: 'Connected with Google · Your data is safe',
     viaApple: 'Connected with Apple · Your data is safe',

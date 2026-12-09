@@ -6,7 +6,6 @@ import {
   exportAccount,
   exportLocal,
   hasUploaded,
-  uploadGuestData,
   type Account,
   type AccountRepository,
   type SignInProvider,
@@ -15,8 +14,10 @@ import {
 import { format } from '@postcards/i18n';
 import { track } from '../lib/analytics';
 import { accountRepository, accountTables, localStores } from '../lib/repositories';
-import { useMessages } from './I18nProvider';
+import { useLocale, useMessages } from './I18nProvider';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { useSync } from './SyncProvider';
+import { uploadToAccount } from '../lib/first-upload';
 import { SignInDialog } from './SignInDialog';
 import styles from './AccountSection.module.css';
 
@@ -25,12 +26,6 @@ import styles from './AccountSection.module.css';
  * account is optional (ADR 0026), so the card says so and never blocks anything. Hidden in
  * guest-only builds and until the session is read, so the server and the first render agree.
  */
-/** Uploads this device's data to the signed-in account (Phase 4 spec §5.2). */
-async function uploadToAccount(userId: string): Promise<UploadSummary> {
-  const tables = accountTables();
-  if (!tables) throw new Error('no backend');
-  return uploadGuestData(userId, localStores, tables);
-}
 
 /** Saves a JSON file on the device. */
 function saveJson(file: { exportedAt: string }): void {
@@ -97,6 +92,8 @@ export function AccountSection({
   clearLocal?: () => Promise<void>;
 }) {
   const messages = useMessages();
+  const locale = useLocale();
+  const sync = useSync();
   const [repo] = useState(() => repository ?? accountRepository());
   const [state, setState] = useState<{ ready: boolean; account: Account | null }>({
     ready: false,
@@ -128,19 +125,25 @@ export function AccountSection({
   const [attempt, setAttempt] = useState(0);
   // Taken once per mount: these are fixed for the component's life (props only in tests).
   const [calls] = useState(() => ({ upload, uploaded }));
+  const startSync = sync.syncNow;
   const key = userId ? `${userId}:${attempt}` : undefined;
   const needsUpload = Boolean(userId && !calls.uploaded(userId));
   useEffect(() => {
     if (!userId || !key || calls.uploaded(userId)) return;
     let active = true;
     calls.upload(userId).then(
-      (summary) => active && setSent({ key, state: 'done', summary }),
+      (summary) => {
+        if (!active) return;
+        setSent({ key, state: 'done', summary });
+        // The device's data is in the account: keep it in step from now on (ADR 0034).
+        startSync();
+      },
       () => active && setSent({ key, state: 'failed' }),
     );
     return () => {
       active = false;
     };
-  }, [userId, key, calls]);
+  }, [userId, key, calls, startSync]);
   const progress: Upload =
     sent.state !== 'idle' && sent.key === key
       ? sent
@@ -202,6 +205,11 @@ export function AccountSection({
   }
 
   const { account } = state;
+  const lastSync = sync.state.lastAt
+    ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
+        new Date(sync.state.lastAt),
+      )
+    : undefined;
   if (embedded)
     return (
       // The Ayarlar page (Stitch design, 2026-12-09): the account, the app's preferences, then
@@ -226,14 +234,39 @@ export function AccountSection({
                     ? messages.account.viaApple
                     : messages.account.viaGoogle}
                 </span>
+                {lastSync && (
+                  <span className={styles.via}>
+                    {format(messages.account.lastSync, { time: lastSync })}
+                  </span>
+                )}
               </span>
-              <span className={styles.chipBacked}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="m8 12.5 2.8 2.8L16.5 9.5" />
-                </svg>
-                {messages.account.backedUp}
-              </span>
+              {/* The real state of the sync (ADR 0034), not a fixed "Yedeklendi". */}
+              {sync.state.phase === 'failed' ? (
+                <button type="button" className={styles.chipFailed} onClick={sync.syncNow}>
+                  {messages.account.syncFailed} · {messages.account.retry}
+                </button>
+              ) : (
+                <span
+                  className={
+                    sync.state.phase === 'synced' || sync.state.phase === 'off'
+                      ? styles.chipBacked
+                      : styles.chipWaiting
+                  }
+                  role="status"
+                >
+                  {(sync.state.phase === 'synced' || sync.state.phase === 'off') && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+                    </svg>
+                  )}
+                  {sync.state.phase === 'syncing'
+                    ? messages.account.syncing
+                    : sync.state.phase === 'offline'
+                      ? messages.account.offline
+                      : messages.account.backedUp}
+                </span>
+              )}
             </div>
           ) : (
             <div className={styles.connectRow}>

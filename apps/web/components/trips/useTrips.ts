@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { firstVisitYearsFromTrips, localDay, withDetails, type Trip } from '@postcards/core';
 import type { MarksRepository, TripsRepository } from '@postcards/data';
 import { marksRepository } from '../../lib/repositories';
+import { useDataVersion } from '../../lib/data-changed';
 
 /**
  * The user's trips (Phase 3 spec §4), loaded from and saved through a TripsRepository. Changes
@@ -27,6 +28,8 @@ export function useTrips(
     setTrips(next);
   }, []);
 
+  // Read again when the sync brought changes from another device.
+  const version = useDataVersion();
   useEffect(() => {
     let active = true;
     repository.list().then((stored) => {
@@ -37,7 +40,7 @@ export function useTrips(
     return () => {
       active = false;
     };
-  }, [repository, update]);
+  }, [repository, update, version]);
 
   const save = useCallback(
     async (trip: Trip): Promise<boolean> => {
