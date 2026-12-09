@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getMessages } from '@postcards/i18n';
 import { AccountSection } from '../../../components/AccountSection';
 import { HomeCurrencySelect } from '../../../components/HomeCurrencySelect';
@@ -47,6 +48,12 @@ export default async function Page(props: LocaleParams) {
           <ThemeToggle />
         </div>
       </AccountSection>
+      {/* App Store 5.1.1: the privacy policy and the terms, always one tap away. */}
+      <nav className={styles.legal} aria-label={messages.legal.links}>
+        <Link href={`/${locale}/privacy`}>{messages.legal.privacyTitle}</Link>
+        <span aria-hidden="true">·</span>
+        <Link href={`/${locale}/terms`}>{messages.legal.termsTitle}</Link>
+      </nav>
     </div>
   );
 }

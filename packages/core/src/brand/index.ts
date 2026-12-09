@@ -13,6 +13,11 @@ export const BRAND = {
   domain: 'postcardsfrom.world',
   /** Instagram handle, without "@". */
   instagram: 'postcards.fromworld',
+  /**
+   * Where people write about their data and the terms (privacy page, App Store listing). The
+   * mailbox must exist before the store release.
+   */
+  contactEmail: 'hello@postcardsfrom.world',
 } as const;
 
 export type Brand = typeof BRAND;

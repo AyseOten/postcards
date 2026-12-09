@@ -20,7 +20,7 @@ export function tabHref(locale: Locale, tab: TabId): string {
 const OTHER_SEGMENTS: Readonly<Record<string, TabId>> = { l: 'friends' };
 
 /** Pages that belong to no tab: Ayarlar opens from the header's gear (2026-12-09). */
-const NO_TAB = new Set(['settings']);
+const NO_TAB = new Set(['settings', 'privacy', 'terms']);
 
 /** The tab a path belongs to: "/tr/passport/x" → "passport"; "/tr" → "map"; "/tr/settings" → none. */
 export function tabFromPath(pathname: string): TabId | undefined {

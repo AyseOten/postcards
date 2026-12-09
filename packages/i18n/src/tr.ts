@@ -665,6 +665,115 @@ export const tr = {
     placeholder: 'SS:DD',
     invalid: 'Saati 15:30 gibi yaz.',
   },
+  /** Privacy policy and terms (App Store 5.1.1; draft for the product owner, 2026-12-09). */
+  legal: {
+    privacyTitle: 'Gizlilik politikası',
+    termsTitle: 'Kullanım koşulları',
+    updated: 'Son güncelleme: {date}',
+    contact: 'Sorular ve talepler için: {email}',
+    links: 'Gizlilik ve koşullar',
+    signInNote: 'Giriş yaparak {terms} ve {privacy} kabul etmiş olursun.',
+    signInTerms: 'kullanım koşullarını',
+    signInPrivacy: 'gizlilik politikasını',
+    privacy: [
+      {
+        title: 'Kısaca',
+        body: [
+          '{name}, gittiğin ve gitmek istediğin ülkeleri, seyahatlerini ve anılarını tuttuğun kişisel bir uygulamadır. Hesap açmadan kullanabilirsin; o zaman bütün verilerin yalnızca kendi cihazında kalır.',
+          'Verilerini satmayız, reklam için kullanmayız ve başkasıyla paylaşmayız.',
+        ],
+      },
+      {
+        title: 'Cihazında kalanlar',
+        body: [
+          'Hesap açmasan da açsan da işaretlediğin ülkeler, puanların, listelerin, anıların, seyahatlerin, harcamaların ve tercihlerin (dil, tema, ana para birimi) tarayıcının bu cihazdaki deposunda tutulur.',
+          'Seyahatlerine eklediğin belgeler (bilet, otel onayı, QR kodu) yalnızca bu cihazda saklanır; hesabına yüklenmez ve hiçbir yere gönderilmez.',
+        ],
+      },
+      {
+        title: 'Hesap açarsan',
+        body: [
+          'Google veya Apple ile giriş yapabilirsin. Bu sağlayıcıdan yalnızca hesabını tanımamıza yetecek bilgiyi (bir kimlik numarası ve e-posta adresi) alırız; Apple ile girişte e-postanı gizleyebilirsin.',
+          'Hesabın açıkken ülkelerin, puanların, listelerin, anıların ve seyahatlerin (hazırlık listesi, rezervasyonlar ve harcamalar dahil) hesabına yedeklenir ve cihazların arasında eşitlenir. Belgeler ve tercihler eşitlenmez.',
+          'Hesap verileri Supabase altyapısında, Avrupa Birliği içinde (Frankfurt) saklanır. Her kayıt yalnızca kendi hesabına açıktır.',
+        ],
+      },
+      {
+        title: 'Dışarıya giden az sayıda bilgi',
+        body: [
+          "Hava durumu: yaklaşan bir seyahatin hava durumu için, varış yerinin yaklaşık konumu (yaklaşık 1 km'ye yuvarlanmış enlem ve boylam) sunucumuz üzerinden MET Norway'e (Norveç Meteoroloji Enstitüsü) gönderilir. Seyahatin kendisi gönderilmez.",
+          "Döviz kurları: harcamaları çevirmek için Avrupa Merkez Bankası'nın günlük kurları ve açık bir yedek kaynak kullanılır; bu isteklerde senin hakkında bilgi yoktur.",
+          'Ülke tahmini: ana para birimini önermek ve vize notlarını kime göstereceğimizi seçmek için barındırma sağlayıcımızın IP adresinden tahmin ettiği ülke kullanılır; IP adresin bizim tarafımızda saklanmaz.',
+          'Kullanım ölçümü: hangi özelliklerin kullanıldığını anlamak için çerezsiz, kişiyi tanımlamayan sayımlar (ör. "bir seyahat eklendi") toplarız. Ülke, tarih, not, isim gibi içerikler bu sayımlara girmez.',
+          'Uygulama Vercel üzerinde barındırılır; sunucular, güvenlik ve hata tespiti için kısa süreli teknik kayıtlar (IP adresi, tarayıcı türü) tutabilir.',
+        ],
+      },
+      {
+        title: 'Paylaşım bağlantıları',
+        body: [
+          'Bir liste, karşılaştırma ya da paylaşım kartı oluşturduğunda, paylaştığın bilgi bağlantının kendisinde taşınır ve bağlantıyı alan herkes görebilir. Yaklaşan seyahat tarihlerin ve harcamaların hiçbir paylaşıma girmez.',
+        ],
+      },
+      {
+        title: 'Hakların',
+        body: [
+          "Ayarlar'dan verilerinin tamamını bir dosya olarak indirebilirsin.",
+          "Ayarlar'dan hesabını kalıcı olarak silebilirsin; hesap verilerin hemen silinir. Dilersen bu cihazdaki verilerini de aynı anda silebilirsin.",
+          'KVKK ve GDPR kapsamındaki erişim, düzeltme, silme ve itiraz hakların için bize yazabilirsin.',
+        ],
+      },
+      {
+        title: 'Çocuklar',
+        body: [
+          '{name}, 13 yaşından küçük çocuklara yönelik değildir ve bilerek onlardan veri toplamaz.',
+        ],
+      },
+      {
+        title: 'Değişiklikler',
+        body: [
+          'Bu politikayı değiştirirsek bu sayfadaki tarihi güncelleriz; önemli bir değişiklik olursa uygulamada da haber veririz.',
+        ],
+      },
+    ],
+    terms: [
+      {
+        title: 'Hizmet',
+        body: [
+          '{name}, seyahatlerini ve anılarını kendin için tutmana yarayan ücretsiz bir uygulamadır. Uygulamayı kullanarak bu koşulları kabul etmiş olursun.',
+        ],
+      },
+      {
+        title: 'Bilgiler',
+        body: [
+          'Ülke bilgileri, vize notları, hava durumu ve döviz kurları yalnızca bilgi amaçlıdır ve hatalı ya da güncel olmayabilir. Seyahatten önce vize, pasaport ve giriş koşullarını resmî kaynaklardan kontrol etmek senin sorumluluğundadır.',
+        ],
+      },
+      {
+        title: 'Senin içeriğin',
+        body: [
+          'Eklediğin notlar, listeler ve anılar sana aittir. Paylaşım bağlantısı oluşturduğunda içeriği bağlantıyı alanlarla paylaşmış olursun; yasa dışı, başkasının haklarını ihlal eden ya da başkalarını rahatsız eden içerik paylaşmamalısın.',
+        ],
+      },
+      {
+        title: 'Hesap',
+        body: [
+          "Hesabını güvende tutmak senin sorumluluğundadır. Hesabını istediğin zaman Ayarlar'dan silebilirsin. Bu koşulları ciddi biçimde ihlal eden hesapları kapatabiliriz.",
+        ],
+      },
+      {
+        title: 'Sorumluluk',
+        body: [
+          "Uygulamayı olduğu gibi sunarız. Verilerinin kaybolmaması için çaba gösteririz; yine de önemli bilgilerini Ayarlar'dan düzenli olarak indirmeni öneririz. Yasaların izin verdiği ölçüde, uygulamanın kullanımından doğan dolaylı zararlardan sorumlu değiliz.",
+        ],
+      },
+      {
+        title: 'Değişiklikler',
+        body: [
+          'Bu koşulları değiştirirsek bu sayfadaki tarihi güncelleriz; değişiklikten sonra kullanmaya devam etmen yeni koşulları kabul ettiğin anlamına gelir.',
+        ],
+      },
+    ],
+  },
   /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
   prep: {
     title: 'Hazırlık',

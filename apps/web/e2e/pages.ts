@@ -13,6 +13,8 @@ export const PAGES = [
   '/tr/friends',
   '/tr/passport',
   '/tr/settings',
+  '/tr/privacy',
+  '/tr/terms',
   '/tr/passport/de',
 ];
 
