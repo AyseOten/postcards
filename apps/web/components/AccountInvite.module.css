@@ -8,9 +8,11 @@
   /* Its own room on the map and trips pages, wherever it is placed. */
   margin-block: var(--space-md);
   padding: var(--space-md) var(--space-lg);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  /* Like every other card (2026-12-09): white, soft shadow, no outline. */
+  border: 0;
   border-radius: var(--radius-xl);
-  background: var(--stamp-sky-paper);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
 }
 
 .text {
@@ -45,15 +47,4 @@
 
 .later {
   composes: tonal from './ui/Button.module.css';
-}
-
-/* The card is already tinted, so the quiet button sits on white to stay visible. */
-.card .later {
-  background: var(--color-surface);
-}
-
-@media (hover: hover) {
-  .card .later:hover:not(:disabled) {
-    background: var(--color-border);
-  }
 }

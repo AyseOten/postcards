@@ -1,4 +1,11 @@
-import { getMarkable, getMarkableByContinent, CONTINENTS, type Continent } from '../countries';
+import {
+  getMarkable,
+  getMarkableByContinent,
+  CONTINENTS,
+  REGIONS,
+  type Continent,
+  type RegionId,
+} from '../countries';
 import { getTravelStats, type TravelStats } from '../rules';
 import type { CountryCode } from '../types';
 
@@ -121,4 +128,22 @@ export function sharedWishContinent(bothWant: readonly string[]): Continent | un
     if ((byContinent.get(continent) ?? 0) > (best ? (byContinent.get(best) ?? 0) : 0)) best = continent;
   }
   return best;
+}
+
+/**
+ * The regions you have both travelled most (Stitch design, 2026-12-08: "İkiniz de Akdeniz ve
+ * Kuzey rotalarını seviyorsunuz"): regions with at least one country you have both been to,
+ * most shared first, ties in region order; at most `limit`.
+ */
+export function sharedRegions(both: readonly CountryCode[], limit = 2): RegionId[] {
+  const shared = new Set(both);
+  return REGIONS.map((region, index) => ({
+    id: region.id,
+    index,
+    count: region.countries.filter((code) => shared.has(code)).length,
+  }))
+    .filter((r) => r.count > 0)
+    .sort((a, b) => b.count - a.count || a.index - b.index)
+    .slice(0, limit)
+    .map((r) => r.id);
 }

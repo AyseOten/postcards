@@ -3,6 +3,7 @@ import {
   compatibility,
   continentComparison,
   profileStats,
+  sharedRegions,
   sharedWishContinent,
 } from './compare';
 
@@ -89,5 +90,18 @@ describe('compatibility, continents and shared wishes (2026-12-08 design)', () =
   it('finds the continent where most shared wishes are', () => {
     expect(sharedWishContinent(['JP', 'IS', 'KR'])).toBe('AS');
     expect(sharedWishContinent([])).toBeUndefined();
+  });
+});
+
+describe('sharedRegions (Stitch design, 2026-12-08)', () => {
+  it('names the regions you have both been to most, at most two', () => {
+    expect(sharedRegions(['TR', 'IT', 'GR', 'NO', 'DE'])).toEqual(['mediterranean', 'balkans']);
+    expect(sharedRegions(['NO', 'SE', 'IT'])).toEqual(['nordic', 'mediterranean']);
+    expect(sharedRegions(['NO'], 1)).toEqual(['nordic']);
+  });
+
+  it('names none when you share no region', () => {
+    expect(sharedRegions([])).toEqual([]);
+    expect(sharedRegions(['US', 'JP'])).toEqual([]);
   });
 });
