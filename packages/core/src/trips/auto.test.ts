@@ -1,5 +1,5 @@
 import type { CountryMark } from '../types';
-import { autoTrip, firstVisitYearsFromTrips, untouchedAutoTrip } from './auto';
+import { autoTrip, firstVisitYearsFromTrips, tripDatesToFit, untouchedAutoTrip } from './auto';
 import { editTrip, type Trip } from './index';
 
 const now = new Date('2026-12-08T10:00:00.000Z');
@@ -90,5 +90,35 @@ describe('firstVisitYearsFromTrips (2026-12-08)', () => {
     expect(firstVisitYearsFromTrips(trips, [mark('JP', { status: 'wishlist' })], today)).toEqual(
       [],
     );
+  });
+});
+
+describe('tripDatesToFit (2026-12-09)', () => {
+  it('suggests the stops’ and flights’ dates when the trip’s own dates miss them', () => {
+    const t = trip({
+      start: '2026-12-11',
+      end: '2026-12-13',
+      stops: [{ id: 'a', countryCode: 'JP', arrival: '2026-12-21', departure: '2026-12-23' }],
+      flights: [
+        { id: 'f', from: 'IST', to: 'NRT', date: '2026-12-21' },
+        { id: 'g', from: 'NRT', to: 'IST', date: '2026-12-28' },
+      ],
+    });
+    expect(tripDatesToFit(t)).toEqual({ start: '2026-12-21', end: '2026-12-28' });
+  });
+
+  it('says nothing when everything fits, or the trip has no dates of its own', () => {
+    expect(
+      tripDatesToFit(
+        trip({
+          start: '2026-12-20',
+          end: '2026-12-29',
+          flights: [{ id: 'f', from: 'IST', to: 'NRT', date: '2026-12-21' }],
+        }),
+      ),
+    ).toBeUndefined();
+    expect(
+      tripDatesToFit(trip({ flights: [{ id: 'f', from: 'IST', to: 'NRT', date: '2026-12-21' }] })),
+    ).toBeUndefined();
   });
 });

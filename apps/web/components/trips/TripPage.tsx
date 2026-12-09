@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useId, useState, type FormEvent } from 'react';
 import {
+  tripDatesToFit,
   BRAND,
   countriesToMark,
   editTrip,
@@ -90,6 +91,9 @@ export function TripPage({
     const result = editTrip(trip, changes, new Date());
     return result.ok ? save(result.trip) : false;
   };
+
+  /** The dates that would cover the stops and flights, when the trip's own dates miss them. */
+  const fit = trip ? tripDatesToFit(trip) : undefined;
 
   if (!loaded) return <div className={styles.view} />;
 
@@ -258,6 +262,24 @@ export function TripPage({
                   {messages.trips.addDates}
                 </button>
               )}
+              {/* Stops or flights outside the trip's own dates (2026-12-09): offer the dates that
+                  fit them, in one tap. */}
+              {fit && (
+                <p className={styles.dateWarning} role="status">
+                  <span>
+                    {format(messages.trips.datesOutside, {
+                      range: range(fit.start, fit.end) ?? '',
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.dateWarningButton}
+                    onClick={() => void change({ start: fit.start, end: fit.end })}
+                  >
+                    {messages.trips.datesUpdate}
+                  </button>
+                </p>
+              )}
             </>
           )}
           {saveFailed && (
@@ -306,12 +328,9 @@ export function TripPage({
         </section>
       )}
 
-      {/* An upcoming trip has no memories yet (2026-12-09 review): route and spending side by
-          side instead of a lone empty "Anılar" card. */}
-      <div
-        className={styles.tripBody}
-        data-upcoming={(status === 'upcoming' && tripMemories.length === 0) || undefined}
-      >
+      {/* Rota and Harcamalar on the left, Anılar on the right, always (2026-12-09: the product
+          owner preferred it back; an upcoming trip's card invites memories for later). */}
+      <div className={styles.tripBody}>
         <div className={styles.tripColumn}>
           <section className={styles.card2} aria-labelledby="trip-route">
             <div className={styles.sectionHead}>
@@ -387,15 +406,13 @@ export function TripPage({
           />
         </div>
 
-        {!(status === 'upcoming' && tripMemories.length === 0) && (
-          <TripMemories
-            countries={countries}
-            start={start}
-            upcoming={status === 'upcoming'}
-            memories={tripMemories}
-            onSave={saveMemory}
-          />
-        )}
+        <TripMemories
+          countries={countries}
+          start={start}
+          upcoming={status === 'upcoming'}
+          memories={tripMemories}
+          onSave={saveMemory}
+        />
       </div>
 
       {undo && (

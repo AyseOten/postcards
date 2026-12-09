@@ -1,0 +1,235 @@
+/* One stamp, large (Stitch design, 2026-12-09). All values from tokens. */
+.page {
+  display: grid;
+  gap: var(--space-md);
+  width: 100%;
+  margin: 0 auto var(--space-xl);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--min-tap-size);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+.back svg,
+.nav svg,
+.primary svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.counter {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+@media (min-width: 900px) {
+  .card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-xl);
+    padding: var(--space-xl);
+  }
+}
+
+/* The stamp on a soft panel, with round buttons for the previous and next ones. */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.stamp {
+  width: min(16rem, 60vw);
+}
+
+.stamp[data-locked] {
+  opacity: 0.6;
+}
+
+.nav {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--min-tap-size);
+  height: var(--min-tap-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-text);
+}
+
+.nav:disabled {
+  opacity: 0.4;
+}
+
+.info {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.heading {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.status {
+  justify-self: start;
+  padding: 4px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.status[data-locked] {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline-sm-font-size);
+  font-weight: var(--font-weight-bold);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+}
+
+.lockedNote {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: var(--text-body-md-font-size);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.stats > div {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.stats dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.primary {
+  composes: primary from '../ui/Button.module.css';
+}
+
+/* "Diğer pullar": every stamp as a chip, the open one in navy. */
+.strip {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.stripLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+.chip::after {
+  content: '';
+  position: absolute;
+  inset: calc((1.75rem - var(--min-tap-size)) / 2) 0;
+}
+
+.chip[data-locked] {
+  color: var(--color-text-muted);
+}
+
+.chip[aria-current='page'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
