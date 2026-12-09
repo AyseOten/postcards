@@ -174,6 +174,11 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     (t) => t.colors.onDanger,
     (t) => t.colors.danger,
   ),
+  text(
+    'dangerText / surface',
+    (t) => t.colors.dangerText,
+    (t) => t.colors.surface,
+  ),
   nonText(
     'danger / surface',
     (t) => t.colors.danger,

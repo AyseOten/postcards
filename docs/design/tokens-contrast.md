@@ -25,6 +25,7 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 | onPrimary / primary | `#FFFFFF` / `#183B56` | 11.67 | ✅ | `#FFFFFF` / `#2F6191` | 6.48 | ✅ |
 | onSecondary / secondary | `#FFFFFF` / `#147D78` | 4.96 | ✅ | `#FFFFFF` / `#16706B` | 5.89 | ✅ |
 | onDanger / danger | `#FFFFFF` / `#B42318` | 6.57 | ✅ | `#FFFFFF` / `#C8392E` | 5.15 | ✅ |
+| dangerText / surface | `#B42318` / `#FFFFFF` | 6.57 | ✅ | `#F2877A` / `#16212E` | 6.60 | ✅ |
 | visited: chipText / chipBackground | `#0D5552` / `#E3F2F1` | 7.48 | ✅ | `#8EDBD4` / `#1A3C45` | 7.45 | ✅ |
 | visited: background / mapStroke (selected tile) | `#F6F8FB` / `#0D5552` | 8.10 | ✅ | `#0E1621` / `#8EDBD4` | 11.45 | ✅ |
 | lived: chipText / chipBackground | `#132F4A` / `#E5EAF0` | 11.32 | ✅ | `#C9DCF2` / `#20354D` | 8.94 | ✅ |
