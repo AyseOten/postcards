@@ -46,6 +46,7 @@ import { CountryPicker } from './CountryPicker';
 import { RouteMap } from './RouteMap';
 import { Spending } from './Spending';
 import { TripChecklist } from './TripChecklist';
+import { TripReservations } from './TripReservations';
 import { RowMenu } from './RowMenu';
 import { useCountdown, useDateRange } from './TripsView';
 import styles from './Trips.module.css';
@@ -345,6 +346,15 @@ export function TripPage({
               onChange={(checklist) => change({ checklist })}
               onRemoved={(before, text) =>
                 setUndo({ text, run: () => void change({ checklist: before }) })
+              }
+            />
+            <TripReservations
+              reservations={trip.reservations ?? []}
+              stops={trip.stops}
+              today={today}
+              onChange={(reservations) => change({ reservations })}
+              onRemoved={(before, text) =>
+                setUndo({ text, run: () => void change({ reservations: before }) })
               }
             />
           </div>

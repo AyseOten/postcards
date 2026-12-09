@@ -1,0 +1,270 @@
+/* "Rezervasyonlar" (Stitch design, 2026-12-09). All values from tokens. */
+.card {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.empty,
+.private {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.private {
+  font-size: var(--text-label-sm-font-size);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.icon svg,
+.code svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.code {
+  composes: ghost from '../ui/Button.module.css';
+  flex-shrink: 0;
+  order: 1;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.code svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.address {
+  justify-self: start;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+
+.address:hover {
+  color: var(--color-text);
+}
+
+.cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-sm);
+  padding: 4px var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--status-wishlist-chip-background);
+  color: var(--color-text);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.cancel[data-past] {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--status-wishlist-map-stroke);
+}
+
+.cancel[data-past] .dot {
+  background: var(--color-border);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-body-md-font-size);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.kind {
+  cursor: pointer;
+}
+
+.kind input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kind span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-label-md-font-size);
+}
+
+.kind input:checked + span {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.kind input:focus-visible + span {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-sm);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--text-label-sm-font-size);
+  color: var(--color-text-muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--min-tap-size);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-body-md-font-size);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-label-md-font-size);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.primary {
+  composes: primary from '../ui/Button.module.css';
+}
+
+.secondary {
+  composes: tonal from '../ui/Button.module.css';
+}
+
+.ghost {
+  composes: ghost from '../ui/Button.module.css';
+}
+
+/* The menu stays at the end of the first line; on a narrow card the code moves under the name. */
+.top > :last-child {
+  order: 2;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 30rem) {
+  .code {
+    order: 3;
+    margin-inline-start: calc(2.25rem + var(--space-sm));
+  }
+}

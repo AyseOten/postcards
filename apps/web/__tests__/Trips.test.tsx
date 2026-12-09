@@ -539,6 +539,135 @@ describe('Hazırlık on a trip (Phase 3.5 spec §5.2)', () => {
   });
 });
 
+describe('Rezervasyonlar on a trip (Phase 3.5 spec §5.3)', () => {
+  async function openTrip(t: Trip) {
+    const repository = tripsRepo([t]);
+    render(
+      <TripPage
+        id={t.id}
+        repository={repository}
+        marks={marksRepo()}
+        postcards={postcardsRepo([])}
+      />,
+    );
+    await act(async () => {});
+    return repository;
+  }
+  const card = () => screen.getByRole('region', { name: m.reservations.title });
+  const upcoming = (extra: Partial<Trip> = {}) =>
+    trip({
+      id: 'a',
+      start: day(10),
+      end: day(17),
+      stops: [{ id: 's1', countryCode: 'JP', place: 'Tokyo' }],
+      ...extra,
+    });
+
+  it('adds a hotel to a stop and shows its times, address link and cancel deadline', async () => {
+    const repository = await openTrip(upcoming());
+    fireEvent.click(within(card()).getByRole('button', { name: m.reservations.addButton }));
+    const form = within(card()).getByRole('form', { name: m.reservations.add });
+    fireEvent.change(within(form).getByRole('textbox', { name: m.reservations.name }), {
+      target: { value: 'Park Hotel Tokyo' },
+    });
+    fireEvent.change(within(form).getByRole('combobox', { name: m.reservations.stop }), {
+      target: { value: 's1' },
+    });
+    fireEvent.change(within(form).getByLabelText(m.reservations.checkIn), {
+      target: { value: day(10) },
+    });
+    fireEvent.change(within(form).getByRole('textbox', { name: m.reservations.address }), {
+      target: { value: '1-7-1 Higashi-Shimbashi, Tokyo' },
+    });
+    fireEvent.change(within(form).getByRole('textbox', { name: m.reservations.confirmation }), {
+      target: { value: 'JP-849201' },
+    });
+    fireEvent.change(within(form).getByLabelText(m.reservations.cancelByLabel), {
+      target: { value: day(3) },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        reservations: [
+          expect.objectContaining({
+            kind: 'hotel',
+            name: 'Park Hotel Tokyo',
+            stopId: 's1',
+            confirmation: 'JP-849201',
+          }),
+        ],
+      }),
+    );
+    expect(within(card()).getByText('Park Hotel Tokyo')).toBeInTheDocument();
+    expect(within(card()).getByText(/Japonya · Tokyo/)).toBeInTheDocument();
+    expect(within(card()).getByRole('link', { name: /Higashi-Shimbashi/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('google.com/maps/search/?api=1&query=1-7-1'),
+    );
+    expect(within(card()).getByText(/Ücretsiz iptal son günü: .*3 gün kaldı/)).toBeInTheDocument();
+  });
+
+  it('copies the confirmation code', async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    await openTrip(
+      upcoming({
+        reservations: [{ id: 'r', kind: 'car', name: 'Kiralık araç', confirmation: 'X1' }],
+      }),
+    );
+    await act(async () => {
+      fireEvent.click(within(card()).getByRole('button', { name: 'Onay kodunu kopyala: X1' }));
+    });
+    expect(writeText).toHaveBeenCalledWith('X1');
+    expect(within(card()).getByText(m.reservations.copied)).toBeInTheDocument();
+  });
+
+  it('edits a reservation, and refuses a check-out before the check-in', async () => {
+    const repository = await openTrip(
+      upcoming({ reservations: [{ id: 'r', kind: 'hotel', name: 'Otel A', checkIn: day(10) }] }),
+    );
+    fireEvent.click(within(card()).getByRole('button', { name: 'Otel A için seçenekler' }));
+    fireEvent.click(screen.getByRole('button', { name: m.trips.edit }));
+    const form = within(card()).getByRole('form', { name: m.reservations.editTitle });
+    fireEvent.change(within(form).getByRole('textbox', { name: m.reservations.name }), {
+      target: { value: 'Otel B' },
+    });
+    fireEvent.change(within(form).getByLabelText(m.reservations.checkOut), {
+      target: { value: day(9) },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(within(card()).getByRole('alert')).toHaveTextContent(m.reservations.invalid);
+    fireEvent.change(within(form).getByLabelText(m.reservations.checkOut), {
+      target: { value: day(12) },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        reservations: [expect.objectContaining({ id: 'r', name: 'Otel B', checkOut: day(12) })],
+      }),
+    );
+  });
+
+  it('deletes a reservation and brings it back with undo', async () => {
+    await openTrip(upcoming({ reservations: [{ id: 'r', kind: 'rail', name: 'Shinkansen' }] }));
+    fireEvent.click(within(card()).getByRole('button', { name: 'Shinkansen için seçenekler' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.trips.remove }));
+    });
+    expect(within(card()).queryByText('Shinkansen')).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(within(card()).getByText('Shinkansen')).toBeInTheDocument();
+  });
+});
+
 describe('flight details (Phase 3.5 spec §5.6)', () => {
   async function openTrip(t: Trip) {
     const repository = tripsRepo([t]);
