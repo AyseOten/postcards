@@ -533,6 +533,41 @@ describe('Hazırlık on a trip (Phase 3.5 spec §5.2)', () => {
     expect(within(prep()).getByRole('checkbox', { name: 'Pasaport' })).not.toBeChecked();
   });
 
+  it('gives an item a due date and a note, and marks it when the day has passed (2026-12-09)', async () => {
+    const repository = await openAll(
+      [
+        trip({
+          id: 'a',
+          start: day(10),
+          checklist: [
+            { id: 'p', text: 'Pasaport', done: false, category: 'documents' },
+            { id: 'v', text: 'Vize', done: false, category: 'documents', due: day(-1) },
+          ],
+        }),
+      ],
+      'a',
+    );
+    fireEvent.click(within(prep()).getByRole('button', { name: 'Pasaport maddesini düzenle' }));
+    const form = within(prep()).getByRole('form', { name: 'Pasaport maddesini düzenle' });
+    fireEvent.change(within(form).getByLabelText(m.prep.dueLabel), { target: { value: day(5) } });
+    fireEvent.change(within(form).getByLabelText(m.prep.noteLabel), {
+      target: { value: 'Kopyası e-postada' },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.trips.save }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        checklist: expect.arrayContaining([
+          expect.objectContaining({ id: 'p', due: day(5), note: 'Kopyası e-postada' }),
+        ]),
+      }),
+    );
+    expect(within(prep()).getByText(/^Son gün: .* · Kopyası e-postada$/)).toBeInTheDocument();
+    // "Vize" was due yesterday and is not done: shown as late.
+    expect(within(prep()).getByText(/^Son gün: /, { selector: '[data-late]' })).toBeInTheDocument();
+  });
+
   it('is not shown on a past trip', async () => {
     await openAll([trip({ id: 'old', start: day(-60), end: day(-55) })], 'old');
     expect(screen.queryByRole('region', { name: m.prep.title })).not.toBeInTheDocument();

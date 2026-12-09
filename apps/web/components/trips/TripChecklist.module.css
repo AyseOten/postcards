@@ -113,9 +113,51 @@
   color: var(--color-text-muted);
 }
 
-.due {
+.textBox {
+  display: grid;
+  min-width: 0;
+}
+
+/* "Son gün: 18 Ara · Kopyası e-postada": the due date and the note under the item. */
+.extra {
+  overflow: hidden;
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Past its due date and not done: the warning colour, so it stands out. */
+.extra[data-late] {
+  color: var(--color-danger-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.editor {
+  display: grid;
+  flex: 1;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-block: var(--space-sm);
+}
+
+.editPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-sm);
+}
+
+.editField {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.editField .input,
+.editField .select {
+  width: 100%;
 }
 
 .remove {

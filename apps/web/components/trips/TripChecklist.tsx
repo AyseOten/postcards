@@ -4,7 +4,9 @@ import { useId, useState, type FormEvent } from 'react';
 import {
   CHECKLIST_CATEGORIES,
   CHECKLIST_MAX,
+  CHECKLIST_NOTE_MAX_LENGTH,
   CHECKLIST_TEXT_MAX_LENGTH,
+  localDay,
   checklistProgress,
   copyChecklist,
   SUGGESTED_CHECKLIST,
@@ -15,7 +17,7 @@ import {
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
-import { useMessages } from '../I18nProvider';
+import { useLocale, useMessages } from '../I18nProvider';
 import styles from './TripChecklist.module.css';
 
 /**
@@ -36,12 +38,20 @@ export function TripChecklist({
   onRemoved: (before: ChecklistItem[], text: string) => void;
 }) {
   const messages = useMessages();
+  const locale = useLocale();
   const t = messages.prep;
   const inputId = useId();
   const [adding, setAdding] = useState(false);
   const [copying, setCopying] = useState(false);
   const [text, setText] = useState('');
   const [category, setCategory] = useState<ChecklistCategory>('other');
+  /** The item being edited (its due date and note, 2026-12-09). */
+  const [editing, setEditing] = useState<string>();
+  const today = localDay(new Date());
+  const shortDate = (date: string) =>
+    new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      new Date(`${date}T00:00:00Z`),
+    );
   const progress = checklistProgress(items);
   const full = items.length >= CHECKLIST_MAX;
   const sources = otherTrips.filter((trip) => trip.checklist?.length);
@@ -100,46 +110,85 @@ export function TripChecklist({
                   <ul className={styles.items}>
                     {list.map((item) => (
                       <li key={item.id} className={styles.item}>
-                        <label className={styles.check}>
-                          <input
-                            type="checkbox"
-                            checked={item.done}
-                            onChange={() =>
-                              void save(
-                                items.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)),
-                              )
-                            }
+                        {editing === item.id ? (
+                          <ItemEditor
+                            item={item}
+                            onCancel={() => setEditing(undefined)}
+                            onSave={async (next) => {
+                              const ok = await save(
+                                items.map((i) => (i.id === item.id ? next : i)),
+                              );
+                              if (ok) setEditing(undefined);
+                              return ok;
+                            }}
                           />
-                          <span
-                            className={styles.text}
-                            data-done={item.done || undefined}
-                            title={item.text}
-                          >
-                            {item.text}
-                            {item.due && (
-                              <span className={styles.due}>
-                                {' '}
-                                · {item.due.slice(5).split('-').reverse().join('.')}
+                        ) : (
+                          <>
+                            <label className={styles.check}>
+                              <input
+                                type="checkbox"
+                                checked={item.done}
+                                onChange={() =>
+                                  void save(
+                                    items.map((i) =>
+                                      i.id === item.id ? { ...i, done: !i.done } : i,
+                                    ),
+                                  )
+                                }
+                              />
+                              <span className={styles.textBox}>
+                                <span
+                                  className={styles.text}
+                                  data-done={item.done || undefined}
+                                  title={item.text}
+                                >
+                                  {item.text}
+                                </span>
+                                {(item.due || item.note) && (
+                                  <span
+                                    className={styles.extra}
+                                    data-late={
+                                      (!item.done && item.due && item.due < today) || undefined
+                                    }
+                                  >
+                                    {[
+                                      item.due && format(t.dueOn, { date: shortDate(item.due) }),
+                                      item.note,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                  </span>
+                                )}
                               </span>
-                            )}
-                          </span>
-                        </label>
-                        <button
-                          type="button"
-                          className={styles.remove}
-                          aria-label={format(t.remove, { item: item.text })}
-                          onClick={() => {
-                            const before = [...items];
-                            void save(items.filter((i) => i.id !== item.id)).then(
-                              (ok) =>
-                                ok && onRemoved(before, format(t.removed, { item: item.text })),
-                            );
-                          }}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M6 6l12 12M18 6 6 18" />
-                          </svg>
-                        </button>
+                            </label>
+                            <button
+                              type="button"
+                              className={styles.remove}
+                              aria-label={format(t.edit, { item: item.text })}
+                              onClick={() => setEditing(item.id)}
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              className={styles.remove}
+                              aria-label={format(t.remove, { item: item.text })}
+                              onClick={() => {
+                                const before = [...items];
+                                void save(items.filter((i) => i.id !== item.id)).then(
+                                  (ok) =>
+                                    ok && onRemoved(before, format(t.removed, { item: item.text })),
+                                );
+                              }}
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M6 6l12 12M18 6 6 18" />
+                              </svg>
+                            </button>
+                          </>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -251,5 +300,101 @@ export function TripChecklist({
       )}
       <p className={styles.note}>{t.visaNote}</p>
     </section>
+  );
+}
+
+/** Editing one item: its text, group, due date and note (Phase 3.5 spec §4, 2026-12-09). */
+function ItemEditor({
+  item,
+  onSave,
+  onCancel,
+}: {
+  item: ChecklistItem;
+  onSave: (item: ChecklistItem) => Promise<boolean>;
+  onCancel: () => void;
+}) {
+  const messages = useMessages();
+  const t = messages.prep;
+  const id = useId();
+  const [text, setText] = useState(item.text);
+  const [category, setCategory] = useState(item.category);
+  const [due, setDue] = useState(item.due ?? '');
+  const [note, setNote] = useState(item.note ?? '');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const clean = text.trim();
+    if (!clean) return;
+    const next: ChecklistItem = { id: item.id, text: clean, done: item.done, category };
+    if (due) next.due = due;
+    if (note.trim()) next.note = note.trim();
+    await onSave(next);
+  }
+
+  return (
+    <form
+      className={styles.editor}
+      aria-label={format(t.editTitle, { item: item.text })}
+      onSubmit={(event) => void submit(event)}
+      onKeyDown={(event) => event.key === 'Escape' && onCancel()}
+    >
+      <label className={styles.editField} htmlFor={`${id}-text`}>
+        <span>{t.itemName}</span>
+        <input
+          id={`${id}-text`}
+          className={styles.input}
+          value={text}
+          maxLength={CHECKLIST_TEXT_MAX_LENGTH}
+          onChange={(event) => setText(event.target.value)}
+          autoFocus
+        />
+      </label>
+      <div className={styles.editPair}>
+        <label className={styles.editField} htmlFor={`${id}-group`}>
+          <span>{t.categoryLabel}</span>
+          <select
+            id={`${id}-group`}
+            className={styles.select}
+            value={category}
+            onChange={(event) => setCategory(event.target.value as ChecklistCategory)}
+          >
+            {CHECKLIST_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {t.categories[c]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={styles.editField} htmlFor={`${id}-due`}>
+          <span>{t.dueLabel}</span>
+          <input
+            id={`${id}-due`}
+            type="date"
+            className={styles.input}
+            value={due}
+            onChange={(event) => setDue(event.target.value)}
+          />
+        </label>
+      </div>
+      <label className={styles.editField} htmlFor={`${id}-note`}>
+        <span>{t.noteLabel}</span>
+        <input
+          id={`${id}-note`}
+          className={styles.input}
+          value={note}
+          maxLength={CHECKLIST_NOTE_MAX_LENGTH}
+          placeholder={t.notePlaceholder}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </label>
+      <div className={styles.actions}>
+        <button type="submit" className={styles.primary} disabled={!text.trim()}>
+          {messages.trips.save}
+        </button>
+        <button type="button" className={styles.ghost} onClick={onCancel}>
+          {messages.trips.cancel}
+        </button>
+      </div>
+    </form>
   );
 }
