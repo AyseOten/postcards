@@ -32,6 +32,7 @@ import {
 import type {
   DocumentsRepository,
   MarksRepository,
+  WeatherRepository,
   PostcardsRepository,
   TripsRepository,
 } from '@postcards/data';
@@ -40,6 +41,7 @@ import { track } from '../../lib/analytics';
 import { newId } from '../../lib/id';
 import {
   documentsRepository,
+  weatherRepository,
   marksRepository,
   postcardsRepository,
   tripsRepository,
@@ -57,6 +59,7 @@ import { RouteMap } from './RouteMap';
 import { Spending } from './Spending';
 import { TripChecklist } from './TripChecklist';
 import { TripDocuments } from './TripDocuments';
+import { TripWeather } from './TripWeather';
 import { TripReservations } from './TripReservations';
 import { RowMenu } from './RowMenu';
 import { useCountdown, useDateRange } from './TripsView';
@@ -83,6 +86,7 @@ export function TripPage({
   marks: marksRepo = marksRepository,
   postcards: postcardsRepo = postcardsRepository,
   documents: documentsRepo = documentsRepository,
+  weather = weatherRepository,
 }: {
   id: string;
   /** Each country's currencies (from the facts, on the server), offered first for spending. */
@@ -91,6 +95,7 @@ export function TripPage({
   marks?: MarksRepository;
   postcards?: PostcardsRepository;
   documents?: DocumentsRepository;
+  weather?: WeatherRepository;
 }) {
   const messages = useMessages();
   const locale = useLocale();
@@ -367,6 +372,9 @@ export function TripPage({
           </button>
         </section>
       )}
+
+      {/* "Hava ve saat" across the page before and during a trip (Stitch, 2026-12-09). */}
+      {preparing && <TripWeather trip={trip} today={today} repository={weather} />}
 
       {/* Before and during a trip (final Stitch design, 2026-12-09): Hazırlık, Rezervasyonlar and
           Belgeler on the left; Rota, Harcamalar and Anılar on the right. After it: Rota and

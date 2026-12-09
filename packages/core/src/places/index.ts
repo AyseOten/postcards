@@ -90,11 +90,14 @@ export function weatherPlace(
     .map((f) => airport(f.to))
     .find((a) => a !== undefined && a.countryCode === country);
   if (landing) {
+    // Airports near the capital carry their own town's name (Narita for Tokyo): say the capital.
+    const nearCapital = kmBetween(landing, capital) < 100;
+    const city = locale === 'tr' ? (TURKISH_CITY[landing.city] ?? landing.city) : landing.city;
     return {
       countryCode: country,
       lat: landing.lat,
       lon: landing.lon,
-      name: locale === 'tr' ? (TURKISH_CITY[landing.city] ?? landing.city) : landing.city,
+      name: nearCapital ? capital.name[locale] : city,
       timeZone: capital.timeZone,
     };
   }
@@ -105,6 +108,15 @@ export function weatherPlace(
     name: capital.name[locale],
     timeZone: capital.timeZone,
   };
+}
+
+/** Great-circle distance in km. */
+function kmBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
 /** The airport list spells cities in English; a few need their Turkish spelling. */
@@ -218,10 +230,16 @@ export function summarizeForecast(
       'sun',
     );
     const chances = list.map((s) => s.rain).filter((r): r is number => r !== undefined);
-    // Six-hour amounts from 00, 06, 12 and 18 local time add up to the day without overlap.
-    const mm = list
-      .filter((s) => s.mm !== undefined && hour(s) % 6 === 0)
-      .reduce((sum, s) => sum + (s.mm ?? 0), 0);
+    // Six-hour amounts, each window starting where the last one ended, add up to the day without
+    // overlap, whether MET's steps are hourly (the first days) or six-hourly (later).
+    let mm = 0;
+    let next = -Infinity;
+    for (const step of [...list].sort((x, y) => x.time.localeCompare(y.time))) {
+      const at = Date.parse(step.time);
+      if (step.mm === undefined || at < next) continue;
+      mm += step.mm;
+      next = at + 6 * 3600_000;
+    }
     out.push({
       date: day,
       icon,
