@@ -1,5 +1,5 @@
 import type { CountryCode, CountryMark } from '../types';
-import { newTrip, tripSpan, type Trip } from './index';
+import { newTrip, tripSpan, type ChecklistCategory, type ChecklistItem, type Trip } from './index';
 
 /**
  * Trips made automatically from marks (2026-12-08, product owner): marking a country "Gittim" or
@@ -94,4 +94,46 @@ export function tripDatesToFit(trip: Trip): { start: string; end: string } | und
   // The stops' and flights' days are the ones to trust: they were entered one by one.
   const sorted = [...inner].sort();
   return { start: sorted[0] as string, end: sorted.at(-1) as string };
+}
+
+/**
+ * The suggested checklist (Phase 3.5 spec §5.2), as keys the app turns into text in the user's
+ * language when they add it. The visa item never says a visa is valid.
+ */
+export const SUGGESTED_CHECKLIST: readonly { key: string; category: ChecklistCategory }[] = [
+  { key: 'passport', category: 'documents' },
+  { key: 'visa', category: 'documents' },
+  { key: 'insurance', category: 'documents' },
+  { key: 'tickets', category: 'documents' },
+  { key: 'stay', category: 'documents' },
+  { key: 'airportTransfer', category: 'transport' },
+  { key: 'money', category: 'money' },
+  { key: 'sim', category: 'money' },
+  { key: 'addresses', category: 'other' },
+  { key: 'emergency', category: 'other' },
+];
+
+/** "7/10 hazır" (Phase 3.5 spec §5.2). */
+export function checklistProgress(items: readonly ChecklistItem[] = []): {
+  done: number;
+  total: number;
+} {
+  return { done: items.filter((i) => i.done).length, total: items.length };
+}
+
+/**
+ * Another trip's checklist for a new trip (Phase 3.5 spec §5.2): the same items, unticked,
+ * with new ids and without due dates, which belonged to the old trip.
+ */
+export function copyChecklist(
+  from: readonly ChecklistItem[],
+  newId: () => string,
+): ChecklistItem[] {
+  return from.map(({ text, category, note }) => ({
+    id: newId(),
+    text,
+    done: false,
+    category,
+    ...(note ? { note } : {}),
+  }));
 }

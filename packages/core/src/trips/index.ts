@@ -45,6 +45,59 @@ export interface Flight {
   to: string;
   date?: string;
   flightNumber?: string;
+  /** Phase 3.5 spec §5.6: entered by hand; no live status. */
+  airline?: string;
+  /** "HH:MM", local time at each airport. */
+  departTime?: string;
+  arriveTime?: string;
+  terminal?: string;
+  gate?: string;
+}
+
+/** Phase 3.5 spec §4: the preparation checklist's groups. */
+export type ChecklistCategory = 'documents' | 'transport' | 'money' | 'other';
+export const CHECKLIST_CATEGORIES: readonly ChecklistCategory[] = [
+  'documents',
+  'transport',
+  'money',
+  'other',
+];
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+  category: ChecklistCategory;
+  /** "YYYY-MM-DD" */
+  due?: string;
+  note?: string;
+}
+
+export type ReservationKind = 'hotel' | 'car' | 'rail' | 'activity' | 'other';
+export const RESERVATION_KINDS: readonly ReservationKind[] = [
+  'hotel',
+  'car',
+  'rail',
+  'activity',
+  'other',
+];
+
+/** A booking entered by hand (Phase 3.5 spec §5.3); hotels belong to a stop. */
+export interface Reservation {
+  id: string;
+  kind: ReservationKind;
+  name: string;
+  stopId?: string;
+  address?: string;
+  /** "YYYY-MM-DD" and "HH:MM" */
+  checkIn?: string;
+  checkInTime?: string;
+  checkOut?: string;
+  checkOutTime?: string;
+  confirmation?: string;
+  /** "YYYY-MM-DD": the last day to cancel for free. */
+  cancelBy?: string;
+  note?: string;
 }
 
 export interface Expense {
@@ -66,6 +119,9 @@ export interface Trip {
   stops: TripStop[];
   flights: Flight[];
   expenses: Expense[];
+  /** Phase 3.5: present only when the trip has some. */
+  checklist?: ChecklistItem[];
+  reservations?: Reservation[];
   createdAt: string;
   updatedAt: string;
 }
@@ -78,6 +134,16 @@ export const TRIPS_MAX = 200;
 export const STOPS_MAX = 30;
 export const FLIGHTS_MAX = 50;
 export const EXPENSES_MAX = 300;
+export const CHECKLIST_MAX = 60;
+export const CHECKLIST_TEXT_MAX_LENGTH = 80;
+export const CHECKLIST_NOTE_MAX_LENGTH = 200;
+export const RESERVATIONS_MAX = 40;
+export const RESERVATION_NAME_MAX_LENGTH = 80;
+export const RESERVATION_ADDRESS_MAX_LENGTH = 160;
+export const RESERVATION_CONFIRMATION_MAX_LENGTH = 40;
+export const RESERVATION_NOTE_MAX_LENGTH = 200;
+export const AIRLINE_MAX_LENGTH = 40;
+export const GATE_MAX_LENGTH = 10;
 
 export type TripError =
   | 'not-an-object'
@@ -92,12 +158,17 @@ export type TripError =
   | 'too-many-flights'
   | 'invalid-expense'
   | 'too-many-expenses'
+  | 'invalid-checklist'
+  | 'too-many-checklist'
+  | 'invalid-reservation'
+  | 'too-many-reservations'
   | 'invalid-created-at'
   | 'invalid-updated-at';
 
 export type TripCheck = { ok: true; trip: Trip } | { ok: false; errors: TripError[] };
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const IATA = /^[A-Z]{3}$/;
 const CURRENCY = /^[A-Z]{3}$/;
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T/;
@@ -165,12 +236,96 @@ function checkFlight(raw: unknown): Flight | undefined {
   if (number && (length(number) > FLIGHT_NUMBER_MAX_LENGTH || !/^[A-Z0-9]+$/.test(number))) {
     return undefined;
   }
+  const airline = line(f.airline);
+  const terminal = line(f.terminal);
+  const gate = line(f.gate);
+  if (length(airline) > AIRLINE_MAX_LENGTH) return undefined;
+  if (length(terminal) > GATE_MAX_LENGTH || length(gate) > GATE_MAX_LENGTH) return undefined;
+  const departTime = optionalTime(f.departTime);
+  const arriveTime = optionalTime(f.arriveTime);
+  if (departTime === null || arriveTime === null) return undefined;
   return {
     id: f.id,
     from,
     to,
     ...(date ? { date } : {}),
     ...(number ? { flightNumber: number } : {}),
+    ...(airline ? { airline } : {}),
+    ...(departTime ? { departTime } : {}),
+    ...(arriveTime ? { arriveTime } : {}),
+    ...(terminal ? { terminal } : {}),
+    ...(gate ? { gate } : {}),
+  };
+}
+
+/** "HH:MM", undefined when empty, null when malformed. */
+function optionalTime(value: unknown): string | undefined | null {
+  if (value === undefined || value === '') return undefined;
+  return typeof value === 'string' && TIME.test(value) ? value : null;
+}
+
+function checkChecklistItem(raw: unknown): ChecklistItem | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const c = raw as Record<string, unknown>;
+  if (typeof c.id !== 'string' || !c.id) return undefined;
+  const text = line(c.text);
+  if (!text || length(text) > CHECKLIST_TEXT_MAX_LENGTH) return undefined;
+  const category = CHECKLIST_CATEGORIES.find((k) => k === c.category);
+  if (!category) return undefined;
+  const note = line(c.note);
+  if (length(note) > CHECKLIST_NOTE_MAX_LENGTH) return undefined;
+  const errors: TripError[] = [];
+  const due = optionalDate(c.due, errors);
+  if (errors.length) return undefined;
+  return {
+    id: c.id,
+    text,
+    done: c.done === true,
+    category,
+    ...(due ? { due } : {}),
+    ...(note ? { note } : {}),
+  };
+}
+
+function checkReservation(raw: unknown): Reservation | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.id !== 'string' || !r.id) return undefined;
+  const kind = RESERVATION_KINDS.find((k) => k === r.kind);
+  if (!kind) return undefined;
+  const name = line(r.name);
+  if (!name || length(name) > RESERVATION_NAME_MAX_LENGTH) return undefined;
+  const address = line(r.address);
+  const confirmation = line(r.confirmation);
+  const note = line(r.note);
+  if (
+    length(address) > RESERVATION_ADDRESS_MAX_LENGTH ||
+    length(confirmation) > RESERVATION_CONFIRMATION_MAX_LENGTH ||
+    length(note) > RESERVATION_NOTE_MAX_LENGTH
+  )
+    return undefined;
+  const errors: TripError[] = [];
+  const checkIn = optionalDate(r.checkIn, errors);
+  const checkOut = optionalDate(r.checkOut, errors);
+  const cancelBy = optionalDate(r.cancelBy, errors);
+  if (errors.length || (checkIn && checkOut && checkOut < checkIn)) return undefined;
+  const checkInTime = optionalTime(r.checkInTime);
+  const checkOutTime = optionalTime(r.checkOutTime);
+  if (checkInTime === null || checkOutTime === null) return undefined;
+  const stopId = typeof r.stopId === 'string' && r.stopId ? r.stopId : undefined;
+  return {
+    id: r.id,
+    kind,
+    name,
+    ...(stopId ? { stopId } : {}),
+    ...(address ? { address } : {}),
+    ...(checkIn ? { checkIn } : {}),
+    ...(checkInTime ? { checkInTime } : {}),
+    ...(checkOut ? { checkOut } : {}),
+    ...(checkOutTime ? { checkOutTime } : {}),
+    ...(confirmation ? { confirmation } : {}),
+    ...(cancelBy ? { cancelBy } : {}),
+    ...(note ? { note } : {}),
   };
 }
 
@@ -242,6 +397,27 @@ export function checkTrip(input: unknown): TripCheck {
     'invalid-expense',
     'too-many-expenses',
   );
+  const checklist = list(
+    raw.checklist,
+    checkChecklistItem,
+    CHECKLIST_MAX,
+    'invalid-checklist',
+    'too-many-checklist',
+  );
+  // A reservation pointing at a stop that no longer exists keeps its data, without the stop.
+  const stopIds = new Set(stops.map((st) => st.id));
+  const reservations = list(
+    raw.reservations,
+    checkReservation,
+    RESERVATIONS_MAX,
+    'invalid-reservation',
+    'too-many-reservations',
+  ).map((res) => {
+    if (!res.stopId || stopIds.has(res.stopId)) return res;
+    const rest = { ...res };
+    delete rest.stopId;
+    return rest;
+  });
   if (typeof raw.createdAt !== 'string' || !ISO_TIME.test(raw.createdAt)) {
     errors.push('invalid-created-at');
   }
@@ -259,6 +435,8 @@ export function checkTrip(input: unknown): TripCheck {
       stops,
       flights,
       expenses,
+      ...(checklist.length ? { checklist } : {}),
+      ...(reservations.length ? { reservations } : {}),
       createdAt: raw.createdAt as string,
       updatedAt: raw.updatedAt as string,
     },
@@ -416,7 +594,10 @@ export interface Rates {
  * currencies, so e.g. MVR could not be converted). A currency the ECB has keeps the ECB rate;
  * the date stays the ECB's. With no ECB rates, the second source is used as it is.
  */
-export function mergeRates(primary: Rates | undefined, extra: Rates | undefined): Rates | undefined {
+export function mergeRates(
+  primary: Rates | undefined,
+  extra: Rates | undefined,
+): Rates | undefined {
   if (!primary) return extra;
   if (!extra) return primary;
   return { date: primary.date, perEuro: { ...extra.perEuro, ...primary.perEuro } };
@@ -483,8 +664,7 @@ export function memoriesOfTrip(trip: Trip, memories: readonly Postcard[]): Postc
 
 /** One row of a trip's route: a stop (with its place in the stop order) or a flight. */
 export type RouteEntry =
-  | { kind: 'stop'; stop: TripStop; index: number }
-  | { kind: 'flight'; flight: Flight };
+  { kind: 'stop'; stop: TripStop; index: number } | { kind: 'flight'; flight: Flight };
 
 /**
  * The trip's route as one timeline (2026-12-08 design): the stops in the user's order, each dated
