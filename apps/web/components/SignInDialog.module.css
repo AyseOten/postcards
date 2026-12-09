@@ -1,0 +1,166 @@
+/* "Giriş yap" (Stitch design, 2026-12-09). All values from tokens. */
+.dialog {
+  width: min(100% - 2 * var(--space-md), 28rem);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-level3);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.close {
+  position: absolute;
+  inset-block-start: var(--space-md);
+  inset-inline-end: var(--space-md);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+/* 32 px visible, 44 px to tap. */
+.close::after {
+  content: '';
+  position: absolute;
+  inset: calc((2rem - var(--min-tap-size)) / 2);
+}
+
+.close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-xs);
+  text-align: center;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.badge svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline-sm-font-size);
+  font-weight: var(--font-weight-bold);
+  text-wrap: balance;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+  text-wrap: pretty;
+}
+
+.providers {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.google,
+.apple {
+  composes: tonal from './ui/Button.module.css';
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.google img,
+.apple svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.apple svg {
+  fill: currentColor;
+}
+
+.apple,
+.apple:hover:not(:disabled) {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-align: center;
+}
+
+.foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+}
+
+.reassure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.reassure svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-accent-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skip {
+  composes: ghost from './ui/Button.module.css';
+  color: var(--color-text-muted);
+}

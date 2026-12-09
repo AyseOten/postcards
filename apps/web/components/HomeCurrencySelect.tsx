@@ -95,6 +95,9 @@ export function HomeCurrencySelect({
     <span className={styles.wrap}>
       <span className={styles.value} aria-hidden="true">
         {short(value)}
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m7 10 5 5 5-5" />
+        </svg>
       </span>
       <select
         id={id}

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { inviteSnoozeUntil, shouldInviteToAccount } from '@postcards/core';
 import type {
@@ -16,8 +15,9 @@ import {
   preferencesRepository,
   tripsRepository,
 } from '../lib/repositories';
-import { useLocale, useMessages } from './I18nProvider';
+import { useMessages } from './I18nProvider';
 import styles from './AccountInvite.module.css';
+import { SignInDialog } from './SignInDialog';
 
 const systemNow = () => new Date();
 
@@ -40,9 +40,9 @@ export function AccountInvite({
   now?: () => Date;
 }) {
   const messages = useMessages();
-  const locale = useLocale();
   const [repo] = useState(() => account ?? accountRepository());
   const [show, setShow] = useState(false);
+  const [dialog, setDialog] = useState(false);
 
   useEffect(() => {
     if (!repo.available) return;
@@ -73,33 +73,45 @@ export function AccountInvite({
   }, [repo, marks, trips, prefs, now]);
 
   if (!show) return null;
+  const later = () => {
+    setShow(false);
+    void prefs.setInviteSnoozedUntil(inviteSnoozeUntil(now())).catch(() => {});
+  };
   return (
-    <aside className={styles.card} aria-labelledby="account-invite-title">
-      <div className={styles.text}>
-        <h2 id="account-invite-title" className={styles.title}>
-          {messages.account.inviteTitle}
-        </h2>
-        <p>{messages.account.inviteText}</p>
-      </div>
+    <aside className={styles.banner} aria-label={messages.signIn.bannerLead.replace(/:$/, '')}>
+      <span className={styles.icon} aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18Z" />
+          <path d="m9.5 13 2 2 3.5-3.5" />
+        </svg>
+      </span>
+      <p className={styles.text}>
+        <strong>{messages.signIn.bannerLead}</strong> {messages.signIn.bannerText}
+      </p>
       <div className={styles.actions}>
-        <Link
-          href={`/${locale}/passport#account`}
-          className={styles.primary}
-          onClick={() => track({ name: 'account_invite_opened' })}
-        >
-          {messages.account.inviteOpen}
-        </Link>
         <button
           type="button"
-          className={styles.later}
+          className={styles.signIn}
           onClick={() => {
-            setShow(false);
-            void prefs.setInviteSnoozedUntil(inviteSnoozeUntil(now())).catch(() => {});
+            track({ name: 'account_invite_opened' });
+            setDialog(true);
           }}
         >
-          {messages.account.inviteLater}
+          {messages.signIn.open}
+        </button>
+        <button
+          type="button"
+          className={styles.dismiss}
+          aria-label={messages.signIn.later}
+          title={messages.signIn.later}
+          onClick={later}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
         </button>
       </div>
+      <SignInDialog repository={repo} open={dialog} onClose={() => setDialog(false)} />
     </aside>
   );
 }

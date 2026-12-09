@@ -62,20 +62,20 @@ async function show(props: Partial<Parameters<typeof AccountInvite>[0]>) {
 }
 
 describe('the account invitation (Phase 4 spec §5.2)', () => {
-  it('appears after the 5th country, linking to the account card', async () => {
+  it('appears after the 5th country as a slim band whose "Giriş yap" opens the sign-in window', async () => {
     await show({ marks: marksRepo(5) });
-    expect(screen.getByRole('heading', { name: m.account.inviteTitle })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: m.account.inviteOpen })).toHaveAttribute(
-      'href',
-      '/tr/passport#account',
-    );
+    expect(screen.getByText(m.signIn.bannerLead)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: m.signIn.open }));
+    expect(screen.getByRole('dialog', { name: m.signIn.title })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.signIn.google })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.signIn.apple })).toBeInTheDocument();
   });
 
   it('appears after the first trip, but not for 4 countries or wishlist ones', async () => {
     expect(await show({ marks: marksRepo(4) })).toBeEmptyDOMElement();
     expect(await show({ marks: marksRepo(6, 'wishlist') })).toBeEmptyDOMElement();
     await show({ trips: tripsRepo(1) });
-    expect(screen.getByText(m.account.inviteText)).toBeInTheDocument();
+    expect(screen.getByText(m.signIn.bannerLead)).toBeInTheDocument();
   });
 
   it('never appears when signed in, without a backend or while snoozed', async () => {
@@ -89,7 +89,7 @@ describe('the account invitation (Phase 4 spec §5.2)', () => {
   it('"Daha sonra" hides it for 30 days', async () => {
     const { prefs, set } = prefsRepo();
     const container = await show({ marks: marksRepo(5), prefs });
-    fireEvent.click(screen.getByRole('button', { name: m.account.inviteLater }));
+    fireEvent.click(screen.getByRole('button', { name: m.signIn.later }));
     expect(container).toBeEmptyDOMElement();
     expect(set).toHaveBeenCalledWith('2027-01-07T12:00:00.000Z');
   });

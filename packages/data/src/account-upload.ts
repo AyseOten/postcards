@@ -390,6 +390,42 @@ export async function exportAccount(
 }
 
 /**
+ * "Verilerimi indir" without an account (2026-12-09): everything on this device as one JSON file,
+ * so a guest can keep a copy too. Settings are left out.
+ */
+export async function exportLocal(
+  local: LocalStores,
+  now: Date = new Date(),
+): Promise<{
+  app: 'postcards';
+  version: 1;
+  source: 'device';
+  exportedAt: string;
+  data: {
+    marks: Awaited<ReturnType<MarksRepository['list']>>;
+    ratings: Awaited<ReturnType<RatingsRepository['list']>>;
+    lists: Awaited<ReturnType<ListsRepository['list']>>;
+    memories: Awaited<ReturnType<PostcardsRepository['list']>>;
+    trips: Awaited<ReturnType<TripsRepository['list']>>;
+  };
+}> {
+  const [marks, ratings, lists, memories, trips] = await Promise.all([
+    local.marks.list(),
+    local.ratings.list(),
+    local.lists.list(),
+    local.memories.list(),
+    local.trips.list(),
+  ]);
+  return {
+    app: 'postcards',
+    version: 1,
+    source: 'device',
+    exportedAt: now.toISOString(),
+    data: { marks, ratings, lists, memories, trips },
+  };
+}
+
+/**
  * Clears this device's marks, ratings, lists, memories and trips, when the user asks for it on
  * deleting the account or signing out (Phase 4 spec §5.2). Settings stay.
  */

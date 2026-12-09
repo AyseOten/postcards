@@ -56,6 +56,15 @@ export const tr = {
   },
   /** The optional account (Phase 4 spec §5.2, ADR 0026). */
   account: {
+    backedUp: 'Yedeklendi',
+    onDevice: 'Bu cihazda',
+    viaGoogle: 'Google ile bağlı · Verilerin güvende',
+    viaApple: 'Apple ile bağlı · Verilerin güvende',
+    guestTitle: 'Verilerin yalnızca bu cihazda',
+    guestText: 'Google veya Apple ile giriş yap, haritan ve anıların tüm cihazlarında yedeklensin.',
+    guestSignIn: 'Google veya Apple ile giriş yap',
+    guestActive: 'Hesapsız kullanım aktif',
+    deleteForever: 'Hesabımı kalıcı olarak sil',
     backup: 'Google / Apple ile yedekle',
     title: 'Hesap',
     intro:
@@ -464,6 +473,21 @@ export const tr = {
     titleTooLong: 'Rota adı en fazla {max} karakter olabilir.',
   },
   /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
+  /** The sign-in window (Stitch design, 2026-12-09). */
+  signIn: {
+    open: 'Giriş yap',
+    title: 'Haritanı tüm cihazlarında sakla',
+    text: 'Ülkelerin, pasaport damgaların ve anıların güvenle yedeklenir.',
+    google: 'Google ile devam et',
+    apple: 'Apple ile devam et',
+    reassure: 'Mevcut ülkelerin ve seyahatlerin otomatik aktarılır.',
+    skip: 'Şimdilik hesapsız devam et',
+    close: 'Kapat',
+    bannerLead: 'Haritan güvende kalsın:',
+    bannerText:
+      'Google veya Apple ile giriş yap, ülkelerin ve anıların tüm cihazlarında yedeklensin; istemezsen hesapsız devam edebilirsin.',
+    later: 'Daha sonra hatırlat',
+  },
   favourites: {
     title: 'Favorilerin',
     hint: 'En yüksek puan verdiğin ülkeler',

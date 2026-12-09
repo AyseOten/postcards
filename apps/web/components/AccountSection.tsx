@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   clearLocalData,
   exportAccount,
+  exportLocal,
   hasUploaded,
   uploadGuestData,
   type Account,
@@ -15,6 +16,7 @@ import { format } from '@postcards/i18n';
 import { track } from '../lib/analytics';
 import { accountRepository, accountTables, localStores } from '../lib/repositories';
 import { useMessages } from './I18nProvider';
+import { SignInDialog } from './SignInDialog';
 import styles from './AccountSection.module.css';
 
 /**
@@ -29,11 +31,8 @@ async function uploadToAccount(userId: string): Promise<UploadSummary> {
   return uploadGuestData(userId, localStores, tables);
 }
 
-/** "Verilerimi indir": the account's data as a JSON file (Phase 4 spec §5.2). */
-async function downloadAccountData(): Promise<void> {
-  const tables = accountTables();
-  if (!tables) throw new Error('no backend');
-  const file = await exportAccount(tables);
+/** Saves a JSON file on the device. */
+function saveJson(file: { exportedAt: string }): void {
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -41,6 +40,18 @@ async function downloadAccountData(): Promise<void> {
   a.download = `postcards-${file.exportedAt.slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/** "Verilerimi indir": the account's data as a JSON file (Phase 4 spec §5.2). */
+async function downloadAccountData(): Promise<void> {
+  const tables = accountTables();
+  if (!tables) throw new Error('no backend');
+  saveJson(await exportAccount(tables));
+}
+
+/** "Verilerimi indir" without an account: this device's data (2026-12-09). */
+async function downloadLocalData(): Promise<void> {
+  saveJson(await exportLocal(localStores));
 }
 
 type Upload =
@@ -56,6 +67,8 @@ export function AccountSection({
   download = downloadAccountData,
   clearLocal = () => clearLocalData(localStores),
   embedded = false,
+  title,
+  downloadLocal = downloadLocalData,
   children,
 }: {
   repository?: AccountRepository;
@@ -69,6 +82,10 @@ export function AccountSection({
    * between the account and its actions when signed in (2026-12-09).
    */
   children?: ReactNode;
+  /** The card's heading when embedded ("Hesap ve ayarlar" or "Ayarlar"). */
+  title?: string;
+  /** For tests: the guest's export. */
+  downloadLocal?: () => Promise<void>;
   /** For tests: the first sign-in upload and the "already uploaded" check. */
   upload?: (userId: string) => Promise<UploadSummary>;
   uploaded?: (userId: string) => boolean;
@@ -89,6 +106,7 @@ export function AccountSection({
   const [keepLocal, setKeepLocal] = useState(true);
   const [sent, setSent] = useState<Upload & { key?: string }>({ state: 'idle' });
   const [choosing, setChoosing] = useState(false);
+  const [dialog, setDialog] = useState(false);
   const userId = state.account?.id;
 
   useEffect(() => {
@@ -127,8 +145,7 @@ export function AccountSection({
         ? { state: 'running' }
         : { state: 'idle' };
 
-  // Without a backend (or before the account is known) only the settings rows show.
-  if (!repo.available || !state.ready) return children ? <>{children}</> : null;
+  if (!embedded && (!repo.available || !state.ready)) return null;
 
   async function signIn(provider: SignInProvider) {
     setBusy(true);
@@ -153,11 +170,11 @@ export function AccountSection({
     }
   }
 
-  async function exportData() {
+  async function exportData(source: 'account' | 'device' = 'account') {
     setBusy(true);
     setNotice(undefined);
     try {
-      await download();
+      await (source === 'account' ? download() : downloadLocal());
     } catch {
       setNotice(messages.account.exportFailed);
     } finally {
@@ -182,6 +199,200 @@ export function AccountSection({
   }
 
   const { account } = state;
+  if (embedded)
+    return (
+      <div id="account" className={styles.settingsCard}>
+        {/* "Hesap ve ayarlar", signed in and as a guest (Stitch design, 2026-12-09). */}
+        <div className={styles.cardHead}>
+          <h2 id="settings-title" className={styles.cardTitle}>
+            {title ?? messages.settings.accountTitle}
+          </h2>
+          {account ? (
+            <span className={styles.chipBacked}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" />
+                <path d="m8 12.5 2.8 2.8L16.5 9.5" />
+              </svg>
+              {messages.account.backedUp}
+            </span>
+          ) : (
+            <span className={styles.chipDevice}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="7" y="3" width="10" height="18" rx="2" />
+                <path d="M11 18h2" />
+              </svg>
+              {messages.account.onDevice}
+            </span>
+          )}
+        </div>
+
+        {notice && (
+          <p className={styles.status} role="status">
+            {notice}
+          </p>
+        )}
+
+        {account ? (
+          <div className={styles.identityBox}>
+            <span className={styles.avatar} aria-hidden="true">
+              {(account.email ?? '?').charAt(0).toLocaleUpperCase()}
+            </span>
+            <span className={styles.identityText}>
+              <span className={styles.email}>{account.email ?? messages.account.signedIn}</span>
+              <span className={styles.via}>
+                {account.provider === 'apple'
+                  ? messages.account.viaApple
+                  : messages.account.viaGoogle}
+              </span>
+            </span>
+          </div>
+        ) : (
+          repo.available &&
+          state.ready && (
+            <div className={styles.guestBox}>
+              <div className={styles.guestText}>
+                <span className={styles.guestIcon} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18Z" />
+                    <path d="m9.5 13.5 2.5-2.5 2.5 2.5M12 11v5" />
+                  </svg>
+                </span>
+                <span>
+                  <strong>{messages.account.guestTitle}</strong>
+                  <span>{messages.account.guestText}</span>
+                </span>
+              </div>
+              <button type="button" className={styles.signInWide} onClick={() => setDialog(true)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" />
+                </svg>
+                {messages.account.guestSignIn}
+              </button>
+              <SignInDialog repository={repo} open={dialog} onClose={() => setDialog(false)} />
+            </div>
+          )
+        )}
+
+        {account && (
+          <UploadStatus
+            upload={progress}
+            already={progress.state === 'idle'}
+            onRetry={() => setAttempt((n) => n + 1)}
+            quiet
+          />
+        )}
+
+        <div className={styles.prefs}>{children}</div>
+
+        {account ? (
+          <>
+            <div className={styles.actionGrid}>
+              <button
+                type="button"
+                className={styles.secondary}
+                disabled={busy}
+                onClick={() => void exportData('account')}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
+                </svg>
+                {messages.account.exportData}
+              </button>
+              <button
+                type="button"
+                className={styles.secondary}
+                disabled={busy}
+                aria-describedby="account-signout-note"
+                onClick={() => void signOut()}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 16l4-4-4-4M18 12H9" />
+                </svg>
+                {messages.account.signOut}
+              </button>
+            </div>
+            <p id="account-signout-note" className="visually-hidden">
+              {messages.account.signOutNote}
+            </p>
+            <div className={styles.dangerFoot}>
+              {!removing && (
+                <button
+                  type="button"
+                  className={styles.deleteLink}
+                  disabled={busy}
+                  onClick={() => setRemoving('warn')}
+                >
+                  {messages.account.deleteForever}
+                </button>
+              )}
+              {removing && (
+                <div
+                  className={styles.confirm}
+                  role="group"
+                  aria-label={messages.account.deleteAccount}
+                >
+                  {removing === 'warn' ? (
+                    <>
+                      <p>{messages.account.deleteWarning}</p>
+                      <label className={styles.check}>
+                        <input
+                          type="checkbox"
+                          checked={keepLocal}
+                          onChange={(event) => setKeepLocal(event.target.checked)}
+                        />
+                        {messages.account.deleteKeepLocal}
+                      </label>
+                    </>
+                  ) : (
+                    <p>
+                      <strong>{messages.account.deleteConfirm}</strong>
+                    </p>
+                  )}
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.secondary}
+                      disabled={busy}
+                      onClick={() => setRemoving(undefined)}
+                    >
+                      {messages.account.deleteCancel}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.danger}
+                      disabled={busy}
+                      onClick={() =>
+                        removing === 'warn' ? setRemoving('confirm') : void deleteAccount()
+                      }
+                    >
+                      {removing === 'warn'
+                        ? messages.account.deleteContinue
+                        : messages.account.deleteFinal}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className={styles.guestFoot}>
+            <button
+              type="button"
+              className={styles.secondary}
+              disabled={busy}
+              onClick={() => void exportData('device')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
+              </svg>
+              {messages.account.exportData}
+            </button>
+            <span className={styles.guestNote}>{messages.account.guestActive}</span>
+          </div>
+        )}
+      </div>
+    );
+
   return (
     <section
       id="account"
@@ -360,12 +571,16 @@ function UploadStatus({
   upload,
   already,
   onRetry,
+  quiet = false,
 }: {
   upload: Upload;
   already: boolean;
   onRetry: () => void;
+  /** In the settings card the "Yedeklendi" chip already says it; show only progress or errors. */
+  quiet?: boolean;
 }) {
   const messages = useMessages();
+  if (already && quiet) return null;
   if (already)
     return (
       <p className={styles.synced}>

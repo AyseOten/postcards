@@ -1,50 +1,77 @@
-/* The account invitation (Phase 4 spec §5.2): a quiet card, never a wall. Tokens only. */
-.card {
+/* The invitation to an optional account (Phase 4 spec §5.2): a calm, slim, dismissible band
+   (Stitch design, 2026-12-09). All values from tokens. */
+.banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  /* Its own room on the map and trips pages, wherever it is placed. */
-  margin-block: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  /* Like every other card (2026-12-09): white, soft shadow, no outline. */
-  border: 0;
-  border-radius: var(--radius-xl);
+  gap: var(--space-sm) var(--space-md);
+  margin-block: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  box-shadow: var(--elevation-level1);
+  color: var(--color-accent-text);
+}
+
+.icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .text {
-  display: grid;
   flex: 1 1 18rem;
-  gap: 4px;
-}
-
-.title {
-  margin: 0;
-  font-size: var(--text-title-md-font-size);
-  font-weight: var(--font-weight-strong);
-}
-
-.text p {
+  min-width: 0;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-label-md-font-size);
-  line-height: var(--text-body-md-line-height);
+  font-size: var(--text-body-md-font-size);
+  text-wrap: pretty;
+}
+
+.text strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
 }
 
-/* The app's one button standard (ui/Button.module.css). */
-.primary {
-  composes: primary from './ui/Button.module.css';
-}
-
-.later {
+.signIn {
   composes: tonal from './ui/Button.module.css';
+  background: var(--color-surface);
+}
+
+.dismiss {
+  composes: ghost from './ui/Button.module.css';
+  width: 2.25rem;
+  padding: 0;
+  color: var(--color-text-muted);
+}
+
+.dismiss svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }

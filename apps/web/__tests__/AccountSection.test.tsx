@@ -44,15 +44,51 @@ describe('"Hesap" in the Passport (Phase 4 spec §5.2)', () => {
     expect(repo.signIn).toHaveBeenCalledWith('apple', window.location.href);
   });
 
-  it('in the "Hesap ve ayarlar" card, keeps the providers behind one backup button', async () => {
+  it('as a guest, the card says "Bu cihazda" and signs in through the sign-in window (2026-12-09)', async () => {
     const { repo } = fakeAccount(null);
     render(<AccountSection repository={repo} embedded />);
     await act(async () => {});
-    expect(screen.queryByRole('button', { name: m.account.google })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: m.account.backup }));
-    expect(screen.getByRole('button', { name: m.account.google })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: m.account.apple })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: m.account.backup })).not.toBeInTheDocument();
+    expect(screen.getByText(m.account.onDevice)).toBeInTheDocument();
+    expect(screen.getByText(m.account.guestActive)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: m.account.guestSignIn }));
+    expect(screen.getByRole('dialog', { name: m.signIn.title })).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.signIn.google }));
+    });
+    expect(repo.signIn).toHaveBeenCalledWith('google', expect.any(String));
+  });
+
+  it('signed in, the card says "Yedeklendi", downloads, signs out, and deletes from the foot (2026-12-09)', async () => {
+    const { repo } = fakeAccount({ id: 'u1', email: 'ayse@example.com', provider: 'google' });
+    const download = jest.fn(async () => {});
+    render(
+      <AccountSection
+        repository={repo}
+        embedded
+        upload={jest.fn()}
+        uploaded={() => true}
+        download={download}
+      />,
+    );
+    await act(async () => {});
+    expect(screen.getByText(m.account.backedUp)).toBeInTheDocument();
+    expect(screen.getByText('ayse@example.com')).toBeInTheDocument();
+    expect(screen.getByText(m.account.viaGoogle)).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.account.exportData }));
+    });
+    expect(download).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: m.account.deleteForever }));
+    expect(screen.getByRole('group', { name: m.account.deleteAccount })).toBeInTheDocument();
+  });
+
+  it('as a guest without a backend, still offers the device export', async () => {
+    const downloadLocal = jest.fn(async () => {});
+    render(<AccountSection repository={noAccount} embedded downloadLocal={downloadLocal} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.account.exportData }));
+    });
+    expect(downloadLocal).toHaveBeenCalled();
   });
 
   it('says when sign-in could not start', async () => {

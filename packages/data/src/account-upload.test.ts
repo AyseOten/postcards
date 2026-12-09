@@ -1,5 +1,6 @@
 import type { Postcard, TravelList, Trip } from '@postcards/core';
 import {
+  exportLocal,
   ACCOUNT_UPLOAD_KEY,
   clearLocalData,
   CODECS,
@@ -231,5 +232,29 @@ describe('the first sign-in on a device (Phase 4 spec §5.2)', () => {
     expect(await local.marks.list()).toEqual([]);
     expect(await local.trips.list()).toEqual([]);
     expect(await local.memories.list()).toEqual([]);
+  });
+});
+
+describe('exportLocal (2026-12-09)', () => {
+  it('puts everything on this device in one file, without an account', async () => {
+    const local = localStores();
+    await local.marks.upsert({
+      countryCode: 'JP',
+      status: 'visited',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+    const file = await exportLocal(local, new Date('2026-12-09T10:00:00.000Z'));
+    expect(file).toEqual(
+      expect.objectContaining({
+        app: 'postcards',
+        version: 1,
+        source: 'device',
+        exportedAt: '2026-12-09T10:00:00.000Z',
+      }),
+    );
+    expect(file.data.marks.map((m) => m.countryCode)).toEqual(['JP']);
+    expect(file.data).toEqual(
+      expect.objectContaining({ ratings: [], lists: [], memories: [], trips: [] }),
+    );
   });
 });

@@ -5,7 +5,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   width: 100%;
-  max-width: 64rem;
+  /* As wide as the page and the band above it (Stitch design, 2026-12-09). */
   margin: 0 auto var(--space-xl);
 }
 
@@ -247,8 +247,8 @@
 
 .cards {
   display: grid;
-  /* Two cards a row on desktop, as in the Stitch design (2026-12-09). */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  /* One column on phones, two on tablets, three on desktop (Stitch design, 2026-12-09). */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-md);
   margin: 0;
   padding: 0;
@@ -261,7 +261,8 @@
   gap: var(--space-sm);
   height: 100%;
   padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--color-border);
+  /* No outline, only the soft shadow (Stitch design, 2026-12-09). */
+  border: 0;
   border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--elevation-level1);
