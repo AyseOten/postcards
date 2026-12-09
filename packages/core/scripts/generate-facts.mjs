@@ -4,7 +4,9 @@
  * - The currency from Wikidata (CC0). Capital, population, driving side and calling code were
  *   shown until 2026-12-07; the product owner found them less useful than visa and tips.
  *   Official languages are left out: Wikidata mixes national, regional and minority languages.
- * - Photo: the main image (P18) when it is a wide, large photo, else the Wikivoyage banner (P948),
+ * - Photo: the main image (P18) when it is a wide, large photo, else the capital's main image when
+ *   it is one (2026-12-09: 132 of 199 countries had fallen back to a thin Wikivoyage banner, which
+ *   looked blurred once cropped for a card), else the Wikivoyage banner (P948),
  *   from Wikimedia Commons with its author and licence (ADR 0022, amended 2026-12-07). Only free licences are kept (CC0, public domain, CC BY, CC BY-SA).
  *
  * Network access is needed, so this runs by hand (`pnpm generate:facts`), not in tests; tests
@@ -26,7 +28,8 @@ const ITEMS_BY_HAND = { XK: 'Q1246', XN: 'Q23681' };
 /** The largest copy we load: Commons serves 960, 1280, 1920 and 3840 px thumbnails. */
 const PHOTO_WIDTH = 1920;
 /** A main image is used only when it is landscape and big enough for the hero. */
-const NOT_A_PHOTO = /(map|flag|satellite|ISS\d|stamp|location|seal|emblem|coat_of_arms|dannebrog)/i;
+const NOT_A_PHOTO =
+  /(map|flag|satellite|ISS\d|[ _]from[ _]ISS|astronaut|NASA|stamp|location|seal|emblem|coat[ _]of[ _]arms|dannebrog)/i;
 /** Main images that are photos but not of the country's places (checked by hand, 2026-12-07). */
 const MAIN_IMAGE_SKIP = new Set(['KM', 'MM', 'PE', 'XK']);
 const isHeroPhoto = (file, p) =>
@@ -91,6 +94,20 @@ async function property(qids, prop, { labels = false } = {}) {
   return out;
 }
 
+/** JSON from Commons, waiting and trying again when it asks us to slow down (up to 4 times). */
+async function politeJson(url) {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch (error) {
+      if (attempt >= 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 15000 * (attempt + 1)));
+    }
+  }
+}
+
 /** Commons metadata for image file names, 50 at a time. */
 async function commons(files) {
   const info = new Map();
@@ -104,8 +121,7 @@ async function commons(files) {
       iiurlwidth: String(PHOTO_WIDTH),
       titles: batch.map((f) => `File:${f}`).join('|'),
     });
-    const response = await fetch(`${COMMONS}?${params}`, { headers: { 'User-Agent': USER_AGENT } });
-    const json = await response.json();
+    const json = await politeJson(`${COMMONS}?${params}`);
     const normalized = new Map((json.query.normalized ?? []).map((n) => [n.to, n.from]));
     for (const page of Object.values(json.query.pages)) {
       const image = page.imageinfo?.[0];
@@ -135,13 +151,23 @@ const fileOf = (uri) => decodeURIComponent(uri.split('/Special:FilePath/').pop()
 const codes = listMarkable().map((c) => c.code);
 const byCode = await items(codes);
 const qids = Object.values(byCode);
-const [currency, banner, image] = await Promise.all([
+const [currency, banner, image, capitalRows] = await Promise.all([
   sparql(`SELECT ?item ?code WHERE { VALUES ?item { ${qids.map((q) => `wd:${q}`).join(' ')} }
       ?item p:P38 ?s . ?s ps:P38 ?c . ?c wdt:P498 ?code .
       FILTER NOT EXISTS { ?s pq:P582 ?end } FILTER NOT EXISTS { ?s wikibase:rank wikibase:DeprecatedRank } }`),
   property(qids, 'P948'),
   property(qids, 'P18'),
+  sparql(`SELECT ?item ?value WHERE { VALUES ?item { ${qids.map((q) => `wd:${q}`).join(' ')} }
+      ?item p:P36 ?s . ?s ps:P36 ?capital . ?capital wdt:P18 ?value .
+      FILTER NOT EXISTS { ?s pq:P582 ?end } FILTER NOT EXISTS { ?s wikibase:rank wikibase:DeprecatedRank } }`),
 ]);
+/** The capital's main images per country item. */
+const capitalImage = new Map();
+for (const row of capitalRows) {
+  const key = qid(row.item);
+  if (!capitalImage.has(key)) capitalImage.set(key, []);
+  capitalImage.get(key).push(row);
+}
 
 const currencies = new Map();
 for (const row of currency) {
@@ -154,12 +180,17 @@ for (const row of currency) {
 /** Candidate photos per item: main images (used only when wide and large), then banners. */
 const mainFiles = new Map();
 const bannerFiles = new Map();
+const capitalFiles = new Map();
 for (const q of qids) {
+  capitalFiles.set(q, (capitalImage.get(q) ?? []).map((r) => fileOf(r.value)));
   mainFiles.set(q, (image.get(q) ?? []).map((r) => fileOf(r.value)));
   bannerFiles.set(q, (banner.get(q) ?? []).map((r) => fileOf(r.value)));
 }
 const candidates = new Map(
-  qids.map((q) => [q, [...new Set([...mainFiles.get(q), ...bannerFiles.get(q)])]]),
+  qids.map((q) => [
+    q,
+    [...new Set([...mainFiles.get(q), ...capitalFiles.get(q), ...bannerFiles.get(q)])],
+  ]),
 );
 const photos = await commons([...new Set([...candidates.values()].flat())]);
 
@@ -179,11 +210,19 @@ for (const code of codes) {
         .get(q)
         .map((f) => [f, photos.get(f)])
         .find(([f, p]) => free(p) && isHeroPhoto(f, p))?.[1];
+  const capital = capitalFiles
+    .get(q)
+    .map((f) => [f, photos.get(f)])
+    .find(([f, p]) => free(p) && isHeroPhoto(f, p))?.[1];
   const wide = bannerFiles
     .get(q)
     .map((f) => photos.get(f))
     .find(free);
-  const photo = main ?? wide ?? found.find(free);
+  const anyPhoto = (candidates.get(q) ?? [])
+    .filter((f) => !NOT_A_PHOTO.test(f))
+    .map((f) => photos.get(f))
+    .find(free);
+  const photo = main ?? capital ?? wide ?? anyPhoto;
   if (!photo)
     skipped.push(
       `${code}: no photo with a free licence (${found.map((p) => p.licence).join(', ')})`,
