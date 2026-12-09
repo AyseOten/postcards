@@ -12,17 +12,27 @@
   padding: calc(var(--hole) + 6px) calc(var(--hole) + 6px) calc(var(--hole) + 8px);
   background: var(--color-surface);
   color: var(--color-text);
-  /* Perforation: a grid of round holes, hidden everywhere but along the edges. */
+  /* Perforation (2026-12-09): a hole at every corner of a tile `--step` wide, and `round` fits a
+     whole number of tiles on each side, so the holes sit evenly on all four edges instead of
+     drifting off the bottom and end edges. Four quarter-hole layers are intersected (a pixel stays
+     only where no hole covers it), then the inside is added back. */
+  --perf: #0000 var(--hole), #000 calc(var(--hole) + 0.5px);
   -webkit-mask:
-    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2)
-      calc(var(--step) / -2) / var(--step) var(--step),
     linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
-      no-repeat;
+      no-repeat,
+    radial-gradient(circle at 0 0, var(--perf)) 0 0 / var(--step) var(--step) round,
+    radial-gradient(circle at 100% 0, var(--perf)) 0 0 / var(--step) var(--step) round,
+    radial-gradient(circle at 0 100%, var(--perf)) 0 0 / var(--step) var(--step) round,
+    radial-gradient(circle at 100% 100%, var(--perf)) 0 0 / var(--step) var(--step) round;
+  -webkit-mask-composite: source-over, source-in, source-in, source-in;
   mask:
-    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2)
-      calc(var(--step) / -2) / var(--step) var(--step),
     linear-gradient(#000 0 0) center / calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole))
-      no-repeat;
+      no-repeat,
+    radial-gradient(circle at 0 0, var(--perf)) 0 0 / var(--step) var(--step) round,
+    radial-gradient(circle at 100% 0, var(--perf)) 0 0 / var(--step) var(--step) round,
+    radial-gradient(circle at 0 100%, var(--perf)) 0 0 / var(--step) var(--step) round,
+    radial-gradient(circle at 100% 100%, var(--perf)) 0 0 / var(--step) var(--step) round;
+  mask-composite: add, intersect, intersect, intersect;
 }
 
 .stamp[data-ink='blush'] {
@@ -114,6 +124,9 @@
 
 /* The country's own name, small, on top like on a real stamp ("ITALIA", "日本"). */
 .native {
+  /* One fixed line, whatever the script (Arabic or Chinese lines are taller), so stamps in a row
+     keep one height (2026-12-09). */
+  height: calc(0.62rem * 1.2);
   overflow: hidden;
   margin-block-end: -2px;
   padding-inline-end: 2.4rem;
