@@ -75,7 +75,14 @@ describe('curated lists and tips (Phase 2 spec §5.7, §5.7a)', () => {
     expect(getVisaTip('JP', 'DE')).toBeUndefined();
     expect(getVisaTip('ZZ')).toBeUndefined();
     // Rules with fines come before softer tips (2026-12-08 additions).
-    expect(getCuratedTips('TH').map((t) => t.topic)).toEqual(['laws', 'dress']);
+    expect(getCuratedTips('TH').map((t) => t.topic)).toEqual([
+      'season',
+      'laws',
+      'dress',
+      'money',
+      'transport',
+      'customs',
+    ]);
     expect(getCuratedTips('SG').some((t) => /Sakız/.test(t.text.tr))).toBe(true);
   });
 });
