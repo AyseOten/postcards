@@ -238,12 +238,14 @@ describe('the first sign-in on a device (Phase 4 spec §5.2)', () => {
     ]);
   });
 
-  it('clears this device’s data when asked', async () => {
+  it('clears this device’s data when asked, trip documents too', async () => {
     const local = localStores();
     await local.marks.upsert({ countryCode: 'JP', status: 'visited', createdAt: OLD });
     await local.trips.upsert(trip('t1', OLD));
     await local.memories.upsert(memory('m1', OLD));
-    await clearLocalData(local);
+    const documents = { clear: jest.fn(async () => {}) };
+    await clearLocalData({ ...local, documents });
+    expect(documents.clear).toHaveBeenCalledTimes(1);
     expect(await local.marks.list()).toEqual([]);
     expect(await local.trips.list()).toEqual([]);
     expect(await local.memories.list()).toEqual([]);

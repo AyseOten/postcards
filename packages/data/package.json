@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "@postcards/core": "workspace:*"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
   }
 }
