@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { BRAND } from '@postcards/core';
 import type { Locale } from '@postcards/i18n';
 import { LanguageButton } from '../LanguageButton';
+import { SettingsButton } from '../SettingsButton';
 import { ThemeButton } from '../ThemeButton';
 import styles from './AppShell.module.css';
 import { TabNav } from './TabNav';
@@ -39,6 +40,7 @@ export function AppShell({ locale, children }: { locale: Locale; children: React
         <div className={styles.controls}>
           <LanguageButton />
           <ThemeButton />
+          <SettingsButton />
         </div>
       </header>
       <main className={styles.main}>{children}</main>

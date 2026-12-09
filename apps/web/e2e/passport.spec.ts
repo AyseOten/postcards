@@ -35,3 +35,10 @@ test.describe('Pasaport (SPEC.md §5.5, 2026-12-09 design)', () => {
     await expect(page).toHaveURL(/\/en\/passport$/);
   });
 });
+
+test('the header gear opens "Hesap ve ayarlar" from any page (2026-12-09)', async ({ page }) => {
+  await page.goto('/tr/trips');
+  await page.getByRole('link', { name: 'Hesap ve ayarlar' }).click();
+  await expect(page).toHaveURL(/\/tr\/passport#account$/);
+  await expect(page.getByRole('heading', { name: 'Hesap ve ayarlar' })).toBeInViewport();
+});
