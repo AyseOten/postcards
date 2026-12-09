@@ -1,6 +1,6 @@
 # Spec: Travel Replay – a year of travel as a short video
 
-- **Status:** draft for the product owner (2026-12-09). Nothing is built until §6 is answered.
+- **Status:** approved by the product owner (2026-12-09) with the answers in §6; being built (§7).
 - Read `ARCHITECTURE.md` §13 (privacy), Phase 3 spec §5.8 (yearly recap) and ADR 0033 first.
 - **Builds on:** the yearly recap, the globe, route arcs (`arcPath`), the stamp outlines (`getStampShape`) and the canvas share cards that already exist.
 
@@ -45,7 +45,7 @@ Travellers with at least one past trip in a year, mostly on phones, sharing to I
 |---|---|---|
 | 0–2 s | Opening | "2026", the brand mark, a short line such as "Yılın seyahatleri" |
 | 2–6 s | Globe | The globe turns to the year's first trip; visited countries fill in teal, in the order of the trips |
-| 6–10 s | Routes | Each trip's route drawn as an arc (flights first, then stops), its flag popping in |
+| 6–10 s | Routes | Each trip's route drawn as an arc (flights first, then stops), its flag popping in, and its photo if the user picked one (§5.5a) |
 | 10–13 s | Numbers | Countries, new countries, continents, km flown and days away count up |
 | 13–15 s | Ending | Up to six of the year's stamps, then "Dünyam, anılarım. Postcards ile." and the domain |
 
@@ -76,15 +76,23 @@ Travellers with at least one past trip in a year, mostly on phones, sharing to I
   - the wishlist;
   - who travelled along;
   - exact dates (only the year and month names).
-- **No photos in v1.** Photos come with photo upload (Phase 4, R2). Even then the user picks them; they are not chosen automatically.
+- **Photos only if the user picks them** (§5.5a), and they never leave the device.
 - **Nothing leaves the device** while the video is made.
+
+### 5.5a Photos (2026-12-09, product owner)
+
+- **One photo per trip, optional.** Before making the video, the dialog lists the year's trips (up to four, the longest first), each with "Fotoğraf seç".
+- **From the device:** the file picker or the camera roll. The photo is used only while the video is made in the browser; it is not uploaded, not stored and not kept after the dialog closes.
+- **On screen:** each photo appears as a tilted polaroid for about a second, during its trip's route, with the country's flag.
+- **None picked:** that trip shows its route and flag only.
+- **Later (Phase 4, R2):** a memory's photo can be offered first. The user still confirms it.
 
 ### 5.6 How it is made (ADR 0033)
 
 - **In the browser:** frames are drawn on a canvas and recorded with `MediaRecorder`. No server, no paid service, works offline.
-- **Format:**
-  - MP4 (H.264) where the browser can record it (Safari, recent Chrome);
-  - WebM elsewhere (Firefox). See open question Q4.
+- **Format (2026-12-09):** MP4 (H.264) everywhere it can be made.
+  - **First choice:** frames are encoded with WebCodecs and packed into an MP4 file. Faster than real time, and it does not break if the tab goes to the background.
+  - **Fallback:** `MediaRecorder` in real time (MP4 or WebM, whichever the browser records), on browsers without WebCodecs H.264.
 - **While recording:**
   - a preview plays;
   - a progress bar shows;
@@ -110,14 +118,15 @@ Travellers with at least one past trip in a year, mostly on phones, sharing to I
 - Buttons are 44 px to tap, and focus stays inside the dialog.
 - The preview has a text alternative listing the year's numbers.
 
-## 6. Open questions (for the product owner)
+## 6. Decided (2026-12-09, product owner)
 
-1. **Length:** 15 seconds (recommended; fits Reels and keeps recording short) or 30?
-2. **Scope:** one year at a time (recommended), or also "all time"?
-3. **Music:** yes with an on/off switch (recommended), or silent only? Any mood (calm, upbeat)?
-4. **Firefox:** accept WebM there (recommended for v1), or add an MP4 muxer library (MIT licence, about 30 kB) so every browser gives MP4?
-5. **Price:** free for everyone while we test (recommended), and decide later?
-6. **Name:** "Travel Replay", "Yılın filmi", or something else?
+1. **Length:** 15 seconds.
+2. **Scope:** one year at a time.
+3. **Music:** yes, with an on/off switch.
+4. **Format:** MP4 wherever possible (WebCodecs + an MP4 muxer), `MediaRecorder` as the fallback. The muxer library is chosen in step 3, with its licence and reason in the PR.
+5. **Price:** free while testing (it costs nothing to run).
+6. **Name:** "Travel Replay" for now; changed if something more original comes up.
+7. **Photos:** one per trip, picked by the user from the device (§5.5a).
 
 ## 7. Build order (one step per PR)
 
@@ -125,7 +134,7 @@ Travellers with at least one past trip in a year, mostly on phones, sharing to I
    - the Replay script: the year's scenes, countries in order, routes, numbers and template lines, as pure data;
    - tests for privacy (no future dates, no spending) and for wording.
 2. `apps/web`: a frame renderer that draws the script at time t on a canvas, with unit tests on the scene timing.
-3. The recorder, and the dialog with preview, progress, cancel, share and download. E2E in all five browsers, checking that a file is produced.
+3. The encoder (WebCodecs + MP4, recorder fallback), and the dialog with photo picking, preview, progress, cancel, share and download. E2E in all five browsers, checking that a file is produced.
 4. Music and its switch, if approved.
 5. Analytics, then a check of 3–4 real years together with the product owner before release.
 
@@ -133,7 +142,7 @@ Travellers with at least one past trip in a year, mostly on phones, sharing to I
 
 - AI-written text.
 - Server rendering (FFmpeg, Remotion, Shotstack).
-- Photos (until Phase 4 R2).
+- Photos stored with trips or memories (until Phase 4 R2); v1 only uses photos picked for the video.
 - The mobile app (Phase 6 decides how to record natively).
 - Templates or themes to choose from.
 
