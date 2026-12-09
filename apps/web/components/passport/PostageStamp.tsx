@@ -56,8 +56,10 @@ export function PostageStamp({
       data-rare={(state === 'visited' && isRareCountry(code)) || undefined}
     >
       {native && (
-        <span className={styles.native} lang={native.lang} dir="auto" aria-hidden="true">
-          {native.name}
+        // The line stays left-to-right so its end padding keeps clear of the postmark; the name
+        // inside is isolated, so Arabic or Hebrew still reads right to left (2026-12-09).
+        <span className={styles.native} aria-hidden="true">
+          <bdi lang={native.lang}>{native.name}</bdi>
         </span>
       )}
       <span className={styles.picture} aria-hidden="true">

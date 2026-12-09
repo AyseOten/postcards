@@ -306,7 +306,12 @@ export function TripPage({
         </section>
       )}
 
-      <div className={styles.tripBody}>
+      {/* An upcoming trip has no memories yet (2026-12-09 review): route and spending side by
+          side instead of a lone empty "Anılar" card. */}
+      <div
+        className={styles.tripBody}
+        data-upcoming={(status === 'upcoming' && tripMemories.length === 0) || undefined}
+      >
         <div className={styles.tripColumn}>
           <section className={styles.card2} aria-labelledby="trip-route">
             <div className={styles.sectionHead}>
@@ -382,13 +387,15 @@ export function TripPage({
           />
         </div>
 
-        <TripMemories
-          countries={countries}
-          start={start}
-          upcoming={status === 'upcoming'}
-          memories={tripMemories}
-          onSave={saveMemory}
-        />
+        {!(status === 'upcoming' && tripMemories.length === 0) && (
+          <TripMemories
+            countries={countries}
+            start={start}
+            upcoming={status === 'upcoming'}
+            memories={tripMemories}
+            onSave={saveMemory}
+          />
+        )}
       </div>
 
       {undo && (

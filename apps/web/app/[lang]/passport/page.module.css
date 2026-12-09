@@ -29,13 +29,28 @@
   font-size: var(--text-body-md-font-size);
 }
 
-/* The currency as a plain value on the end side ("₺ TRY"), as in the Stitch design; still a
-   select, with the arrow kept so it reads as changeable. */
-.row select {
+/* Dil: the languages as plain words, the current one strong (Stitch design, 2026-12-09). */
+.row ul {
+  gap: var(--space-xs);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.row a {
   min-height: var(--min-tap-size);
-  border-color: transparent;
-  background-color: transparent;
-  text-align: end;
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-regular);
+}
+
+.row a[aria-current] {
+  background: none;
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
 }
 
 .row:first-of-type {

@@ -15,3 +15,36 @@
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 1px;
 }
+
+/* Shown as a plain value ("₺ TRY", Stitch design 2026-12-09); the native select lies on top,
+   invisible, so tapping still opens the system list and screen readers get the real control. */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--min-tap-size);
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-md);
+}
+
+.value {
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  white-space: nowrap;
+}
+
+.wrap .select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wrap:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}

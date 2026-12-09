@@ -305,7 +305,7 @@ function ListEditor({
         </ol>
       )}
 
-      <form className={styles.add} onSubmit={(event) => void add(event)}>
+      <form className={styles.add} data-bar onSubmit={(event) => void add(event)}>
         <label htmlFor={inputId} className="visually-hidden">
           {format(messages.lists.addLabel, { list: messages.lists.kinds[kind] })}
         </label>

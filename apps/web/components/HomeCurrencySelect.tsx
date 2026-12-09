@@ -66,6 +66,23 @@ export function HomeCurrencySelect({
     };
   }, [repository]);
 
+  /** "₺ TRY": the symbol and the code, as in the Stitch design. */
+  const short = (code: string) => {
+    try {
+      const symbol =
+        new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: code,
+          currencyDisplay: 'narrowSymbol',
+        })
+          .formatToParts(0)
+          .find((part) => part.type === 'currency')?.value ?? code;
+      return symbol === code ? code : `${symbol} ${code}`;
+    } catch {
+      return code;
+    }
+  };
+
   const name = (code: string) => {
     try {
       return new Intl.DisplayNames(locale, { type: 'currency' }).of(code) ?? code;
@@ -75,22 +92,27 @@ export function HomeCurrencySelect({
   };
 
   return (
-    <select
-      id={id}
-      className={styles.select}
-      aria-label={messages.settings.homeCurrency}
-      title={messages.settings.homeCurrencyHint}
-      value={value}
-      onChange={(event) => {
-        setValue(event.target.value);
-        void repository.setHomeCurrency(event.target.value);
-      }}
-    >
-      {(CURRENCIES.includes(value) ? CURRENCIES : [value, ...CURRENCIES]).map((code) => (
-        <option key={code} value={code}>
-          {code} · {name(code)}
-        </option>
-      ))}
-    </select>
+    <span className={styles.wrap}>
+      <span className={styles.value} aria-hidden="true">
+        {short(value)}
+      </span>
+      <select
+        id={id}
+        className={styles.select}
+        aria-label={messages.settings.homeCurrency}
+        title={messages.settings.homeCurrencyHint}
+        value={value}
+        onChange={(event) => {
+          setValue(event.target.value);
+          void repository.setHomeCurrency(event.target.value);
+        }}
+      >
+        {(CURRENCIES.includes(value) ? CURRENCIES : [value, ...CURRENCIES]).map((code) => (
+          <option key={code} value={code}>
+            {code} · {name(code)}
+          </option>
+        ))}
+      </select>
+    </span>
   );
 }

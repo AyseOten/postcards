@@ -211,7 +211,7 @@ describe('routes (Phase 2 spec §5.3a)', () => {
         ['Kyoto', 3],
       ]),
     ]);
-    fireEvent.click(screen.getByRole('button', { name: /Rotalar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rota fikirleri/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Kyoto için seçenekler' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: m.lists.up }));
@@ -230,7 +230,7 @@ describe('routes (Phase 2 spec §5.3a)', () => {
 
   it('deletes a whole route, and undo brings it back', async () => {
     const store = setup([route([['Osaka', 2]])]);
-    fireEvent.click(screen.getByRole('button', { name: /Rotalar/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Rota fikirleri/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Kansai için seçenekler' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: m.routes.removeRoute }));

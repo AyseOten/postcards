@@ -326,8 +326,10 @@
   color: var(--color-text);
 }
 
-/* The perforation mask cuts the shadow too, so the shadow sits on the list item. */
-.stamps > li {
+/* The perforation mask cuts the shadow too, so the shadow sits on a wrapper around the stamp
+   only, not on the caption under it (2026-12-09: the caption looked blurred). */
+.stampShadow {
+  display: block;
   filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.12));
 }
 
