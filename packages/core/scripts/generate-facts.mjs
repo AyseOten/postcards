@@ -30,6 +30,34 @@ const PHOTO_WIDTH = 1920;
 /** A main image is used only when it is landscape and big enough for the hero. */
 const NOT_A_PHOTO =
   /(map|flag|satellite|ISS\d|[ _]from[ _]ISS|astronaut|NASA|stamp|location|seal|emblem|coat[ _]of[ _]arms|dannebrog)/i;
+/**
+ * Commons photos picked by hand for popular countries that had only a thin banner (2026-12-09):
+ * large landscape photos of a well-known place, no portraits. Their licence is still checked.
+ */
+const PHOTO_BY_HAND = {
+  AZ: 'Centro histórico, Baku, Azerbaiyán, 2016-09-26, DD 221-223 HDR.jpg',
+  CA: '1 moraine lake pano 2019.jpg',
+  CH: '1 lauterbrunnen valley 2012.jpg',
+  CL: 'A view towards Torres Del Paine.jpg',
+  CY: 'Petra tou romiou 5.jpg',
+  GY: 'Kaieteur Falls Guyana (2) 2007.jpg',
+  ID: 'Rice terraces, Bali.jpg',
+  IR: 'Naqsh-e Jahan Square from the gheisariye Vault.jpg',
+  JM: 'Jamaica, Negril, Bloody Bay 2013 (8488947867).jpg',
+  KH: 'Angkor Wat with its reflection (cropped).jpg',
+  KW: 'Kuwait City Kuwait Towers View to the al-Hamra Tower.jpg',
+  KZ: 'БАО, Большое Алматинское озеро. ( Big Almaty Lake).jpg',
+  MG: '" Avenue of the Baobabs " (Adansonia grandidieri) (9576865450).jpg',
+  NI: 'Catedral de Granada, Nicaragua 2.jpg',
+  NL: 'The windmills of Kinderdijk.JPG',
+  NO: 'Geirangerfjord from Ørnesvingen, 2013 June.jpg',
+  NP: 'Kathmandu Durbar Square, Shiva Parvati Temple, Nepal (edit).jpg',
+  PY: '00 3819 Asunción - Paraguay (Südamerika).jpg',
+  SC: "Anse Source d'Argent - La Digue - Seychelles - 04.jpg",
+  SE: 'Skeppsbrokajen Gamla Stan from Skeppsholmen Stockholm 2016 01.jpg',
+  UZ: 'Memorial complex "Registan" in Samarkand (0).jpg',
+  VN: 'View of sea from Titov Island, Ha Long Bay, Vietnam, 20240128 1337 3732.jpg',
+};
 /** Main images that are photos but not of the country's places (checked by hand, 2026-12-07). */
 const MAIN_IMAGE_SKIP = new Set(['KM', 'MM', 'PE', 'XK']);
 const isHeroPhoto = (file, p) =>
@@ -182,14 +210,32 @@ const mainFiles = new Map();
 const bannerFiles = new Map();
 const capitalFiles = new Map();
 for (const q of qids) {
-  capitalFiles.set(q, (capitalImage.get(q) ?? []).map((r) => fileOf(r.value)));
-  mainFiles.set(q, (image.get(q) ?? []).map((r) => fileOf(r.value)));
-  bannerFiles.set(q, (banner.get(q) ?? []).map((r) => fileOf(r.value)));
+  capitalFiles.set(
+    q,
+    (capitalImage.get(q) ?? []).map((r) => fileOf(r.value)),
+  );
+  mainFiles.set(
+    q,
+    (image.get(q) ?? []).map((r) => fileOf(r.value)),
+  );
+  bannerFiles.set(
+    q,
+    (banner.get(q) ?? []).map((r) => fileOf(r.value)),
+  );
 }
+const codeOf = new Map(Object.entries(byCode).map(([code, q]) => [q, code]));
+const handFile = (q) => PHOTO_BY_HAND[codeOf.get(q)];
 const candidates = new Map(
   qids.map((q) => [
     q,
-    [...new Set([...mainFiles.get(q), ...capitalFiles.get(q), ...bannerFiles.get(q)])],
+    [
+      ...new Set([
+        ...(handFile(q) ? [handFile(q)] : []),
+        ...mainFiles.get(q),
+        ...capitalFiles.get(q),
+        ...bannerFiles.get(q),
+      ]),
+    ],
   ]),
 );
 const photos = await commons([...new Set([...candidates.values()].flat())]);
@@ -222,7 +268,8 @@ for (const code of codes) {
     .filter((f) => !NOT_A_PHOTO.test(f))
     .map((f) => photos.get(f))
     .find(free);
-  const photo = main ?? capital ?? wide ?? anyPhoto;
+  const byHand = handFile(q) ? photos.get(handFile(q)) : undefined;
+  const photo = (free(byHand) ? byHand : undefined) ?? main ?? capital ?? wide ?? anyPhoto;
   if (!photo)
     skipped.push(
       `${code}: no photo with a free licence (${found.map((p) => p.licence).join(', ')})`,
