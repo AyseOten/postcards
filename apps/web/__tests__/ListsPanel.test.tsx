@@ -3,6 +3,10 @@ import { parseListShare, type TravelList } from '@postcards/core';
 import type { ListsRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { ListsPanel } from '../components/explore/ListsPanel';
+import { tripsRepository } from '../lib/repositories';
+
+const push = jest.fn();
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 const m = getMessages('tr');
 
@@ -201,6 +205,30 @@ describe('routes (Phase 2 spec §5.3a)', () => {
       ['Osaka', 2],
       ['Kyoto', 3],
     ]);
+  });
+
+  it('turns a route idea into a dated trip and opens it, keeping the idea (2026-12-09)', async () => {
+    setup([
+      route([
+        ['Osaka', 2],
+        ['Kyoto', 3],
+      ]),
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: /Rota fikirleri/ }));
+    fireEvent.click(screen.getByRole('button', { name: m.routes.toTrip }));
+    fireEvent.change(screen.getByLabelText(m.routes.toTripStart), {
+      target: { value: '2027-04-01' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.routes.toTripCreate }));
+    });
+    const [trip] = await tripsRepository.list();
+    expect(trip?.stops.map((s) => [s.place, s.arrival, s.departure])).toEqual([
+      ['Osaka', '2027-04-01', '2027-04-03'],
+      ['Kyoto', '2027-04-03', '2027-04-06'],
+    ]);
+    expect(push).toHaveBeenCalledWith(`/tr/trips/${trip?.id}`);
+    expect(screen.getAllByRole('article').length).toBeGreaterThan(0);
   });
 
   it('moves and deletes a stop; delete can be undone', async () => {

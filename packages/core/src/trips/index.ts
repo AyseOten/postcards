@@ -461,6 +461,7 @@ export function totalIn(
 }
 export * from './calendar';
 export * from './auto';
+export * from './from-route';
 
 /**
  * The memories that belong to a trip (Phase 3 spec §5.2): their country is a stop and their
