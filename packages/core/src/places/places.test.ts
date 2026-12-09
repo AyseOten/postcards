@@ -1,6 +1,7 @@
 import type { Trip } from '../trips';
 import {
   capitalOf,
+  cleanTime,
   dayIn,
   forecastDays,
   hoursAhead,
@@ -185,5 +186,24 @@ describe('reading MET Norway', () => {
     ]);
     expect(parseMetForecast(null)).toEqual([]);
     expect(parseMetForecast({ properties: {} })).toEqual([]);
+  });
+});
+
+describe('typed times (2026-12-09)', () => {
+  it('tidies what people type', () => {
+    expect(cleanTime('1530')).toBe('15:30');
+    expect(cleanTime('9')).toBe('09:00');
+    expect(cleanTime('930')).toBe('09:30');
+    expect(cleanTime('9:5')).toBe('09:05');
+    expect(cleanTime('09.30')).toBe('09:30');
+    expect(cleanTime(' 23:59 ')).toBe('23:59');
+    expect(cleanTime('')).toBe('');
+  });
+
+  it('refuses what is not a time of day', () => {
+    expect(cleanTime('24:00')).toBeUndefined();
+    expect(cleanTime('1260')).toBeUndefined();
+    expect(cleanTime('öğlen')).toBeUndefined();
+    expect(cleanTime('12345')).toBeUndefined();
   });
 });

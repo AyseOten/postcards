@@ -60,6 +60,7 @@ import { Spending } from './Spending';
 import { TripChecklist } from './TripChecklist';
 import { TripDocuments } from './TripDocuments';
 import { TripWeather } from './TripWeather';
+import { TimeField } from '../TimeField';
 import { TripReservations } from './TripReservations';
 import { RowMenu } from './RowMenu';
 import { useCountdown, useDateRange } from './TripsView';
@@ -1126,8 +1127,19 @@ function FlightDetails({
           maxLength: AIRLINE_MAX_LENGTH,
           placeholder: t.airlinePlaceholder,
         })}
-        {field(t.departTime, departTime, setDepartTime, { type: 'time' })}
-        {field(t.arriveTime, arriveTime, setArriveTime, { type: 'time' })}
+        {[
+          [t.departTime, departTime, setDepartTime],
+          [t.arriveTime, arriveTime, setArriveTime],
+        ].map(([label, value, set]) => (
+          <label key={label as string} className={styles.field}>
+            <span className={styles.label}>{label as string}</span>
+            <TimeField
+              className={styles.input}
+              value={value as string}
+              onChange={set as (v: string) => void}
+            />
+          </label>
+        ))}
         {field(t.terminal, terminal, setTerminal, { maxLength: GATE_MAX_LENGTH })}
         {field(t.gate, gate, setGate, { maxLength: GATE_MAX_LENGTH })}
       </div>
