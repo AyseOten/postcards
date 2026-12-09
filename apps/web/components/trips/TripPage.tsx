@@ -43,6 +43,7 @@ import { AirportPicker } from './AirportPicker';
 import { CountryPicker } from './CountryPicker';
 import { RouteMap } from './RouteMap';
 import { Spending } from './Spending';
+import { TripChecklist } from './TripChecklist';
 import { RowMenu } from './RowMenu';
 import { useCountdown, useDateRange } from './TripsView';
 import styles from './Trips.module.css';
@@ -124,6 +125,8 @@ export function TripPage({
 
   const today = localDay(new Date());
   const status = tripStatus(trip, today);
+  /** Before and during the trip the page also helps getting ready (Phase 3.5 spec §5.1). */
+  const preparing = status === 'upcoming' || status === 'ongoing';
   const { start, end } = tripSpan(trip);
   const days = tripDays(trip);
   const countries = tripCountries(trip);
@@ -328,9 +331,22 @@ export function TripPage({
         </section>
       )}
 
-      {/* Rota and Harcamalar on the left, Anılar on the right, always (2026-12-09: the product
-          owner preferred it back; an upcoming trip's card invites memories for later). */}
-      <div className={styles.tripBody}>
+      {/* Before and during a trip (Phase 3.5, Stitch 2026-12-09): getting ready on the left;
+          Rota, Harcamalar and Anılar on the right. After it: Rota and Harcamalar on the left,
+          Anılar on the right, as before. */}
+      <div className={styles.tripBody} data-workspace={preparing || undefined}>
+        {preparing && (
+          <div className={styles.tripColumn}>
+            <TripChecklist
+              items={trip.checklist ?? []}
+              otherTrips={trips.filter((t) => t.id !== trip.id)}
+              onChange={(checklist) => change({ checklist })}
+              onRemoved={(before, text) =>
+                setUndo({ text, run: () => void change({ checklist: before }) })
+              }
+            />
+          </div>
+        )}
         <div className={styles.tripColumn}>
           <section className={styles.card2} aria-labelledby="trip-route">
             <div className={styles.sectionHead}>
@@ -404,15 +420,26 @@ export function TripPage({
               })
             }
           />
+          {preparing && (
+            <TripMemories
+              countries={countries}
+              start={start}
+              upcoming={status === 'upcoming'}
+              memories={tripMemories}
+              onSave={saveMemory}
+            />
+          )}
         </div>
 
-        <TripMemories
-          countries={countries}
-          start={start}
-          upcoming={status === 'upcoming'}
-          memories={tripMemories}
-          onSave={saveMemory}
-        />
+        {!preparing && (
+          <TripMemories
+            countries={countries}
+            start={start}
+            upcoming={false}
+            memories={tripMemories}
+            onSave={saveMemory}
+          />
+        )}
       </div>
 
       {undo && (

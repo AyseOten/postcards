@@ -1537,3 +1537,10 @@ a.recapFlag::after {
   composes: tonal from '../ui/Button.module.css';
   background: var(--color-surface);
 }
+
+/* Before and during a trip: two even columns, getting ready on the left (Stitch, 2026-12-09). */
+@media (min-width: 56rem) {
+  .tripBody[data-workspace] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -5,6 +5,8 @@ import type { ListKind, MarkStatus, RatingCategory } from '@postcards/core';
  * dates or anything else that identifies a person or their travels.
  */
 export type AnalyticsEvent =
+  /** The trip checklist was changed (Phase 3.5 spec §5.7); no item text. */
+  | { name: 'checklist_used' }
   | { name: 'country_marked'; status: MarkStatus; source: 'map' | 'compare' | 'country-page' }
   /** A score was set on a country (Phase 2 spec §5.9). The category only, never the score. */
   | { name: 'country_rated'; category: RatingCategory }

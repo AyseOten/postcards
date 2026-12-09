@@ -458,3 +458,83 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(repository.stored.has('t1')).toBe(true);
   });
 });
+
+describe('Hazırlık on a trip (Phase 3.5 spec §5.2)', () => {
+  async function openAll(all: Trip[], id: string) {
+    const repository = tripsRepo(all);
+    render(
+      <TripPage
+        id={id}
+        repository={repository}
+        marks={marksRepo()}
+        postcards={postcardsRepo([])}
+      />,
+    );
+    await act(async () => {});
+    return repository;
+  }
+  const prep = () => screen.getByRole('region', { name: m.prep.title });
+
+  it('starts from the suggested list, ticks items and shows the progress', async () => {
+    const repository = await openAll([trip({ id: 'a', start: day(10) })], 'a');
+    await act(async () => {
+      fireEvent.click(within(prep()).getByRole('button', { name: m.prep.addSuggested }));
+    });
+    expect(within(prep()).getByText('0/10 hazır')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(within(prep()).getByRole('checkbox', { name: m.prep.suggested.passport }));
+    });
+    expect(within(prep()).getByText('1/10 hazır')).toBeInTheDocument();
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        checklist: expect.arrayContaining([
+          expect.objectContaining({ text: m.prep.suggested.passport, done: true }),
+        ]),
+      }),
+    );
+    expect(within(prep()).getByText(m.prep.visaNote)).toBeInTheDocument();
+  });
+
+  it('adds an own item, deletes it and brings it back with undo', async () => {
+    await openAll([trip({ id: 'a', start: day(10) })], 'a');
+    fireEvent.click(within(prep()).getByRole('button', { name: m.prep.addItem }));
+    fireEvent.change(within(prep()).getByRole('textbox', { name: m.prep.itemLabel }), {
+      target: { value: 'Priz adaptörü' },
+    });
+    await act(async () => {
+      fireEvent.click(within(prep()).getByRole('button', { name: m.prep.add }));
+    });
+    expect(within(prep()).getByRole('checkbox', { name: 'Priz adaptörü' })).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(within(prep()).getByRole('button', { name: 'Priz adaptörü maddesini sil' }));
+    });
+    expect(
+      within(prep()).queryByRole('checkbox', { name: 'Priz adaptörü' }),
+    ).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(within(prep()).getByRole('checkbox', { name: 'Priz adaptörü' })).toBeInTheDocument();
+  });
+
+  it('copies an earlier trip’s list unticked', async () => {
+    const earlier = trip({
+      id: 'old',
+      title: 'Roma',
+      start: day(-60),
+      end: day(-55),
+      checklist: [{ id: 'x', text: 'Pasaport', done: true, category: 'documents' }],
+    });
+    await openAll([earlier, trip({ id: 'a', start: day(10) })], 'a');
+    fireEvent.click(within(prep()).getByRole('button', { name: m.prep.copy }));
+    await act(async () => {
+      fireEvent.click(within(prep()).getByRole('button', { name: /Roma/ }));
+    });
+    expect(within(prep()).getByRole('checkbox', { name: 'Pasaport' })).not.toBeChecked();
+  });
+
+  it('is not shown on a past trip', async () => {
+    await openAll([trip({ id: 'old', start: day(-60), end: day(-55) })], 'old');
+    expect(screen.queryByRole('region', { name: m.prep.title })).not.toBeInTheDocument();
+  });
+});
