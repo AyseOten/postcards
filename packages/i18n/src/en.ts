@@ -50,6 +50,15 @@ export const en: Messages = {
   },
   /** The optional account (Phase 4 spec §5.2, ADR 0026). */
   account: {
+    backedUp: 'Backed up',
+    onDevice: 'On this device',
+    viaGoogle: 'Connected with Google · Your data is safe',
+    viaApple: 'Connected with Apple · Your data is safe',
+    guestTitle: 'Your data is only on this device',
+    guestText: 'Sign in with Google or Apple to back up your map and memories on all your devices.',
+    guestSignIn: 'Sign in with Google or Apple',
+    guestActive: 'Using without an account',
+    deleteForever: 'Delete my account permanently',
     backup: 'Back up with Google / Apple',
     title: 'Account',
     intro:
@@ -453,6 +462,21 @@ export const en: Messages = {
     titleTooLong: 'A route name can be {max} characters at most.',
   },
   /** "Favorilerin" in the Passport (Phase 2 spec §5.2). */
+  /** The sign-in window (Stitch design, 2026-12-09). */
+  signIn: {
+    open: 'Sign in',
+    title: 'Keep your map on all your devices',
+    text: 'Your countries, passport stamps and memories are safely backed up.',
+    google: 'Continue with Google',
+    apple: 'Continue with Apple',
+    reassure: 'Your countries and trips on this device come along.',
+    skip: 'Carry on without an account',
+    close: 'Close',
+    bannerLead: 'Keep your map safe:',
+    bannerText:
+      'Sign in with Google or Apple to back up your countries and memories on all your devices, or carry on without an account.',
+    later: 'Remind me later',
+  },
   favourites: {
     title: 'Your favourites',
     hint: 'The countries you rated highest',

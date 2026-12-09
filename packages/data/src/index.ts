@@ -54,6 +54,7 @@ export {
   ACCOUNT_UPLOAD_KEY,
   clearLocalData,
   exportAccount,
+  exportLocal,
   hasUploaded,
   uploadGuestData,
   type LocalStores,

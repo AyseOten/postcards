@@ -271,3 +271,165 @@
   font-size: var(--text-label-sm-font-size);
   text-align: center;
 }
+
+/* ---------- "Hesap ve ayarlar" card (Stitch design, 2026-12-09) ---------- */
+.settingsCard {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.chipBacked,
+.chipDevice {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 4px var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.chipBacked {
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.chipDevice {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.chipBacked svg,
+.chipDevice svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.identityBox,
+.guestBox {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.identityBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.email {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.via,
+.guestNote {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.guestText {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: var(--text-label-sm-font-size);
+  color: var(--color-text-muted);
+}
+
+.guestText > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.guestText strong {
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+.guestIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.guestIcon svg,
+.signInWide svg,
+.secondary svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.signInWide {
+  composes: primary from './ui/Button.module.css';
+  width: 100%;
+}
+
+/* Dil and Ana para birimi, with rules between them. */
+.prefs {
+  display: grid;
+}
+
+.actionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.dangerFoot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.deleteLink {
+  composes: ghost from './ui/Button.module.css';
+  color: var(--color-danger-text);
+  font-size: var(--text-label-sm-font-size);
+}
+
+.guestFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
