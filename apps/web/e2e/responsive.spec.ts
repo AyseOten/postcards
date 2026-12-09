@@ -75,6 +75,7 @@ const PAGES = [
   '/tr/explore/jp',
   '/tr/friends',
   '/tr/passport',
+  '/tr/settings',
   '/tr/passport/de',
 ];
 

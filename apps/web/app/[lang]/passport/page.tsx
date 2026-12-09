@@ -1,19 +1,12 @@
 import { getStampShape, listMarkable } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
-import { AccountSection } from '../../../components/AccountSection';
-import { HomeCurrencySelect } from '../../../components/HomeCurrencySelect';
-import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { PassportView } from '../../../components/passport/PassportView';
 import { pageLocale, type LocaleParams } from '../../../lib/page-locale';
-import styles from './page.module.css';
 
-/** The Pasaport tab: cover, numbers, stamps and collections (SPEC.md §5.5), then settings (§5.14). */
+/** The Pasaport tab: cover, numbers, stamps and collections (SPEC.md §5.5). The account and the
+    settings have their own page since 2026-12-09 (Stitch design), behind the header's gear. */
 export default async function Page(props: LocaleParams) {
   const messages = getMessages(await pageLocale(props));
-  // Accounts exist only where the Supabase keys are set (Phase 4); the same check as the client.
-  const hasAccounts = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
   return (
     <>
       <h1 className="visually-hidden">{messages.nav.passport}</h1>
@@ -21,29 +14,7 @@ export default async function Page(props: LocaleParams) {
         outlines={listMarkable()
           .filter((c) => getStampShape(c.code))
           .map((c) => c.code)}
-      >
-        {/* "Hesap ve ayarlar" in one card (2026-12-08 design); just "Ayarlar" without a backend. */}
-        <section className={styles.settings} aria-labelledby="settings-title">
-          <AccountSection
-            embedded
-            title={hasAccounts ? messages.settings.accountTitle : messages.settings.title}
-          >
-            {/* Visible row labels; the controls carry the same names for screen readers. */}
-            <div className={styles.row}>
-              <span className={styles.label} aria-hidden="true">
-                {messages.language.label}
-              </span>
-              <LanguageSwitcher />
-            </div>
-            <div className={styles.row}>
-              <span className={styles.label} aria-hidden="true">
-                {messages.settings.homeCurrency}
-              </span>
-              <HomeCurrencySelect />
-            </div>
-          </AccountSection>
-        </section>
-      </PassportView>
+      />
     </>
   );
 }

@@ -30,7 +30,12 @@
   }
 }
 
-/* The settings gear (SettingsButton) shares this button. */
+/* The settings gear (SettingsButton) shares this button; on its page it is filled. */
+.button[aria-current='page'] {
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
+}
+
 .gear {
   width: 1.1rem;
   height: 1.1rem;

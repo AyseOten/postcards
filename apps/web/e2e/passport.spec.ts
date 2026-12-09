@@ -26,20 +26,30 @@ test.describe('Pasaport (SPEC.md §5.5, 2026-12-09 design)', () => {
   test('the home currency is kept after a reload, and the language switch keeps the page', async ({
     page,
   }) => {
-    await page.goto('/tr/passport');
+    // On the Ayarlar page since 2026-12-09.
+    await page.goto('/tr/settings');
     const currency = page.getByRole('combobox', { name: 'Ana para birimi' });
     await currency.selectOption('EUR');
     await page.reload();
     await expect(page.getByRole('combobox', { name: 'Ana para birimi' })).toHaveValue('EUR');
     await page.getByRole('link', { name: 'English', exact: true }).click();
-    await expect(page).toHaveURL(/\/en\/passport$/);
+    await expect(page).toHaveURL(/\/en\/settings$/);
   });
 });
 
-test('the header gear opens the settings card from any page (2026-12-09)', async ({ page }) => {
+test('the header gear opens the Ayarlar page from any page (2026-12-09)', async ({ page }) => {
   await page.goto('/tr/trips');
   await page.getByRole('link', { name: 'Ayarlar', exact: true }).click();
-  await expect(page).toHaveURL(/\/tr\/passport#account$/);
-  // The card is "Hesap ve ayarlar" with accounts and "Ayarlar" without (CI has no keys).
-  await expect(page.locator('#account')).toBeInViewport();
+  await expect(page).toHaveURL(/\/tr\/settings$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Ayarlar' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ayarlar', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  // The preferences live here now: language, home currency and theme.
+  await expect(page.getByRole('link', { name: 'English', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: /Ana para birimi/ })).toBeVisible();
+  await page.getByRole('radio', { name: 'Koyu' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expectNoSidewaysScroll(page);
 });

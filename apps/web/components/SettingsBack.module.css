@@ -1,0 +1,24 @@
+.back {
+  composes: ghost from './ui/Button.module.css';
+  justify-self: start;
+  gap: 6px;
+  padding-inline: var(--space-xs) var(--space-sm);
+  color: var(--color-text-muted);
+}
+
+.back svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Wide screens have the tabs in the header; the back button is for phones. */
+@media (min-width: 768px) {
+  .back {
+    display: none;
+  }
+}
