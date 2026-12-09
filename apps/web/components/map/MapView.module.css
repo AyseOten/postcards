@@ -103,7 +103,9 @@
    */
   aspect-ratio: 1.35;
   max-height: 55dvh;
-  min-height: 15rem;
+  /* Never wider than the screen: 15rem tall at ratio 1.35 is 324 px wide, too wide for a 320 px
+     phone (found by the responsive e2e test, 2026-12-09). */
+  min-height: min(15rem, 66vw);
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);

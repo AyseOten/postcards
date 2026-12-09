@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+import { expectNoSidewaysScroll } from './helpers';
+
+/** Flows that cross pages: what one screen saves, another must show (2026-12-09). */
+test.describe('Journeys across pages', () => {
+  test('marking a country "Gittim" on its page adds an undated trip for it', async ({ page }) => {
+    await page.goto('/tr/explore/de');
+    await page.getByRole('button', { name: 'Gittim' }).first().click();
+    await page.goto('/tr/trips');
+    const undated = page.getByRole('region', { name: 'Tarihsiz' });
+    await expect(undated).toContainText('Almanya');
+    await expectNoSidewaysScroll(page);
+  });
+
+  test('a route idea becomes a dated trip, and the idea stays on the country page', async ({
+    page,
+  }) => {
+    await page.goto('/tr/explore/es');
+    await page.getByRole('button', { name: /Rota fikirleri/ }).click();
+    await page.getByRole('textbox', { name: 'Yeni rota' }).fill('Endülüs');
+    await page.getByRole('button', { name: /Oluştur/ }).click();
+    const stop = page.getByRole('textbox', { name: 'Endülüs rotasına durak ekle' });
+    for (const [name, days] of [
+      ['Sevilla', '3'],
+      ['Granada', '2'],
+    ] as const) {
+      await stop.fill(name);
+      await page.getByRole('combobox', { name: 'Gün' }).selectOption(days);
+      await page.getByRole('button', { name: /^\+?\s*Ekle$/ }).click();
+      await expect(page.getByRole('article', { name: 'Endülüs' })).toContainText(name);
+    }
+    await page.getByRole('button', { name: 'Seyahate dönüştür' }).click();
+    await page.getByLabel('Başlangıç tarihi (isteğe bağlı)').fill('2027-04-28');
+    await page.getByRole('button', { name: 'Seyahat oluştur' }).click();
+
+    await expect(page).toHaveURL(/\/tr\/trips\//);
+    const route = page.getByRole('region', { name: 'Rota' });
+    await expect(route).toContainText('Sevilla');
+    await expect(route).toContainText('Granada');
+    await expect(page.getByRole('heading', { level: 1, name: 'Endülüs' })).toBeVisible();
+
+    await page.goto('/tr/explore/es');
+    await page.getByRole('button', { name: /Rota fikirleri/ }).click();
+    await expect(page.getByRole('article', { name: 'Endülüs' })).toBeVisible();
+  });
+
+  test('a suggested item joins my list with one tap and stays after a reload', async ({ page }) => {
+    await page.goto('/tr/explore/jp');
+    await page.getByRole('button', { name: 'Japon güneş kremleri listene ekle' }).click();
+    await page.reload();
+    const lists = page.getByRole('region', { name: 'Listelerin' });
+    await expect(lists).toContainText('Japon güneş kremleri');
+    await expect(
+      page.getByRole('button', { name: 'Japon güneş kremleri listene ekle' }),
+    ).toHaveCount(0);
+  });
+});
