@@ -32,3 +32,11 @@ The product owner found the country page empty: "there should be a photo and at 
 - Facts can be refreshed with one command; the diff is reviewed like any data change.
 - A photo can disappear or change on Commons. The page then shows a broken image area until the next refresh; the credit still links to the file page.
 - Turkish labels come from Wikidata and fall back to English.
+
+## Amendment (2026-12-09): the capital's photo before the banner
+132 of 199 countries had fallen back to a thin Wikivoyage banner (about 7:1). Cropped to a 16:10 card, a 438 × 274 px slice was stretched to twice its size, so the cards looked blurred. The generator now tries, in order:
+1. the country's main image (P18) when it is a large landscape photo;
+2. the capital's main image (P36 → P18) under the same rule;
+3. the banner.
+
+Images from space (file names with "from ISS", "astronaut" or "NASA") no longer count as photos. 44 countries still use a banner; popular ones among them get a hand-picked Commons photo next.
