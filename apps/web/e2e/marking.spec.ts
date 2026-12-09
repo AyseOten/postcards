@@ -125,3 +125,21 @@ test.describe('Scrolling over the map (2026-12-09)', () => {
     expect(await page.evaluate(() => window.scrollY)).toBeLessThan(50);
   });
 });
+
+test.describe('Sync outbox (Phase 4 sync spec §4)', () => {
+  test('a mark made on the map waits in the outbox, across a reload', async ({
+    page,
+    hasTouch,
+  }) => {
+    await openWithMarks(page, '/tr', []);
+    await tapCountry(page, 'TR', hasTouch);
+    await menu(page, 'Türkiye').getByRole('button', { name: 'Gittim' }).click();
+    const outbox = async () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('postcards.sync.outbox.v1') ?? '{}'));
+    await expect
+      .poll(async () => Object.keys((await outbox()).country_marks ?? {}))
+      .toEqual(['TR']);
+    await page.reload();
+    expect((await outbox()).country_marks?.TR).toMatchObject({ op: 'upsert' });
+  });
+});

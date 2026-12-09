@@ -1,6 +1,6 @@
 # 0034. Ongoing sync with an outbox, cursors and "the newest record wins"
 
-Date: 2026-12-09 · Status: proposed (waiting for the product owner)
+Date: 2026-12-09 · Status: accepted (product owner, 2026-12-09)
 
 ## Context
 Since Phase 4 the device's data goes to the account once, at the first sign-in (ADR 0026). Later changes stay on the device. The app must stay offline-first: it works without a network and without an account, and the account is a backup and a bridge between devices. The schema already has `updated_at` and `deleted_at` on every synced table, with RLS so each user sees only their rows (ADR 0028).
