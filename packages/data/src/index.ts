@@ -70,3 +70,11 @@ export {
   type DocumentsRepository,
   type PickedFile,
 } from './documents-repository';
+export {
+  LocalWeatherRepository,
+  placeKey,
+  WEATHER_FRESH_MS,
+  WEATHER_STORAGE_KEY,
+  type CachedForecast,
+  type WeatherRepository,
+} from './weather-repository';
