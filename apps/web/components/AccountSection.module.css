@@ -275,11 +275,14 @@
 /* ---------- "Hesap ve ayarlar" card (Stitch design, 2026-12-09) ---------- */
 .settingsCard {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
+  min-width: 0;
 }
 
 .cardHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);

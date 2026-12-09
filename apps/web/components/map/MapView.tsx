@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  continentBox,
   getStampShape,
   isBeenThere,
   nextMark,
@@ -164,18 +165,13 @@ export function MapView({
     enabled: mode === 'flat',
   });
 
-  // Typing a country in the search moves the flat map to it (2026-12-08, a tester's idea): the
-  // best match, after a pause, so the map does not jump on every key.
   const { focusOn } = viewport;
-  useEffect(() => {
-    if (mode !== 'flat') return;
-    // Not on every key (2026-12-08 feedback): from 3 letters, or once one country is left, and
-    // only after typing stops for half a second.
-    const text = query.trim();
-    const results = text ? searchMarkable(text) : [];
-    const code = text.length >= 3 || results.length === 1 ? results[0]?.code : undefined;
-    if (!code) return;
-    const timer = setTimeout(() => {
+  /**
+   * Moves the flat map to a country (2026-12-09: from the search and from the list), using its
+   * outline's box, or its dot for small places.
+   */
+  const focusCountry = useCallback(
+    (code: CountryCode) => {
       const stamp = getStampShape(code);
       const box = stamp?.viewBox.split(' ').map(Number);
       if (box && box.length === 4) {
@@ -187,7 +183,6 @@ export function MapView({
         });
         return;
       }
-      // Small places drawn as dots: their dot's box on the map.
       try {
         const dot = canvas.current?.querySelector<SVGGraphicsElement>(
           `svg[data-map="flat"] [data-code="${code}"]`,
@@ -197,9 +192,45 @@ export function MapView({
       } catch {
         // getBBox is not available everywhere (e.g. tests); the map stays where it is.
       }
+    },
+    [focusOn],
+  );
+  /** The country shown raised on the map: chosen in the list or the search (2026-12-09). */
+  const [raised, setRaised] = useState<CountryCode>();
+
+  // Typing a country in the search moves the flat map to it (2026-12-08, a tester's idea): the
+  // best match, after a pause, so the map does not jump on every key.
+  useEffect(() => {
+    if (mode !== 'flat') return;
+    // Not on every key (2026-12-08 feedback): from 3 letters, or once one country is left, and
+    // only after typing stops for half a second.
+    const text = query.trim();
+    const results = text ? searchMarkable(text) : [];
+    const code = text.length >= 3 || results.length === 1 ? results[0]?.code : undefined;
+    if (!code) return;
+    const timer = setTimeout(() => {
+      focusCountry(code);
+      setRaised(code);
     }, 500);
     return () => clearTimeout(timer);
-  }, [query, mode, focusOn]);
+  }, [query, mode, focusCountry]);
+
+  // The raised country: a copy drawn last (so on top of its neighbours), lifted with a soft
+  // shadow. Only a picture; taps still reach the real shape underneath.
+  useEffect(() => {
+    const code = menu?.code ?? raised;
+    if (!code || mode !== 'flat') return;
+    const shape = canvas.current?.querySelector<SVGElement>(
+      `svg[data-map="flat"] [data-code="${code}"]:not([data-raised])`,
+    );
+    const parent = shape?.parentNode;
+    if (!shape || !parent) return;
+    const copy = shape.cloneNode(true) as SVGElement;
+    copy.setAttribute('data-raised', '');
+    copy.setAttribute('aria-hidden', 'true');
+    parent.appendChild(copy);
+    return () => copy.remove();
+  }, [menu?.code, raised, mode, marks]);
 
   // Web keyboard: "/" focuses the search (SPEC.md §5.3). The menu handles Escape itself.
   useEffect(() => {
@@ -293,6 +324,9 @@ export function MapView({
         : marks,
     [marks, beenOnly],
   );
+  /** The country named on the map and drawn raised: the open menu's, or the one last found. */
+  const chosen = menu?.code ?? raised;
+  const chosenStatus = chosen ? byCode.get(chosen)?.status : undefined;
   const styleBlock = useMemo(
     () => statusStyles(painted, menu?.code, fresh),
     [painted, menu?.code, fresh],
@@ -325,83 +359,94 @@ export function MapView({
       <div className={styles.mapColumn}>
         <TravelStats marks={marks} loaded={loaded} />
 
-        {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
-        <div
-          ref={canvas}
-          className={styles.canvas}
-          data-mode={mode}
-          onPointerDownCapture={() => {
-            tapClosesMenu.current = menu !== undefined;
-          }}
-          onClick={handleClick}
-          onContextMenu={handleContextMenu}
-        >
-          {children}
-          {mode === 'globe' ? (
-            <GlobeMap places={places} onLongPress={openFor} />
-          ) : (
-            <ZoomControls
-              canZoomIn={viewport.canZoomIn}
-              canZoomOut={viewport.canZoomOut}
-              atHome={viewport.atHome}
-              onZoomIn={viewport.zoomIn}
-              onZoomOut={viewport.zoomOut}
-              onReset={viewport.reset}
-            />
-          )}
-          <ViewToggle mode={mode} onChange={changeMode} />
-          {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend beenOnly={beenOnly} />}
-          {stamp && (
-            <MarkStamp
-              key={stamp.key}
-              x={stamp.x}
-              y={stamp.y}
-              status={stamp.status}
-              onDone={() => setStamp(undefined)}
-            />
-          )}
-        </div>
-        {marks.length > 0 && (
-          <div className={styles.below}>
-            <label className={styles.switch}>
-              <input
-                type="checkbox"
-                role="switch"
-                className={styles.switchInput}
-                checked={beenOnly}
-                onChange={(event) => setBeenOnly(event.target.checked)}
-              />
-              <span className={styles.switchTrack} aria-hidden="true" />
-              {messages.map.beenOnly}
-            </label>
-            {marks.some(isBeenThere) ? (
-              <button
-                type="button"
-                className={styles.share}
-                onClick={() => setShare({ source: 'map' })}
-              >
-                <span className={styles.shareIcon} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="0.95rem" height="0.95rem" focusable="false">
-                    <path
-                      d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                {messages.share.open}
-              </button>
+        {/* On phones the map, its controls and "Kartını paylaş" sit in one white card (Stitch). */}
+        <div className={styles.mapCard}>
+          {/* Taps are handled once for the whole map; keyboard users use the list (SPEC.md §5.3). */}
+          <div
+            ref={canvas}
+            className={styles.canvas}
+            data-mode={mode}
+            onPointerDownCapture={() => {
+              tapClosesMenu.current = menu !== undefined;
+            }}
+            onClick={handleClick}
+            onContextMenu={handleContextMenu}
+          >
+            {children}
+            {mode === 'globe' ? (
+              <GlobeMap places={places} onLongPress={openFor} />
             ) : (
-              <p className={styles.hint}>
-                <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
-                <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
+              <ZoomControls
+                canZoomIn={viewport.canZoomIn}
+                canZoomOut={viewport.canZoomOut}
+                atHome={viewport.atHome}
+                onZoomIn={viewport.zoomIn}
+                onZoomOut={viewport.zoomOut}
+                onReset={viewport.reset}
+              />
+            )}
+            <ViewToggle mode={mode} onChange={changeMode} />
+            {mode === 'flat' && chosen && (
+              <p className={styles.chosen} aria-hidden="true">
+                <span className={styles.chosenDot} data-status={byCode.get(chosen)?.status} />
+                {[nameOf(chosen), chosenStatus && messages.status[chosenStatus]]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             )}
+            {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend beenOnly={beenOnly} />}
+            {stamp && (
+              <MarkStamp
+                key={stamp.key}
+                x={stamp.x}
+                y={stamp.y}
+                status={stamp.status}
+                onDone={() => setStamp(undefined)}
+              />
+            )}
           </div>
-        )}
+          {marks.length > 0 && (
+            <div className={styles.below}>
+              <label className={styles.switch}>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className={styles.switchInput}
+                  checked={beenOnly}
+                  onChange={(event) => setBeenOnly(event.target.checked)}
+                />
+                <span className={styles.switchTrack} aria-hidden="true" />
+                {messages.map.beenOnly}
+              </label>
+              {marks.some(isBeenThere) ? (
+                <button
+                  type="button"
+                  className={styles.share}
+                  onClick={() => setShare({ source: 'map' })}
+                >
+                  <span className={styles.shareIcon} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="0.95rem" height="0.95rem" focusable="false">
+                      <path
+                        d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  {messages.share.open}
+                </button>
+              ) : (
+                <p className={styles.hint}>
+                  <span className={styles.hintMouse}>{messages.map.hintMouse}</span>
+                  <span className={styles.hintTouch}>{messages.map.hintTouch}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className={styles.messages} role="status">
           {note && <p className={styles.note}>{note}</p>}
@@ -426,12 +471,6 @@ export function MapView({
             />
           )}
         </div>
-        <ThisYear
-          marks={marks}
-          nameOf={nameOf}
-          loaded={loaded}
-          onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
-        />
       </div>
 
       <div className={styles.sideColumn}>
@@ -440,11 +479,30 @@ export function MapView({
           byCode={byCode}
           query={query}
           selected={menu?.code}
+          onContinent={(continent) => {
+            if (mode !== 'flat') return;
+            const box = continentBox(continent);
+            if (box) focusOn(box);
+          }}
           onSelect={(code, anchor) => {
             setNote(undefined);
             setMenu({ code, anchor });
+            if (mode === 'flat') {
+              focusCountry(code);
+              setRaised(code);
+            }
           }}
           onChoose={choose}
+        />
+      </div>
+
+      {/* Under the map on wide screens; after the continents on phones (Stitch, 2026-12-09). */}
+      <div className={styles.yearColumn}>
+        <ThisYear
+          marks={marks}
+          nameOf={nameOf}
+          loaded={loaded}
+          onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
         />
       </div>
 

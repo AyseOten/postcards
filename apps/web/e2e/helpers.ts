@@ -48,7 +48,8 @@ export async function storedMarks(page: Page): Promise<string[]> {
 
 /** A country on the flat map. */
 export function country(page: Page, code: string) {
-  return page.locator(`svg[data-map="flat"] [data-code="${code}"]`);
+  // Not the raised copy drawn on top of a chosen country (2026-12-09).
+  return page.locator(`svg[data-map="flat"] [data-code="${code}"]:not([data-raised])`);
 }
 
 /**

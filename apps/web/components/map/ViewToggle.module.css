@@ -47,3 +47,13 @@
     min-height: calc(var(--min-tap-size) - var(--space-sm));
   }
 }
+
+/* Phones (Stitch, 2026-12-09): top right, beside the zoom buttons; the chosen country's name
+   takes the top left. The + and − buttons stay: pinching needs two fingers, and WCAG 2.5.1 asks
+   for a one-finger way too. */
+@media (max-width: 767px) {
+  .toggle {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--space-sm) + var(--min-tap-size) + var(--space-xs));
+  }
+}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectNoSidewaysScroll } from './helpers';
+import { expectNoSidewaysScroll, mapReady, openWithMarks, visited } from './helpers';
 
 /** Flows that cross pages: what one screen saves, another must show (2026-12-09). */
 test.describe('Journeys across pages', () => {
@@ -53,5 +53,22 @@ test.describe('Journeys across pages', () => {
     await expect(
       page.getByRole('button', { name: 'Japon güneş kremleri listene ekle' }),
     ).toHaveCount(0);
+  });
+});
+
+test.describe('Map focus (2026-12-09)', () => {
+  test('a continent and then a country chosen in the list are shown on the map, raised', async ({
+    page,
+  }) => {
+    await openWithMarks(page, '/tr', visited(['FR', 'DE']));
+    await mapReady(page);
+    await page
+      .getByRole('button', { name: /^Avrupa/ })
+      .first()
+      .click();
+    await page.getByRole('button', { name: 'Fransa', exact: true }).first().click();
+    await expect(page.locator('svg[data-map="flat"] [data-raised][data-code="FR"]')).toHaveCount(1);
+    await expect(page.getByText('Fransa · Gittim')).toBeVisible();
+    await expectNoSidewaysScroll(page);
   });
 });

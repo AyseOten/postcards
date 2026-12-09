@@ -5,6 +5,7 @@ export type { MapDot, MapFrame, MapLabel, MapShape, MapShapeKind, MapViewBox } f
 export { DISPUTED, SHAPES_WITHOUT_ID, TERRITORIES } from './map-config';
 export { getStampShape, type StampShape } from './stamp';
 export { arcPath, type MapPoint } from './arc';
+export { continentBox, type MapBox } from './focus';
 
 /** Size of the coordinate system used by all shapes and dots (use as the SVG viewBox). */
 export function getMapViewBox(): MapViewBox {

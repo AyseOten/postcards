@@ -698,6 +698,7 @@ export const en: Messages = {
   /** Continent names; keys are the continent codes in @postcards/core. */
   list: {
     title: 'Countries',
+    sheetTitle: 'Continents · {count}/{total}',
     expand: 'Open the list',
     collapse: 'Close the list',
     unmarked: 'Not marked yet',
