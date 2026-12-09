@@ -7,6 +7,303 @@ import type { CuratedList, CuratedTip } from './types';
  */
 
 export const CURATED_LISTS: readonly CuratedList[] = [
+  // Drafts for the product owner's review (2026-12-09): three things to buy in the best-known
+  // countries, shown as "Önerilenler" chips under the list.
+  {
+    countryCode: 'ES',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Zeytinyağı ve konserve deniz ürünleri', en: 'Olive oil and tinned seafood' } },
+      { name: { tr: 'Jamón ibérico (vakumlu)', en: 'Jamón ibérico (vacuum-packed)' } },
+      { name: { tr: 'Turrón', en: 'Turrón' } },
+    ],
+  },
+  {
+    countryCode: 'FR',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Dijon hardalı', en: 'Dijon mustard' } },
+      { name: { tr: 'Eczane kozmetikleri', en: 'Pharmacy skincare' } },
+      { name: { tr: 'Bordeaux ya da Provence şarabı', en: 'Wine from Bordeaux or Provence' } },
+    ],
+  },
+  {
+    countryCode: 'GR',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Zeytinyağı ve kekik balı', en: 'Olive oil and thyme honey' } },
+      { name: { tr: 'Mastika ürünleri', en: 'Mastic products' } },
+      { name: { tr: 'Zeytinyağlı sabun', en: 'Olive oil soap' } },
+    ],
+  },
+  {
+    countryCode: 'PT',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Konserve sardalya', en: 'Tinned sardines' } },
+      { name: { tr: 'Porto şarabı', en: 'Port wine' } },
+      { name: { tr: 'Azulejo desenli seramik', en: 'Azulejo-pattern ceramics' } },
+    ],
+  },
+  {
+    countryCode: 'NL',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Stroopwafel', en: 'Stroopwafels' } },
+      { name: { tr: 'Gouda peyniri (vakumlu)', en: 'Gouda cheese (vacuum-packed)' } },
+      { name: { tr: 'Lale soğanı (sertifikalı)', en: 'Tulip bulbs (certified)' } },
+    ],
+  },
+  {
+    countryCode: 'GB',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Çay çeşitleri', en: 'Tea blends' } },
+      { name: { tr: 'Shortbread bisküvi', en: 'Shortbread biscuits' } },
+      { name: { tr: 'Yün atkı', en: 'Wool scarf' } },
+    ],
+  },
+  {
+    countryCode: 'US',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Spor ayakkabı ve outlet alışverişi', en: 'Trainers and outlet shopping' } },
+      { name: { tr: 'Akçaağaç şurubu ya da yerel bal', en: 'Maple syrup or local honey' } },
+      { name: { tr: 'Vitamin ve takviyeler', en: 'Vitamins and supplements' } },
+    ],
+  },
+  {
+    countryCode: 'TH',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Ya-dom inhaler ve bitkisel yağlar', en: 'Ya-dom inhalers and herbal balms' } },
+      {
+        name: {
+          tr: 'Kuru meyve ve hindistan cevizi atıştırmalıkları',
+          en: 'Dried fruit and coconut snacks',
+        },
+      },
+      { name: { tr: 'İpek ürünler', en: 'Silk goods' } },
+    ],
+  },
+  {
+    countryCode: 'AE',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Hurma', en: 'Dates' } },
+      { name: { tr: 'Oud ve Arap parfümleri', en: 'Oud and Arabian perfumes' } },
+      { name: { tr: 'Baharatlar', en: 'Spices' } },
+    ],
+  },
+  {
+    countryCode: 'EG',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Papirüs', en: 'Papyrus' } },
+      { name: { tr: 'Mısır pamuğu tekstil', en: 'Egyptian cotton textiles' } },
+      { name: { tr: 'Baharat ve kerkede çayı', en: 'Spices and hibiscus tea' } },
+    ],
+  },
+  {
+    countryCode: 'MA',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Argan yağı', en: 'Argan oil' } },
+      { name: { tr: 'Deri babuş terlik', en: 'Leather babouche slippers' } },
+      { name: { tr: 'Ras el hanout baharatı', en: 'Ras el hanout spice' } },
+    ],
+  },
+  {
+    countryCode: 'HR',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Lavanta ürünleri', en: 'Lavender products' } },
+      { name: { tr: 'Paški sir peyniri', en: 'Paški sir cheese' } },
+      { name: { tr: 'Kravat (Kravata)', en: 'A tie (the cravat began here)' } },
+    ],
+  },
+  {
+    countryCode: 'CZ',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Bohem kristali', en: 'Bohemian crystal' } },
+      { name: { tr: 'Becherovka', en: 'Becherovka' } },
+      { name: { tr: 'Ahşap oyuncak', en: 'Wooden toys' } },
+    ],
+  },
+  {
+    countryCode: 'AT',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Mozartkugel', en: 'Mozartkugeln' } },
+      { name: { tr: 'Manner gofret', en: 'Manner wafers' } },
+      { name: { tr: 'Kabak çekirdeği yağı', en: 'Pumpkin seed oil' } },
+    ],
+  },
+  {
+    countryCode: 'HU',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Kırmızı toz biber', en: 'Paprika' } },
+      { name: { tr: 'Tokaji şarabı', en: 'Tokaji wine' } },
+      { name: { tr: 'Pick salamı', en: 'Pick salami' } },
+    ],
+  },
+  {
+    countryCode: 'CH',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'İsviçre çikolatası', en: 'Swiss chocolate' } },
+      { name: { tr: 'Çakı', en: 'Pocket knife' } },
+      { name: { tr: 'Peynir (vakumlu)', en: 'Cheese (vacuum-packed)' } },
+    ],
+  },
+  {
+    countryCode: 'IE',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Yün kazak', en: 'Wool jumper' } },
+      { name: { tr: 'İrlanda viskisi', en: 'Irish whiskey' } },
+      { name: { tr: 'Tereyağı ve peynir', en: 'Butter and cheese' } },
+    ],
+  },
+  {
+    countryCode: 'IS',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Lopapeysa yün kazak', en: 'Lopapeysa wool jumper' } },
+      { name: { tr: 'Lav tuzu', en: 'Lava salt' } },
+      { name: { tr: 'Meyan kökü çikolatası', en: 'Liquorice chocolate' } },
+    ],
+  },
+  {
+    countryCode: 'NO',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Kahverengi peynir (brunost)', en: 'Brown cheese (brunost)' } },
+      { name: { tr: 'Yün kazak', en: 'Wool jumper' } },
+      { name: { tr: 'Somon füme (vakumlu)', en: 'Smoked salmon (vacuum-packed)' } },
+    ],
+  },
+  {
+    countryCode: 'MX',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Vanilya', en: 'Vanilla' } },
+      { name: { tr: 'Talavera seramik', en: 'Talavera pottery' } },
+      { name: { tr: 'Mezcal ya da tekila', en: 'Mezcal or tequila' } },
+    ],
+  },
+  {
+    countryCode: 'CA',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Akçaağaç şurubu', en: 'Maple syrup' } },
+      { name: { tr: 'Buz şarabı', en: 'Ice wine' } },
+      { name: { tr: 'Yerli sanatçı el işleri', en: 'Indigenous art and crafts' } },
+    ],
+  },
+  {
+    countryCode: 'AU',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Tim Tam bisküvi', en: 'Tim Tam biscuits' } },
+      { name: { tr: 'Okaliptüs ve çay ağacı ürünleri', en: 'Eucalyptus and tea tree products' } },
+      { name: { tr: 'Merino yün', en: 'Merino wool' } },
+    ],
+  },
+  {
+    countryCode: 'KR',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Kore kozmetiği (K-beauty)', en: 'Korean skincare (K-beauty)' } },
+      { name: { tr: 'Ginseng', en: 'Ginseng' } },
+      { name: { tr: 'Atıştırmalıklar ve ramen', en: 'Snacks and ramyeon' } },
+    ],
+  },
+  {
+    countryCode: 'CN',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Çay (oolong, pu-erh)', en: 'Tea (oolong, pu-erh)' } },
+      { name: { tr: 'İpek ürünler', en: 'Silk goods' } },
+      { name: { tr: 'Kaligrafi fırçası ve mürekkep', en: 'Calligraphy brushes and ink' } },
+    ],
+  },
+  {
+    countryCode: 'ID',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Yerel kahve çekirdeği', en: 'Local coffee beans' } },
+      { name: { tr: 'Batik kumaş', en: 'Batik fabric' } },
+      { name: { tr: 'Ahşap oyma', en: 'Wood carvings' } },
+    ],
+  },
+  {
+    countryCode: 'MV',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Hindistan cevizi ürünleri', en: 'Coconut products' } },
+      { name: { tr: 'El dokuması hasır', en: 'Hand-woven mats' } },
+      { name: { tr: 'Ahşap tekne (dhoni) maketi', en: 'Model dhoni boat' } },
+    ],
+  },
+  {
+    countryCode: 'GE',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Gürcü şarabı', en: 'Georgian wine' } },
+      { name: { tr: 'Çurçhela', en: 'Churchkhela' } },
+      { name: { tr: 'Svaneti tuzu', en: 'Svanetian salt' } },
+    ],
+  },
+  {
+    countryCode: 'SG',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Kaya reçeli (kaya jam)', en: 'Kaya jam' } },
+      { name: { tr: 'TWG çayı', en: 'TWG tea' } },
+      { name: { tr: 'Tiger Balm', en: 'Tiger Balm' } },
+    ],
+  },
+  {
+    countryCode: 'TR',
+    kind: 'buy',
+    checked: '2026-12',
+    items: [
+      { name: { tr: 'Lokum', en: 'Turkish delight' } },
+      { name: { tr: 'Türk kahvesi ve cezve', en: 'Turkish coffee and a cezve' } },
+      { name: { tr: 'Pamuklu peştemal', en: 'Cotton peştemal towel' } },
+    ],
+  },
   // Draft for the product owner's review (2026-12-08, Stitch design).
   {
     countryCode: 'DE',
