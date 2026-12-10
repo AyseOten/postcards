@@ -26,10 +26,13 @@ export function TripCard({
   trip,
   today,
   memories = 0,
+  spent,
 }: {
   trip: Trip;
   today: string;
   memories?: number;
+  /** A past trip's spending in the home currency; private, never shared (as on the web). */
+  spent?: string;
 }) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -49,6 +52,7 @@ export function TripCard({
     formatDateRange(locale, start, end) ?? messages.trips.datesNone,
     !undated && days ? format(messages.trips.days, { count: days }) : undefined,
     memories ? format(messages.trips.memoriesCount, { count: memories }) : undefined,
+    spent,
   ].filter(Boolean);
   const strip = [
     route || undefined,

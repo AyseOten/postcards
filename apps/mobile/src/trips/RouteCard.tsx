@@ -15,6 +15,7 @@ import {
   type TransportKind,
   type Trip,
   type TripStop,
+  GATE_MAX_LENGTH,
 } from '@postcards/core';
 import { flightKm, getAirport, searchAirports, type Airport } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
@@ -156,9 +157,17 @@ export function RouteCard({
                 <Text style={[styles.body, { color: colors.text }]}>{label}</Text>
                 <Text style={[styles.small, { color: colors.textMuted }]}>
                   {[
+                    flight.airline,
                     flight.departTime && flight.arriveTime
                       ? `${flight.departTime} – ${flight.arriveTime}`
                       : flight.departTime,
+                    // As on the web: terminal and gate.
+                    flight.terminal
+                      ? format(messages.flight.terminalShort, { value: flight.terminal })
+                      : undefined,
+                    flight.gate
+                      ? format(messages.flight.gateShort, { value: flight.gate })
+                      : undefined,
                     km
                       ? format(messages.trips.km, { count: number.format(Math.round(km)) })
                       : undefined,
@@ -372,7 +381,11 @@ function FlightForm({
   const [airline, setAirline] = useState(initial?.airline ?? '');
   const [departTime, setDepartTime] = useState(initial?.departTime);
   const [arriveTime, setArriveTime] = useState(initial?.arriveTime);
+  const [terminal, setTerminal] = useState(initial?.terminal ?? '');
+  const [gate, setGate] = useState(initial?.gate ?? '');
   const [error, setError] = useState<string>();
+  /** As on the web: a flight from an airport to itself is not saved. */
+  const same = Boolean(from && to && from === to);
   const airportLabel = (a: Airport) => `${a.code} · ${a.city} · ${a.name}`;
   const shown = (code?: string) => {
     const airport = code ? getAirport(code) : undefined;
@@ -380,7 +393,7 @@ function FlightForm({
   };
   const input = [styles.input, { backgroundColor: colors.background, color: colors.text }];
   const submit = async () => {
-    if (!from || !to) return;
+    if (!from || !to || same) return;
     const number = flightNumber.replace(/\s+/g, '').toUpperCase();
     if (number && !/^[A-Z0-9]{1,8}$/.test(number)) return setError(messages.flight.badNumber);
     const ok = await onSave({
@@ -393,6 +406,8 @@ function FlightForm({
       ...(airline.trim() ? { airline: airline.trim() } : { airline: undefined }),
       ...(departTime ? { departTime } : { departTime: undefined }),
       ...(arriveTime ? { arriveTime } : { arriveTime: undefined }),
+      ...(terminal.trim() ? { terminal: terminal.trim() } : { terminal: undefined }),
+      ...(gate.trim() ? { gate: gate.trim() } : { gate: undefined }),
     });
     if (ok) onDone();
     else setError(messages.trips.saveFailed);
@@ -444,6 +459,31 @@ function FlightForm({
         style={input}
       />
       <View style={styles.times}>
+        <TextInput
+          value={terminal}
+          onChangeText={setTerminal}
+          maxLength={GATE_MAX_LENGTH}
+          placeholder={messages.flight.terminal}
+          placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={messages.flight.terminal}
+          style={[...input, styles.half]}
+        />
+        <TextInput
+          value={gate}
+          onChangeText={setGate}
+          maxLength={GATE_MAX_LENGTH}
+          placeholder={messages.flight.gate}
+          placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={messages.flight.gate}
+          style={[...input, styles.half]}
+        />
+      </View>
+      {same ? (
+        <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
+          {messages.trips.sameAirport}
+        </Text>
+      ) : null}
+      <View style={styles.times}>
         <TimeField label={messages.flight.departTime} value={departTime} onChange={setDepartTime} />
         <TimeField label={messages.flight.arriveTime} value={arriveTime} onChange={setArriveTime} />
       </View>
@@ -458,7 +498,7 @@ function FlightForm({
         <Button
           label={messages.trips.save}
           kind="primary"
-          disabled={!from || !to}
+          disabled={!from || !to || same}
           onPress={() => void submit()}
         />
       </View>
@@ -491,6 +531,7 @@ const styles = StyleSheet.create({
     borderRadius: nativeRadii.full,
     paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
   },
+  half: { flex: 1 },
   times: { flexDirection: 'row', gap: nativeSpacing.sm },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: nativeSpacing.sm },
   title: nativeTextStyles.titleMd,

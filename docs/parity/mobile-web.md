@@ -41,9 +41,10 @@ Durumlar:
 |---|---|
 | Yaklaşan / Tarihsiz / Geçmiş bölümleri | ✅ |
 | "Haritandaki ülkeler" öneri çipleri | ✅ |
-| Yeni seyahat: ad, ilk durak, gidiş ve dönüş tarihleri | 🔜 Seyahatler PR'ı (telefonda şimdilik yalnızca ad var) |
-| Geçmiş başlığında "N seyahat · N ülke · N gün" | 🔜 Seyahatler PR'ı |
-| Yıl özeti (seyahat, ülke, uçuş, km, gün, harcama) | 🔜 Seyahatler PR'ı |
+| Yeni seyahat: ad, ilk durak, gidiş ve dönüş tarihleri; oluşturunca seyahat açılır | ✅ (Seyahatler PR'ı) |
+| Geçmiş başlığında "N seyahat · N ülke · N gün" | ✅ (Seyahatler PR'ı) |
+| Yıl özeti (seyahat, ülke, uçuş, km, gün, harcama) ve bayraktan seyahate geçiş | ✅ (Seyahatler PR'ı) |
+| Geçmiş seyahat kartında harcama | ✅ (Seyahatler PR'ı) |
 | Yıl özetini resim olarak paylaşma | ⏳ Paylaşım kartı adımı |
 
 ## Seyahat sayfası
@@ -52,17 +53,17 @@ Durumlar:
 |---|---|
 | Başlık, tarihler, silme ve "Geri al" | ✅ (tarih seçimi #197'de tek takvim) |
 | Rota: durak ve uçuş ekleme, düzenleme, sıralama, silme | ✅ |
-| Uçuşta kapı ve terminal | 🔜 Seyahatler PR'ı |
-| Aynı havalimanı uyarısı | 🔜 Seyahatler PR'ı |
-| Durakta ulaşım "Yok" | 🔜 Seyahatler PR'ı |
-| Başlamış seyahatte "Bu ülkeleri haritada işaretle" ve "N ülke işaretlendi" | 🔜 Seyahatler PR'ı (mesaj eksik) |
+| Uçuşta havayolu, kapı ve terminal | ✅ (Seyahatler PR'ı) |
+| Aynı havalimanı uyarısı | ✅ (Seyahatler PR'ı) |
+| Durakta ulaşım "Yok" | ✅ (seçili ulaşıma tekrar dokununca kaldırılır) |
+| Başlamış seyahatte "Bu ülkeleri haritada işaretle", "N ülke haritaya eklendi" ve "Geri al" | ✅ (Seyahatler PR'ı) |
 | Hazırlık listesi, rezervasyonlar, harcamalar, hava ve saat | ✅ |
-| Belgeler | ✅; kullanılan alan satırı ve "kaydedilemedi" mesajı 🔜 Seyahatler PR'ı |
+| Belgeler, kullanılan alan satırı ve "kaydedilemedi" mesajı | ✅ (Seyahatler PR'ı) |
 | Anılar: ekleme, düzenleme, silme | ✅ |
-| Birden çok ülkeli seyahatte anının ülkesi | 🔜 Seyahatler PR'ı |
-| Anılar boşken "yaklaşan" / "geçmiş" metinleri | 🔜 Seyahatler PR'ı |
-| Takvime ekle (.ics) | 🔜 Seyahatler PR'ı |
-| Rota haritası | 🔜 Seyahatler PR'ı |
+| Birden çok ülkeli seyahatte anının ülkesi | ✅ |
+| Anılar boşken "yaklaşan" / "geçmiş" metinleri | ✅ (Seyahatler PR'ı) |
+| Takvime ekle (.ics) | 🔜 sonraki PR |
+| Rota haritası | 🔜 sonraki PR |
 
 ## Her ekranda
 

@@ -89,6 +89,11 @@ export function MemoriesCard({
       {adding && chosen ? (
         <View style={styles.form}>
           {countries.length > 1 ? (
+            <Text style={[styles.small, { color: colors.textMuted }]}>
+              {messages.trips.memoryCountry}
+            </Text>
+          ) : null}
+          {countries.length > 1 ? (
             <View style={styles.chips}>
               {countries.map((code) => (
                 <Pressable
@@ -129,9 +134,21 @@ export function MemoriesCard({
       ) : null}
 
       {memories.length === 0 && !adding ? (
-        <Text style={[styles.body, { color: colors.textMuted }]}>
-          {messages.trips.memoriesEmpty}
-        </Text>
+        // As on the web: a dated trip invites a memory (or waits for the trip to start).
+        start ? (
+          <View style={styles.empty}>
+            <Text style={[styles.label, { color: colors.text }]}>
+              {upcoming ? messages.trips.memoriesUpcoming : messages.trips.memoriesInvite}
+            </Text>
+            <Text style={[styles.small, { color: colors.textMuted }]}>
+              {upcoming ? messages.trips.memoriesUpcomingText : messages.trips.memoriesInviteText}
+            </Text>
+          </View>
+        ) : (
+          <Text style={[styles.body, { color: colors.textMuted }]}>
+            {messages.trips.memoriesEmpty}
+          </Text>
+        )
       ) : null}
 
       {[...memories].reverse().map((memory) =>
@@ -317,6 +334,7 @@ function MemoryForm({
 
 const styles = StyleSheet.create({
   form: { gap: nativeSpacing.sm },
+  empty: { gap: nativeSpacing.xs / 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
   chip: {
     minHeight: nativeMinTapSize - nativeSpacing.sm,

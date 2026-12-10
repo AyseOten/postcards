@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
+import { Slot } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { localDay, newTrip } from '@postcards/core';
 import { getMessages } from '@postcards/i18n';
 import TripsTab from '../app/(tabs)/trips';
+import TripScreen from '../app/trip/[id]';
 import { I18nProvider } from '../src/i18n';
 import { stores } from '../src/repositories';
 
@@ -63,7 +66,16 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
     expect(screen.getByText(m.trips.tomorrow)).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: m.trips.undated })).toBeOnTheScreen();
     expect(screen.getByText('Türkiye')).toBeOnTheScreen();
-    expect(screen.getByText(new RegExp(`^Geçmiş · \\d{4}$`))).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: m.trips.past })).toBeOnTheScreen();
+    // As on the web: "1 seyahat · 1 ülke · 8 gün yolda" under the past trips.
+    expect(screen.getByText('1 seyahat · 1 ülke · 8 gün yolda')).toBeOnTheScreen();
+    const year = String(new Date(`${day(-90)}T00:00:00`).getFullYear());
+    expect(screen.getByRole('header', { name: year })).toBeOnTheScreen();
+    // The year's recap, with the flag opening that year's trip there.
+    expect(screen.getByLabelText(`${year} özeti`)).toBeOnTheScreen();
+    expect(
+      screen.getByRole('link', { name: 'Portekiz: Lizbon & Porto seyahatini aç' }),
+    ).toBeOnTheScreen();
     expect(screen.getByText(`✓ ${m.trips.done}`)).toBeOnTheScreen();
   });
 
@@ -76,16 +88,41 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
     expect(screen.queryByRole('header', { name: m.trips.undated })).toBeNull();
   });
 
-  it('adds a new trip from "Yeni seyahat"', async () => {
-    await show();
+  it('adds a new trip with its first stop and dates, and opens it, as on the web', async () => {
+    await renderRouter(
+      {
+        _layout: () => (
+          <GestureHandlerRootView>
+            <I18nProvider locale="tr">
+              <Slot />
+            </I18nProvider>
+          </GestureHandlerRootView>
+        ),
+        index: TripsTab,
+        'trip/[id]': TripScreen,
+      },
+      { initialUrl: '/' },
+    );
+    await screen.findByText('Sakura Zamanı Japonya');
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.new}` })),
     );
     await act(async () =>
       fireEvent.changeText(screen.getByLabelText(m.trips.name), 'Kış Viyanası'),
     );
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.trips.firstStop), 'Avustur'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Avusturya/ })));
+    const days = screen.getAllByRole('button', { name: /^\d{1,2} \S+ \d{4}$/ });
+    await act(async () => fireEvent.press(days.at(-3) as never));
+    await act(async () => fireEvent.press(days.at(-1) as never));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.create })));
-    expect(screen.getByText('Kış Viyanası')).toBeOnTheScreen();
-    expect((await stores.trips.list()).some((t) => t.title === 'Kış Viyanası')).toBe(true);
+
+    const saved = (await stores.trips.list()).find((t) => t.title === 'Kış Viyanası');
+    expect(saved?.stops.map((s) => s.countryCode)).toEqual(['AT']);
+    expect(saved?.start && saved.end && saved.start < saved.end).toBe(true);
+    // The new trip opened.
+    expect(await screen.findByRole('header', { name: 'Kış Viyanası' })).toBeOnTheScreen();
   });
 });
