@@ -1,6 +1,6 @@
 # Spec: Postcards Phase 4 – Ongoing sync
 
-Status: draft for the product owner (2026-12-09). Decision record: ADR 0034.
+Status: accepted and built (2026-12-09): #164 outbox, #168 engine, #169 triggers and card states. Decision record: ADR 0034. Manual check with the real account: `docs/setup/sync-check.md`.
 
 ## 1. Problem
 
