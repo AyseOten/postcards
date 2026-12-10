@@ -1,0 +1,648 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tokyo, Japonya — Postcards (Mobil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimal Contextual Top Nav -->
+    <nav aria-label="Üst gezinme" class="flex items-center justify-between">
+      <a href="#seyahatler" class="inline-flex items-center gap-1.5 text-light-on-surface-secondary hover:text-light-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Seyahatler</span>
+      </a>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Postcards</span>
+    </nav>
+
+    <!-- 1. Header & Route Map Card -->
+    <header class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-coral-tint text-light-primary font-label text-label-lg tabular-nums">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-coral" aria-hidden="true"></span>
+              <span data-design-text-token="label-lg">Yarın başlıyor</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-background font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">
+              <svg class="inline-block w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#FFFFFF"></rect><circle cx="9" cy="6" r="3.4" fill="#BC002D"></circle></svg> Japonya
+            </span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-light-primary text-balance" data-design-text-token="headline-lg">Sakura Zamanı Japonya</h1>
+          <p class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">11–13 Ara 2026 · 2 gece · İstanbul çıkışlı</p>
+        </div>
+        <button type="button" aria-label="Seyahat seçenekleri" class="w-9 h-9 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+        </button>
+      </div>
+
+      <!-- Date Mismatch Warning Banner -->
+      <div class="rounded-lg bg-light-coral-tint p-3 flex flex-col gap-2.5">
+        <div class="flex items-start gap-2.5">
+          <span class="w-8 h-8 rounded-sm bg-light-surface text-light-primary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+          </span>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Tarihler rotayla uyuşmuyor</span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Duraklar ve uçuşlar 21–28 Ara 2026 arasında.</span>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="h-8 px-3 rounded-sm bg-light-surface text-light-primary font-label text-label-sm inline-flex items-center justify-center">
+            <span data-design-text-token="label-sm">Tarihleri güncelle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Small Route Map -->
+      <div class="relative w-full h-32 rounded-lg bg-light-map-surface overflow-hidden">
+        <svg viewBox="0 0 360 128" class="w-full h-full" role="img" aria-label="İstanbul ve Tokyo rota haritası">
+          <path d="M18,34 Q58,18 104,28 T166,42 Q190,54 166,72 T98,84 Q54,78 24,56 Z" fill="#C7D7E8" opacity="0.7"></path>
+          <path d="M192,30 Q242,20 290,40 T328,72 Q304,88 256,78 T196,52 Z" fill="#C7D7E8" opacity="0.7"></path>
+          <path d="M94,48 Q202,10 308,50" fill="none" stroke="#F27A65" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"></path>
+          <circle cx="94" cy="48" r="4" fill="#183B56"></circle>
+          <circle cx="94" cy="48" r="1.8" fill="#FFFFFF"></circle>
+          <circle cx="308" cy="50" r="4.5" fill="#F27A65"></circle>
+          <circle cx="308" cy="50" r="1.8" fill="#FFFFFF"></circle>
+        </svg>
+        <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded bg-light-surface/90 text-light-primary font-label text-label-sm tabular-nums">
+          <span data-design-text-token="label-sm">IST → NRT · 8.981 km</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg">
+
+      <!-- 2. Hava ve saat (Collapsible — Closed by default with glanceable summary) -->
+      <section aria-labelledby="weather-m-heading" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-weather&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-light-background text-light-teal inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cloud</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <h2 id="weather-m-heading" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Hava ve saat</h2>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Tokyo 18:07 · 15°/8°</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="body-weather" class="hidden flex-col gap-3 pt-1">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-md bg-light-background p-2.5 flex flex-col items-center text-center gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Cum 11</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary" aria-hidden="true">cloud</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">15°/8°</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">0,4 mm</span>
+            </div>
+            <div class="rounded-md bg-light-background p-2.5 flex flex-col items-center text-center gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Cmt 12</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary" aria-hidden="true">cloud</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">12°/10°</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">0 mm</span>
+            </div>
+            <div class="rounded-md bg-light-background p-2.5 flex flex-col items-center text-center gap-1">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Paz 13</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary" aria-hidden="true">cloud</span>
+              <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">11°/10°</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">0,1 mm</span>
+            </div>
+          </div>
+
+          <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Hava: MET Norway · +6 saat</span>
+        </div>
+      </section>
+
+      <!-- 3. Hazırlık (Collapsible — Closed by default with progress bar in header) -->
+      <section aria-labelledby="hazirlik-m-heading" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-prep&#39;, this)" aria-expanded="false" class="w-full flex flex-col gap-2.5 text-left">
+          <div class="w-full flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-sm bg-light-teal-tint text-light-on-teal-tint inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">checklist</span>
+              </span>
+              <h2 id="hazirlik-m-heading" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Hazırlık</h2>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="prep-count-m" class="font-label text-label-sm text-light-primary bg-light-teal-tint px-2.5 py-0.5 rounded-full tabular-nums" data-design-text-token="label-sm">7/10 hazır</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary chevron-icon" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-light-muted-surface overflow-hidden">
+            <div id="prep-bar-m" class="h-full bg-light-teal rounded-full transition-colors duration-state-change" style="width: 70%"></div>
+          </div>
+        </button>
+
+        <div id="body-prep" class="hidden flex-col gap-2.5 pt-1">
+          <div class="rounded-md bg-light-background p-3 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Belgeler</span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Pasaport (6+ ay)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Visit Japan Web QR</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Seyahat sigortası</span>
+            </label>
+          </div>
+
+          <div class="rounded-md bg-light-background p-3 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Ulaşım</span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Suica dijital kart</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">HND tren bileti</span>
+            </label>
+          </div>
+
+          <div class="rounded-md bg-light-background p-3 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Para ve iletişim</span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Japonya eSIM</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Nakit Japon Yeni</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Yurt dışı kart limiti</span>
+            </label>
+          </div>
+
+          <div class="rounded-md bg-light-background p-3 flex flex-col gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Diğer</span>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Tip A priz adaptörü</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" onchange="updatePrepM()" class="prep-cb-m rounded-sm border-0 bg-light-surface text-light-teal focus:ring-0">
+              <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Termal içlik</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg">
+              <span data-design-text-token="label-lg">+ Madde ekle</span>
+            </button>
+            <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-9 px-3 rounded bg-transparent text-light-primary inline-flex items-center justify-center gap-1 font-label text-label-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-sm">Önceki seyahatten kopyala</span>
+            </button>
+          </div>
+
+          <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Vize ve pasaport koşullarını seyahatten önce resmî kaynaktan kontrol et.</span>
+        </div>
+      </section>
+
+      <!-- 4. Rezervasyonlar (Collapsible — Closed by default with summary) -->
+      <section aria-labelledby="rezervasyonlar-m-heading" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-bookings&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-light-background text-light-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">confirmation_number</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <h2 id="rezervasyonlar-m-heading" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Rezervasyonlar</h2>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">2 kayıt · Park Hotel Tokyo</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="body-bookings" class="hidden flex-col gap-3 pt-1">
+          <div class="rounded-lg bg-light-background p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5">
+                <span class="w-8 h-8 rounded-sm bg-light-surface text-light-primary inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hotel</span>
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Park Hotel Tokyo</span>
+                  <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Giriş: 21 Ara 15:00 · Çıkış: 23 Ara 11:00</span>
+                </div>
+              </div>
+              <button type="button" onclick="copyRefM(this)" class="h-8 px-2.5 rounded-sm bg-light-surface text-light-primary inline-flex items-center gap-1 font-label text-label-sm tabular-nums shrink-0">
+                <span data-design-text-token="label-sm">JP-849201</span>
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+              </button>
+            </div>
+
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">1-7-1 Higashi-Shimbashi, Minato-ku, Tokyo</span>
+
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-sm bg-light-coral-tint text-light-primary font-label text-label-sm w-fit tabular-nums">
+              <span class="w-2 h-2 rounded-full bg-light-coral shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Ücretsiz iptal son günü: 18 Ara 23:59</span>
+            </div>
+          </div>
+
+          <div class="rounded-lg bg-light-background p-3.5 flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-sm bg-light-surface text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">train</span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Shinkansen · Tokyo → Kyoto</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">23 Ara 09:30 · Nozomi 21 · Vagon 7</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyRefM(this)" class="h-8 px-2.5 rounded-sm bg-light-surface text-light-primary inline-flex items-center gap-1 font-label text-label-sm tabular-nums shrink-0">
+              <span data-design-text-token="label-sm">JR-40918</span>
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg">
+                <span data-design-text-token="label-lg">+ Rezervasyon ekle</span>
+              </button>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Rezervasyonlar hiçbir paylaşıma girmez.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Belgeler (Collapsible — Closed by default with summary) -->
+      <section aria-labelledby="belgeler-m-heading" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-docs&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-light-background text-light-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">folder_open</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <h2 id="belgeler-m-heading" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Belgeler</h2>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">3 dosya · yalnızca bu cihazda</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="body-docs" class="hidden flex-col gap-3 pt-1">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-md bg-light-background p-2.5 flex flex-col items-center text-center gap-1.5">
+              <span class="w-9 h-9 rounded-sm bg-light-coral-tint text-light-primary inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+              </span>
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">e-Bilet TK 293.pdf</span>
+            </div>
+            <div class="rounded-md bg-light-background p-2.5 flex flex-col items-center text-center gap-1.5">
+              <span class="w-9 h-9 rounded-sm bg-light-teal-tint text-light-primary inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+              </span>
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Otel Onayı.pdf</span>
+            </div>
+            <div class="rounded-md bg-light-background p-2.5 flex flex-col items-center text-center gap-1.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCg8PczXrwpa-A4bg7E7GFGU-_zlQcFA1ewEXSkhxzLieG5Mvsr-npN_Pe_Qik4IznOOQdflt1zDt1Fob-Ptu3lgfeXbIcgoXhcaPWDT-5c0arO1bt9wiyi1uQdoQWLKQujtMy12DY1bh8js-g9l2UwKtR1axzv7sahQ1LxoxLlhUtJmE385DsKoLJQlcV8GvUOww7ljUju4ruQeb4Y6yXxAFuNen84MyOOPar2UUbSW06PMJQ" alt="Visit Japan QR ekran görüntüsü" class="w-9 h-9 rounded-sm object-cover">
+              <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">VJW QR.jpg</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Hesabına yüklenmez.</span>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg shrink-0">
+              <span data-design-text-token="label-lg">+ Belge ekle</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Rota (Tokyo -> Kyoto -> Osaka) -->
+      <section aria-labelledby="rota-m-tokyo" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="rota-m-tokyo" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Rota</h2>
+          <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">3 durak · 2 uçuş</span>
+        </div>
+
+        <ol class="relative flex flex-col gap-3">
+          <div class="absolute left-3.5 top-4 bottom-4 w-px bg-light-border" aria-hidden="true"></div>
+
+          <li class="relative flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-muted-surface text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">flight_takeoff</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">IST → NRT · 21 Ara 2026 · TK 293</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">8.981 km</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Uçuş işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="label-lg">1</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Tokyo</span>
+                <span class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">21–23 Ara 2026 · Uçak</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Durak işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="label-lg">2</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Kyoto</span>
+                <span class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">23–25 Ara 2026 · Tren</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Durak işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="label-lg">3</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Osaka</span>
+                <span class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">26–28 Ara 2026 · Tren</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Durak işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-muted-surface text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">flight_land</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">NRT → IST · 28 Ara 2026 · TK 4848</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">8.981 km</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Uçuş işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+        </ol>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg">
+            <span data-design-text-token="label-lg">+ Durak ekle</span>
+          </button>
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-9 px-3 rounded bg-transparent text-light-primary inline-flex items-center justify-center font-label text-label-lg">
+            <span data-design-text-token="label-lg">+ Uçuş ekle</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 7. Harcamalar (Collapsible — Closed by default with total + mini bar in header) -->
+      <section aria-labelledby="harcamalar-m-tokyo" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-expenses&#39;, this)" aria-expanded="false" class="w-full flex flex-col gap-2.5 text-left">
+          <div class="w-full flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-sm bg-light-background text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">payments</span>
+              </span>
+              <h2 id="harcamalar-m-tokyo" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Harcamalar</h2>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">₺54.004</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary chevron-icon" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-light-muted-surface overflow-hidden flex gap-0.5" role="img" aria-label="Harcama kategorileri dağılımı">
+            <div class="h-full bg-light-teal" style="width: 12%"></div>
+            <div class="h-full bg-light-coral" style="width: 18%"></div>
+            <div class="h-full bg-light-primary" style="width: 41%"></div>
+            <div class="h-full bg-light-on-surface-secondary" style="width: 29%"></div>
+          </div>
+        </button>
+
+        <div id="body-expenses" class="hidden flex-col gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-teal" aria-hidden="true"></span>Ulaşım ₺6.353</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-coral" aria-hidden="true"></span>Yemek ₺9.530</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>Alışveriş ₺22.237</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-on-surface-secondary" aria-hidden="true"></span>Aktivite ₺15.883</span>
+          </div>
+
+          <ul class="flex flex-col divide-y divide-light-border">
+            <li class="py-2 flex items-center justify-between gap-2">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Kobe</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Yemek · ≈₺9.530</span>
+              </div>
+              <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0" data-design-text-token="label-lg">¥30.000</span>
+            </li>
+            <li class="py-2 flex items-center justify-between gap-2">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Alışveriş</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Alışveriş · ≈₺22.237</span>
+              </div>
+              <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0" data-design-text-token="label-lg">¥70.000</span>
+            </li>
+            <li class="py-2 flex items-center justify-between gap-2">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Aktivite</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Aktivite · ≈₺15.883</span>
+              </div>
+              <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0" data-design-text-token="label-lg">¥50.000</span>
+            </li>
+            <li class="py-2 flex items-center justify-between gap-2">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Uçak</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Ulaşım · ≈₺6.353</span>
+              </div>
+              <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0" data-design-text-token="label-lg">¥20.000</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-col gap-2">
+            <div>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg">
+                <span data-design-text-token="label-lg">+ Harcama ekle</span>
+              </button>
+            </div>
+            <p class="font-label text-label-sm text-light-on-surface-secondary text-pretty tabular-nums" data-design-text-token="label-sm">
+              Harcamalar yalnızca bu cihazda kalır; hiçbir paylaşıma girmez. Kur: 8 Ara
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Anılar (Open by Default + Single Navy Primary CTA) -->
+      <section aria-labelledby="anilar-m-tokyo" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col gap-0.5">
+            <h2 id="anilar-m-tokyo" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Anılar</h2>
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">2 not · tarih sırasıyla</span>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-9 px-4 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Anı ekle</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <article class="rounded-lg bg-light-background p-3 flex items-start gap-2.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCg8PczXrwpa-A4bg7E7GFGU-_zlQcFA1ewEXSkhxzLieG5Mvsr-npN_Pe_Qik4IznOOQdflt1zDt1Fob-Ptu3lgfeXbIcgoXhcaPWDT-5c0arO1bt9wiyi1uQdoQWLKQujtMy12DY1bh8js-g9l2UwKtR1axzv7sahQ1LxoxLlhUtJmE385DsKoLJQlcV8GvUOww7ljUju4ruQeb4Y6yXxAFuNen84MyOOPar2UUbSW06PMJQ" alt="Tokyo gece manzarası" class="w-14 h-14 rounded-sm object-cover shrink-0">
+            <div class="flex flex-col gap-1 min-w-0">
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                İlk akşam Shinjuku Omoide Yokocho&#39;da ramen molası ve Shibuya Sky gün batımı.
+              </p>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">21 Ara · Tokyo</span>
+            </div>
+          </article>
+
+          <article class="rounded-lg bg-light-background p-3 flex flex-col gap-1">
+            <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+              Arashiyama bambu ormanına sabah 07:00&#39;de varmak için tren saati not edildi.
+            </p>
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">24 Ara · Kyoto</span>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function toggleCard(bodyId, btn) {
+      const body = document.getElementById(bodyId);
+      const isHidden = body.classList.toggle('hidden');
+      body.classList.toggle('flex', !isHidden);
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      const chev = btn.querySelector('.chevron-icon');
+      if (chev) chev.textContent = isHidden ? 'expand_more' : 'expand_less';
+    }
+    function updatePrepM() {
+      const cbs = document.querySelectorAll('.prep-cb-m');
+      const checked = Array.from(cbs).filter(c => c.checked).length;
+      const total = cbs.length;
+      document.getElementById('prep-count-m').textContent = checked + '/' + total + ' hazır';
+      document.getElementById('prep-bar-m').style.width = Math.round((checked / total) * 100) + '%';
+    }
+    function copyRefM(btn) {
+      const label = btn.querySelector('span');
+      const orig = label.textContent;
+      label.textContent = 'Kopyalandı';
+      setTimeout(() => { label.textContent = orig; }, 1200);
+    }
+  </script>
+
+
+</body></html>

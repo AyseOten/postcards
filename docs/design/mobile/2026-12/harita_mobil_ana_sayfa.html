@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harita — Postcards (Mobil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="px-page-margin pt-3 pb-2 flex items-center justify-between">
+      <a href="#harita" class="inline-flex items-center gap-2">
+        <span class="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span>
+        </span>
+        <span class="font-headline text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Postcards</span>
+      </a>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="h-8 px-2.5 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-muted-surface dark:text-dark-on-muted-surface shadow-[0_1px_4px_rgba(24,59,86,0.06)] font-label text-label-sm inline-flex items-center justify-center">
+          <span data-design-text-token="label-sm">TR</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" aria-label="Temayı değiştir" class="w-8 h-8 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-muted-surface dark:text-dark-on-muted-surface shadow-[0_1px_4px_rgba(24,59,86,0.06)] inline-flex items-center justify-center">
+          <span id="theme-icon" class="material-symbols-outlined text-[17px]" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Ayarlar" class="w-8 h-8 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-muted-surface dark:text-dark-on-muted-surface shadow-[0_1px_4px_rgba(24,59,86,0.06)] inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-md pb-4">
+
+      <!-- 3 Compact Stat Cards -->
+      <section aria-label="Özet istatistikler" class="grid grid-cols-3 gap-2">
+        <div class="bg-light-surface dark:bg-dark-surface rounded-md px-3 py-2.5 shadow-[0_2px_10px_rgba(24,59,86,0.04)] flex flex-col gap-0.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Ülke</span>
+            <span class="material-symbols-outlined text-[14px] text-light-coral dark:text-dark-coral" aria-hidden="true">location_on</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">15</span>
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Gittim 9 · Yaşadım 6</span>
+        </div>
+
+        <div class="bg-light-surface dark:bg-dark-surface rounded-md px-3 py-2.5 shadow-[0_2px_10px_rgba(24,59,86,0.04)] flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Dünya</span>
+            <span class="material-symbols-outlined text-[14px] text-light-teal dark:text-dark-teal" aria-hidden="true">public</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">%8</span>
+          <div class="w-full h-1.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface overflow-hidden">
+            <div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 14%"></div>
+          </div>
+        </div>
+
+        <div class="bg-light-surface dark:bg-dark-surface rounded-md px-3 py-2.5 shadow-[0_2px_10px_rgba(24,59,86,0.04)] flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Kıta</span>
+            <span class="material-symbols-outlined text-[14px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary" aria-hidden="true">layers</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">5/7</span>
+          <div class="flex items-center gap-1 pt-0.5" aria-hidden="true">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-accent-link"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-accent-link"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-accent-link"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-accent-link"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-accent-link"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Focus: Interactive Map / Globe Card -->
+      <section aria-label="Dünya haritası" class="bg-light-surface dark:bg-dark-surface rounded-card p-3 shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-2.5">
+        <div class="relative w-full h-[310px] rounded-lg bg-light-map-surface dark:bg-dark-map-surface overflow-hidden">
+
+          <!-- Top-Left: Düz / Küre Mode Toggle -->
+          <div class="absolute top-2.5 left-2.5 z-10 inline-flex rounded-sm bg-light-surface/95 dark:bg-dark-surface/95 p-0.5 shadow-[0_2px_6px_rgba(24,59,86,0.10)]">
+            <button type="button" onclick="setMode(&#39;flat&#39;, this)" class="mode-btn px-2.5 py-1 rounded-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary font-label text-label-sm inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">map</span>
+              <span data-design-text-token="label-sm">Düz</span>
+            </button>
+            <button type="button" onclick="setMode(&#39;globe&#39;, this)" class="mode-btn px-2.5 py-1 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">public</span>
+              <span data-design-text-token="label-sm">Küre</span>
+            </button>
+          </div>
+
+          <!-- Top-Right: Zoom + / - / Reset Controls -->
+          <div class="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1 bg-light-surface/95 dark:bg-dark-surface/95 p-1 rounded-sm shadow-[0_2px_6px_rgba(24,59,86,0.10)]">
+            <button type="button" onclick="zoomMap(0.82)" aria-label="Haritayı yakınlaştır" class="w-7 h-7 rounded-sm text-light-primary dark:text-dark-on-surface hover:bg-light-muted-surface dark:hover:bg-dark-muted-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            </button>
+            <button type="button" onclick="zoomMap(1.22)" aria-label="Haritayı uzaklaştır" class="w-7 h-7 rounded-sm text-light-primary dark:text-dark-on-surface hover:bg-light-muted-surface dark:hover:bg-dark-muted-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </button>
+            <button type="button" onclick="resetZoom()" aria-label="Tüm dünyayı göster" class="w-7 h-7 rounded-sm text-light-primary dark:text-dark-on-surface hover:bg-light-muted-surface dark:hover:bg-dark-muted-surface inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">home</span>
+            </button>
+          </div>
+
+          <!-- Interactive Globe & Flat Map SVG -->
+          <svg id="mobile-world-map" viewBox="0 0 360 280" class="w-full h-full cursor-pointer" role="img" aria-label="Etkileşimli kişisel dünya haritası">
+            <defs>
+              <radialGradient id="globe-ocean" cx="42%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#EBF2F8"></stop>
+                <stop offset="65%" stop-color="#D2E0EE"></stop>
+                <stop offset="100%" stop-color="#B5CAE0"></stop>
+              </radialGradient>
+              <radialGradient id="globe-ocean-dark" cx="42%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#223447"></stop>
+                <stop offset="65%" stop-color="#172434"></stop>
+                <stop offset="100%" stop-color="#0E1722"></stop>
+              </radialGradient>
+              <clipPath id="globe-clip">
+                <circle cx="180" cy="136" r="114"></circle>
+              </clipPath>
+              <filter id="selected-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#183B56" flood-opacity="0.32"></feDropShadow>
+              </filter>
+            </defs>
+
+            <!-- Globe View Layer -->
+            <g id="layer-globe">
+              <circle cx="180" cy="136" r="114" class="fill-[url(#globe-ocean)] dark:fill-[url(#globe-ocean-dark)]"></circle>
+              <g clip-path="url(#globe-clip)">
+                <!-- Subtle Graticules -->
+                <ellipse cx="180" cy="136" rx="114" ry="38" fill="none" stroke="#9BB3CC" stroke-opacity="0.28" stroke-width="0.7"></ellipse>
+                <ellipse cx="180" cy="136" rx="114" ry="76" fill="none" stroke="#9BB3CC" stroke-opacity="0.22" stroke-width="0.7"></ellipse>
+                <ellipse cx="180" cy="136" rx="56" ry="114" fill="none" stroke="#9BB3CC" stroke-opacity="0.28" stroke-width="0.7"></ellipse>
+                <line x1="66" y1="136" x2="294" y2="136" stroke="#9BB3CC" stroke-opacity="0.3" stroke-width="0.7"></line>
+                <line x1="180" y1="22" x2="180" y2="250" stroke="#9BB3CC" stroke-opacity="0.3" stroke-width="0.7"></line>
+
+                <!-- Greenland / Wish Coral -->
+                <path onclick="selectCountry(&#39;Grönland&#39;, &#39;İstiyorum&#39;)" d="M108,30 C128,24 148,30 152,44 C144,54 122,56 108,46 Z" class="fill-light-coral/80 dark:fill-dark-coral/80 stroke-light-surface/60 dark:stroke-dark-surface/60" stroke-width="0.8"></path>
+
+                <!-- Europe (Neutral + Teal + Navy) -->
+                <path onclick="selectCountry(&#39;İskandinavya&#39;, &#39;Gittim&#39;)" d="M158,48 C170,42 184,46 186,58 C178,64 164,62 158,54 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Almanya&#39;, &#39;Yaşadım&#39;)" d="M158,64 L172,62 L174,76 L160,78 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Fransa&#39;, &#39;Gittim&#39;)" d="M144,68 L158,66 L159,80 L145,82 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;İtalya&#39;, &#39;Gittim&#39;)" d="M164,78 L176,78 L178,94 L168,94 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <!-- Turkey (Selected Elevated) -->
+                <path id="country-tr" onclick="selectCountry(&#39;Türkiye&#39;, &#39;Yaşadım&#39;)" d="M182,82 L212,80 L214,93 L184,95 Z" class="fill-light-primary dark:fill-dark-primary" stroke="#FFFFFF" stroke-width="1.3" transform="translate(0,-2)" filter="url(#selected-shadow)"></path>
+
+                <!-- Africa -->
+                <path onclick="selectCountry(&#39;Mısır&#39;, &#39;Gittim&#39;)" d="M180,104 L198,104 L200,122 L182,122 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Fas&#39;, &#39;Gittim&#39;)" d="M140,104 L158,102 L156,118 L138,118 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Cezayir&#39;, &#39;Gittim&#39;)" d="M158,102 L180,104 L178,128 L156,124 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Orta Afrika&#39;, &#39;İşaretlenmedi&#39;)" d="M142,122 C164,124 196,124 206,144 C208,166 190,196 178,208 C166,204 156,174 148,152 Z" class="fill-light-border dark:fill-dark-muted-surface stroke-light-surface/40 dark:stroke-dark-surface/40" stroke-width="0.6"></path>
+                <path onclick="selectCountry(&#39;Kenya&#39;, &#39;Gittim&#39;)" d="M196,148 L210,148 L208,164 L194,162 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/70" stroke-width="0.7"></path>
+
+                <!-- Asia -->
+                <path onclick="selectCountry(&#39;Rusya&#39;, &#39;Yaşadım&#39;)" d="M186,44 C224,34 268,42 284,64 C272,78 238,80 198,74 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Kazakistan&#39;, &#39;İstiyorum&#39;)" d="M210,76 L244,74 L248,90 L214,92 Z" class="fill-light-coral/85 dark:fill-dark-coral/85 stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Suudi Arabistan&#39;, &#39;Gittim&#39;)" d="M200,104 L222,102 L226,124 L204,124 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;İran&#39;, &#39;Gittim&#39;)" d="M214,90 L234,90 L236,106 L216,106 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Çin&#39;, &#39;Yaşadım&#39;)" d="M244,82 C266,80 282,92 280,112 C262,118 244,114 238,100 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Hindistan&#39;, &#39;Yaşadım&#39;)" d="M236,106 L256,108 L250,136 L236,124 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/70" stroke-width="0.7"></path>
+                <path onclick="selectCountry(&#39;Japonya&#39;, &#39;İstiyorum&#39;)" d="M284,86 C290,90 290,104 282,110 C278,104 278,94 284,86 Z" class="fill-light-coral/85 dark:fill-dark-coral/85 stroke-light-surface/70" stroke-width="0.7"></path>
+
+                <!-- Australia -->
+                <path onclick="selectCountry(&#39;Avustralya&#39;, &#39;Gittim&#39;)" d="M248,176 C268,170 286,180 286,198 C280,214 258,218 246,204 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/70" stroke-width="0.7"></path>
+              </g>
+              <circle cx="180" cy="136" r="114" fill="none" stroke="#9BB3CC" stroke-opacity="0.35" stroke-width="1"></circle>
+            </g>
+
+            <!-- Flat Map View Layer (Hidden by Default) -->
+            <g id="layer-flat" class="hidden">
+              <line x1="0" y1="140" x2="360" y2="140" stroke="#9BB3CC" stroke-opacity="0.35" stroke-width="0.8" stroke-dasharray="3 3"></line>
+              <line x1="180" y1="0" x2="180" y2="280" stroke="#9BB3CC" stroke-opacity="0.35" stroke-width="0.8" stroke-dasharray="3 3"></line>
+              <path onclick="selectCountry(&#39;ABD&#39;, &#39;Yaşadım&#39;)" d="M26,56 C48,42 86,44 102,58 C110,72 96,92 76,98 C52,102 32,88 26,56 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/60" stroke-width="0.8"></path>
+              <path onclick="selectCountry(&#39;Brezilya&#39;, &#39;İstiyorum&#39;)" d="M84,142 C104,138 120,152 118,178 C112,208 94,234 82,238 C76,220 74,174 84,142 Z" class="fill-light-coral/85 dark:fill-dark-coral/85 stroke-light-surface/60" stroke-width="0.8"></path>
+              <path onclick="selectCountry(&#39;Avrupa&#39;, &#39;Gittim&#39;)" d="M154,54 C172,46 194,50 198,66 C192,82 172,88 156,82 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/60" stroke-width="0.8"></path>
+              <path onclick="selectCountry(&#39;Türkiye&#39;, &#39;Yaşadım&#39;)" d="M188,82 L216,80 L218,93 L188,95 Z" class="fill-light-primary dark:fill-dark-primary" stroke="#FFFFFF" stroke-width="1.2" filter="url(#selected-shadow)"></path>
+              <path onclick="selectCountry(&#39;Afrika&#39;, &#39;Gittim&#39;)" d="M154,106 C178,102 204,110 212,134 C214,162 196,200 180,214 C166,204 156,160 150,126 Z" class="fill-light-border dark:fill-dark-muted-surface stroke-light-surface/60" stroke-width="0.8"></path>
+              <path onclick="selectCountry(&#39;Asya&#39;, &#39;Yaşadım&#39;)" d="M214,48 C256,36 306,44 328,70 C330,96 304,118 266,120 C236,120 216,102 214,48 Z" class="fill-light-primary dark:fill-dark-primary stroke-light-surface/60" stroke-width="0.8"></path>
+              <path onclick="selectCountry(&#39;Japonya&#39;, &#39;İstiyorum&#39;)" d="M326,76 C334,82 332,96 324,102 C318,96 320,84 326,76 Z" class="fill-light-coral/85 dark:fill-dark-coral/85 stroke-light-surface/60" stroke-width="0.8"></path>
+              <path onclick="selectCountry(&#39;Avustralya&#39;, &#39;Gittim&#39;)" d="M278,176 C300,170 322,180 324,198 C318,214 296,220 278,208 Z" class="fill-light-teal dark:fill-dark-teal stroke-light-surface/60" stroke-width="0.8"></path>
+            </g>
+          </svg>
+
+          <!-- Bottom-Left: Compact Legend -->
+          <div class="absolute bottom-2.5 left-2.5 bg-light-surface/95 dark:bg-dark-surface/95 rounded-sm px-2.5 py-1.5 shadow-[0_2px_8px_rgba(24,59,86,0.10)] flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">
+              <span class="w-2 h-2 rounded-full bg-light-teal dark:bg-dark-teal" aria-hidden="true"></span>Gittim
+            </span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">
+              <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>Yaşadım
+            </span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">
+              <span class="w-2 h-2 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>İstiyorum
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Selected Country Quick-Mark Bar (Usable right on the home screen!) -->
+        <div class="rounded-lg bg-light-background dark:bg-dark-background px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="quick-country-name" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Türkiye</span>
+              <span id="quick-country-status" class="px-2 py-0.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-primary dark:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Yaşadım</span>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Haritada bir ülkeye dokunup durumunu değiştir</span>
+          </div>
+          <a href="#ulke-detay" class="h-8 px-2.5 rounded-sm bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-accent-link inline-flex items-center gap-0.5 font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">Detay</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <!-- Map Footer Row: Sadece gezdiklerim toggle + Single Navy Primary CTA -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <button type="button" onclick="toggleVisitedOnly(this)" aria-pressed="false" class="inline-flex items-center gap-2 text-left">
+            <span class="visited-track w-9 h-5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface p-0.5 inline-flex items-center transition-colors duration-state-change">
+              <span class="visited-thumb w-4 h-4 rounded-full bg-light-surface dark:bg-dark-on-surface shadow-sm transition-transform duration-state-change"></span>
+            </span>
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Sadece gezdiklerim</span>
+          </button>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-9 px-3.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">ios_share</span>
+            <span data-design-text-token="label-lg">Kartını paylaş</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Search + Status Filter + Kıtalar -->
+      <section aria-label="Ülke arama ve kıtalar" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+
+        <!-- Borderless Search Input -->
+        <div class="relative flex items-center bg-light-background dark:bg-dark-background rounded-md px-3 h-10">
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary mr-2" aria-hidden="true">search</span>
+          <input type="search" placeholder="Ülke ara..." aria-label="Ülke ara" class="w-full bg-transparent border-0 p-0 focus:ring-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-secondary dark:placeholder:text-dark-on-surface-secondary">
+        </div>
+
+        <!-- Status Filter Chips (Tümü 18, Gittim 9, Yaşadım 6, İstiyorum 3) -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="selectFilter(this)" class="filter-chip h-8 px-2.5 rounded-full bg-light-primary dark:bg-dark-on-surface text-light-on-primary dark:text-dark-background font-label text-label-sm inline-flex items-center gap-1 shrink-0 tabular-nums">
+            <span data-design-text-token="label-sm">Tümü 18</span>
+          </button>
+          <button type="button" onclick="selectFilter(this)" class="filter-chip h-8 px-2.5 rounded-full bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 shrink-0 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-light-teal dark:bg-dark-teal" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Gittim 9</span>
+          </button>
+          <button type="button" onclick="selectFilter(this)" class="filter-chip h-8 px-2.5 rounded-full bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 shrink-0 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Yaşadım 6</span>
+          </button>
+          <button type="button" onclick="selectFilter(this)" class="filter-chip h-8 px-2.5 rounded-full bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 shrink-0 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">İstiyorum 3</span>
+          </button>
+        </div>
+
+        <!-- Continent Rows -->
+        <ul class="flex flex-col divide-y divide-light-border dark:divide-dark-border">
+          <li>
+            <button type="button" onclick="focusContinent(&#39;185 35 125 95&#39;, &#39;Asya · 6/48&#39;)" class="w-full py-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">6</span>
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-medium" data-design-text-token="body-md">Asya</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">6/48</span>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary" aria-hidden="true">expand_more</span>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="focusContinent(&#39;130 95 105 125&#39;, &#39;Afrika · 4/54&#39;)" class="w-full py-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">4</span>
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-medium" data-design-text-token="body-md">Afrika</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">4/54</span>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary" aria-hidden="true">expand_more</span>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="focusContinent(&#39;135 35 100 75&#39;, &#39;Avrupa · 2/47&#39;)" class="w-full py-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">2</span>
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-medium" data-design-text-token="body-md">Avrupa</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">2/47</span>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary" aria-hidden="true">expand_more</span>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="focusContinent(&#39;15 25 110 95&#39;, &#39;Kuzey Amerika · 2/23&#39;)" class="w-full py-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">2</span>
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-medium" data-design-text-token="body-md">Kuzey Amerika</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">2/23</span>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary" aria-hidden="true">expand_more</span>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="focusContinent(&#39;235 155 110 85&#39;, &#39;Okyanusya · 1/14&#39;)" class="w-full py-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center tabular-nums" data-design-text-token="label-sm">1</span>
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-medium" data-design-text-token="body-md">Okyanusya</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">1/14</span>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary" aria-hidden="true">expand_more</span>
+              </div>
+            </button>
+          </li>
+        </ul>
+
+        <!-- Henüz işaretlenmeyenler -->
+        <div class="rounded-lg bg-light-background dark:bg-dark-background p-3 flex flex-col gap-2">
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Henüz işaretlenmeyenler</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">Antarktika 0/1</span>
+            </button>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">Güney Amerika 0/12</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bu yıl · 2026 Card -->
+      <section aria-label="Bu yıl eklenen ülkeler" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col gap-0.5">
+            <h2 class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Bu yıl</h2>
+            <p class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">2026 yılında ilk kez gittiğin ülkeler</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-primary dark:text-dark-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2026</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex flex-col shrink-0">
+            <span class="font-headline text-headline-md text-light-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">+14</span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">YENİ ÜLKE</span>
+          </div>
+
+          <!-- Country Flag Chips -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">TR</span>
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">US</span>
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">MV</span>
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">AU</span>
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">CN</span>
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">IR</span>
+            <span class="h-7 px-2 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface font-label text-label-sm inline-flex items-center">SA</span>
+            <span class="h-7 px-2 rounded-sm bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-surface-secondary dark:text-dark-on-surface-secondary font-label text-label-sm inline-flex items-center tabular-nums">+7</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-light-border dark:border-dark-border">
+          <p class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty" data-design-text-token="label-sm">
+            Yılını seçmediğin 14 ülke, haritaya eklediğin yıla göre sayıldı.
+          </p>
+          <button type="button" class="h-8 px-2 rounded-sm text-light-primary dark:text-dark-accent-link font-label text-label-sm inline-flex items-center gap-0.5 shrink-0">
+            <span data-design-text-token="label-sm">Yıl seç</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile 5-Tab Bottom Navigation -->
+    <nav aria-label="Alt gezinme" class="sticky bottom-0 z-30 bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border px-2 py-1.5 grid grid-cols-5">
+      <a href="#harita" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 text-light-primary dark:text-dark-accent-link">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">map</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Harita</span>
+      </a>
+      <a href="#seyahatler" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Seyahatler</span>
+      </a>
+      <a href="#kesfet" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Keşfet</span>
+      </a>
+      <a href="#arkadaslar" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Arkadaşlar</span>
+      </a>
+      <a href="#pasaport" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">badge</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Pasaport</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+    function selectCountry(name, status) {
+      document.getElementById('quick-country-name').textContent = name;
+      document.getElementById('quick-country-status').textContent = status;
+    }
+    function focusContinent(viewBox, label) {
+      document.getElementById('mobile-world-map').setAttribute('viewBox', viewBox);
+      document.getElementById('quick-country-name').textContent = label.split(' · ')[0];
+      document.getElementById('quick-country-status').textContent = label.split(' · ')[1];
+    }
+    function zoomMap(factor) {
+      const svg = document.getElementById('mobile-world-map');
+      const parts = svg.getAttribute('viewBox').split(' ').map(Number);
+      const nw = Math.max(90, Math.min(360, parts[2] * factor));
+      const nh = Math.max(70, Math.min(280, parts[3] * factor));
+      const nx = parts[0] + (parts[2] - nw) / 2;
+      const ny = parts[1] + (parts[3] - nh) / 2;
+      svg.setAttribute('viewBox', [nx, ny, nw, nh].map(n => Math.round(n)).join(' '));
+    }
+    function resetZoom() {
+      document.getElementById('mobile-world-map').setAttribute('viewBox', '0 0 360 280');
+      selectCountry('Türkiye', 'Yaşadım');
+    }
+    function setMode(mode, btn) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+        b.classList.add('text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary');
+      });
+      btn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+      btn.classList.remove('text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary');
+      document.getElementById('layer-globe').classList.toggle('hidden', mode === 'flat');
+      document.getElementById('layer-flat').classList.toggle('hidden', mode !== 'flat');
+    }
+    function toggleVisitedOnly(btn) {
+      const pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!pressed));
+      const track = btn.querySelector('.visited-track');
+      const thumb = btn.querySelector('.visited-thumb');
+      track.classList.toggle('bg-light-teal', !pressed);
+      track.classList.toggle('dark:bg-dark-teal', !pressed);
+      thumb.classList.toggle('translate-x-4', !pressed);
+    }
+    function selectFilter(btn) {
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.remove('bg-light-primary', 'dark:bg-dark-on-surface', 'text-light-on-primary', 'dark:text-dark-background');
+        c.classList.add('bg-light-background', 'dark:bg-dark-background', 'text-light-on-surface', 'dark:text-dark-on-surface');
+      });
+      btn.classList.remove('bg-light-background', 'dark:bg-dark-background', 'text-light-on-surface', 'dark:text-dark-on-surface');
+      btn.classList.add('bg-light-primary', 'dark:bg-dark-on-surface', 'text-light-on-primary', 'dark:text-dark-background');
+    }
+  </script>
+
+
+</body></html>

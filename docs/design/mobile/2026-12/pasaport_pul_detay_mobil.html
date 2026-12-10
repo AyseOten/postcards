@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pul Detayı — Postcards (Mobil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Screen Stamp Top Bar -->
+    <header class="flex items-center justify-between">
+      <a href="#pasaport" class="inline-flex items-center gap-1.5 text-light-on-surface-secondary hover:text-light-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Pasaport</span>
+      </a>
+      <span id="stamp-counter" class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">1 / 4</span>
+      <button type="button" onclick="toggleLockPreview()" class="h-8 px-2.5 rounded-sm bg-light-muted-surface text-light-on-muted-surface font-label text-label-sm inline-flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm" aria-hidden="true">swap_horiz</span>
+        <span id="lock-toggle-text" data-design-text-token="label-sm">Kilitli gör</span>
+      </button>
+    </header>
+
+    <!-- Stamp Carousel Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-gutter-xl">
+
+      <!-- Large Perforated Postage Stamp + Swipe Arrows -->
+      <div class="w-full flex items-center justify-between gap-2">
+        <button type="button" onclick="prevStamp()" aria-label="Önceki pul" class="w-9 h-9 rounded-full bg-light-surface shadow-[0_2px_8px_rgba(24,59,86,0.08)] text-light-primary inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+        </button>
+
+        <!-- Perforated Stamp SVG -->
+        <div id="stamp-wrapper" class="relative w-64 transition-opacity duration-surface-enter">
+          <svg viewBox="0 0 260 320" class="w-full h-auto drop-shadow-[0_10px_24px_rgba(24,59,86,0.12)]" role="img" aria-label="Portekiz pasaport pulu">
+            <defs>
+              <mask id="stamp-perf-m">
+                <rect width="260" height="320" rx="4" fill="#FFFFFF"></rect>
+                <!-- Top & Bottom Perforations -->
+                <circle cx="20" cy="0" r="6" fill="#000"></circle><circle cx="44" cy="0" r="6" fill="#000"></circle><circle cx="68" cy="0" r="6" fill="#000"></circle><circle cx="92" cy="0" r="6" fill="#000"></circle><circle cx="116" cy="0" r="6" fill="#000"></circle><circle cx="140" cy="0" r="6" fill="#000"></circle><circle cx="164" cy="0" r="6" fill="#000"></circle><circle cx="188" cy="0" r="6" fill="#000"></circle><circle cx="212" cy="0" r="6" fill="#000"></circle><circle cx="236" cy="0" r="6" fill="#000"></circle>
+                <circle cx="20" cy="320" r="6" fill="#000"></circle><circle cx="44" cy="320" r="6" fill="#000"></circle><circle cx="68" cy="320" r="6" fill="#000"></circle><circle cx="92" cy="320" r="6" fill="#000"></circle><circle cx="116" cy="320" r="6" fill="#000"></circle><circle cx="140" cy="320" r="6" fill="#000"></circle><circle cx="164" cy="320" r="6" fill="#000"></circle><circle cx="188" cy="320" r="6" fill="#000"></circle><circle cx="212" cy="320" r="6" fill="#000"></circle><circle cx="236" cy="320" r="6" fill="#000"></circle>
+                <!-- Left & Right Perforations -->
+                <circle cx="0" cy="24" r="6" fill="#000"></circle><circle cx="0" cy="52" r="6" fill="#000"></circle><circle cx="0" cy="80" r="6" fill="#000"></circle><circle cx="0" cy="108" r="6" fill="#000"></circle><circle cx="0" cy="136" r="6" fill="#000"></circle><circle cx="0" cy="164" r="6" fill="#000"></circle><circle cx="0" cy="192" r="6" fill="#000"></circle><circle cx="0" cy="220" r="6" fill="#000"></circle><circle cx="0" cy="248" r="6" fill="#000"></circle><circle cx="0" cy="276" r="6" fill="#000"></circle><circle cx="0" cy="304" r="6" fill="#000"></circle>
+                <circle cx="260" cy="24" r="6" fill="#000"></circle><circle cx="260" cy="52" r="6" fill="#000"></circle><circle cx="260" cy="80" r="6" fill="#000"></circle><circle cx="260" cy="108" r="6" fill="#000"></circle><circle cx="260" cy="136" r="6" fill="#000"></circle><circle cx="260" cy="164" r="6" fill="#000"></circle><circle cx="260" cy="192" r="6" fill="#000"></circle><circle cx="260" cy="220" r="6" fill="#000"></circle><circle cx="260" cy="248" r="6" fill="#000"></circle><circle cx="260" cy="276" r="6" fill="#000"></circle><circle cx="260" cy="304" r="6" fill="#000"></circle>
+              </mask>
+            </defs>
+
+            <!-- Stamp Paper -->
+            <rect width="260" height="320" fill="#FFFFFF" mask="url(#stamp-perf-m)"></rect>
+            <!-- Inner Colored Stamp Field -->
+            <rect id="stamp-field" x="18" y="18" width="224" height="284" rx="10" fill="#E3F2F1"></rect>
+            <rect x="24" y="24" width="212" height="272" rx="8" fill="none" stroke="#147D78" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"></rect>
+
+            <!-- Local Country Name -->
+            <text id="stamp-local" x="130" y="52" text-anchor="middle" fill="#137975" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" letter-spacing="1.8">PORTUGAL</text>
+
+            <!-- Country Silhouette -->
+            <path id="stamp-silhouette" d="M112,86 L142,84 L148,118 L142,158 L146,196 L132,216 L112,214 L116,184 L106,154 L114,122 Z" fill="#147D78" opacity="0.92"></path>
+
+            <!-- Turkish Country Name -->
+            <text id="stamp-tr" x="38" y="274" fill="#183B56" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="700">Portekiz</text>
+
+            <!-- Circular Postmark Cancellation Stamp with Year -->
+            <g transform="translate(184, 242) rotate(-12)">
+              <circle cx="0" cy="0" r="30" fill="none" stroke="#183B56" stroke-width="1.8" opacity="0.78"></circle>
+              <circle cx="0" cy="0" r="24" fill="none" stroke="#183B56" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"></circle>
+              <text x="0" y="-6" text-anchor="middle" fill="#183B56" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="700" opacity="0.8">POSTCARDS</text>
+              <text id="stamp-year" x="0" y="10" text-anchor="middle" fill="#183B56" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700" opacity="0.9">2024</text>
+            </g>
+          </svg>
+        </div>
+
+        <button type="button" onclick="nextStamp()" aria-label="Sonraki pul" class="w-9 h-9 rounded-full bg-light-surface shadow-[0_2px_8px_rgba(24,59,86,0.08)] text-light-primary inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+
+      <!-- Status Pill + Metadata + Actions -->
+      <div class="w-full flex flex-col items-center gap-gutter-md">
+        <span id="stamp-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-teal text-light-on-teal font-label text-label-lg tabular-nums" data-design-text-token="label-lg">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span>
+          Gittim · 2024
+        </span>
+
+        <p id="locked-note" class="hidden font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">
+          Gittim deyince açılır
+        </p>
+
+        <!-- 3 Stat Cells -->
+        <div class="w-full grid grid-cols-3 gap-2">
+          <div class="bg-light-surface rounded-md p-3 shadow-[0_2px_10px_rgba(24,59,86,0.04)] flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">İlk ziyaret yılı</span>
+            <span id="stat-year" class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">2024</span>
+          </div>
+          <div class="bg-light-surface rounded-md p-3 shadow-[0_2px_10px_rgba(24,59,86,0.04)] flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Seyahat</span>
+            <span id="stat-trips" class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">2</span>
+          </div>
+          <div class="bg-light-surface rounded-md p-3 shadow-[0_2px_10px_rgba(24,59,86,0.04)] flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Anı</span>
+            <span id="stat-memories" class="font-title text-title-md text-light-primary tabular-nums" data-design-text-token="title-md">14</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Single Navy CTA + Soft Secondary -->
+        <div class="w-full grid grid-cols-2 gap-2.5 pt-1">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-9 px-3.5 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg hover:opacity-95 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">explore</span>
+            <span data-design-text-token="label-lg">Ülke sayfasına git</span>
+          </button>
+
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center gap-1.5 font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">share</span>
+            <span data-design-text-token="label-lg">Paylaş</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Swipe Dots Indicator -->
+    <footer class="flex items-center justify-center gap-1.5 pb-2" aria-label="Pul sırası">
+      <span class="dot w-5 h-1.5 rounded-full bg-light-primary"></span>
+      <span class="dot w-1.5 h-1.5 rounded-full bg-light-border"></span>
+      <span class="dot w-1.5 h-1.5 rounded-full bg-light-border"></span>
+      <span class="dot w-1.5 h-1.5 rounded-full bg-light-border"></span>
+    </footer>
+
+  </div>
+
+  <script>
+    const stamps = [
+      { tr: 'Portekiz', local: 'PORTUGAL', year: '2024', trips: '2', memories: '14', locked: false, path: 'M112,86 L142,84 L148,118 L142,158 L146,196 L132,216 L112,214 L116,184 L106,154 L114,122 Z' },
+      { tr: 'Almanya', local: 'DEUTSCHLAND', year: '2022', trips: '3', memories: '9', locked: false, path: 'M110,84 L146,82 L156,120 L144,158 L150,192 L122,208 L104,186 L102,138 Z' },
+      { tr: 'İtalya', local: 'ITALIA', year: '2023', trips: '2', memories: '11', locked: false, path: 'M104,88 L138,84 L144,114 L126,136 L148,180 L158,204 L142,216 L124,182 L108,144 L98,116 Z' },
+      { tr: 'Japonya', local: '日本 · NIPPON', year: '—', trips: '0', memories: '0', locked: true, path: 'M144,82 L156,96 L146,134 L132,168 L112,196 L102,208 L96,194 L114,166 L128,128 Z' }
+    ];
+    let idx = 0;
+
+    function renderStamp() {
+      const s = stamps[idx];
+      document.getElementById('stamp-counter').textContent = (idx + 1) + ' / ' + stamps.length;
+      document.getElementById('stamp-local').textContent = s.local;
+      document.getElementById('stamp-tr').textContent = s.tr;
+      document.getElementById('stamp-year').textContent = s.year;
+      document.getElementById('stamp-silhouette').setAttribute('d', s.path);
+      document.getElementById('stat-year').textContent = s.year;
+      document.getElementById('stat-trips').textContent = s.trips;
+      document.getElementById('stat-memories').textContent = s.memories;
+
+      const wrap = document.getElementById('stamp-wrapper');
+      const field = document.getElementById('stamp-field');
+      const sil = document.getElementById('stamp-silhouette');
+      const pill = document.getElementById('stamp-status-pill');
+      const note = document.getElementById('locked-note');
+      const toggleText = document.getElementById('lock-toggle-text');
+
+      if (s.locked) {
+        wrap.classList.add('opacity-55');
+        field.setAttribute('fill', '#E8EEF4');
+        sil.setAttribute('fill', '#5A6A7C');
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-muted-surface text-light-on-muted-surface font-label text-label-lg tabular-nums';
+        pill.innerHTML = '<span class="material-symbols-outlined text-sm" aria-hidden="true">lock</span> Kilitli pul';
+        note.classList.remove('hidden');
+        toggleText.textContent = 'Açık gör';
+      } else {
+        wrap.classList.remove('opacity-55');
+        field.setAttribute('fill', '#E3F2F1');
+        sil.setAttribute('fill', '#147D78');
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-teal-tint text-light-on-teal-tint font-label text-label-lg tabular-nums';
+        pill.innerHTML = '<span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span> Gittim · ' + s.year;
+        note.classList.add('hidden');
+        toggleText.textContent = 'Kilitli gör';
+      }
+
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.className = i === idx ? 'dot w-5 h-1.5 rounded-full bg-light-primary' : 'dot w-1.5 h-1.5 rounded-full bg-light-border';
+      });
+    }
+    function nextStamp() { idx = (idx + 1) % stamps.length; renderStamp(); }
+    function prevStamp() { idx = (idx - 1 + stamps.length) % stamps.length; renderStamp(); }
+    function toggleLockPreview() { idx = stamps[idx].locked ? 0 : 3; renderStamp(); }
+  </script>
+
+
+</body></html>
