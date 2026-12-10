@@ -1,5 +1,11 @@
 import { Storage } from 'expo-sqlite/kv-store';
-import { createLocalRepositories, syncStoreStorage } from '@postcards/data';
+import {
+  createLocalRepositories,
+  LocalPreferencesRepository,
+  LocalRatesRepository,
+  LocalWeatherRepository,
+  syncStoreStorage,
+} from '@postcards/data';
 
 /**
  * The phone's repositories (Phase 6 spec §5, ADR 0035): the same wiring, keys and outbox as the
@@ -9,3 +15,10 @@ import { createLocalRepositories, syncStoreStorage } from '@postcards/data';
 export const storage = syncStoreStorage(Storage);
 
 export const stores = createLocalRepositories(() => storage);
+
+/** Language-independent preferences on this phone: home currency (theme and language later). */
+export const preferences = new LocalPreferencesRepository(() => storage);
+
+/** The last ECB rates and forecasts, for offline use (Phase 3 spec §5.6, Phase 3.5 spec §5.5). */
+export const rates = new LocalRatesRepository(() => storage);
+export const weather = new LocalWeatherRepository(() => storage);

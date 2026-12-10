@@ -46,6 +46,13 @@ async function open(url: string) {
   );
 }
 
+/** The first of several matches (a search lists more than one airport). */
+function first<T>(items: T[]): T {
+  const [item] = items;
+  if (item === undefined) throw new Error('no match');
+  return item;
+}
+
 /** Presses the Alert button with this text in the last Alert shown. */
 function pressAlert(spy: jest.SpyInstance, text: string) {
   const buttons = (spy.mock.calls.at(-1)?.[2] ?? []) as AlertButton[];
@@ -202,5 +209,55 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     );
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('JP-849201');
     expect(screen.getByText(m.reservations.copied)).toBeOnTheScreen();
+  });
+
+  it('adds a stop and a flight to the route, and spending', async () => {
+    await seed({ id: 'rt', title: 'Akdeniz', start: day(-20), end: day(-10), stops: [] });
+    await open('/trip/rt');
+    await screen.findByRole('header', { name: 'Akdeniz' });
+
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addStop}` })),
+    );
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.country), 'İtal'));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'İtalya' })));
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.place), 'Roma'));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addFlight}` })),
+    );
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.from), 'IST'));
+    await act(async () =>
+      fireEvent.press(first(screen.getAllByRole('button', { name: /^IST · / }))),
+    );
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.to), 'FCO'));
+    await act(async () =>
+      fireEvent.press(first(screen.getAllByRole('button', { name: /^FCO · / }))),
+    );
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.trips.flightNumber), 'tk 1861'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+
+    let trip = (await stores.trips.list()).find((t) => t.id === 'rt');
+    expect(trip?.stops).toEqual([expect.objectContaining({ countryCode: 'IT', place: 'Roma' })]);
+    expect(trip?.flights).toEqual([
+      expect.objectContaining({ from: 'IST', to: 'FCO', flightNumber: 'TK1861' }),
+    ]);
+    expect(screen.getByText('Roma')).toBeOnTheScreen();
+
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.spending}`) })),
+    );
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addExpense}` })),
+    );
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.amount), '45,50'));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    trip = (await stores.trips.list()).find((t) => t.id === 'rt');
+    expect(trip?.expenses).toEqual([
+      expect.objectContaining({ amount: 45.5, currency: 'EUR', category: 'food' }),
+    ]);
   });
 });

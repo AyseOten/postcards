@@ -3,7 +3,9 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemories, useTrips } from '@postcards/app';
 import {
+  countriesToMark,
   editTrip,
+  getPlaceName,
   localDay,
   memoriesOfTrip,
   memoriesWrittenIn,
@@ -14,7 +16,7 @@ import {
   type Trip,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
 import { UndoToast } from '../../src/map/UndoToast';
@@ -23,6 +25,10 @@ import { useTheme } from '../../src/theme';
 import { MemoriesCard } from '../../src/trips/MemoriesCard';
 import { PrepCard } from '../../src/trips/PrepCard';
 import { ReservationsCard } from '../../src/trips/ReservationsCard';
+import { SpendingCard } from '../../src/trips/SpendingCard';
+import { getCountryFacts } from '@postcards/core/facts';
+import { useMarks } from '@postcards/app';
+import { Button } from '../../src/ui/Button';
 import { RouteCard } from '../../src/trips/RouteCard';
 import { TripHeader } from '../../src/trips/TripHeader';
 
@@ -37,10 +43,11 @@ export default function TripScreen() {
     edit?: string;
     memory?: string;
   }>();
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const { trips, loaded, save, remove } = useTrips(stores.trips, stores.marks);
   const { memories, save: saveMemory, remove: removeMemory } = useMemories(stores.postcards);
+  const { marks, setStatus } = useMarks(stores.marks);
   const [editingDates, setEditingDates] = useState(edit === 'dates');
   const [undo, setUndo] = useState<{ text: string; run: () => void }>();
   const clearUndo = useCallback(() => setUndo(undefined), []);
@@ -60,6 +67,9 @@ export default function TripScreen() {
   const status = tripStatus(trip, today);
   // Hazırlık and Rezervasyonlar while the trip is ahead or going on, as on the web.
   const preparing = status === 'upcoming' || status === 'ongoing';
+  // A trip that has begun asks to mark its countries "Gittim" on the map, as on the web.
+  const toMark = status === 'past' || status === 'ongoing' ? countriesToMark(trip, marks) : [];
+  const name = (code: string) => getPlaceName(code)?.[locale] ?? code;
   const change = async (changes: Partial<Trip>) => {
     const result = editTrip(trip, changes, new Date());
     return result.ok ? save(result.trip) : false;
@@ -159,7 +169,51 @@ export default function TripScreen() {
           />
         </>
       ) : null}
-      <RouteCard trip={trip} />
+      <RouteCard
+        trip={trip}
+        onChange={change}
+        onRemoved={(text, run) =>
+          setUndo({
+            text,
+            run: () => {
+              setUndo(undefined);
+              run();
+            },
+          })
+        }
+      />
+      {toMark.length ? (
+        <View style={[styles.mark, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.body, { color: colors.text }]}>
+            {messages.trips.markTitle} {toMark.map(name).join(', ')}
+          </Text>
+          <View style={styles.markButton}>
+            <Button
+              label={messages.trips.markAction}
+              kind="primary"
+              onPress={() => {
+                for (const code of toMark) void setStatus(code, 'visited');
+              }}
+            />
+          </View>
+        </View>
+      ) : null}
+      <SpendingCard
+        expenses={trip.expenses}
+        currencies={[
+          ...new Set(tripCountries(trip).flatMap((code) => getCountryFacts(code).currencies ?? [])),
+        ]}
+        onChange={(expenses) => change({ expenses })}
+        onRemoved={(text, run) =>
+          setUndo({
+            text,
+            run: () => {
+              setUndo(undefined);
+              run();
+            },
+          })
+        }
+      />
       <MemoriesCard
         tripId={trip.id}
         countries={tripCountries(trip)}
@@ -182,4 +236,6 @@ export default function TripScreen() {
 const styles = StyleSheet.create({
   body: nativeTextStyles.bodyMd,
   toast: { marginTop: nativeSpacing.sm },
+  mark: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
+  markButton: { flexDirection: 'row' },
 });
