@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./globe": "./src/globe/index.ts",
+    "./replay-motion": "./src/replay/motion.ts",
     "./facts": "./src/countries/facts.ts",
     "./airports": "./src/airports/index.ts"
   },
