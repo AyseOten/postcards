@@ -243,3 +243,21 @@ describe('memories (Phase 2 spec §5.8, ADR 0023)', () => {
     });
   });
 });
+
+describe('the trip a memory is written in (2026-12-10)', () => {
+  const now = new Date('2026-12-10T10:00:00.000Z');
+
+  it('keeps the trip on a new memory and through edits, and checks stored ones', () => {
+    const made = newPostcard('p1', 'JP', { text: 'Kyoto' }, now, 'trip-1');
+    expect(made.ok && made.postcard.tripId).toBe('trip-1');
+    if (!made.ok) return;
+    const edited = editPostcard(made.postcard, { text: 'Nara' }, now);
+    expect(edited.ok && edited.postcard.tripId).toBe('trip-1');
+    expect(newPostcard('p2', 'JP', { text: 'Kyoto' }, now).ok).toBe(true);
+    const at = now.toISOString();
+    const stored = { id: 'p3', countryCode: 'JP', text: 'x', createdAt: at, updatedAt: at };
+    expect(checkPostcard({ ...stored, tripId: '' }).ok).toBe(false);
+    expect(checkPostcard({ ...stored, tripId: 7 }).ok).toBe(false);
+    expect(checkPostcard({ ...stored, tripId: 'x'.repeat(65) }).ok).toBe(false);
+  });
+});

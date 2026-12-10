@@ -19,6 +19,11 @@ export interface Postcard {
   companions?: string[];
   /** A short free-text line ("Kyoto, Nara") until cities come (Phase 5). */
   places?: string;
+  /**
+   * The trip it was written in (2026-12-10: memories are written in trips and deleted with
+   * them). Older memories have none and are matched to a trip by their date.
+   */
+  tripId?: string;
   /** ISO 8601 timestamps. */
   createdAt: string;
   updatedAt: string;
@@ -51,7 +56,8 @@ export type PostcardError =
   | 'companion-too-long'
   | 'places-too-long'
   | 'invalid-created-at'
-  | 'invalid-updated-at';
+  | 'invalid-updated-at'
+  | 'invalid-trip-id';
 
 export type PostcardCheck =
   { ok: true; postcard: Postcard } | { ok: false; errors: PostcardError[] };
@@ -182,6 +188,13 @@ export function checkPostcard(input: unknown): PostcardCheck {
   if (raw.companions !== undefined && !Array.isArray(raw.companions)) {
     errors.push('invalid-companions');
   }
+  const tripId = raw.tripId;
+  if (
+    tripId !== undefined &&
+    (typeof tripId !== 'string' || tripId.trim().length === 0 || tripId.length > 64)
+  ) {
+    errors.push('invalid-trip-id');
+  }
   const fields = checkPostcardFields({
     text: typeof raw.text === 'string' ? raw.text : '',
     ...(typeof raw.date === 'string' ? { date: raw.date } : {}),
@@ -198,34 +211,44 @@ export function checkPostcard(input: unknown): PostcardCheck {
       id: raw.id as string,
       countryCode: raw.countryCode as string,
       ...fields.fields,
+      ...(typeof tripId === 'string' ? { tripId } : {}),
       createdAt: raw.createdAt as string,
       updatedAt: raw.updatedAt as string,
     },
   };
 }
 
-/** A new memory for a country from the form's fields. */
+/** A new memory for a country from the form's fields, written in a trip when `tripId` is given. */
 export function newPostcard(
   id: string,
   countryCode: CountryCode,
   input: PostcardInput,
   now: Date,
+  tripId?: string,
 ): PostcardCheck {
   const fields = checkPostcardFields(input, now);
   if (!fields.ok) return fields;
   const at = now.toISOString();
-  return checkPostcard({ id, countryCode, ...fields.fields, createdAt: at, updatedAt: at });
+  return checkPostcard({
+    id,
+    countryCode,
+    ...fields.fields,
+    ...(tripId ? { tripId } : {}),
+    createdAt: at,
+    updatedAt: at,
+  });
 }
 
 /** The memory with the form's fields; id, country and createdAt stay. */
 export function editPostcard(postcard: Postcard, input: PostcardInput, now: Date): PostcardCheck {
   const fields = checkPostcardFields(input, now);
   if (!fields.ok) return fields;
-  const { id, countryCode, createdAt } = postcard;
+  const { id, countryCode, createdAt, tripId } = postcard;
   return checkPostcard({
     id,
     countryCode,
     ...fields.fields,
+    ...(tripId ? { tripId } : {}),
     createdAt,
     updatedAt: now.toISOString(),
   });

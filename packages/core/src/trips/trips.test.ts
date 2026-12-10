@@ -8,6 +8,7 @@ import {
   expenseTotals,
   isTripDate,
   memoriesOfTrip,
+  memoriesWrittenIn,
   tripOfMemory,
   seasonOf,
   newTrip,
@@ -265,6 +266,32 @@ describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', ()
     expect(tripOfMemory(memory('US', '2024-05'), all)?.id).toBe('ny');
     expect(tripOfMemory(memory('US', '2019'), all)?.id).toBe('us');
     expect(tripOfMemory(memory('CA', '2019'), all)).toBeUndefined();
+  });
+
+  it('keeps a memory in the trip it was written in, whatever its date (2026-12-10)', () => {
+    const written = {
+      id: 'w',
+      countryCode: 'US',
+      date: '2019',
+      text: 'x',
+      tripId: 'us',
+      createdAt: at,
+      updatedAt: at,
+    };
+    const undated = trip({ id: 'us', title: 'ABD', stops: [{ id: 'a', countryCode: 'US' }] });
+    // Dates added later to the trip do not move the memory out of it.
+    const dated = { ...undated, start: '2024-05-01', end: '2024-05-08' };
+    const other = trip({
+      id: 'ny',
+      start: '2019-01-01',
+      end: '2019-12-31',
+      stops: [{ id: 'b', countryCode: 'US' }],
+    });
+    expect(memoriesOfTrip(undated, [written], [undated, other]).map((m) => m.id)).toEqual(['w']);
+    expect(memoriesOfTrip(dated, [written], [dated, other]).map((m) => m.id)).toEqual(['w']);
+    expect(memoriesOfTrip(other, [written], [dated, other])).toEqual([]);
+    expect(tripOfMemory(written, [dated, other])?.id).toBe('us');
+    expect(memoriesWrittenIn(dated, [written]).map((m) => m.id)).toEqual(['w']);
   });
 
   it('names the season of a day', () => {

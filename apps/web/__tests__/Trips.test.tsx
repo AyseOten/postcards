@@ -469,6 +469,87 @@ describe('a trip (Phase 3 spec §5.2)', () => {
   });
 });
 
+describe('memories are written in trips and go with them (2026-12-10)', () => {
+  function memoriesRepo(initial: Postcard[] = []) {
+    const stored = new Map(initial.map((p) => [p.id, p]));
+    const repository: PostcardsRepository & { stored: typeof stored } = {
+      stored,
+      list: async () => [...stored.values()],
+      upsert: async (p: Postcard) => void stored.set(p.id, p),
+      remove: async (id: string) => void stored.delete(id),
+      isStored: async (id: string) => stored.has(id),
+    };
+    return repository;
+  }
+  const at = '2026-03-01T00:00:00.000Z';
+  const written: Postcard = {
+    id: 'p1',
+    countryCode: 'JP',
+    text: 'Kyoto',
+    tripId: 't1',
+    createdAt: at,
+    updatedAt: at,
+  };
+
+  async function show(t: Trip, postcards: PostcardsRepository) {
+    const repository = tripsRepo([t]);
+    render(
+      <TripPage id={t.id} repository={repository} marks={marksRepo([])} postcards={postcards} />,
+    );
+    await act(async () => {});
+    return repository;
+  }
+
+  it('writes a new memory with the trip it belongs to', async () => {
+    const postcards = memoriesRepo();
+    await show(
+      trip({ start: day(-10), end: day(-5), stops: [{ id: 's1', countryCode: 'JP' }] }),
+      postcards,
+    );
+    fireEvent.click(screen.getByRole('button', { name: m.memories.add }));
+    const form = screen.getByRole('form', { name: m.memories.formTitle });
+    fireEvent.change(within(form).getByRole('textbox', { name: /Yazı/ }), {
+      target: { value: 'Fushimi Inari' },
+    });
+    await act(async () => {
+      fireEvent.click(within(form).getByRole('button', { name: m.memories.save }));
+    });
+    expect([...postcards.stored.values()]).toEqual([
+      expect.objectContaining({ text: 'Fushimi Inari', tripId: 't1', countryCode: 'JP' }),
+    ]);
+  });
+
+  it('asks before deleting a trip with memories, deletes both, and undo brings both back', async () => {
+    const postcards = memoriesRepo([written]);
+    const repository = await show(trip({ stops: [{ id: 's1', countryCode: 'JP' }] }), postcards);
+    fireEvent.click(screen.getByRole('button', { name: /Japonya baharı için seçenekler/ }));
+    fireEvent.click(screen.getByRole('button', { name: m.trips.deleteTrip }));
+    const dialog = screen.getByRole('dialog', { name: m.trips.deleteWithMemoriesTitle });
+    expect(dialog).toHaveTextContent('"Japonya baharı" ve bu seyahatte yazdığın 1 anı silinecek.');
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: m.trips.deleteWithMemories }));
+    });
+    expect(repository.stored.has('t1')).toBe(false);
+    expect(postcards.stored.has('p1')).toBe(false);
+    expect(screen.getByText('"Japonya baharı" ve 1 anı silindi')).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(repository.stored.has('t1')).toBe(true);
+    expect(postcards.stored.has('p1')).toBe(true);
+  });
+
+  it('keeps everything when the question is answered "Vazgeç"', async () => {
+    const postcards = memoriesRepo([written]);
+    const repository = await show(trip({ stops: [{ id: 's1', countryCode: 'JP' }] }), postcards);
+    fireEvent.click(screen.getByRole('button', { name: /Japonya baharı için seçenekler/ }));
+    fireEvent.click(screen.getByRole('button', { name: m.trips.deleteTrip }));
+    fireEvent.click(screen.getByRole('button', { name: m.trips.cancel }));
+    expect(repository.stored.has('t1')).toBe(true);
+    expect(postcards.stored.has('p1')).toBe(true);
+  });
+});
+
 describe('Hazırlık on a trip (Phase 3.5 spec §5.2)', () => {
   async function openAll(all: Trip[], id: string) {
     const repository = tripsRepo(all);

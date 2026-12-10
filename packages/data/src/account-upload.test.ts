@@ -275,3 +275,15 @@ describe('exportLocal (2026-12-09)', () => {
     );
   });
 });
+
+describe('memories keep their trip in the account (2026-12-10)', () => {
+  it('sends the trip id as trip_id and reads it back', () => {
+    const written: Postcard = { ...memory('m1', NEW), tripId: 'trip-1' };
+    const row = CODECS.memories.toRow(written, USER);
+    expect(row.trip_id).toBe('trip-1');
+    expect(CODECS.memories.fromRow(row)).toEqual(written);
+    const older = CODECS.memories.toRow(memory('m2', NEW), USER);
+    expect(older.trip_id).toBeNull();
+    expect(CODECS.memories.fromRow(older)).not.toHaveProperty('tripId');
+  });
+});

@@ -147,6 +147,7 @@ const memories: Codec<Postcard> = {
     text: p.text,
     companions: p.companions ?? [],
     places: p.places ?? null,
+    trip_id: p.tripId ?? null,
     created_at: p.createdAt,
     updated_at: p.updatedAt,
     deleted_at: null,
@@ -161,6 +162,7 @@ const memories: Codec<Postcard> = {
       text: r.text,
       ...opt('companions', companions),
       ...opt('places', r.places),
+      ...opt('tripId', r.trip_id),
       createdAt: iso(r.created_at),
       updatedAt: iso(r.updated_at),
     });
