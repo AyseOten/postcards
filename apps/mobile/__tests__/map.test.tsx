@@ -191,4 +191,10 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     // The legend drops "İstiyorum" while only been-there countries are coloured.
     expect(screen.queryByText(m.status.wishlistShort)).toBeNull();
   });
+
+  it('measures the fingers on a box that is never flattened away', async () => {
+    await show();
+    // Without this, React Native may drop the box and measure on the moving picture instead.
+    expect(screen.getByTestId('world-map').props.collapsable).toBe(false);
+  });
 });
