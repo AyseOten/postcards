@@ -3,7 +3,7 @@ import { Alert, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } 
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemories, useTrips } from '@postcards/app';
+import { formatDateRange, useMemories, useTrips } from '@postcards/app';
 import {
   countriesToMark,
   editTrip,
@@ -212,6 +212,22 @@ export default function TripScreen() {
                 if (ok) setEditingDates(false);
               })
             }
+            onFitDates={(dates) => {
+              // Say what changed, with undo (2026-12-10: the warning just vanished).
+              const before = { start: trip.start, end: trip.end };
+              return change(dates).then((ok) => {
+                if (ok)
+                  setUndo({
+                    text: format(messages.trips.datesUpdated, {
+                      range: formatDateRange(locale, dates.start, dates.end) ?? '',
+                    }),
+                    run: () => {
+                      setUndo(undefined);
+                      void change(before);
+                    },
+                  });
+              });
+            }}
           />
           {toMark.length ? (
             <View style={[styles.mark, { backgroundColor: colors.surface }]}>

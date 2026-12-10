@@ -68,7 +68,7 @@ Android sonraya kaldı.
 | T3 | Durağı olmayan seyahat | "Henüz durak eklenmedi" ve "İlk durağını seç"; "+ Durak ekle" formu açar | | |
 | T4 | Durak ekle, düzenle, yukarı/aşağı taşı, kaldır ve geri al | Hepsi çalışır; menüde bütün seçenekler görünür | | |
 | T5 | Uçuş ekle: terminal ve kapıyla | Satırda "Terminal 1 · Kapı B12"; aynı havalimanı seçilemez | | |
-| T6 | Tarihleri rotanın dışında bırak | "Tarihler rotayla uyuşmuyor" ve tek dokunuşla düzeltme | | |
+| T6 | Tarihleri rotanın dışında bırak, sonra "Tarihleri güncelle" | İnce uyarı satırı; basınca "Seyahatin tarihleri … oldu." ve "Geri al" | | |
 | T7 | Başlamış seyahatte "Bu ülkeleri haritada işaretle" | "N ülke haritaya eklendi"; geri al yalnızca bunları kaldırır | | |
 | T8 | Durakta "+ Anı ekle" | Anı o durağın ülkesine ve seyahate bağlanır | | |
 | T9 | Yaklaşan seyahatte anılar | "Seyahat başlayınca…" yazar; anı eklenemez | | |
@@ -80,7 +80,7 @@ Android sonraya kaldı.
 | T15 | Hava ve saat: seyahat 9 günden uzaktayken | "Daha sonra" yazar; hiçbir şey sormaz | | |
 | T16 | Hava ve saat: çevrimdışı | "Alınamadı" ya da son kayıtlı tahmin | | |
 | T17 | Belge ekle: kamera, fotoğraflar, dosyalar; 10 MB'tan büyük; PDF olmayan | Uygun olan eklenir; olmayanın adı ve sebebi yazar | | |
-| T18 | Belgeyi aç, indir (web: köşedeki düğme) ya da paylaş (telefon: ⋯ → "Paylaş ya da kaydet"), sil ve geri al | Önizleme açılır; dosya iner ya da paylaşım ekranı açılır; geri al çalışır | | |
+| T18 | Belgeyi aç, indir ya da sil (web: satırdaki ⋯), paylaş (telefon: ⋯ → "Paylaş ya da kaydet"), geri al | Önizleme açılır; dosya iner ya da paylaşım ekranı açılır; geri al çalışır | | |
 | T18b | Belgeler kartını oku | Belgelerin yalnızca bu cihazda olduğu, başka cihazda görünmediği ve cihaz kaybolursa gideceği açıkça yazar | | |
 | T19 | Cihazın alanı doluyken belge ekle | "Kaydedilemedi" yazar; düğme takılı kalmaz | | |
 | T20 | Yerler & alınacaklar: aç, bir maddeyi işaretle, "+ Ekle" ile ekle | Ülkelerin listeleri ikonlu satırlarda; işaret ve yeni madde ülke sayfasında da görünür; ekleme seçili durağın ülkesine | | |

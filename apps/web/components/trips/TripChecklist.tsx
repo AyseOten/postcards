@@ -18,6 +18,7 @@ import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
+import { CardTitle } from './CardTitle';
 import styles from './TripChecklist.module.css';
 import { BusyForm } from '../BusyForm';
 
@@ -75,9 +76,11 @@ export function TripChecklist({
   return (
     <section className={styles.card} aria-labelledby="trip-prep">
       <div className={styles.head}>
-        <h2 id="trip-prep" className={styles.title}>
-          {t.title}
-        </h2>
+        <CardTitle icon="checklist">
+          <h2 id="trip-prep" className={styles.title}>
+            {t.title}
+          </h2>
+        </CardTitle>
         {progress.total > 0 && (
           <span className={styles.count}>
             {format(t.progress, { done: progress.done, total: progress.total })}

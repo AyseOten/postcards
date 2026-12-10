@@ -16,6 +16,7 @@ import { WEATHER_FRESH_MS, type WeatherRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { useLocale, useMessages } from '../I18nProvider';
+import { CardTitle } from './CardTitle';
 import styles from './TripWeather.module.css';
 
 type Load = { state: 'loading' } | { state: 'ready'; steps: ForecastStep[] } | { state: 'failed' };
@@ -123,9 +124,11 @@ export function TripWeather({
   return (
     <section className={styles.card} aria-labelledby="trip-weather">
       <div className={styles.head}>
-        <h2 id="trip-weather" className={styles.title}>
-          {t.title}
-        </h2>
+        <CardTitle icon="weather">
+          <h2 id="trip-weather" className={styles.title}>
+            {t.title}
+          </h2>
+        </CardTitle>
         {clock && diff !== undefined && (
           <span className={styles.clock}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

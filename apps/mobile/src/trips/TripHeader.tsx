@@ -33,6 +33,7 @@ export function TripHeader({
   editingDates,
   onEditDates,
   onSaveDates,
+  onFitDates,
 }: {
   trip: Trip;
   today: string;
@@ -40,6 +41,8 @@ export function TripHeader({
   onEditDates: (editing: boolean) => void;
   /** Returns the save, so the button shows it is working. */
   onSaveDates: (dates: { start?: string; end?: string }) => unknown;
+  /** "Tarihleri güncelle": the page says what changed and offers undo. */
+  onFitDates?: (dates: { start: string; end: string }) => unknown;
 }) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -143,7 +146,7 @@ export function TripHeader({
           <View style={styles.left}>
             <Button
               label={messages.trips.datesUpdate}
-              onPress={() => onSaveDates({ start: fit.start, end: fit.end })}
+              onPress={() => (onFitDates ?? onSaveDates)({ start: fit.start, end: fit.end })}
             />
           </View>
         </View>

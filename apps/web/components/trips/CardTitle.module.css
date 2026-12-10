@@ -1,0 +1,47 @@
+/* A trip card's title with its icon (2026-12-10 web design). Tokens only. */
+.wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-accent-text);
+}
+
+.icon[data-icon='checklist'],
+.icon[data-icon='weather'] {
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sub {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-variant-numeric: tabular-nums;
+}
