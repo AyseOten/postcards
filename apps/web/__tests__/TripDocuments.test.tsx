@@ -86,7 +86,25 @@ describe('Belgeler on a trip (Phase 3.5 spec §5.4)', () => {
     expect(
       within(card).getByRole('button', { name: 'VJW QR.jpg belgesini aç' }),
     ).toBeInTheDocument();
-    expect(within(card).getByText(/Belgeler yalnızca bu cihazda saklanır/)).toBeInTheDocument();
+    // Said plainly (2026-12-10): not on other devices, and gone with this one.
+    expect(within(card).getByText(/bu cihaz kaybolursa onlar da gider/)).toBeInTheDocument();
+  });
+
+  it('downloads a document from its own button, to keep a copy elsewhere', async () => {
+    const repository = fakeDocuments();
+    const file = jest.spyOn(repository, 'file');
+    renderCard(repository);
+    await act(async () => {});
+    await pick(new File(['%PDF'], 'Otel.pdf', { type: 'application/pdf' }));
+    const click = jest
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Otel.pdf belgesini indir' }));
+    });
+    expect(file).toHaveBeenCalled();
+    expect(click).toHaveBeenCalled();
+    click.mockRestore();
   });
 
   it('refuses a file type it cannot keep, with a clear message', async () => {

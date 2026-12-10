@@ -218,6 +218,19 @@ export function TripDocuments({
                 )}
                 <span className={styles.name}>{d.name}</span>
               </button>
+              {/* Always in reach (2026-12-10): a copy can be kept elsewhere or moved to another
+                  device, since documents stay on this one. */}
+              <button
+                type="button"
+                className={styles.tileDownload}
+                aria-label={format(t.downloadLabel, { name: d.name })}
+                title={t.download}
+                onClick={() => void download(d)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+                </svg>
+              </button>
             </li>
           ))}
         </ul>
