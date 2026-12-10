@@ -813,6 +813,13 @@ export const en: Messages = {
   },
   trips: {
     title: 'Your trips',
+    /** Filter chips on the phone's trip list (2026-12-10 Stitch design). */
+    filterUpcoming: 'Upcoming',
+    filterUndated: 'Undated',
+    filterPast: 'Past',
+    filterLabel: 'Trip status filter',
+    tripCount: '{count} trips',
+    pastYear: 'Past · {year}',
     intro: 'Your upcoming plans and the travel journal you build year by year.',
     new: 'New trip',
     newTitle: 'New trip',

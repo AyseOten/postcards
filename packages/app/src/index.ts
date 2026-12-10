@@ -5,6 +5,7 @@
  */
 export { notifyDataChanged, useDataVersion } from './data-changed';
 export { newId } from './id';
+export { formatDateRange, tripCountdown } from './trip-text';
 export { useLists } from './useLists';
 export { useMarks } from './useMarks';
 export { useMemories } from './useMemories';

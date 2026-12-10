@@ -1,6 +1,260 @@
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { newId, useMemories, useTrips } from '@postcards/app';
+import {
+  localDay,
+  memoriesOfTrip,
+  newTrip,
+  pastTripsByYear,
+  sortTrips,
+  tripStatus,
+  type Trip,
+} from '@postcards/core';
+import { format } from '@postcards/i18n';
+import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { Screen } from '../../src/Screen';
+import { useI18n } from '../../src/i18n';
+import { stores } from '../../src/repositories';
+import { useTheme } from '../../src/theme';
+import { TripCard } from '../../src/trips/TripCard';
 
-/** Step 1 placeholder: the header shows the tab's name; the screen is built in its own step (Phase 6 spec §8). */
+type Filter = 'all' | 'upcoming' | 'undated' | 'past';
+const FILTERS: readonly Filter[] = ['all', 'upcoming', 'undated', 'past'];
+
+/**
+ * The Seyahatler tab on the phone (the owner's Stitch design, 2026-12-10): one "Yeni seyahat"
+ * button, status filters within thumb's reach, upcoming trips with a countdown and a route strip,
+ * the undated trips that marking a country adds, and past trips by year.
+ */
 export default function TripsTab() {
-  return <Screen />;
+  const { messages } = useI18n();
+  const { colors } = useTheme();
+  const { trips, loaded, save } = useTrips(stores.trips, stores.marks);
+  const { memories } = useMemories(stores.postcards);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [creating, setCreating] = useState(false);
+  const [title, setTitle] = useState('');
+
+  const today = localDay(new Date());
+  const sorted = useMemo(() => sortTrips(trips, today), [trips, today]);
+  const ahead = sorted.filter((t) => ['upcoming', 'ongoing'].includes(tripStatus(t, today)));
+  const undated = sorted.filter((t) => tripStatus(t, today) === 'undated');
+  const years = useMemo(() => pastTripsByYear(trips, today), [trips, today]);
+  const pastCount = years.reduce((sum, [, list]) => sum + list.length, 0);
+  const count: Record<Filter, number> = {
+    all: trips.length,
+    upcoming: ahead.length,
+    undated: undated.length,
+    past: pastCount,
+  };
+  const label: Record<Filter, string> = {
+    all: messages.list.all,
+    upcoming: messages.trips.filterUpcoming,
+    undated: messages.trips.filterUndated,
+    past: messages.trips.filterPast,
+  };
+  const shows = (f: Filter) => filter === 'all' || filter === f;
+
+  async function create() {
+    const result = newTrip(newId(), { title: title.trim(), stops: [] }, new Date());
+    if (!result.ok) return;
+    if (await save(result.trip)) {
+      setTitle('');
+      setCreating(false);
+    }
+  }
+
+  const heading = (text: string, meta?: string) => (
+    <View style={styles.sectionHead}>
+      <Text style={[styles.sectionTitle, { color: colors.accentText }]} accessibilityRole="header">
+        {text}
+      </Text>
+      {meta ? <Text style={[styles.small, { color: colors.textMuted }]}>{meta}</Text> : null}
+    </View>
+  );
+  const card = (trip: Trip) => (
+    <TripCard
+      key={trip.id}
+      trip={trip}
+      today={today}
+      memories={tripStatus(trip, today) === 'past' ? memoriesOfTrip(trip, memories).length : 0}
+    />
+  );
+
+  return (
+    <Screen>
+      <View style={styles.head}>
+        <View style={styles.headText}>
+          <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
+            {messages.trips.title}
+          </Text>
+          <Text style={[styles.small, { color: colors.textMuted }]}>{messages.trips.intro}</Text>
+        </View>
+        {!creating ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setCreating(true)}
+            style={[styles.primary, { backgroundColor: colors.primary }]}
+          >
+            <Text style={[styles.label, { color: colors.onPrimary }]}>+ {messages.trips.new}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {creating ? (
+        <View style={[styles.form, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.label, { color: colors.text }]}>{messages.trips.name}</Text>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder={messages.trips.namePlaceholder}
+            placeholderTextColor={colors.textPlaceholder}
+            accessibilityLabel={messages.trips.name}
+            autoFocus
+            returnKeyType="done"
+            onSubmitEditing={() => void create()}
+            style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+          />
+          <View style={styles.formButtons}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setCreating(false)}
+              style={[styles.secondary, { backgroundColor: colors.surfaceMuted }]}
+            >
+              <Text style={[styles.label, { color: colors.text }]}>{messages.trips.cancel}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !title.trim() }}
+              disabled={!title.trim()}
+              onPress={() => void create()}
+              style={[
+                styles.primary,
+                { backgroundColor: colors.primary, opacity: title.trim() ? 1 : 0.5 },
+              ]}
+            >
+              <Text style={[styles.label, { color: colors.onPrimary }]}>
+                {messages.trips.create}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      {loaded && trips.length === 0 && !creating ? (
+        <View style={[styles.form, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.sectionTitle, { color: colors.accentText }]}>
+            {messages.trips.emptyTitle}
+          </Text>
+          <Text style={[styles.body, { color: colors.textMuted }]}>{messages.trips.emptyText}</Text>
+        </View>
+      ) : null}
+
+      {trips.length > 0 ? (
+        <View style={styles.filters} accessibilityLabel={messages.trips.filterLabel}>
+          {FILTERS.map((f) => {
+            const on = filter === f;
+            return (
+              <Pressable
+                key={f}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                onPress={() => setFilter(f)}
+                style={[styles.filter, { backgroundColor: on ? colors.primary : colors.surface }]}
+              >
+                <Text style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}>
+                  {label[f]} {count[f]}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {shows('upcoming') && ahead.length > 0 ? (
+        <View style={styles.section}>
+          {heading(
+            messages.trips.upcoming,
+            format(messages.trips.planCount, { count: ahead.length }),
+          )}
+          {ahead.map(card)}
+        </View>
+      ) : null}
+
+      {shows('undated') && undated.length > 0 ? (
+        <View style={styles.section}>
+          {heading(
+            messages.trips.undated,
+            format(messages.trips.tripCount, { count: undated.length }),
+          )}
+          <Text style={[styles.small, { color: colors.textMuted }]}>
+            {messages.trips.undatedHint}
+          </Text>
+          {undated.map(card)}
+        </View>
+      ) : null}
+
+      {shows('past')
+        ? years.map(([year, list]) => (
+            <View key={year} style={styles.section}>
+              <View style={styles.yearHead}>
+                <Text
+                  style={[styles.sectionTitle, { color: colors.accentText }]}
+                  accessibilityRole="header"
+                >
+                  {format(messages.trips.pastYear, { year })}
+                </Text>
+                <View style={[styles.rule, { backgroundColor: colors.border }]} />
+              </View>
+              {list.map(card)}
+            </View>
+          ))
+        : null}
+    </Screen>
+  );
 }
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: nativeSpacing.sm },
+  headText: { flex: 1, gap: nativeSpacing.xs / 2 },
+  title: nativeTextStyles.headlineSm,
+  sectionTitle: nativeTextStyles.titleMd,
+  body: nativeTextStyles.bodyMd,
+  label: nativeTextStyles.labelMd,
+  small: nativeTextStyles.labelSm,
+  primary: {
+    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    justifyContent: 'center',
+    borderRadius: nativeRadii.base,
+    paddingHorizontal: nativeSpacing.md - nativeSpacing.xs / 2,
+  },
+  secondary: {
+    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    justifyContent: 'center',
+    borderRadius: nativeRadii.base,
+    paddingHorizontal: nativeSpacing.md - nativeSpacing.xs / 2,
+  },
+  form: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
+  input: {
+    ...nativeTextStyles.bodyMd,
+    minHeight: nativeMinTapSize,
+    borderRadius: nativeRadii.md,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs,
+  },
+  formButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: nativeSpacing.sm },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
+  filter: {
+    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    justifyContent: 'center',
+    borderRadius: nativeRadii.full,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
+  },
+  section: { gap: nativeSpacing.sm + nativeSpacing.xs / 2 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  yearHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.sm + nativeSpacing.xs / 2,
+  },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+});
