@@ -18,7 +18,7 @@ import { stores } from '../src/repositories';
 let marks: ReturnType<typeof useMarks> | undefined;
 
 function Marks() {
-  marks = useMarks(stores.marks, stores.trips, 'tr');
+  marks = useMarks(stores.marks);
   return <Text>{marks.marks.map((m) => `${m.countryCode}:${m.status}`).join(',')}</Text>;
 }
 
@@ -41,13 +41,12 @@ describe('Shared data on the phone (Phase 6 spec §8 step 2)', () => {
     expect(stores.outbox.pending('country_marks').IT?.op).toBe('upsert');
   });
 
-  it('adds the automatic trip in the phone language when a country is marked "Gittim"', async () => {
+  it('adds no trip when a country is marked "Gittim" (ADR 0032, revised 2026-12-10)', async () => {
     await render(<Marks />);
     await screen.findByText(/JP:visited/);
     await act(async () => {
       await marks?.setStatus('FR', 'visited');
     });
-    const trips = await stores.trips.list();
-    expect(trips.map((t) => t.title)).toContain('Fransa');
+    expect(await stores.trips.list()).toEqual([]);
   });
 });

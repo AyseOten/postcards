@@ -3,7 +3,6 @@ import type { ScrollView } from 'react-native-gesture-handler';
 import { useMarks } from '@postcards/app';
 import { continentBox, getMapLabels, type CountryCode } from '@postcards/core';
 import { Screen } from '../../src/Screen';
-import { useI18n } from '../../src/i18n';
 import { CountryList } from '../../src/map/CountryList';
 import { MapCard } from '../../src/map/MapCard';
 import { ThisYear } from '../../src/map/ThisYear';
@@ -20,8 +19,7 @@ const LABELS = new Map(getMapLabels().map((l) => [l.code, l]));
  * "Gittim" adds its automatic trip, as on the web.
  */
 export default function MapTab() {
-  const { locale } = useI18n();
-  const marking = useMarks(stores.marks, stores.trips, locale);
+  const marking = useMarks(stores.marks);
   const { marks, byCode, saveFailed, saveDetails } = marking;
   const { undo, choose, undoLast, clear } = useMarking(marking);
   const [selected, setSelected] = useState<CountryCode>();

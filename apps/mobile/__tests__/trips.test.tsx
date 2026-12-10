@@ -26,7 +26,8 @@ async function seed() {
       end: day(3),
       stops: [{ id: 's1', countryCode: 'JP' }],
     },
-    { id: 'none', title: 'Türkiye', stops: [{ id: 's2', countryCode: 'TR' }] },
+    // A trip the user wrote a place in: kept by the one-time cleanup of old automatic trips.
+    { id: 'none', title: 'Türkiye', stops: [{ id: 's2', countryCode: 'TR', place: 'İstanbul' }] },
     {
       id: 'old',
       title: 'Lizbon & Porto',

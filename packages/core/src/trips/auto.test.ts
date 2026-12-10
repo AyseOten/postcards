@@ -1,5 +1,12 @@
 import type { CountryMark } from '../types';
-import { autoTrip, firstVisitYearsFromTrips, tripDatesToFit, untouchedAutoTrip } from './auto';
+import {
+  autoTrip,
+  firstVisitYearsFromTrips,
+  retirableAutoTrips,
+  tripDatesToFit,
+  tripSuggestions,
+  untouchedAutoTrip,
+} from './auto';
 import { editTrip, type Trip } from './index';
 
 const now = new Date('2026-12-08T10:00:00.000Z');
@@ -120,5 +127,60 @@ describe('tripDatesToFit (2026-12-09)', () => {
     expect(
       tripDatesToFit(trip({ flights: [{ id: 'f', from: 'IST', to: 'NRT', date: '2026-12-21' }] })),
     ).toBeUndefined();
+  });
+});
+
+describe('suggestions instead of automatic trips (ADR 0032, revised 2026-12-10)', () => {
+  const at = '2026-01-01T00:00:00.000Z';
+  const mark = (
+    countryCode: string,
+    status: CountryMark['status'],
+    createdAt = at,
+  ): CountryMark => ({
+    countryCode,
+    status,
+    createdAt,
+  });
+  const bare = (id: string, code: string, extra: Partial<Trip> = {}): Trip => ({
+    id,
+    title: code,
+    stops: [{ id: `${id}-s`, countryCode: code }],
+    flights: [],
+    expenses: [],
+    createdAt: at,
+    updatedAt: at,
+    ...extra,
+  });
+
+  it('suggests the countries you have been to that no trip has, newest mark first', () => {
+    const marks = [
+      mark('IT', 'visited', '2026-03-01T00:00:00.000Z'),
+      mark('DE', 'lived', '2026-05-01T00:00:00.000Z'),
+      mark('JP', 'wishlist'),
+      mark('FR', 'visited'),
+    ];
+    const suggested = tripSuggestions(marks, [bare('t1', 'FR')]).map((m) => m.countryCode);
+    expect(suggested).toEqual(['DE', 'IT']);
+  });
+
+  it('retires only the old automatic trips nobody touched', () => {
+    const memory = {
+      id: 'p1',
+      countryCode: 'ES',
+      text: 'Tapas',
+      tripId: 'withMemory',
+      createdAt: at,
+      updatedAt: at,
+    };
+    const trips = [
+      bare('untouched', 'IT'),
+      bare('dated', 'FR', { start: '2025-04-01' }),
+      bare('edited', 'DE', { updatedAt: '2026-02-01T00:00:00.000Z' }),
+      bare('checklist', 'PT', {
+        checklist: [{ id: 'c', text: 'Pasaport', done: false, category: 'documents' }],
+      }),
+      bare('withMemory', 'ES'),
+    ];
+    expect(retirableAutoTrips(trips, [memory]).map((t) => t.id)).toEqual(['untouched']);
   });
 });

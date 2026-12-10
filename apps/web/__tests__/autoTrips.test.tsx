@@ -17,42 +17,15 @@ function storage() {
 function setup() {
   const marks = new LocalMarksRepository(storage());
   const trips = new LocalTripsRepository(storage());
-  const hook = renderHook(() => useMarks(marks, trips));
+  const hook = renderHook(() => useMarks(marks));
   return { marks, trips, hook };
 }
 
-describe('automatic trips from marks (2026-12-08)', () => {
-  it('marking a country "Gittim" adds an undated trip for it, once', async () => {
+describe('marking adds no trip (ADR 0032, revised 2026-12-10)', () => {
+  it('marking and unmarking a country leaves no trip behind', async () => {
     const { trips, hook } = setup();
     await act(async () => hook.result.current.setStatus('IT', 'visited'));
     await act(async () => hook.result.current.setStatus('IT', 'lived'));
-    const list = await trips.list();
-    expect(list).toHaveLength(1);
-    expect(list[0]).toEqual(
-      expect.objectContaining({
-        title: 'İtalya',
-        stops: [expect.objectContaining({ countryCode: 'IT' })],
-      }),
-    );
-    expect(list[0]?.start).toBeUndefined();
-  });
-
-  it('adds no trip for a wish, or for a country already in a trip', async () => {
-    const { trips, hook } = setup();
-    const made = newTrip(
-      'x',
-      { title: 'Japonya', stops: [{ id: 's', countryCode: 'JP' }] },
-      new Date(),
-    );
-    if (made.ok) await trips.upsert(made.trip);
-    await act(async () => hook.result.current.setStatus('IS', 'wishlist'));
-    await act(async () => hook.result.current.setStatus('JP', 'visited'));
-    expect((await trips.list()).map((t) => t.id)).toEqual(['x']);
-  });
-
-  it('undoing the mark takes the untouched trip away', async () => {
-    const { trips, hook } = setup();
-    await act(async () => hook.result.current.setStatus('IT', 'visited'));
     await act(async () => hook.result.current.restore('IT', undefined));
     expect(await trips.list()).toEqual([]);
   });

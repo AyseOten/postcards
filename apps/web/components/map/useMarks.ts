@@ -1,17 +1,7 @@
 'use client';
 
-import { useMarks as useSharedMarks } from '@postcards/app';
-import type { MarksRepository, TripsRepository } from '@postcards/data';
-import { tripsRepository } from '../../lib/repositories';
-import { useLocale } from '../I18nProvider';
-
 /**
- * The shared `useMarks` (packages/app, ADR 0035) with the web's trips and language. Marking a
- * country "Gittim" adds an automatic trip there; pass null to turn that off.
+ * The shared `useMarks` (packages/app, ADR 0035). Marking adds no trip any more (ADR 0032,
+ * revised 2026-12-10): Seyahatler suggests the country instead.
  */
-export function useMarks(
-  repository: MarksRepository,
-  trips: TripsRepository | null = tripsRepository,
-) {
-  return useSharedMarks(repository, trips, useLocale());
-}
+export { useMarks } from '@postcards/app';

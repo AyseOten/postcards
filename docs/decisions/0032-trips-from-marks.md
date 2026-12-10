@@ -22,4 +22,23 @@ The product owner asked that marking a country on the map or on its page add a t
 - Rejected:
   - **A year-only trip:** it needs a new field and a schema change in Supabase.
   - **Backfilling existing marks:** it is noisy, and it would be hard to undo for a user who did not ask for it.
-- To revert, pass `null` as the trips repository in `useMarks` and as the marks repository in `useTrips`.
+- To revert the year rule, pass `null` as the marks repository in `useTrips`.
+
+## Revision (2026-12-10, with the product owner): suggestions instead of automatic trips
+
+Marking a country no longer adds a trip. Marking and unmarking created and removed trip records
+in the background; on Seyahatler people asked "did I add these?", and asking at every mark would
+break one-tap marking (ADR 0009).
+
+- **Suggestions:** Seyahatler shows "Haritandaki ülkeler · N": the countries marked Gittim or
+  Yaşadım that no trip has (`tripSuggestions`), as small chips, so 40 countries take a few lines.
+  They are computed from the marks, never stored.
+- **A real trip** is made only when the user taps a chip and chooses "Tarih ekle" or "Anı ekle"
+  (`autoTrip`), and the trip page opens with its dates form or its memory form.
+- **Old automatic trips:** those nobody touched (no dates, extra stop details, flights, spending,
+  checklist, reservations, edits or memories; `retirableAutoTrips`) are removed once per device
+  (`retireAutoTripsOnce`, through the outbox, so the account and other devices follow). Their
+  countries show as suggestions instead. Touched ones stay as real trips.
+- **First-visit years** still follow dated trips (`firstVisitYearsFromTrips`, unchanged).
+- **Memories** are written in trips (2026-12-10); a country you have been to with no trip gets one
+  when "Anı ekle" is chosen, on its suggestion chip or its country page.

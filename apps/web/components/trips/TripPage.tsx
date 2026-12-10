@@ -108,7 +108,7 @@ export function TripPage({
   const { marks, setStatus, remove: unmark } = useMarks(marksRepo);
   const { memories, save: saveMemory, remove: removeMemory } = useMemories(postcardsRepo);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(() => askedFor('edit', 'dates'));
   const [undo, setUndo] = useState<Undo>();
   const [deleted, setDeleted] = useState<Trip>();
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
@@ -568,13 +568,18 @@ export function TripPage({
  * oldest first, and "Anı ekle" with the trip's month already filled in. Before the trip starts it
  * only says what will collect here.
  */
-/** True when the page was opened from "Anı ekle" on a country page (?memory=new). */
-function askedForMemory(): boolean {
+/**
+ * What the page was opened for: ?memory=new ("Anı ekle" on a country page or a suggestion) or
+ * ?edit=dates ("Tarih ekle" on a suggestion, 2026-12-10). Read at first render; the trip comes
+ * from the device, so these parts never render on the server.
+ */
+function askedFor(param: 'memory' | 'edit', value: string): boolean {
   return (
     typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('memory') === 'new'
+    new URLSearchParams(window.location.search).get(param) === value
   );
 }
+const askedForMemory = () => askedFor('memory', 'new');
 
 function TripMemories({
   tripId,

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import {
   getPlaceName,
-  isBeenThere,
   localDay,
   memoriesOfTrip,
   newTrip,
@@ -20,17 +19,20 @@ import {
   yearRecap,
   type CountryCode,
   type Trip,
+  autoTrip,
+  tripSuggestions,
 } from '@postcards/core';
 import { flightKm } from '@postcards/core/airports';
-import type {
-  DocumentsRepository,
-  MarksRepository,
-  PostcardsRepository,
-  TripsRepository,
+import {
+  retireAutoTripsOnce,
+  type DocumentsRepository,
+  type MarksRepository,
+  type PostcardsRepository,
+  type TripsRepository,
 } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { formatDateRange, newId, tripCountdown } from '@postcards/app';
+import { formatDateRange, newId, notifyDataChanged, tripCountdown } from '@postcards/app';
 import {
   documentsRepository,
   marksRepository,
@@ -42,6 +44,7 @@ import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';
 import { CountryPicker } from './CountryPicker';
+import { SuggestionDialog } from './SuggestionDialog';
 import { money, useMoney } from '../useMoney';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
@@ -103,10 +106,29 @@ export function TripsView({
     km: past.flatMap((t) => t.flights).reduce((sum, f) => sum + (flightKm(f.from, f.to) ?? 0), 0),
   };
 
-  /** The most recently marked visited or lived country, for the empty state's suggestion. */
-  const lastVisited = [...marks]
-    .filter(isBeenThere)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  // Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10).
+  const suggestions = loaded ? tripSuggestions(marks, trips) : [];
+  const [suggested, setSuggested] = useState<CountryCode>();
+  // Once per device: the old automatic trips nobody touched become suggestions.
+  useEffect(() => {
+    if (!loaded) return;
+    void retireAutoTripsOnce(repository, postcardsRepo)
+      .then((count) => {
+        if (count) notifyDataChanged();
+      })
+      .catch(() => undefined);
+  }, [loaded, repository, postcardsRepo]);
+
+  /** Makes the suggested country a real trip and opens it for dates or a memory. */
+  async function fromSuggestion(code: CountryCode, next: 'dates' | 'memory') {
+    setSuggested(undefined);
+    const trip = autoTrip(code, trips, { trip: newId(), stop: newId() }, name(code), new Date());
+    if (!trip || !(await save(trip))) return;
+    track({ name: 'trip_created' });
+    router.push(
+      `/${locale}/trips/${trip.id}${next === 'dates' ? '?edit=dates' : '?memory=new#trip-memories'}`,
+    );
+  }
 
   async function create(input: {
     title: string;
@@ -150,25 +172,10 @@ export function TripsView({
 
       {creating && <NewTripForm onCancel={() => setCreating(false)} onCreate={create} />}
 
-      {loaded && trips.length === 0 && !creating && (
+      {loaded && trips.length === 0 && suggestions.length === 0 && !creating && (
         <section className={styles.empty}>
           <h2 className={styles.sectionTitle}>{messages.trips.emptyTitle}</h2>
           <p className={styles.muted}>{messages.trips.emptyText}</p>
-          {lastVisited && (
-            <p className={styles.suggest}>
-              <span className={styles.flagChip} aria-hidden="true">
-                <Flag code={lastVisited.countryCode} />
-              </span>
-              {format(messages.trips.suggest, { country: name(lastVisited.countryCode) })}
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => void create({ title: '', country: lastVisited.countryCode })}
-              >
-                {messages.trips.suggestAdd}
-              </button>
-            </p>
-          )}
         </section>
       )}
 
@@ -246,6 +253,37 @@ export function TripsView({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {suggestions.length > 0 && (
+        <section className={styles.section} aria-labelledby="trips-suggestions">
+          <h2 id="trips-suggestions" className={styles.sectionTitle}>
+            {messages.trips.suggestionsTitle} · {suggestions.length}
+          </h2>
+          <p className={styles.undatedHint}>{messages.trips.suggestionsHint}</p>
+          <ul className={styles.suggestions}>
+            {suggestions.map((mark) => (
+              <li key={mark.countryCode}>
+                <button
+                  type="button"
+                  className={styles.suggestion}
+                  onClick={() => setSuggested(mark.countryCode)}
+                >
+                  <span className={styles.flagChip} aria-hidden="true">
+                    <Flag code={mark.countryCode} />
+                  </span>
+                  {name(mark.countryCode)}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <SuggestionDialog
+            country={suggested ? name(suggested) : undefined}
+            onClose={() => setSuggested(undefined)}
+            onDates={() => suggested && void fromSuggestion(suggested, 'dates')}
+            onMemory={() => suggested && void fromSuggestion(suggested, 'memory')}
+          />
         </section>
       )}
     </div>
