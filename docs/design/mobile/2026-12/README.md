@@ -8,7 +8,10 @@ owner wins (e.g. ⋯ in a card's corner); every PR says where it differs and why
 |---|---|---|
 | `harita_mobil_ana_sayfa.html`, `harita_mobil_ana_sayfa_koyu_tema.html` | Harita (light, dark) | 3 (built) |
 | `seyahatler_liste_mobil.html` | Seyahatler list | 5 (built) |
-| `tokyo_seyahati_mobil_yeni_kartlar.html` | Trip page, collapsible cards | 5 |
+| `seyahat_detay_avrupa_2026_mobil_a_k.html`, `seyahat_detay_avrupa_2026_mobil_koyu.html` | Trip page with the map cover and stop tabs (light, dark; 2026-12-10, replaces the card order of the Tokyo design) | 5 |
+| `seyahat_detay_tek_lke_mobil.html` | Trip page, one country | 5 |
+| `seyahat_detay_durak_yok_mobil_bo_durum.html` | Trip page, no stops yet | 5 |
+| `tokyo_seyahati_mobil_yeni_kartlar.html` | Trip page, collapsible cards (the cards themselves) | 5 (built) |
 | `maldivler_tatili_mobil_yakla_an.html` | Upcoming trip | 5 |
 | `lizbon_porto_mobil_an_lar_dolu.html` | Past trip with memories | 5 |
 | `pasaport_koleksiyon_mobil.html` | Pasaport | 4 |

@@ -13,8 +13,11 @@ export function Card({
   right,
   collapsible = false,
   initiallyOpen = false,
+  forceOpen = false,
   children,
 }: {
+  /** Kept open while something inside needs it (a form the page asked for). */
+  forceOpen?: boolean;
   title: string;
   /** A glanceable line under the title ("2 kayıt · Park Hotel"). */
   summary?: string;
@@ -25,7 +28,8 @@ export function Card({
   children?: ReactNode;
 }) {
   const { colors } = useTheme();
-  const [open, setOpen] = useState(!collapsible || initiallyOpen);
+  const [openState, setOpen] = useState(!collapsible || initiallyOpen);
+  const open = openState || forceOpen;
   const head = (
     <View style={styles.head}>
       <View style={styles.headText}>

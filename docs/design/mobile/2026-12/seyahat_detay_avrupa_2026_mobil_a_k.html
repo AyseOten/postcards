@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avrupa 2026 — Postcards (Mobil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div id="app-shell" class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col relative pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Full-Width Flat Country Map Cover (~40% viewport height = 336px) -->
+    <section id="map-cover" aria-label="Avrupa 2026 rota haritası" class="relative w-full h-[336px] bg-light-map-surface dark:bg-dark-map-surface overflow-hidden shrink-0 transition-all duration-surface-enter">
+      <!-- Flat Vector Country Map (Light) -->
+      <svg viewBox="0 0 390 336" class="w-full h-full dark:hidden" role="img" aria-label="İstanbul, Lizbon, Porto ve San Sebastián düz ülke haritası">
+        <!-- Neighboring Untinted Countries -->
+        <path d="M-10,20 L110,16 L132,78 L80,104 L-10,92 Z" fill="#C7D7E8"></path>
+        <path d="M225,18 L398,26 L398,176 L278,166 L248,108 Z" fill="#C7D7E8"></path>
+        <path d="M180,22 L245,26 L266,94 L208,116 L170,74 Z" fill="#C7D7E8"></path>
+        <!-- Tinted Trip Countries: France, Spain, Portugal, Türkiye -->
+        <!-- France -->
+        <path d="M126,64 L214,68 L224,148 L156,158 L118,120 Z" fill="#9ED2CE"></path>
+        <!-- Spain -->
+        <path d="M56,144 L172,148 L192,238 L120,264 L54,236 Z" fill="#7AC3BE"></path>
+        <!-- Portugal -->
+        <path d="M36,156 L72,158 L70,254 L32,248 Z" fill="#147D78"></path>
+        <!-- Türkiye (origin right edge) -->
+        <path d="M294,168 L390,164 L390,236 L296,232 Z" fill="#A6C1D8"></path>
+
+        <!-- Flight Arc: IST -> LIS -->
+        <path d="M342,196 Q198,84 52,226" fill="none" stroke="#F27A65" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"></path>
+        <!-- Ground Dashed Lines: 1 Lizbon -> 2 Porto -> 3 San Sebastián -->
+        <path d="M52,226 L56,182" fill="none" stroke="#183B56" stroke-width="2.2" stroke-dasharray="3.5 3.5" stroke-linecap="round"></path>
+        <path d="M56,182 Q96,152 146,154" fill="none" stroke="#183B56" stroke-width="2.2" stroke-dasharray="3.5 3.5" stroke-linecap="round"></path>
+
+        <!-- Airport Code Labels -->
+        <rect x="326" y="205" width="32" height="16" rx="4" fill="#FFFFFF" opacity="0.92"></rect>
+        <text x="342" y="216" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#183B56">IST</text>
+
+        <rect x="14" y="220" width="28" height="16" rx="4" fill="#FFFFFF" opacity="0.92"></rect>
+        <text x="28" y="231" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#183B56">LIS</text>
+
+        <rect x="14" y="174" width="32" height="16" rx="4" fill="#FFFFFF" opacity="0.92"></rect>
+        <text x="30" y="185" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#183B56">OPO</text>
+
+        <rect x="158" y="146" width="30" height="16" rx="4" fill="#FFFFFF" opacity="0.92"></rect>
+        <text x="173" y="157" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#183B56">EAS</text>
+
+        <!-- Origin Pin IST -->
+        <circle cx="342" cy="196" r="5" fill="#183B56"></circle>
+        <circle cx="342" cy="196" r="2.2" fill="#FFFFFF"></circle>
+
+        <!-- Numbered Round Stop Pins -->
+        <!-- 1: Lizbon -->
+        <circle cx="52" cy="226" r="12" fill="#183B56" stroke="#FFFFFF" stroke-width="2"></circle>
+        <text x="52" y="230" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+        <!-- 2: Porto -->
+        <circle cx="56" cy="182" r="12" fill="#183B56" stroke="#FFFFFF" stroke-width="2"></circle>
+        <text x="56" y="186" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+        <!-- 3: San Sebastián -->
+        <circle cx="146" cy="154" r="12" fill="#183B56" stroke="#FFFFFF" stroke-width="2"></circle>
+        <text x="146" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+      </svg>
+
+      <!-- Flat Vector Country Map (Dark) -->
+      <svg viewBox="0 0 390 336" class="w-full h-full hidden dark:block" role="img" aria-label="İstanbul, Lizbon, Porto ve San Sebastián düz ülke haritası">
+        <path d="M-10,20 L110,16 L132,78 L80,104 L-10,92 Z" fill="#233447"></path>
+        <path d="M225,18 L398,26 L398,176 L278,166 L248,108 Z" fill="#233447"></path>
+        <path d="M180,22 L245,26 L266,94 L208,116 L170,74 Z" fill="#233447"></path>
+        <path d="M126,64 L214,68 L224,148 L156,158 L118,120 Z" fill="#1A4246"></path>
+        <path d="M56,144 L172,148 L192,238 L120,264 L54,236 Z" fill="#1E5B5E"></path>
+        <path d="M36,156 L72,158 L70,254 L32,248 Z" fill="#2AA79F"></path>
+        <path d="M294,168 L390,164 L390,236 L296,232 Z" fill="#294058"></path>
+
+        <path d="M342,196 Q198,84 52,226" fill="none" stroke="#F4A090" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"></path>
+        <path d="M52,226 L56,182" fill="none" stroke="#9CC0E4" stroke-width="2.2" stroke-dasharray="3.5 3.5" stroke-linecap="round"></path>
+        <path d="M56,182 Q96,152 146,154" fill="none" stroke="#9CC0E4" stroke-width="2.2" stroke-dasharray="3.5 3.5" stroke-linecap="round"></path>
+
+        <rect x="326" y="205" width="32" height="16" rx="4" fill="#16212E" opacity="0.92"></rect>
+        <text x="342" y="216" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#E6EDF5">IST</text>
+
+        <rect x="14" y="220" width="28" height="16" rx="4" fill="#16212E" opacity="0.92"></rect>
+        <text x="28" y="231" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#E6EDF5">LIS</text>
+
+        <rect x="14" y="174" width="32" height="16" rx="4" fill="#16212E" opacity="0.92"></rect>
+        <text x="30" y="185" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#E6EDF5">OPO</text>
+
+        <rect x="158" y="146" width="30" height="16" rx="4" fill="#16212E" opacity="0.92"></rect>
+        <text x="173" y="157" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#E6EDF5">EAS</text>
+
+        <circle cx="342" cy="196" r="5" fill="#2F6191"></circle>
+        <circle cx="342" cy="196" r="2.2" fill="#E6EDF5"></circle>
+
+        <circle cx="52" cy="226" r="12" fill="#2F6191" stroke="#E6EDF5" stroke-width="2"></circle>
+        <text x="52" y="230" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+        <circle cx="56" cy="182" r="12" fill="#2F6191" stroke="#E6EDF5" stroke-width="2"></circle>
+        <text x="56" y="186" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">2</text>
+        <circle cx="146" cy="154" r="12" fill="#2F6191" stroke="#E6EDF5" stroke-width="2"></circle>
+        <text x="146" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+      </svg>
+
+      <!-- Top Overlay Controls: Round Back (left) + Round Theme & More (right) -->
+      <div class="absolute top-3 left-4 right-4 flex items-center justify-between z-10">
+        <a href="#seyahatler" aria-label="Seyahatlere dön" class="w-9 h-9 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface shadow-[0_2px_10px_rgba(24,59,86,0.12)] inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleTheme()" aria-label="Temayı değiştir" class="w-9 h-9 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface shadow-[0_2px_10px_rgba(24,59,86,0.12)] inline-flex items-center justify-center">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="Seyahat seçenekleri" class="w-9 h-9 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface shadow-[0_2px_10px_rgba(24,59,86,0.12)] inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Route Distance Pill -->
+      <div id="map-pill" class="absolute bottom-9 left-4 px-2.5 py-1 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface shadow-[0_2px_8px_rgba(24,59,86,0.10)] font-label text-label-sm tabular-nums z-10">
+        <span data-design-text-token="label-sm">IST → LIS · 3.240 km</span>
+      </div>
+    </section>
+
+    <!-- 2. Overlapping Sheet with Drag Handle -->
+    <main id="sheet-content" class="relative z-20 -mt-6 rounded-t-card bg-light-background dark:bg-dark-background px-page-margin pt-2.5 pb-6 flex flex-col gap-gutter-lg shadow-[0_-4px_16px_rgba(24,59,86,0.06)]">
+      <!-- Drag Handle -->
+      <div class="w-9 h-1 rounded-full bg-light-border dark:bg-dark-border mx-auto" aria-hidden="true"></div>
+
+      <!-- Trip Title, Dates, Flags & Countdown -->
+      <header class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <!-- Portugal Flag -->
+            <svg class="w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-label="Portekiz"><rect width="7" height="12" fill="#006600"></rect><rect x="7" width="11" height="12" fill="#FF0000"></rect><circle cx="7" cy="6" r="2.2" fill="#FFCC00"></circle></svg>
+            <!-- Spain Flag -->
+            <svg class="w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-label="İspanya"><rect width="18" height="3" fill="#AA151B"></rect><rect y="3" width="18" height="6" fill="#F1BF00"></rect><rect y="9" width="18" height="3" fill="#AA151B"></rect></svg>
+            <!-- France Flag -->
+            <svg class="w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-label="Fransa"><rect width="6" height="12" fill="#002395"></rect><rect x="6" width="6" height="12" fill="#FFFFFF"></rect><rect x="12" width="6" height="12" fill="#ED2939"></rect></svg>
+          </div>
+
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-coral-tint dark:bg-dark-coral-tint text-light-primary dark:text-dark-on-surface font-label text-label-sm tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">12 gün kaldı</span>
+          </span>
+        </div>
+
+        <h1 class="font-headline text-headline-lg text-light-primary dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">Avrupa 2026</h1>
+        <p class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="body-md">7 May – 30 Eyl 2026 · 146 gün</p>
+      </header>
+
+      <!-- 3. Horizontal Stop Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-0.5" role="tablist" aria-label="Seyahat durakları">
+        <button type="button" role="tab" aria-selected="true" onclick="selectStop(0, this)" class="stop-tab h-9 px-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          1 · Lizbon · 7–12 May
+        </button>
+        <button type="button" role="tab" aria-selected="false" onclick="selectStop(1, this)" class="stop-tab h-9 px-3 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface-secondary dark:text-dark-on-surface-secondary shadow-[0_1px_4px_rgba(24,59,86,0.05)] font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          2 · Porto · 12–19 May
+        </button>
+        <button type="button" role="tab" aria-selected="false" onclick="selectStop(2, this)" class="stop-tab h-9 px-3 rounded-full bg-light-surface dark:bg-dark-surface text-light-on-surface-secondary dark:text-dark-on-surface-secondary shadow-[0_1px_4px_rgba(24,59,86,0.05)] font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          3 · San Sebastián · 20–28 May
+        </button>
+      </div>
+
+      <!-- 4. Selected Stop Card + Memories -->
+      <section aria-labelledby="stop-card-title" class="bg-light-surface dark:bg-dark-surface rounded-card overflow-hidden shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col">
+        <!-- Wide City Photo -->
+        <div class="relative w-full h-40 overflow-hidden">
+          <img id="stop-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrDcKQyz1Ahal92cAre6YHEHganGlEw-5MJjvZX3rg0bD5tyWkcuxYCKF_TQ2xYYz2Q-skuhFTbAjNH_nVY29t9wMAgWlhTzdf5-2wdrBIDdCW-vUE6MIcJuzqD0lhWTPqYj-kthEGpOYCnemVUWUi8E4Vj3ruWsgfrO5xqlyWpmSYfnWObOZvnuBotcFg9Wn26tO8pdDT533pLlGM2PvY6QXu3W1noeOAy-YPorKpf2IxOx6EVVVPdBdbbjnQ_q" alt="Lizbon gün batımı manzarası" class="w-full h-full object-cover">
+          <span id="stop-transport-badge" class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface font-label text-label-sm shadow-[0_2px_8px_rgba(24,59,86,0.10)]">
+            <span id="stop-transport-icon" class="material-symbols-outlined text-[14px]" aria-hidden="true">flight</span>
+            <span id="stop-transport-text" data-design-text-token="label-sm">IST → LIS</span>
+          </span>
+        </div>
+
+        <div class="p-gutter-lg flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <h2 id="stop-card-title" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">1 · Lizbon</h2>
+              <span id="stop-dates" class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">7–12 May 2026 · 5 gece</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm" data-design-text-token="label-sm">Portekiz</span>
+          </div>
+
+          <!-- Memories at this stop -->
+          <div class="flex flex-col gap-2 pt-1 border-t border-light-border dark:border-dark-border">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-lg text-light-primary dark:text-dark-on-surface" data-design-text-token="label-lg">Bu duraktaki anılar</span>
+              <span id="stop-mem-count" class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">2 anı</span>
+            </div>
+
+            <div id="stop-memories" class="flex flex-col gap-2">
+              <article class="rounded-lg bg-light-background dark:bg-dark-background p-2.5 flex items-start gap-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrArodh0a0hfwsbWW2-OBez8ZFR7eJkcZGhc4k5agMuzp6r9cPSB8UPuJ5ZtlNDSwHad9Iy4kft2ImlyYOEXWvrrHd3jQ88B3D2tKxOwLK5U7TTITZmpn6Rt4AtV2uifnWdP6EHyDinmdcu_I3Yl-9KhmrAQykmDVXKMOHscdNPYgvFEVae234HY6G7FOaS_z5iKYmNT82WK8zh9UB8hSirhARE93qfK6iyJeN8xc5YpcfZvSNhP_XByttyp" alt="Alfama tramvay sokağı" class="w-12 h-12 rounded-sm object-cover shrink-0">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-md">28 numaralı tramvayla Alfama yokuşları ve akşam fado müziği.</p>
+                  <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">8 May 2026</span>
+                </div>
+              </article>
+
+              <article class="rounded-lg bg-light-background dark:bg-dark-background p-2.5 flex items-start gap-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSHzlYFAzemOuWMDVFW75p2EjrbQjKCa8OgkN80l6Rzlw2hR_n2R42AVnK5xKLP8eM6jNUE3up1kktcCpgr8xXbdK6mvFUz0GX3smD9Y5ZlxdKeaqBly18qXKlKeWZ7P8Kakf81VZBylkpG40RGQM7DuJQa1Y-ZkmHZfCTj3agV5w_7-B1CqA5MYuC1nDTtB_RnPgQD7j48Agbo_0MOYaQNeiXmEAw8CyJx__2KEZ9-k6jV0ipzoXhMB89" alt="Pastel de nata molası" class="w-12 h-12 rounded-sm object-cover shrink-0">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-md">Belém&#39;de sabah kahvesi ve taze pastel de nata.</p>
+                  <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">10 May 2026</span>
+                </div>
+              </article>
+            </div>
+
+            <!-- Single Primary CTA -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-9 px-4 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg mt-1">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">Anı ekle</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Collapsible Cards -->
+      <!-- Hazırlık listesi -->
+      <section aria-labelledby="prep-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-prep&#39;, this)" aria-expanded="false" class="w-full flex flex-col gap-2.5 text-left">
+          <div class="w-full flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-sm bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">checklist</span>
+              </span>
+              <h2 id="prep-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Hazırlık listesi</h2>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-label text-label-sm text-light-on-teal-tint dark:text-dark-on-teal-tint bg-light-teal-tint dark:bg-dark-teal-tint px-2.5 py-0.5 rounded-full tabular-nums" data-design-text-token="label-sm">7/10 hazır</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary chevron-icon" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface overflow-hidden">
+            <div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 70%"></div>
+          </div>
+        </button>
+        <div id="body-prep" class="hidden flex-col gap-2 pt-1">
+          <label class="flex items-center gap-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+            <input type="checkbox" checked class="rounded-sm border-0 bg-light-muted-surface dark:bg-dark-muted-surface text-light-teal focus:ring-0"> Schengen vizesi &amp; pasaport
+          </label>
+          <label class="flex items-center gap-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+            <input type="checkbox" class="rounded-sm border-0 bg-light-muted-surface dark:bg-dark-muted-surface text-light-teal focus:ring-0"> Eurail tren bileti onayı
+          </label>
+        </div>
+      </section>
+
+      <!-- Rezervasyonlar -->
+      <section aria-labelledby="bookings-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-bookings&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">confirmation_number</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <h2 id="bookings-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Rezervasyonlar</h2>
+              <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">4 kayıt · TK 1759 &amp; Independente</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="body-bookings" class="hidden flex-col gap-2 pt-1">
+          <div class="rounded-md bg-light-background dark:bg-dark-background p-3 flex items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-primary dark:text-dark-on-surface">TK 1759 · IST → LIS</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums">7 May 08:40 → 11:35 · Koltuk 12F</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">Onaylı</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Harcamalar -->
+      <section aria-labelledby="expenses-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-expenses&#39;, this)" aria-expanded="false" class="w-full flex flex-col gap-2.5 text-left">
+          <div class="w-full flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">payments</span>
+              </span>
+              <h2 id="expenses-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Harcamalar</h2>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-title text-title-md text-light-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">₺68.400</span>
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary chevron-icon" aria-hidden="true">expand_more</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface overflow-hidden flex gap-0.5">
+            <div class="h-full bg-light-primary dark:bg-dark-primary" style="width: 44%"></div>
+            <div class="h-full bg-light-teal dark:bg-dark-teal" style="width: 26%"></div>
+            <div class="h-full bg-light-coral dark:bg-dark-coral" style="width: 18%"></div>
+            <div class="h-full bg-light-on-surface-secondary dark:bg-dark-on-surface-secondary" style="width: 12%"></div>
+          </div>
+        </button>
+        <div id="body-expenses" class="hidden flex-col gap-2 pt-1">
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Harcamalar yalnızca bu cihazda kalır; hiçbir paylaşıma girmez.</span>
+        </div>
+      </section>
+
+      <!-- Hava ve saat -->
+      <section aria-labelledby="weather-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-weather&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-light-background dark:bg-dark-background text-light-teal dark:text-dark-teal inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">wb_sunny</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <h2 id="weather-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Hava ve saat</h2>
+              <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Lizbon 19:40 · 22°/15° · -2 saat</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="body-weather" class="hidden flex-col gap-2 pt-1">
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Güneşli ve ılık · Yağış olasılığı %5</span>
+        </div>
+      </section>
+
+      <!-- Belgeler -->
+      <section aria-labelledby="docs-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleCard(&#39;body-docs&#39;, this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-light-background dark:bg-dark-background text-light-primary dark:text-dark-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">folder_open</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <h2 id="docs-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Belgeler</h2>
+              <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">3 dosya · yalnızca bu cihazda</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="body-docs" class="hidden flex-col gap-2 pt-1">
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">e-Bilet TK 1759.pdf · Otel Onayı.pdf · Sigorta.pdf</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 6. Floating "Harita" / "Liste" Toggle Pill at Bottom Center -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
+      <div class="inline-flex items-center p-1 rounded-full bg-light-surface dark:bg-dark-surface shadow-[0_4px_16px_rgba(24,59,86,0.16)]" role="group" aria-label="Görünüm seçimi">
+        <button type="button" onclick="setViewMode(&#39;map&#39;, this)" class="view-pill h-8 px-3.5 rounded-full inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>
+          <span>Harita</span>
+        </button>
+        <button type="button" onclick="setViewMode(&#39;list&#39;, this)" class="view-pill h-8 px-3.5 rounded-full inline-flex items-center gap-1.5 font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">view_agenda</span>
+          <span>Liste</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="fb3f13d56fdedcf1===../../images/lisbon_rooftops_sunset.jpg|||e076cba6256e9712===../../images/porto_ribeira_bridge.jpg|||35e973106d878ae9===../../images/porto_river_sunset.jpg">
+    const stops = [
+      {
+        title: '1 · Lizbon',
+        dates: '7–12 May 2026 · 5 gece',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrDcKQyz1Ahal92cAre6YHEHganGlEw-5MJjvZX3rg0bD5tyWkcuxYCKF_TQ2xYYz2Q-skuhFTbAjNH_nVY29t9wMAgWlhTzdf5-2wdrBIDdCW-vUE6MIcJuzqD0lhWTPqYj-kthEGpOYCnemVUWUi8E4Vj3ruWsgfrO5xqlyWpmSYfnWObOZvnuBotcFg9Wn26tO8pdDT533pLlGM2PvY6QXu3W1noeOAy-YPorKpf2IxOx6EVVVPdBdbbjnQ_q',
+        icon: 'flight',
+        transport: 'IST → LIS',
+        country: 'Portekiz',
+        count: '2 anı'
+      },
+      {
+        title: '2 · Porto',
+        dates: '12–19 May 2026 · 7 gece',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrBIWlaCC1ZPdXQ34lOfQXepkf9k0n-hoQ1QXLZgEsM3TKEu3W9ZwKU-AhRxtFAKnR_rvX9fQX4l0HentSxRRn9lKjAMbqvHDUnhW2QhVUjlBdRTuFc_iSW46-T8cdQyXN8sc7QLyasYOm5g6zC_XQ5Fy6Os4YW_R-bhmYlgVPEspaAlPmUyj7PIzBUXWHPxkyf3HN9Aj4FtBFD6GuYptr5l8afx1sxowEDpBdB2Rd0cM2Gwycpp-iCmNlSYP1s',
+        icon: 'train',
+        transport: 'Tren',
+        country: 'Portekiz',
+        count: '1 anı'
+      },
+      {
+        title: '3 · San Sebastián',
+        dates: '20–28 May 2026 · 8 gece',
+        photo: 'https://lh3.googleusercontent.com/aida/ALJJyrAveKTa7Qb_yx2gW_cudUnaIbxntNFtoxu6l6MvCB_LneCIAMo-9KeLUZ4l5oexZqWknf3hp_0G5q7b6r7QAAHzYtcELTI0KfUFJNcDvSGWw6hnvwyXqYfyRrL97kOuOO4-Zk4BPxYR4jexmTkovTS-eHQtoYXtM7j3Oa9LXFUfHEJl9tL8bZoGdnSJQ-ynXd8gPxA62CmDjaC_kb5ZK35dBSqpDmhCgNx_rJhY0OtYu0rYmocdV1_Vrsuh',
+        icon: 'train',
+        transport: 'Tren',
+        country: 'İspanya',
+        count: 'Henüz anı yok'
+      }
+    ];
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function selectStop(idx, btn) {
+      document.querySelectorAll('.stop-tab').forEach(b => {
+        b.setAttribute('aria-selected', 'false');
+        b.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+        b.classList.add('bg-light-surface', 'dark:bg-dark-surface', 'text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary', 'shadow-[0_1px_4px_rgba(24,59,86,0.05)]');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+      btn.classList.remove('bg-light-surface', 'dark:bg-dark-surface', 'text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary', 'shadow-[0_1px_4px_rgba(24,59,86,0.05)]');
+
+      const s = stops[idx];
+      document.getElementById('stop-card-title').textContent = s.title;
+      document.getElementById('stop-dates').textContent = s.dates;
+      document.getElementById('stop-photo').src = s.photo;
+      document.getElementById('stop-transport-icon').textContent = s.icon;
+      document.getElementById('stop-transport-text').textContent = s.transport;
+      document.getElementById('stop-mem-count').textContent = s.count;
+    }
+
+    function toggleCard(bodyId, btn) {
+      const body = document.getElementById(bodyId);
+      const isHidden = body.classList.toggle('hidden');
+      body.classList.toggle('flex', !isHidden);
+      btn.setAttribute('aria-expanded', String(!isHidden));
+      const chev = btn.querySelector('.chevron-icon');
+      if (chev) chev.textContent = isHidden ? 'expand_more' : 'expand_less';
+    }
+
+    function setViewMode(mode, btn) {
+      document.querySelectorAll('.view-pill').forEach(b => {
+        b.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+        b.classList.add('text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary');
+      });
+      btn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+      btn.classList.remove('text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary');
+
+      const map = document.getElementById('map-cover');
+      const sheet = document.getElementById('sheet-content');
+      if (mode === 'map') {
+        map.classList.remove('h-[336px]');
+        map.classList.add('h-screen');
+        sheet.classList.add('hidden');
+      } else {
+        map.classList.remove('h-screen');
+        map.classList.add('h-[336px]');
+        sheet.classList.remove('hidden');
+      }
+    }
+  </script>
+
+
+</body></html>

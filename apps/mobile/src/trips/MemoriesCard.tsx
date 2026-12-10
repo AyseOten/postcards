@@ -37,7 +37,13 @@ export function MemoriesCard({
   initiallyAdding,
   onSave,
   onRemove,
+  embedded,
 }: {
+  /**
+   * Inside a stop's card (2026-12-10 design): "Bu duraktaki anılar" with the count, and "+ Anı
+   * ekle" across the bottom, instead of a card of its own.
+   */
+  embedded?: boolean;
   tripId: string;
   countries: readonly CountryCode[];
   start: string | undefined;
@@ -69,24 +75,8 @@ export function MemoriesCard({
       { text: messages.trips.cancel, style: 'cancel' },
     ]);
 
-  return (
-    <Card
-      title={messages.trips.memories}
-      summary={
-        memories.length
-          ? `${format(messages.trips.memoriesCount, { count: memories.length })} · ${messages.trips.memoriesHint}`
-          : messages.trips.memoriesHint
-      }
-      right={
-        canAdd && !adding ? (
-          <Button
-            label={`+ ${messages.memories.add}`}
-            kind="primary"
-            onPress={() => setAdding(true)}
-          />
-        ) : undefined
-      }
-    >
+  const body = (
+    <>
       {adding && chosen ? (
         <View style={styles.form}>
           {countries.length > 1 ? (
@@ -200,6 +190,40 @@ export function MemoriesCard({
           </View>
         ),
       )}
+    </>
+  );
+  const add =
+    canAdd && !adding ? (
+      <Button label={`+ ${messages.memories.add}`} kind="primary" onPress={() => setAdding(true)} />
+    ) : undefined;
+  if (embedded)
+    return (
+      <View style={[styles.embedded, { borderTopColor: colors.border }]}>
+        <View style={styles.embeddedHead}>
+          <Text style={[styles.label, { color: colors.accentText }]} accessibilityRole="header">
+            {messages.trips.stopMemories}
+          </Text>
+          {memories.length ? (
+            <Text style={[styles.small, { color: colors.textMuted }]}>
+              {format(messages.trips.memoriesCount, { count: memories.length })}
+            </Text>
+          ) : null}
+        </View>
+        {body}
+        {add}
+      </View>
+    );
+  return (
+    <Card
+      title={messages.trips.memories}
+      summary={
+        memories.length
+          ? `${format(messages.trips.memoriesCount, { count: memories.length })} · ${messages.trips.memoriesHint}`
+          : messages.trips.memoriesHint
+      }
+      right={add}
+    >
+      {body}
     </Card>
   );
 }
@@ -335,6 +359,12 @@ function MemoryForm({
 
 const styles = StyleSheet.create({
   form: { gap: nativeSpacing.sm },
+  embedded: {
+    gap: nativeSpacing.sm,
+    paddingTop: nativeSpacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  embeddedHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   empty: { gap: nativeSpacing.xs / 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
   chip: {

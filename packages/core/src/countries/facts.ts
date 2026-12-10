@@ -65,3 +65,14 @@ export function getCountryFacts(code: CountryCode): CountryFacts {
 }
 
 export { FACTS_SOURCE_DATE } from './facts.generated';
+
+/**
+ * A copy `width` px wide (or the original when smaller): 960 for cards, 500 for stamps. Our own
+ * Unsplash copies have a 640 px card copy. Shared by the web and the phone's stop cards.
+ */
+export function cardPhoto(photo: CountryPhoto, width: 960 | 500 = 960): string {
+  if (photo.url.startsWith('/photos/')) return photo.url.replace(/\.jpg$/, '-640.jpg');
+  const match = /\/(\d+)px-[^/]+$/.exec(photo.url);
+  if (!match || photo.width <= width) return photo.url;
+  return photo.url.replace(`/${match[1]}px-`, `/${width}px-`);
+}

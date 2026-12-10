@@ -13,10 +13,5 @@ export function photoSrcSet(photo: CountryPhoto): string | undefined {
     .join(', ');
 }
 
-/** A Commons copy `width` px wide (or the original when smaller): 960 for cards, 500 for stamps. */
-export function cardPhoto(photo: CountryPhoto, width: 960 | 500 = 960): string {
-  if (photo.url.startsWith('/photos/')) return photo.url.replace(/\.jpg$/, '-640.jpg');
-  const match = /\/(\d+)px-[^/]+$/.exec(photo.url);
-  if (!match || photo.width <= width) return photo.url;
-  return photo.url.replace(`/${match[1]}px-`, `/${width}px-`);
-}
+/** A copy for cards and stamps; shared with the phone (packages/core). */
+export { cardPhoto } from '@postcards/core/facts';

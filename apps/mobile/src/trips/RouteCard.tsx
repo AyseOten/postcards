@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatDateRange, newId } from '@postcards/app';
 import {
@@ -40,7 +40,10 @@ export function RouteCard({
   trip,
   onChange,
   onRemoved,
+  addStop = 0,
 }: {
+  /** Raised by "+ Durak ekle" elsewhere on the page: the stop form opens here. */
+  addStop?: number;
   trip: Trip;
   /** False when the trip could not be saved (the core checks refused it). */
   onChange: (changes: Partial<Trip>) => Promise<boolean>;
@@ -49,6 +52,9 @@ export function RouteCard({
   const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const [editing, setEditing] = useState<Editing>();
+  useEffect(() => {
+    if (addStop) setEditing({ kind: 'stop' });
+  }, [addStop]);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const number = new Intl.NumberFormat(locale);
   const route = tripRoute(trip);
@@ -120,7 +126,15 @@ export function RouteCard({
   );
 
   return (
-    <Card title={messages.trips.route} summary={summary || undefined}>
+    // Collapsible like the other cards (2026-12-10 design); open while a form is in it, and while
+    // the trip has no route yet.
+    <Card
+      title={messages.trips.route}
+      summary={summary || undefined}
+      collapsible
+      initiallyOpen={route.length === 0}
+      forceOpen={Boolean(editing)}
+    >
       {route.length === 0 && !editing ? (
         <Text style={[styles.body, { color: colors.textMuted }]}>{messages.trips.noRoute}</Text>
       ) : null}

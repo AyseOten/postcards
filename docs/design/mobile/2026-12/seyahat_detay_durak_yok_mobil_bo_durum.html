@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonbahar Kaçamağı — Durak Yok · Postcards (Mobil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col relative pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Soft Empty Illustration Cover (replaces map when no stops yet) -->
+    <section aria-label="Durak ekle görseli" class="relative w-full h-[300px] bg-light-map-surface dark:bg-dark-map-surface overflow-hidden shrink-0 flex flex-col items-center justify-center px-6 text-center">
+      <!-- Top Overlay Controls -->
+      <div class="absolute top-3 left-4 right-4 flex items-center justify-between z-10">
+        <a href="#seyahatler" aria-label="Seyahatlere dön" class="w-9 h-9 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface shadow-[0_2px_10px_rgba(24,59,86,0.12)] inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <button type="button" aria-label="Seyahat seçenekleri" class="w-9 h-9 rounded-full bg-light-surface/95 dark:bg-dark-surface/95 text-light-primary dark:text-dark-on-surface shadow-[0_2px_10px_rgba(24,59,86,0.12)] inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+        </button>
+      </div>
+
+      <!-- Soft Travel Journal Illustration -->
+      <div class="flex flex-col items-center gap-3 -mt-2">
+        <div class="relative w-24 h-24 rounded-full bg-light-surface/80 dark:bg-dark-surface/80 flex items-center justify-center shadow-[0_4px_16px_rgba(24,59,86,0.08)]">
+          <svg viewBox="0 0 80 80" class="w-16 h-16" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="#E3F2F1"></circle>
+            <path d="M22,48 Q38,24 58,34" fill="none" stroke="#F27A65" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"></path>
+            <circle cx="22" cy="48" r="5" fill="#183B56"></circle>
+            <circle cx="58" cy="34" r="5.5" fill="#147D78"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Henüz durak eklenmedi</span>
+          <span class="font-label text-label-sm text-light-on-background dark:text-dark-on-surface-secondary max-w-[240px]" data-design-text-token="label-sm">İlk durağını eklediğinde haritan ve rotan burada oluşur.</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-9 px-4 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg shadow-[0_2px_8px_rgba(24,59,86,0.16)]">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_location_alt</span>
+          <span data-design-text-token="label-lg">+ Durak ekle</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Overlapping Sheet -->
+    <main class="relative z-20 -mt-6 rounded-t-card bg-light-background dark:bg-dark-background px-page-margin pt-2.5 pb-6 flex flex-col gap-gutter-lg shadow-[0_-4px_16px_rgba(24,59,86,0.06)]">
+      <div class="w-9 h-1 rounded-full bg-light-border dark:bg-dark-border mx-auto" aria-hidden="true"></div>
+
+      <header class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm" data-design-text-token="label-sm">Taslak plan</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-coral-tint dark:bg-dark-coral-tint text-light-primary dark:text-dark-on-surface font-label text-label-sm tabular-nums">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">64 gün kaldı</span>
+          </span>
+        </div>
+
+        <h1 class="font-headline text-headline-lg text-light-primary dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">Sonbahar Kaçamağı</h1>
+        <p class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="body-md">15–22 Eki 2026 · 7 gün</p>
+      </header>
+
+      <!-- Compact Empty Memories / Plan Prompt Card -->
+      <section class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-md bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+          </span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">İlk durağını seç</span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Şehir veya ülke ekleyerek başla.</span>
+          </div>
+        </div>
+        <button type="button" class="h-8 px-3 rounded-sm bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm shrink-0">Seç</button>
+      </section>
+
+      <!-- Collapsible Cards -->
+      <section class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-sm bg-light-teal-tint text-light-on-teal-tint inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">checklist</span>
+          </span>
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Hazırlık listesi</h2>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Henüz madde eklenmedi</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary" aria-hidden="true">expand_more</span>
+      </section>
+
+      <section class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-sm bg-light-background text-light-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">confirmation_number</span>
+          </span>
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Rezervasyonlar</h2>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">0 kayıt</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary" aria-hidden="true">expand_more</span>
+      </section>
+
+      <section class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-sm bg-light-background text-light-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">payments</span>
+          </span>
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Harcamalar</h2>
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">₺0</span>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary" aria-hidden="true">expand_more</span>
+      </section>
+    </main>
+
+    <!-- Floating Toggle Pill -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30">
+      <div class="inline-flex items-center p-1 rounded-full bg-light-surface shadow-[0_4px_16px_rgba(24,59,86,0.16)]" role="group" aria-label="Görünüm seçimi">
+        <button type="button" class="h-8 px-3.5 rounded-full inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-secondary">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>
+          <span>Harita</span>
+        </button>
+        <button type="button" class="h-8 px-3.5 rounded-full inline-flex items-center gap-1.5 font-label text-label-sm bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">view_agenda</span>
+          <span>Liste</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+
+</body></html>
