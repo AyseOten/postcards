@@ -32,6 +32,7 @@ import {
 } from '@postcards/core';
 import type {
   DocumentsRepository,
+  ListsRepository,
   MarksRepository,
   WeatherRepository,
   PostcardsRepository,
@@ -43,14 +44,15 @@ import { newId } from '@postcards/app';
 import {
   documentsRepository,
   weatherRepository,
+  listsRepository,
   marksRepository,
   postcardsRepository,
   tripsRepository,
 } from '../../lib/repositories';
-import { flightKm, getAirport } from '@postcards/core/airports';
+import { flightKm, getAirport, tripRouteMap } from '@postcards/core/airports';
 import { MemoryForm } from '../explore/MemoriesPanel';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { useMemories } from '@postcards/app';
+import { useLists, useMemories } from '@postcards/app';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
@@ -58,6 +60,8 @@ import { useMarks } from '../map/useMarks';
 import { AirportPicker } from './AirportPicker';
 import { CountryPicker } from './CountryPicker';
 import { RouteMap } from './RouteMap';
+import { StopCard, StopTabs, type StopPhoto } from './StopCard';
+import { TripPlaces } from './TripPlaces';
 import { Spending } from './Spending';
 import { TripChecklist } from './TripChecklist';
 import { TripDocuments } from './TripDocuments';
@@ -91,6 +95,8 @@ export function TripPage({
   postcards: postcardsRepo = postcardsRepository,
   documents: documentsRepo = documentsRepository,
   weather = weatherRepository,
+  lists: listsRepo = listsRepository,
+  photos = {},
 }: {
   id: string;
   /** Each country's currencies (from the facts, on the server), offered first for spending. */
@@ -100,6 +106,9 @@ export function TripPage({
   postcards?: PostcardsRepository;
   documents?: DocumentsRepository;
   weather?: WeatherRepository;
+  lists?: ListsRepository;
+  /** Each country's free photo with its credit, for the stop cards (from the server). */
+  photos?: Readonly<Record<string, StopPhoto>>;
 }) {
   const messages = useMessages();
   const locale = useLocale();
@@ -112,6 +121,8 @@ export function TripPage({
   const [editing, setEditing] = useState(() => askedFor('edit', 'dates'));
   const [undo, setUndo] = useState<Undo>();
   const [deleted, setDeleted] = useState<Trip>();
+  const [chosenStop, setChosenStop] = useState<string>();
+  const { lists } = useLists(listsRepo);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const trip = trips.find((t) => t.id === id);
   const back = `/${locale}/trips`;
@@ -243,48 +254,19 @@ export function TripPage({
     });
   };
 
+  const selectedIndex = Math.max(
+    0,
+    trip.stops.findIndex((s) => s.id === chosenStop),
+  );
+  const stop = trip.stops[selectedIndex];
+
   return (
     <div className={styles.view} data-loaded>
-      <BackLink href={back} />
-
-      {/* The header (2026-12-08 design): countdown, countries, title and dates, the map beside. */}
-      <section className={styles.tripHead} aria-labelledby="trip-title">
-        <div className={styles.tripHeadInfo}>
-          <div className={styles.tripHeadTop}>
-            <div className={styles.headChips}>
-              {status === 'past' && (
-                <span className={styles.doneChip}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path d="m4 8.5 2.5 2.5L12 5.5" />
-                  </svg>
-                  {messages.trips.done}
-                </span>
-              )}
-              {countdown && (
-                <span className={styles.countdownChip}>
-                  <span className={styles.dot} aria-hidden="true" />
-                  {countdown}
-                </span>
-              )}
-              {countries.map((code) => (
-                <span key={code} className={styles.countryChip}>
-                  <span className={styles.flagChip} aria-hidden="true">
-                    <Flag code={code} />
-                  </span>
-                  {name(code)}
-                </span>
-              ))}
-            </div>
-            <RowMenu
-              tone="tinted"
-              label={format(messages.trips.actions, { item: trip.title })}
-              items={[
-                { label: messages.trips.edit, onSelect: () => setEditing(true) },
-                ...(start ? [{ label: messages.trips.calendar, onSelect: downloadCalendar }] : []),
-                { label: messages.trips.deleteTrip, danger: true, onSelect: deleteTrip },
-              ]}
-            />
-          </div>
+      {/* The header (the owner's 2026-12-10 web design): back, the title with its flags and
+          countdown, "7 May – 30 Eyl 2026 · 146 gün · 3 durak", and ⋯ at the end. */}
+      <header className={styles.tripTop} aria-labelledby="trip-title">
+        <div className={styles.tripTopInfo}>
+          <BackLink href={back} />
           {editing ? (
             <TripHeadForm
               trip={trip}
@@ -295,18 +277,41 @@ export function TripPage({
             />
           ) : (
             <>
-              <h1 id="trip-title" className={styles.title}>
-                {trip.title}
-              </h1>
+              <div className={styles.titleRow}>
+                <h1 id="trip-title" className={styles.title}>
+                  {trip.title}
+                </h1>
+                {countries.length > 0 && (
+                  <span className={styles.titleFlags}>
+                    {countries.map((code) => (
+                      <span key={code} className={styles.flagChip} title={name(code)}>
+                        <Flag code={code} />
+                      </span>
+                    ))}
+                  </span>
+                )}
+                {status === 'past' && (
+                  <span className={styles.doneChip}>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                      <path d="m4 8.5 2.5 2.5L12 5.5" />
+                    </svg>
+                    {messages.trips.done}
+                  </span>
+                )}
+                {countdown && (
+                  <span className={styles.countdownChip}>
+                    <span className={styles.dot} aria-hidden="true" />
+                    {countdown}
+                  </span>
+                )}
+              </div>
               <p className={styles.muted}>
-                {/* "21–28 Ara 2026 · 7 gece · İstanbul çıkışlı" (Stitch, 2026-12-09). */}
                 {[
                   range(start, end) ?? messages.trips.datesNone,
-                  days && days > 1
-                    ? format(messages.trips.nights, { count: days - 1 })
-                    : days
-                      ? format(messages.trips.days, { count: days })
-                      : undefined,
+                  days ? format(messages.trips.days, { count: days }) : undefined,
+                  trip.stops.length
+                    ? format(messages.trips.stopsCount, { count: trip.stops.length })
+                    : undefined,
                   departure ? format(messages.trips.departsFrom, { city: departure }) : undefined,
                 ]
                   .filter(Boolean)
@@ -353,10 +358,16 @@ export function TripPage({
             </p>
           )}
         </div>
-        <div className={styles.tripHeadMap}>
-          <RouteMap trip={trip} />
-        </div>
-      </section>
+        <RowMenu
+          tone="tinted"
+          label={format(messages.trips.actions, { item: trip.title })}
+          items={[
+            { label: messages.trips.edit, onSelect: () => setEditing(true) },
+            ...(start ? [{ label: messages.trips.calendar, onSelect: downloadCalendar }] : []),
+            { label: messages.trips.deleteTrip, danger: true, onSelect: deleteTrip },
+          ]}
+        />
+      </header>
 
       {toMark.length > 0 && (
         <section className={styles.offer} aria-labelledby="trip-mark">
@@ -393,15 +404,37 @@ export function TripPage({
         </section>
       )}
 
-      {/* "Hava ve saat" across the page before and during a trip (Stitch, 2026-12-09). */}
-      {preparing && <TripWeather trip={trip} today={today} repository={weather} />}
-
-      {/* Before and during a trip (final Stitch design, 2026-12-09): Hazırlık, Rezervasyonlar and
-          Belgeler on the left; Rota, Harcamalar and Anılar on the right. After it: Rota and
-          Harcamalar on the left, Anılar on the right. */}
-      <div className={styles.tripBody} data-workspace={preparing || undefined}>
-        {preparing && (
-          <div className={styles.tripColumn}>
+      {/* Two columns on wide screens (2026-12-10 web design): the map, Hazırlık, Harcamalar and
+          Hava ve saat on the start side; the stops, places, route, reservations and documents. */}
+      <div className={styles.tripGrid}>
+        <aside className={styles.tripAside}>
+          <div className={styles.mapCard}>
+            {tripRouteMap(trip) ? (
+              <RouteMap trip={trip} />
+            ) : (
+              <div className={styles.mapEmpty}>
+                <strong>{messages.trips.noStopsTitle}</strong>
+                <span className={styles.muted}>{messages.trips.noStopsText}</span>
+              </div>
+            )}
+            <div className={styles.mapLegend}>
+              <span className={styles.legendItems}>
+                <span className={styles.legendItem} data-kind="flight">
+                  {messages.trips.legendFlight}
+                </span>
+                <span className={styles.legendItem} data-kind="ground">
+                  {messages.trips.legendGround}
+                </span>
+              </span>
+              <span>
+                {[
+                  `${countries.length} ${messages.trips.summaryCountries.toLocaleLowerCase(locale)}`,
+                  format(messages.trips.stopsCount, { count: trip.stops.length }),
+                ].join(' · ')}
+              </span>
+            </div>
+          </div>
+          {preparing && (
             <TripChecklist
               items={trip.checklist ?? []}
               otherTrips={trips.filter((t) => t.id !== trip.id)}
@@ -410,23 +443,74 @@ export function TripPage({
                 setUndo({ text, run: () => void change({ checklist: before }) })
               }
             />
-            <TripReservations
-              reservations={trip.reservations ?? []}
-              stops={trip.stops}
-              today={today}
-              onChange={(reservations) => change({ reservations })}
-              onRemoved={(before, text) =>
-                setUndo({ text, run: () => void change({ reservations: before }) })
-              }
+          )}
+          <Spending
+            expenses={trip.expenses}
+            currencies={[...new Set(countries.flatMap((code) => currencies[code] ?? []))]}
+            onChange={(expenses) => change({ expenses })}
+            onRemoved={(_, before) =>
+              setUndo({
+                text: messages.trips.removedExpense,
+                run: () => void change({ expenses: before }),
+              })
+            }
+          />
+          {preparing && <TripWeather trip={trip} today={today} repository={weather} />}
+        </aside>
+
+        <div className={styles.tripMain}>
+          <StopTabs trip={trip} selected={stop?.id} onSelect={setChosenStop}>
+            <AddStop onAdd={(next) => change({ stops: [...trip.stops, next] })} />
+            <AddFlight
+              onAdd={async (flight) => {
+                const ok = await change({ flights: [...trip.flights, flight] });
+                if (ok) track({ name: 'flight_added' });
+                return ok;
+              }}
             />
-            <TripDocuments
-              tripId={trip.id}
-              repository={documentsRepo}
-              onRemoved={(text, undo) => setUndo({ text, run: () => void undo() })}
-            />
-          </div>
-        )}
-        <div className={styles.tripColumn}>
+          </StopTabs>
+          {stop ? (
+            <StopCard
+              key={stop.id}
+              trip={trip}
+              stop={stop}
+              index={selectedIndex}
+              photo={photos[stop.countryCode]}
+              menu={[
+                {
+                  label: messages.trips.up,
+                  disabled: selectedIndex === 0,
+                  onSelect: () => moveStop(selectedIndex, selectedIndex - 1),
+                },
+                {
+                  label: messages.trips.down,
+                  disabled: selectedIndex === trip.stops.length - 1,
+                  onSelect: () => moveStop(selectedIndex, selectedIndex + 1),
+                },
+                { label: messages.trips.remove, danger: true, onSelect: () => removeStop(stop) },
+              ]}
+            >
+              <TripMemories
+                embedded
+                countries={[stop.countryCode]}
+                start={start}
+                upcoming={status === 'upcoming'}
+                tripId={trip.id}
+                memories={tripMemories.filter((m) => m.countryCode === stop.countryCode)}
+                onSave={saveMemory}
+              />
+            </StopCard>
+          ) : (
+            <section className={styles.card2} aria-labelledby="trip-first-stop">
+              <h2 id="trip-first-stop" className={styles.sectionTitle}>
+                {messages.trips.firstStopTitle}
+              </h2>
+              <p className={styles.muted}>{messages.trips.firstStopText}</p>
+            </section>
+          )}
+          <TripPlaces lists={lists} countries={countries} />
+          {/* The whole route, to edit, reorder and remove stops and flights. Open on the web,
+              where there is room; a card that opens on the phone. */}
           <section className={styles.card2} aria-labelledby="trip-route">
             <div className={styles.sectionHead}>
               <h2 id="trip-route" className={styles.sectionTitle}>
@@ -482,60 +566,25 @@ export function TripPage({
                 )}
               </ol>
             )}
-            <div className={styles.routeAdd}>
-              <AddStop onAdd={(stop) => change({ stops: [...trip.stops, stop] })} />
-              <AddFlight
-                onAdd={async (flight) => {
-                  const ok = await change({ flights: [...trip.flights, flight] });
-                  if (ok) track({ name: 'flight_added' });
-                  return ok;
-                }}
-              />
-            </div>
           </section>
-
-          <Spending
-            expenses={trip.expenses}
-            currencies={[...new Set(countries.flatMap((code) => currencies[code] ?? []))]}
-            onChange={(expenses) => change({ expenses })}
-            onRemoved={(_, before) =>
-              setUndo({
-                text: messages.trips.removedExpense,
-                run: () => void change({ expenses: before }),
-              })
-            }
-          />
           {preparing && (
-            <TripMemories
-              countries={countries}
-              start={start}
-              upcoming={status === 'upcoming'}
-              tripId={trip.id}
-              memories={tripMemories}
-              onSave={saveMemory}
+            <TripReservations
+              reservations={trip.reservations ?? []}
+              stops={trip.stops}
+              today={today}
+              onChange={(reservations) => change({ reservations })}
+              onRemoved={(before, text) =>
+                setUndo({ text, run: () => void change({ reservations: before }) })
+              }
             />
           )}
-          {/* A past trip keeps its documents (spec §5.4), shown only when there are any. */}
-          {!preparing && (
-            <TripDocuments
-              tripId={trip.id}
-              repository={documentsRepo}
-              hideWhenEmpty
-              onRemoved={(text, undo) => setUndo({ text, run: () => void undo() })}
-            />
-          )}
-        </div>
-
-        {!preparing && (
-          <TripMemories
-            countries={countries}
-            start={start}
-            upcoming={false}
+          <TripDocuments
             tripId={trip.id}
-            memories={tripMemories}
-            onSave={saveMemory}
+            repository={documentsRepo}
+            hideWhenEmpty={!preparing}
+            onRemoved={(text, undo) => setUndo({ text, run: () => void undo() })}
           />
-        )}
+        </div>
       </div>
 
       <ConfirmDialog
@@ -589,7 +638,10 @@ function TripMemories({
   upcoming,
   memories,
   onSave,
+  embedded = false,
 }: {
+  /** Inside a stop's card (2026-12-10 design): "Bu duraktaki anılar", no card of its own. */
+  embedded?: boolean;
   /** New memories are written in this trip (2026-12-10). */
   tripId: string;
   countries: readonly CountryCode[];
@@ -625,11 +677,14 @@ function TripMemories({
   const chosen = country && countries.includes(country) ? country : countries[0];
 
   return (
-    <section className={`${styles.card2} ${styles.memoriesCard}`} aria-labelledby="trip-memories">
+    <section
+      className={embedded ? styles.stopMemories : `${styles.card2} ${styles.memoriesCard}`}
+      aria-labelledby={`trip-memories${embedded ? '-stop' : ''}`}
+    >
       <div className={styles.sectionHead}>
         <div className={styles.sectionHeadText}>
-          <h2 id="trip-memories" className={styles.sectionTitle}>
-            {messages.trips.memories}
+          <h2 id={`trip-memories${embedded ? '-stop' : ''}`} className={styles.sectionTitle}>
+            {embedded ? messages.trips.stopMemories : messages.trips.memories}
           </h2>
           <p className={styles.sectionMeta}>
             {memories.length

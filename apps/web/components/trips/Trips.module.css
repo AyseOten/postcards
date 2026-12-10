@@ -1654,3 +1654,138 @@ a.recapFlag::after {
   font-weight: var(--font-weight-strong);
   cursor: pointer;
 }
+
+/* ---------- One trip, the owner's 2026-12-10 web design ---------- */
+
+/* Header: back, the title with flags and countdown, the dates line; ⋯ at the end. */
+.tripTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.tripTopInfo {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-width: 0;
+}
+
+.titleFlags {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.titleFlags .flagChip {
+  width: 1.25rem;
+}
+
+/* Two columns from 56rem: map and money on the start side, the stops on the end side. */
+.tripGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md) var(--space-lg);
+  align-items: start;
+}
+
+.tripAside,
+.tripMain {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+@media (min-width: 56rem) {
+  .tripGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  /* The map stays in view while the stops scroll. */
+  .tripAside {
+    position: sticky;
+    inset-block-start: calc(var(--space-xl) * 3);
+  }
+}
+
+.mapCard {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.mapCard figure {
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 56rem) {
+  .mapCard figure {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+.mapEmpty {
+  display: grid;
+  place-content: center;
+  gap: var(--space-xs);
+  min-height: 12rem;
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-map-ocean);
+  color: var(--color-accent-text);
+  text-align: center;
+}
+
+.mapLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  padding: 0 var(--space-xs) var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.legendItems {
+  display: inline-flex;
+  gap: var(--space-md);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendItem::before {
+  content: '';
+  width: 0.9rem;
+  border-block-start: 2px dashed var(--color-text-muted);
+}
+
+.legendItem[data-kind='flight']::before {
+  border-block-start: 2px solid var(--color-primary);
+}
+
+/* The memories inside a stop card. */
+.stopMemories {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-border);
+}

@@ -992,6 +992,13 @@ export const tr = {
     mapView: 'Harita',
     listView: 'Liste',
     photoCredit: 'Foto: {author} · {licence}',
+    /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
+    placesTitle: 'Yerler & alınacaklar',
+    placesMeta: '{count} kayıt · {places}',
+    placesEmpty: 'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
+    placesOpen: '{country} listelerini aç',
+    legendFlight: 'Uçuş',
+    legendGround: 'Tren / Kara',
     recapCountries: 'Bu yılın ülkeleri',
     recapOpenTrip: '{country}: {trip} seyahatini aç',
     recapTitle: '{year} özeti',

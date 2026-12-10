@@ -64,7 +64,8 @@ Durumlar:
 | Anılar boşken "yaklaşan" / "geçmiş" metinleri | ✅ (Seyahatler PR'ı) |
 | Takvime ekle | ✅ (telefonun kendi "Yeni etkinlik" ekranıyla; web'deki .ics ile aynı olaylar) |
 | Rota haritası | ✅ |
-| Yeni yerleşim: kapak haritası, durak sekmeleri, durak kartı ve fotoğrafı, "Harita / Liste" | Telefonda ✅ (2026-12-10 tasarımı). ⏳ Web, ürün sahibinin Stitch web tasarımı gelince. |
+| Yeni yerleşim: rota haritası, durak sekmeleri, durak kartı ve fotoğrafı | ✅ İki tarafta (2026-12-10 tasarımları). Telefonda harita kapak ve "Harita / Liste"; web'de iki sütun, solda yerinde duran harita. |
+| "Yerler & alınacaklar": seyahatin ülkelerinin Gezilecekler, Yenecekler, Alınacaklar listeleri | ✅ İki tarafta. Web'de her ülkenin listelerine bağlantı var; telefonda ülke sayfası Keşfet adımında gelince eklenecek. |
 
 ## Her ekranda
 
