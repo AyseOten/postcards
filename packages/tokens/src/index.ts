@@ -12,6 +12,15 @@ export {
   type PairKind,
 } from './contrast';
 export { THEME_ATTRIBUTE, toCssVariables } from './css';
+export { TAB_ICON_PATHS, type TabIconKey } from './icons';
+export {
+  nativeMinTapSize,
+  nativeRadii,
+  nativeSpacing,
+  nativeTextStyles,
+  px,
+  type NativeTextStyle,
+} from './native';
 export { palette } from './palette';
 export { renderContrastReport } from './report';
 export {
