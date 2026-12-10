@@ -46,8 +46,9 @@
 }
 
 .grid {
+  /* Rows with an icon, the name and "PDF · 240 KB" (2026-12-10 design), two columns when wide. */
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-sm);
   margin: 0;
   padding: 0;
@@ -55,19 +56,19 @@
 }
 
 .tile {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   width: 100%;
   min-width: 0;
-  padding: var(--space-md) var(--space-sm);
+  padding: var(--space-sm);
+  padding-inline-end: calc(2rem + var(--space-sm));
   border: 0;
   border-radius: var(--radius-md);
   background: var(--color-background);
   color: var(--color-text);
   font: inherit;
-  text-align: center;
+  text-align: start;
   cursor: pointer;
   transition: background-color 120ms ease-out;
 }
@@ -78,8 +79,9 @@
 
 .icon,
 .thumb {
-  width: 2.5rem;
-  height: 2.5rem;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: var(--radius-sm);
 }
 
@@ -116,7 +118,7 @@
   display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  font-size: var(--text-label-sm-font-size);
+  font-size: var(--text-body-md-font-size);
   font-weight: var(--font-weight-strong);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -195,4 +197,22 @@
   padding: var(--space-xl) var(--space-lg);
   color: var(--color-text-muted);
   text-align: center;
+}
+
+.tileText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.size {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* In a row the download sits at the end, centred. */
+.tileDownload {
+  inset-block-start: 50%;
+  transform: translateY(-50%);
 }

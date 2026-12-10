@@ -108,7 +108,8 @@ export function Spending({
           <ul className={styles.splitLegend}>
             {byCategory.map((c) => (
               <li key={c.category} data-category={c.category}>
-                {messages.trips.categories[c.category]} {money(locale, c.total, home)}
+                <span className={styles.splitName}>{messages.trips.categories[c.category]}</span>
+                <span className={styles.splitAmount}>{money(locale, c.total, home)}</span>
               </li>
             ))}
           </ul>
@@ -118,48 +119,54 @@ export function Spending({
       {expenses.length === 0 ? (
         <p className={styles.muted}>{messages.trips.noExpenses}</p>
       ) : (
-        <ul className={styles.expenses}>
-          {expenses.map((expense) => {
-            const converted =
-              expense.currency !== home && rates
-                ? convert(expense.amount, expense.currency, home, rates)
-                : undefined;
-            const amount = money(locale, expense.amount, expense.currency);
-            return (
-              <li key={expense.id} className={styles.expense}>
-                <span className={styles.stopText}>
-                  <span className={styles.expenseName}>
-                    {expense.note ?? messages.trips.categories[expense.category]}
+        // Each expense behind one line (2026-12-10 design): the card shows the totals by category.
+        <details className={styles.expenseList}>
+          <summary className={styles.expenseSummary}>
+            {format(messages.trips.expensesShow, { count: expenses.length })}
+          </summary>
+          <ul className={styles.expenses}>
+            {expenses.map((expense) => {
+              const converted =
+                expense.currency !== home && rates
+                  ? convert(expense.amount, expense.currency, home, rates)
+                  : undefined;
+              const amount = money(locale, expense.amount, expense.currency);
+              return (
+                <li key={expense.id} className={styles.expense}>
+                  <span className={styles.stopText}>
+                    <span className={styles.expenseName}>
+                      {expense.note ?? messages.trips.categories[expense.category]}
+                    </span>
+                    <span className={styles.stopMeta}>
+                      {[
+                        expense.note ? messages.trips.categories[expense.category] : undefined,
+                        converted !== undefined ? `≈ ${money(locale, converted, home)}` : undefined,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
                   </span>
-                  <span className={styles.stopMeta}>
-                    {[
-                      expense.note ? messages.trips.categories[expense.category] : undefined,
-                      converted !== undefined ? `≈ ${money(locale, converted, home)}` : undefined,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </span>
-                <span className={styles.expenseAmount}>{amount}</span>
-                <RowMenu
-                  label={format(messages.trips.actions, { item: amount })}
-                  items={[
-                    {
-                      label: messages.trips.remove,
-                      danger: true,
-                      onSelect: () => {
-                        const before = [...expenses];
-                        void onChange(expenses.filter((e) => e.id !== expense.id)).then(
-                          (ok) => ok && onRemoved(expense, before),
-                        );
+                  <span className={styles.expenseAmount}>{amount}</span>
+                  <RowMenu
+                    label={format(messages.trips.actions, { item: amount })}
+                    items={[
+                      {
+                        label: messages.trips.remove,
+                        danger: true,
+                        onSelect: () => {
+                          const before = [...expenses];
+                          void onChange(expenses.filter((e) => e.id !== expense.id)).then(
+                            (ok) => ok && onRemoved(expense, before),
+                          );
+                        },
                       },
-                    },
-                  ]}
-                />
-              </li>
-            );
-          })}
-        </ul>
+                    ]}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </details>
       )}
 
       {adding ? (

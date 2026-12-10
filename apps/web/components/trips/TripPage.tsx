@@ -325,31 +325,6 @@ export function TripPage({
                   {messages.trips.addDates}
                 </button>
               )}
-              {/* Stops or flights outside the trip's own dates (2026-12-09): offer the dates that
-                  fit them, in one tap. */}
-              {fit && (
-                <div className={styles.dateWarning} role="status">
-                  <span className={styles.dateWarningIcon} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false">
-                      <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
-                      <path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v2.5M12 18.5h.01" />
-                    </svg>
-                  </span>
-                  <span className={styles.dateWarningText}>
-                    <strong>{messages.trips.datesMismatch}</strong>
-                    {format(messages.trips.datesOutside, {
-                      range: range(fit.start, fit.end) ?? '',
-                    })}
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.dateWarningButton}
-                    onClick={() => void change({ start: fit.start, end: fit.end })}
-                  >
-                    {messages.trips.datesUpdate}
-                  </button>
-                </div>
-              )}
             </>
           )}
           {saveFailed && (
@@ -368,6 +343,31 @@ export function TripPage({
           ]}
         />
       </header>
+      {/* Stops or flights outside the trip's own dates (2026-12-09): one thin line across the
+          page with the dates that fit and one tap to take them (2026-12-10 feedback). */}
+      {fit && (
+        <div className={styles.dateWarning} role="status">
+          <span className={styles.dateWarningIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+              <path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v2.5M12 18.5h.01" />
+            </svg>
+          </span>
+          <span className={styles.dateWarningText}>
+            <strong>{messages.trips.datesMismatch}</strong>
+            {format(messages.trips.datesOutside, {
+              range: range(fit.start, fit.end) ?? '',
+            })}
+          </span>
+          <button
+            type="button"
+            className={styles.dateWarningButton}
+            onClick={() => void change({ start: fit.start, end: fit.end })}
+          >
+            {messages.trips.datesUpdate}
+          </button>
+        </div>
+      )}
 
       {toMark.length > 0 && (
         <section className={styles.offer} aria-labelledby="trip-mark">

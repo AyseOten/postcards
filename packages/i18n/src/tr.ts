@@ -1014,6 +1014,7 @@ export const tr = {
       'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
     placesHint:
       'Ülke listelerin: burada işaretlediklerin ve eklediklerin ülke sayfasında da görünür. Seyahatten önce yapılacaklar için Hazırlık listesini kullan.',
+    expensesShow: '{count} harcamanın tamamı',
     placesAdd: 'Ekle',
     placesName: 'Ne eklensin?',
     placesKind: 'Liste',
