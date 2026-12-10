@@ -300,7 +300,9 @@ export function WorldMap({
 
   return (
     <GestureDetector gesture={gesture.gesture}>
-      <View testID="world-map" style={styles.fill} onLayout={onLayout}>
+      {/* Never flattened away: the fingers' positions must be measured on this fixed box, not on
+          the moving picture inside it (2026-12-10: the zoom drifted sideways). */}
+      <View testID="world-map" collapsable={false} style={styles.fill} onLayout={onLayout}>
         <Animated.View style={[styles.fill, moving]}>
           <Svg
             width={size.width * (1 + 2 * MARGIN)}
