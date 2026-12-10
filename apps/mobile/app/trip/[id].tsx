@@ -21,6 +21,8 @@ import { UndoToast } from '../../src/map/UndoToast';
 import { stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
 import { MemoriesCard } from '../../src/trips/MemoriesCard';
+import { PrepCard } from '../../src/trips/PrepCard';
+import { ReservationsCard } from '../../src/trips/ReservationsCard';
 import { RouteCard } from '../../src/trips/RouteCard';
 import { TripHeader } from '../../src/trips/TripHeader';
 
@@ -56,6 +58,8 @@ export default function TripScreen() {
 
   const today = localDay(new Date());
   const status = tripStatus(trip, today);
+  // Hazırlık and Rezervasyonlar while the trip is ahead or going on, as on the web.
+  const preparing = status === 'upcoming' || status === 'ongoing';
   const change = async (changes: Partial<Trip>) => {
     const result = editTrip(trip, changes, new Date());
     return result.ok ? save(result.trip) : false;
@@ -123,6 +127,38 @@ export default function TripScreen() {
         }
         onDelete={deleteTrip}
       />
+      {preparing ? (
+        <>
+          <PrepCard
+            items={trip.checklist ?? []}
+            otherTrips={trips.filter((t) => t.id !== trip.id)}
+            onChange={(checklist) => change({ checklist })}
+            onRemoved={(before, item) =>
+              setUndo({
+                text: format(messages.prep.removed, { item }),
+                run: () => {
+                  setUndo(undefined);
+                  void change({ checklist: before });
+                },
+              })
+            }
+          />
+          <ReservationsCard
+            reservations={trip.reservations ?? []}
+            stops={trip.stops}
+            onChange={(reservations) => change({ reservations })}
+            onRemoved={(before, name) =>
+              setUndo({
+                text: format(messages.reservations.removed, { name }),
+                run: () => {
+                  setUndo(undefined);
+                  void change({ reservations: before });
+                },
+              })
+            }
+          />
+        </>
+      ) : null}
       <RouteCard trip={trip} />
       <MemoriesCard
         tripId={trip.id}
