@@ -207,6 +207,36 @@ describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', ()
     expect(memoriesOfTrip(trip(), memories)).toEqual([]);
   });
 
+  it('gives an undated trip the memories of its countries that no dated trip claims', () => {
+    const memory = (id: string, countryCode: string, date?: string) => ({
+      id,
+      countryCode,
+      ...(date ? { date } : {}),
+      text: id,
+      createdAt: at,
+      updatedAt: at,
+    });
+    const undated = trip({ id: 'us', title: 'ABD', stops: [{ id: 'a', countryCode: 'US' }] });
+    const dated = trip({
+      id: 'ny',
+      title: 'New York',
+      start: '2024-05-01',
+      end: '2024-05-08',
+      stops: [{ id: 'b', countryCode: 'US' }],
+    });
+    const memories = [
+      memory('free', 'US', '2019'),
+      memory('nodate', 'US'),
+      memory('ny', 'US', '2024-05'),
+      memory('other', 'CA', '2019'),
+    ];
+    const ids = (list: { id: string }[]) => list.map((m) => m.id).sort();
+    expect(ids(memoriesOfTrip(undated, memories, [undated, dated]))).toEqual(['free', 'nodate']);
+    // The dated trip keeps its own; without the list of trips nothing changes (old callers).
+    expect(ids(memoriesOfTrip(dated, memories, [undated, dated]))).toEqual(['ny']);
+    expect(memoriesOfTrip(undated, memories)).toEqual([]);
+  });
+
   it('names the season of a day', () => {
     expect(
       ['2025-01-10', '2025-04-01', '2025-07-01', '2025-10-01', '2025-12-25'].map(seasonOf),

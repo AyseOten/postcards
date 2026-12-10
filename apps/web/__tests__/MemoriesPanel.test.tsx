@@ -75,10 +75,16 @@ describe('memories (Phase 2 spec §5.8)', () => {
   });
   afterEach(() => setAnalyticsSink(undefined));
 
-  it('shows no memories card for a wishlist country, and hides memories when unmarked', async () => {
-    await open([mark('wishlist')], postcardsRepo([memory()]));
+  it('shows no empty memories card for a wishlist country', async () => {
+    await open([mark('wishlist')]);
     expect(screen.queryByRole('region', { name: m.memories.title })).not.toBeInTheDocument();
-    expect(screen.queryByText('Kyoto’da tapınaklar')).not.toBeInTheDocument();
+  });
+
+  it('shows the memories a country already has, even when it is not marked as been (2026-12-10)', async () => {
+    // A memory written on an upcoming trip, or kept after unmarking, stays visible (owner: one
+    // list of memories, seen from the country and from the trip).
+    await open([mark('wishlist')], postcardsRepo([memory()]));
+    expect(within(card()).getByText('Kyoto’da tapınaklar')).toBeInTheDocument();
   });
 
   it('writes a memory, starting from the first-visit year, and counts it without its content', async () => {

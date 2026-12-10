@@ -201,7 +201,7 @@ Tips:
 
 The product owner: "the note is really a diary: we went here and there, it was lovely, these friends were with us." One short note per country is too small for that, and it overlaps with the postcards planned for Phase 4. So the note becomes a list of memories now, as text, and Phase 4 adds photos to the same memories.
 
-- **Where:** a card on the country page, only for a visited or lived country (like ratings, §5.2). Unmarked and wishlist countries show no card: nothing to remember yet. Removing the mark hides the memories; marking the country again, or undo, shows them again. They are deleted only one by one, by the user.
+- **Where:** a card on the country page for a visited or lived country (like ratings, §5.2), and for any country that already has memories (2026-12-10, the product owner: a memory written on an upcoming trip's page must show on its country page too; one list of memories, seen from the country and from the trip). Unmarked and wishlist countries without memories show no card. Memories are deleted only one by one, by the user.
 - **A memory has:**
   - **Ne zaman** (optional): a month and year ("Nisan 2024") or only a year. Not in the future. The form starts with the country's first-visit year when there is one.
   - **Yazı** (required): free text, up to 2,000 characters (an emoji counts as one), line breaks kept.

@@ -648,11 +648,29 @@ export * from './documents';
 /**
  * The memories that belong to a trip (Phase 3 spec §5.2): their country is a stop and their
  * date ("2025" or "2025-04") falls within the trip. Newest first, as on the country page.
+ *
+ * An undated trip (often the one marking a country adds) has no dates to match: it shows the
+ * memories of its countries that no dated trip in `allTrips` claims (2026-12-10: a memory
+ * written on the country page did not show on the undated trip). Without `allTrips` it shows
+ * none, as before.
  */
-export function memoriesOfTrip(trip: Trip, memories: readonly Postcard[]): Postcard[] {
+export function memoriesOfTrip(
+  trip: Trip,
+  memories: readonly Postcard[],
+  allTrips?: readonly Trip[],
+): Postcard[] {
   const { start, end } = tripSpan(trip);
-  if (!start) return [];
   const countries = new Set(tripCountries(trip));
+  if (!start) {
+    if (!allTrips) return [];
+    const dated = allTrips.filter((t) => t.id !== trip.id && tripSpan(t).start);
+    return sortPostcards(
+      memories.filter(
+        (m) =>
+          countries.has(m.countryCode) && !dated.some((t) => memoriesOfTrip(t, [m]).length > 0),
+      ),
+    );
+  }
   return sortPostcards(
     memories.filter((m) => {
       if (!m.date || !countries.has(m.countryCode)) return false;

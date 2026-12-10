@@ -4,7 +4,10 @@ import { GET as rates } from '../app/api/rates/route';
 import { parseFallbackRates } from '../lib/fallback-rates';
 
 const ecbXml = `<Cube><Cube time='2026-12-08'><Cube currency='TRY' rate='36.4'/><Cube currency='USD' rate='1.08'/></Cube></Cube>`;
-const extraJson = { date: '2026-12-08', eur: { try: 99, mvr: 16.7, usd: 2, btc: 0.00001, '1inch': 5 } };
+const extraJson = {
+  date: '2026-12-08',
+  eur: { try: 99, mvr: 16.7, usd: 2, btc: 0.00001, '1inch': 5 },
+};
 
 function mockFetch(ecbOk: boolean, extraOk: boolean) {
   global.fetch = jest.fn(async (url: string | URL | Request) => {

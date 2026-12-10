@@ -84,6 +84,7 @@ export function CountryPage({
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
   const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
   const memories = useMemories(postcardsRepo);
+  const countryMemories = postcardsForCountry(memories.memories, code);
   const mark = byCode.get(code);
   const rating = ratings.find((r) => r.countryCode === code);
   const continent = getMarkable(code)?.continent;
@@ -243,10 +244,12 @@ export function CountryPage({
             return ok;
           }}
         />
-        {beenThere && memories.loaded && (
+        {/* For a country you have been to, or one that already has memories (2026-12-10: a
+            memory added on an upcoming trip's page was hidden here). */}
+        {memories.loaded && (beenThere || countryMemories.length > 0) && (
           <MemoriesPanel
             code={code}
-            memories={postcardsForCountry(memories.memories, code)}
+            memories={countryMemories}
             firstVisitYear={mark?.firstVisitYear}
             saveFailed={memories.saveFailed}
             onSave={memories.save}
