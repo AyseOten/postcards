@@ -1,5 +1,5 @@
 /**
- * Rules for UI apps (apps/web now, apps/mobile in Phase 5). Import into the app's eslint.config.mjs.
+ * Rules for UI apps (apps/web and apps/mobile). Import into the app's eslint.config.mjs.
  *
  * Markable places: the UI uses only getMarkable / listMarkable / getMarkableByContinent.
  * getCountry, listCountries and getCountriesByContinent return countries only and would leave
