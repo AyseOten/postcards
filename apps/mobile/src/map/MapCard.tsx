@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
 import {
   getMapShapes,
@@ -13,6 +13,7 @@ import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { UndoToast } from './UndoToast';
+import { useStatusNames } from './useMarking';
 import { WorldMap, type WorldMapHandle } from './WorldMap';
 
 const CARD_PADDING = nativeSpacing.md - nativeSpacing.xs;
@@ -20,10 +21,17 @@ const KINDS = new Map(getMapShapes().map((s) => [s.code, s]));
 
 interface Props {
   byCode: ReadonlyMap<CountryCode, CountryMark>;
-  setStatus: (code: CountryCode, status: MarkStatus) => Promise<void>;
-  remove: (code: CountryCode) => Promise<void>;
-  restore: (code: CountryCode, previous: CountryMark | undefined) => Promise<void>;
+  selected: CountryCode | undefined;
+  onSelect: (code: CountryCode) => void;
+  /** A status for a country; the chosen one again removes the mark (see `useMarking`). */
+  onChoose: (code: CountryCode, status: MarkStatus) => void;
+  /** The last change, while it can be undone. */
+  undo: { text: string } | undefined;
+  onUndo: () => void;
+  onUndoDone: () => void;
   saveFailed: boolean;
+  /** Lets the list move the map (continents, search results). */
+  mapRef: RefObject<WorldMapHandle | null>;
 }
 
 /**
@@ -33,41 +41,27 @@ interface Props {
  * (2026-12-06: "önce sor", after accidental marks on phones). Tapping the chosen status again
  * removes the mark; every change can be undone for five seconds (ADR 0009).
  */
-export function MapCard({ byCode, setStatus, remove, restore, saveFailed }: Props) {
+export function MapCard({
+  byCode,
+  selected,
+  onSelect,
+  onChoose,
+  undo,
+  onUndo,
+  onUndoDone,
+  saveFailed,
+  mapRef: map,
+}: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
   const { colors } = theme;
   const { width, height } = useWindowDimensions();
   // No fixed size: about square on a phone, never taller than half the screen.
   const mapHeight = Math.round(Math.min(width * 0.85, height * 0.5));
-  const map = useRef<WorldMapHandle>(null);
-  const [selected, setSelected] = useState<CountryCode>();
   const [beenOnly, setBeenOnly] = useState(false);
-  const [undo, setUndo] = useState<{ code: CountryCode; previous?: CountryMark; text: string }>();
 
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
-  const statusName: Record<MarkStatus, string> = {
-    visited: messages.status.visited,
-    lived: messages.status.lived,
-    wishlist: messages.status.wishlistShort,
-  };
-
-  const choose = async (code: CountryCode, status: MarkStatus) => {
-    const previous = byCode.get(code);
-    if (previous?.status === status) {
-      await remove(code);
-      setUndo({ code, previous, text: format(messages.map.removed, { place: name(code) }) });
-      return;
-    }
-    await setStatus(code, status);
-    setUndo({
-      code,
-      previous,
-      text: format(messages.map.marked, { place: name(code), status: statusName[status] }),
-    });
-  };
-
-  const clearUndo = useCallback(() => setUndo(undefined), []);
+  const statusName = useStatusNames();
   const shape = selected ? KINDS.get(selected) : undefined;
   const mark = selected ? byCode.get(selected) : undefined;
 
@@ -93,7 +87,7 @@ export function MapCard({ byCode, setStatus, remove, restore, saveFailed }: Prop
           byCode={byCode}
           selected={selected}
           beenOnly={beenOnly}
-          onSelect={setSelected}
+          onSelect={onSelect}
           label={messages.map.label}
           // The card's inner width: the page margins and the card padding on each side.
           initialSize={{
@@ -151,7 +145,7 @@ export function MapCard({ byCode, setStatus, remove, restore, saveFailed }: Prop
                     key={s}
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
-                    onPress={() => void choose(selected, s)}
+                    onPress={() => onChoose(selected, s)}
                     style={[
                       styles.status,
                       {
@@ -182,16 +176,7 @@ export function MapCard({ byCode, setStatus, remove, restore, saveFailed }: Prop
           {messages.map.saveError}
         </Text>
       ) : null}
-      {undo ? (
-        <UndoToast
-          message={undo.text}
-          onDone={clearUndo}
-          onUndo={() => {
-            void restore(undo.code, undo.previous);
-            setUndo(undefined);
-          }}
-        />
-      ) : null}
+      {undo ? <UndoToast message={undo.text} onDone={onUndoDone} onUndo={onUndo} /> : null}
 
       <View style={styles.footer}>
         <Switch

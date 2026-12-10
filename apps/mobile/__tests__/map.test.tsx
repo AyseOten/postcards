@@ -99,4 +99,41 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     expect(screen.getByText('Grönland · Danimarka toprağı · işaretlenemez')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: m.status.visited })).toBeNull();
   });
+
+  it('finds a country in the list and marks it from its row', async () => {
+    await show();
+    await act(async () => {
+      fireEvent.changeText(screen.getByLabelText(m.list.search), 'Per');
+    });
+    expect(screen.getByRole('button', { name: 'Peru' })).toBeOnTheScreen();
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Peru: Gittim' }));
+    });
+    expect(stored('PE')).toBe('visited');
+    expect(screen.getByText('Peru · Gittim')).toBeOnTheScreen();
+  });
+
+  it('opens a continent to its countries, and keeps unmarked continents in one box', async () => {
+    await show();
+    expect(screen.getByText(m.list.unmarked)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Antarktika 0\/1$/ })).toBeOnTheScreen();
+    const europe = screen.getByRole('button', { name: /^\d+ Avrupa \d+\/\d+/ });
+    await act(async () => fireEvent.press(europe));
+    expect(screen.getByRole('button', { name: 'Fransa: Gittim' })).toBeOnTheScreen();
+  });
+
+  // Uses Peru, marked this year without a year in the test before.
+  it("counts this year's new countries and sets a year from 'Yıl seç'", async () => {
+    await show();
+    const year = new Date().getFullYear();
+    expect(screen.getByText(m.year.title)).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Yıl seç/ })));
+    const [pick] = screen.getAllByRole('button', { name: String(year - 3) });
+    if (!pick) throw new Error('no year button');
+    await act(async () => fireEvent.press(pick));
+    const marks = JSON.parse(mockItems.get(MARKS_STORAGE_KEY) ?? '[]') as {
+      firstVisitYear?: number;
+    }[];
+    expect(marks.some((mark) => mark.firstVisitYear === year - 3)).toBe(true);
+  });
 });
