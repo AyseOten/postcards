@@ -5,9 +5,11 @@ import type { Rates } from '@postcards/core';
 import type { PreferencesRepository, RatesRepository } from '@postcards/data';
 import { preferencesRepository, ratesRepository } from '../lib/repositories';
 import { useLocale } from './I18nProvider';
+import { defaultHomeCurrency } from '@postcards/app';
 
-/** The home currency before the user picks one: TRY in Turkish, EUR otherwise (§5.6). */
-export const defaultHomeCurrency = (locale: string) => (locale === 'tr' ? 'TRY' : 'EUR');
+/** Shared with the phone (packages/app). */
+export { defaultHomeCurrency, money } from '@postcards/app';
+
 
 let located: Promise<{ currency?: string; country?: string }> | undefined;
 
@@ -88,21 +90,6 @@ export function useMoney(
 
   return { home, rates };
 }
-
-/** An amount with its currency sign; whole units from 100 up, or as many decimals as given. */
-export const money = (locale: string, amount: number, currency: string, decimals?: number) => {
-  try {
-    const digits = decimals ?? (amount >= 100 ? 0 : 2);
-    return new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }).format(amount);
-  } catch {
-    return `${amount.toLocaleString(locale)} ${currency}`;
-  }
-};
 
 /**
  * Whether to show notes written for Turkish passports (visa, Schengen numbers, the visa cascade):

@@ -1,21 +1,52 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { formatDateRange } from '@postcards/app';
-import { getPlaceName, tripRoute, type CountryCode, type Trip } from '@postcards/core';
-import { flightKm } from '@postcards/core/airports';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { formatDateRange, newId } from '@postcards/app';
+import {
+  FLIGHTS_MAX,
+  getPlaceName,
+  searchMarkable,
+  STOP_PLACE_MAX_LENGTH,
+  STOPS_MAX,
+  TRANSPORT_KINDS,
+  tripRoute,
+  type Country,
+  type CountryCode,
+  type Flight,
+  type TransportKind,
+  type Trip,
+  type TripStop,
+} from '@postcards/core';
+import { flightKm, getAirport, searchAirports, type Airport } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
-import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
+import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { DateField } from '../ui/DateField';
+import { SearchField } from '../ui/SearchField';
+import { TimeField } from '../ui/TimeField';
+
+type Editing = { kind: 'stop'; id?: string } | { kind: 'flight'; id?: string } | undefined;
 
 /**
- * "Rota" (the owner's Stitch design): stops numbered in order, each dated flight before the stop
- * it arrives at (`tripRoute`, shared with the web). Adding and editing stops and flights come in
- * the next part of the phone's trip page.
+ * "Rota" on the phone (the owner's Stitch design): stops numbered in order and each dated flight
+ * before the stop it arrives at (`tripRoute`, shared with the web). Stops and flights are added,
+ * edited, moved and removed here; every removal can be undone.
  */
-export function RouteCard({ trip }: { trip: Trip }) {
+export function RouteCard({
+  trip,
+  onChange,
+  onRemoved,
+}: {
+  trip: Trip;
+  /** False when the trip could not be saved (the core checks refused it). */
+  onChange: (changes: Partial<Trip>) => Promise<boolean>;
+  onRemoved: (text: string, undo: () => void) => void;
+}) {
   const { messages, locale } = useI18n();
   const { colors } = useTheme();
+  const [editing, setEditing] = useState<Editing>();
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const number = new Intl.NumberFormat(locale);
   const route = tripRoute(trip);
@@ -28,66 +59,410 @@ export function RouteCard({ trip }: { trip: Trip }) {
     .filter(Boolean)
     .join(' · ');
 
+  const moveStop = (index: number, by: -1 | 1) => {
+    const stops = [...trip.stops];
+    const [stop] = stops.splice(index, 1);
+    if (!stop) return;
+    stops.splice(index + by, 0, stop);
+    void onChange({ stops });
+  };
+  const stopMenu = (stop: TripStop, index: number) =>
+    Alert.alert(stop.place ?? name(stop.countryCode), undefined, [
+      { text: messages.trips.edit, onPress: () => setEditing({ kind: 'stop', id: stop.id }) },
+      ...(index > 0 ? [{ text: messages.trips.up, onPress: () => moveStop(index, -1) }] : []),
+      ...(index < trip.stops.length - 1
+        ? [{ text: messages.trips.down, onPress: () => moveStop(index, 1) }]
+        : []),
+      {
+        text: messages.trips.remove,
+        style: 'destructive' as const,
+        onPress: () => {
+          const before = trip.stops;
+          void onChange({ stops: before.filter((s) => s.id !== stop.id) }).then((ok) => {
+            if (ok)
+              onRemoved(
+                format(messages.trips.removedStop, { country: name(stop.countryCode) }),
+                () => void onChange({ stops: before }),
+              );
+          });
+        },
+      },
+      { text: messages.trips.cancel, style: 'cancel' as const },
+    ]);
+  const flightMenu = (flight: Flight) =>
+    Alert.alert(`${flight.from} → ${flight.to}`, undefined, [
+      { text: messages.trips.edit, onPress: () => setEditing({ kind: 'flight', id: flight.id }) },
+      {
+        text: messages.trips.remove,
+        style: 'destructive',
+        onPress: () => {
+          const before = trip.flights;
+          void onChange({ flights: before.filter((f) => f.id !== flight.id) }).then((ok) => {
+            if (ok)
+              onRemoved(
+                format(messages.trips.removedFlight, { route: `${flight.from} → ${flight.to}` }),
+                () => void onChange({ flights: before }),
+              );
+          });
+        },
+      },
+      { text: messages.trips.cancel, style: 'cancel' },
+    ]);
+
+  const more = (label: string, onPress: () => void) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8}>
+      <Text style={[styles.body, { color: colors.textMuted }]} accessible={false}>
+        ⋯
+      </Text>
+    </Pressable>
+  );
+
   return (
     <Card title={messages.trips.route} summary={summary || undefined}>
-      {route.length === 0 ? (
+      {route.length === 0 && !editing ? (
         <Text style={[styles.body, { color: colors.textMuted }]}>{messages.trips.noRoute}</Text>
-      ) : (
-        route.map((entry) => {
-          if (entry.kind === 'flight') {
-            const { flight } = entry;
-            const km = flightKm(flight.from, flight.to);
+      ) : null}
+      {route.map((entry) => {
+        if (entry.kind === 'flight') {
+          const { flight } = entry;
+          if (editing?.kind === 'flight' && editing.id === flight.id)
             return (
-              <View key={flight.id} style={styles.row}>
-                <View style={[styles.badge, { backgroundColor: colors.surfaceMuted }]}>
-                  <Text style={[styles.small, { color: colors.accentText }]} accessible={false}>
-                    ✈
-                  </Text>
-                </View>
-                <View style={styles.text}>
-                  <Text style={[styles.body, { color: colors.text }]}>
-                    {[
-                      `${flight.from} → ${flight.to}`,
-                      flight.date ? formatDateRange(locale, flight.date) : undefined,
-                      flight.flightNumber,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Text>
-                  {km ? (
-                    <Text style={[styles.small, { color: colors.textMuted }]}>
-                      {number.format(Math.round(km))} km
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
+              <FlightForm
+                key={flight.id}
+                initial={flight}
+                onCancel={() => setEditing(undefined)}
+                onSave={(next) =>
+                  onChange({ flights: trip.flights.map((f) => (f.id === flight.id ? next : f)) })
+                }
+                onDone={() => setEditing(undefined)}
+              />
             );
-          }
-          const { stop, index } = entry;
+          const km = flightKm(flight.from, flight.to);
+          const label = [
+            `${flight.from} → ${flight.to}`,
+            flight.date ? formatDateRange(locale, flight.date) : undefined,
+            flight.flightNumber,
+          ]
+            .filter(Boolean)
+            .join(' · ');
           return (
-            <View key={stop.id} style={styles.row}>
-              <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-                <Text style={[styles.small, { color: colors.onPrimary }]}>{index + 1}</Text>
+            <View key={flight.id} style={styles.row}>
+              <View style={[styles.badge, { backgroundColor: colors.surfaceMuted }]}>
+                <Text style={[styles.small, { color: colors.accentText }]} accessible={false}>
+                  ✈
+                </Text>
               </View>
               <View style={styles.text}>
-                <Text style={[styles.title, { color: colors.accentText }]}>
-                  {stop.place ?? name(stop.countryCode)}
-                </Text>
+                <Text style={[styles.body, { color: colors.text }]}>{label}</Text>
                 <Text style={[styles.small, { color: colors.textMuted }]}>
                   {[
-                    stop.place ? name(stop.countryCode) : undefined,
-                    formatDateRange(locale, stop.arrival, stop.departure),
-                    stop.transport ? messages.trips.transports[stop.transport] : undefined,
+                    flight.departTime && flight.arriveTime
+                      ? `${flight.departTime} – ${flight.arriveTime}`
+                      : flight.departTime,
+                    km
+                      ? format(messages.trips.km, { count: number.format(Math.round(km)) })
+                      : undefined,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
                 </Text>
               </View>
+              {more(format(messages.trips.actions, { item: label }), () => flightMenu(flight))}
             </View>
           );
-        })
-      )}
+        }
+        const { stop, index } = entry;
+        if (editing?.kind === 'stop' && editing.id === stop.id)
+          return (
+            <StopForm
+              key={stop.id}
+              initial={stop}
+              onCancel={() => setEditing(undefined)}
+              onSave={(next) =>
+                onChange({ stops: trip.stops.map((s) => (s.id === stop.id ? next : s)) })
+              }
+              onDone={() => setEditing(undefined)}
+            />
+          );
+        return (
+          <View key={stop.id} style={styles.row}>
+            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.small, { color: colors.onPrimary }]}>{index + 1}</Text>
+            </View>
+            <View style={styles.text}>
+              <Text style={[styles.title, { color: colors.accentText }]}>
+                {stop.place ?? name(stop.countryCode)}
+              </Text>
+              <Text style={[styles.small, { color: colors.textMuted }]}>
+                {[
+                  stop.place ? name(stop.countryCode) : undefined,
+                  formatDateRange(locale, stop.arrival, stop.departure),
+                  stop.transport ? messages.trips.transports[stop.transport] : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+            {more(
+              format(messages.trips.actions, { item: stop.place ?? name(stop.countryCode) }),
+              () => stopMenu(stop, index),
+            )}
+          </View>
+        );
+      })}
+
+      {editing?.kind === 'stop' && !editing.id ? (
+        <StopForm
+          onCancel={() => setEditing(undefined)}
+          onSave={(next) => onChange({ stops: [...trip.stops, next] })}
+          onDone={() => setEditing(undefined)}
+        />
+      ) : editing?.kind === 'flight' && !editing.id ? (
+        <FlightForm
+          onCancel={() => setEditing(undefined)}
+          onSave={(next) => onChange({ flights: [...trip.flights, next] })}
+          onDone={() => setEditing(undefined)}
+        />
+      ) : !editing ? (
+        <View style={styles.actions}>
+          {trip.stops.length < STOPS_MAX ? (
+            <Button
+              label={`+ ${messages.trips.addStop}`}
+              onPress={() => setEditing({ kind: 'stop' })}
+            />
+          ) : null}
+          {trip.flights.length < FLIGHTS_MAX ? (
+            <Button
+              label={`+ ${messages.trips.addFlight}`}
+              kind="text"
+              onPress={() => setEditing({ kind: 'flight' })}
+            />
+          ) : null}
+        </View>
+      ) : null}
     </Card>
+  );
+}
+
+/** A stop: its country (searched), place, dates and how the traveller came. */
+function StopForm({
+  initial,
+  onCancel,
+  onSave,
+  onDone,
+}: {
+  initial?: TripStop;
+  onCancel: () => void;
+  onSave: (stop: TripStop) => Promise<boolean>;
+  onDone: () => void;
+}) {
+  const { messages, locale } = useI18n();
+  const { colors } = useTheme();
+  const [country, setCountry] = useState<CountryCode | undefined>(initial?.countryCode);
+  const [place, setPlace] = useState(initial?.place ?? '');
+  const [arrival, setArrival] = useState(initial?.arrival);
+  const [departure, setDeparture] = useState(initial?.departure);
+  const [transport, setTransport] = useState<TransportKind | undefined>(initial?.transport);
+  const [error, setError] = useState<string>();
+  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
+  const submit = async () => {
+    if (!country) return;
+    if (arrival && departure && departure < arrival) return setError(messages.trips.endBeforeStart);
+    const ok = await onSave({
+      id: initial?.id ?? newId(),
+      countryCode: country,
+      ...(place.trim() ? { place: place.trim() } : {}),
+      ...(arrival ? { arrival } : {}),
+      ...(departure ? { departure } : {}),
+      ...(transport ? { transport } : {}),
+    });
+    if (ok) onDone();
+    else setError(messages.trips.saveFailed);
+  };
+  return (
+    <View
+      style={styles.form}
+      accessibilityLabel={initial ? messages.trips.edit : messages.trips.addStop}
+    >
+      <SearchField<Country>
+        label={messages.trips.country}
+        placeholder={messages.trips.countryPlaceholder}
+        chosen={country ? name(country) : undefined}
+        search={searchMarkable}
+        keyOf={(c) => c.code}
+        labelOf={(c) => c.name[locale]}
+        onChoose={(c) => setCountry(c.code)}
+      />
+      <TextInput
+        value={place}
+        onChangeText={setPlace}
+        placeholder={messages.trips.placePlaceholder}
+        placeholderTextColor={colors.textPlaceholder}
+        accessibilityLabel={messages.trips.place}
+        maxLength={STOP_PLACE_MAX_LENGTH}
+        style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+      />
+      <DateField
+        label={messages.trips.arrival}
+        value={arrival}
+        onChange={setArrival}
+        clearLabel={messages.trips.clearDate}
+      />
+      <DateField
+        label={messages.trips.departure}
+        value={departure}
+        onChange={setDeparture}
+        clearLabel={messages.trips.clearDate}
+      />
+      <Text style={[styles.label, { color: colors.text }]}>{messages.trips.transport}</Text>
+      <View style={styles.chips}>
+        {TRANSPORT_KINDS.map((kind) => {
+          const on = kind === transport;
+          return (
+            <Pressable
+              key={kind}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => setTransport(on ? undefined : kind)}
+              style={[styles.chip, { backgroundColor: on ? colors.primary : colors.background }]}
+            >
+              <Text style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}>
+                {messages.trips.transports[kind]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {error ? (
+        <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+      <View style={styles.buttons}>
+        <Button label={messages.trips.cancel} onPress={onCancel} />
+        <Button
+          label={messages.trips.save}
+          kind="primary"
+          disabled={!country}
+          onPress={() => void submit()}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** A flight: airports (searched), date, number, airline and local times (Phase 3.5 spec §5.6). */
+function FlightForm({
+  initial,
+  onCancel,
+  onSave,
+  onDone,
+}: {
+  initial?: Flight;
+  onCancel: () => void;
+  onSave: (flight: Flight) => Promise<boolean>;
+  onDone: () => void;
+}) {
+  const { messages } = useI18n();
+  const { colors } = useTheme();
+  const [from, setFrom] = useState(initial?.from);
+  const [to, setTo] = useState(initial?.to);
+  const [date, setDate] = useState(initial?.date);
+  const [flightNumber, setFlightNumber] = useState(initial?.flightNumber ?? '');
+  const [airline, setAirline] = useState(initial?.airline ?? '');
+  const [departTime, setDepartTime] = useState(initial?.departTime);
+  const [arriveTime, setArriveTime] = useState(initial?.arriveTime);
+  const [error, setError] = useState<string>();
+  const airportLabel = (a: Airport) => `${a.code} · ${a.city} · ${a.name}`;
+  const shown = (code?: string) => {
+    const airport = code ? getAirport(code) : undefined;
+    return airport ? `${airport.code} · ${airport.city}` : code;
+  };
+  const input = [styles.input, { backgroundColor: colors.background, color: colors.text }];
+  const submit = async () => {
+    if (!from || !to) return;
+    const number = flightNumber.replace(/\s+/g, '').toUpperCase();
+    if (number && !/^[A-Z0-9]{1,8}$/.test(number)) return setError(messages.flight.badNumber);
+    const ok = await onSave({
+      ...(initial ?? {}),
+      id: initial?.id ?? newId(),
+      from,
+      to,
+      ...(date ? { date } : { date: undefined }),
+      ...(number ? { flightNumber: number } : { flightNumber: undefined }),
+      ...(airline.trim() ? { airline: airline.trim() } : { airline: undefined }),
+      ...(departTime ? { departTime } : { departTime: undefined }),
+      ...(arriveTime ? { arriveTime } : { arriveTime: undefined }),
+    });
+    if (ok) onDone();
+    else setError(messages.trips.saveFailed);
+  };
+  return (
+    <View
+      style={styles.form}
+      accessibilityLabel={initial ? messages.trips.edit : messages.trips.addFlight}
+    >
+      <SearchField<Airport>
+        label={messages.trips.from}
+        placeholder={messages.trips.airportPlaceholder}
+        chosen={shown(from)}
+        search={(q) => searchAirports(q)}
+        keyOf={(a) => a.code}
+        labelOf={airportLabel}
+        onChoose={(a) => setFrom(a.code)}
+      />
+      <SearchField<Airport>
+        label={messages.trips.to}
+        placeholder={messages.trips.airportPlaceholder}
+        chosen={shown(to)}
+        search={(q) => searchAirports(q)}
+        keyOf={(a) => a.code}
+        labelOf={airportLabel}
+        onChoose={(a) => setTo(a.code)}
+      />
+      <DateField
+        label={messages.trips.flightDate}
+        value={date}
+        onChange={setDate}
+        clearLabel={messages.trips.clearDate}
+      />
+      <TextInput
+        value={flightNumber}
+        onChangeText={setFlightNumber}
+        placeholder={messages.trips.flightNumberPlaceholder}
+        placeholderTextColor={colors.textPlaceholder}
+        accessibilityLabel={messages.trips.flightNumber}
+        autoCapitalize="characters"
+        style={input}
+      />
+      <TextInput
+        value={airline}
+        onChangeText={setAirline}
+        placeholder={messages.flight.airlinePlaceholder}
+        placeholderTextColor={colors.textPlaceholder}
+        accessibilityLabel={messages.flight.airline}
+        style={input}
+      />
+      <View style={styles.times}>
+        <TimeField label={messages.flight.departTime} value={departTime} onChange={setDepartTime} />
+        <TimeField label={messages.flight.arriveTime} value={arriveTime} onChange={setArriveTime} />
+      </View>
+      <Text style={[styles.small, { color: colors.textMuted }]}>{messages.flight.localTimes}</Text>
+      {error ? (
+        <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+      <View style={styles.buttons}>
+        <Button label={messages.trips.cancel} onPress={onCancel} />
+        <Button
+          label={messages.trips.save}
+          kind="primary"
+          disabled={!from || !to}
+          onPress={() => void submit()}
+        />
+      </View>
+    </View>
   );
 }
 
@@ -101,7 +476,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: nativeSpacing.xs / 2 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.sm },
+  form: { gap: nativeSpacing.sm },
+  input: {
+    ...nativeTextStyles.bodyMd,
+    minHeight: nativeMinTapSize,
+    borderRadius: nativeRadii.md,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
+  chip: {
+    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    justifyContent: 'center',
+    borderRadius: nativeRadii.full,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
+  },
+  times: { flexDirection: 'row', gap: nativeSpacing.sm },
+  buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: nativeSpacing.sm },
   title: nativeTextStyles.titleMd,
+  label: nativeTextStyles.labelMd,
   body: nativeTextStyles.bodyMd,
   small: nativeTextStyles.labelSm,
 });

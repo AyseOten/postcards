@@ -22,6 +22,7 @@ import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { DateField } from '../ui/DateField';
+import { TimeField } from '../ui/TimeField';
 
 /** The address in Google Maps, the free link (no API, no key), as on the web. */
 const mapsUrl = (address: string) =>
@@ -217,6 +218,8 @@ function ReservationForm({
   const [stopId, setStopId] = useState(initial?.stopId);
   const [checkIn, setCheckIn] = useState(initial?.checkIn);
   const [checkOut, setCheckOut] = useState(initial?.checkOut);
+  const [checkInTime, setCheckInTime] = useState(initial?.checkInTime);
+  const [checkOutTime, setCheckOutTime] = useState(initial?.checkOutTime);
   const [address, setAddress] = useState(initial?.address ?? '');
   const [confirmation, setConfirmation] = useState(initial?.confirmation ?? '');
   const [cancelBy, setCancelBy] = useState(initial?.cancelBy);
@@ -238,9 +241,9 @@ function ReservationForm({
       name: clean,
       ...(stopId ? { stopId } : {}),
       ...(checkIn ? { checkIn } : {}),
-      ...(initial?.checkInTime ? { checkInTime: initial.checkInTime } : {}),
+      ...(checkInTime ? { checkInTime } : {}),
       ...(checkOut ? { checkOut } : {}),
-      ...(initial?.checkOutTime ? { checkOutTime: initial.checkOutTime } : {}),
+      ...(checkOutTime ? { checkOutTime } : {}),
       ...(address.trim() ? { address: address.trim() } : {}),
       ...(confirmation.trim() ? { confirmation: confirmation.trim() } : {}),
       ...(cancelBy ? { cancelBy } : {}),
@@ -306,6 +309,18 @@ function ReservationForm({
         onChange={setCheckOut}
         clearLabel={messages.trips.clearDate}
       />
+      <View style={styles.times}>
+        <TimeField
+          label={`${hotel ? t.checkIn : t.start} · ${t.time}`}
+          value={checkInTime}
+          onChange={setCheckInTime}
+        />
+        <TimeField
+          label={`${hotel ? t.checkOut : t.end} · ${t.time}`}
+          value={checkOutTime}
+          onChange={setCheckOutTime}
+        />
+      </View>
       <TextInput
         value={address}
         onChangeText={setAddress}
@@ -373,6 +388,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   row: { flexDirection: 'row' },
+  times: { flexDirection: 'row', gap: nativeSpacing.sm },
   form: { gap: nativeSpacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
   choice: {
