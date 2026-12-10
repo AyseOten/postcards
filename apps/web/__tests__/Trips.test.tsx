@@ -252,6 +252,16 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     return { repository, markRepository };
   }
 
+  it('writes a memory on an undated trip too, and opens the form from ?memory=new', async () => {
+    window.history.pushState({}, '', '/tr/trips/t1?memory=new');
+    try {
+      await open(trip({ stops: [{ id: 's1', countryCode: 'JP' }] }));
+      expect(screen.getByRole('form', { name: m.memories.formTitle })).toBeInTheDocument();
+    } finally {
+      window.history.pushState({}, '', '/');
+    }
+  });
+
   it('adds, moves and removes stops, with undo', async () => {
     const { repository } = await open(trip({ stops: [{ id: 's1', countryCode: 'JP' }] }));
     fireEvent.click(screen.getByRole('button', { name: m.trips.addStop }));

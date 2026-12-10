@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import {
   tripDatesToFit,
   AIRLINE_MAX_LENGTH,
@@ -536,6 +536,14 @@ export function TripPage({
  * oldest first, and "Anı ekle" with the trip's month already filled in. Before the trip starts it
  * only says what will collect here.
  */
+/** True when the page was opened from "Anı ekle" on a country page (?memory=new). */
+function askedForMemory(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('memory') === 'new'
+  );
+}
+
 function TripMemories({
   countries,
   start,
@@ -552,7 +560,7 @@ function TripMemories({
   const messages = useMessages();
   const locale = useLocale();
   const id = useId();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(() => !upcoming && countries.length > 0 && askedForMemory());
   const [country, setCountry] = useState<CountryCode | undefined>(countries[0]);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const when = (date: string | undefined) =>
@@ -561,7 +569,18 @@ function TripMemories({
           new Date(`${date.slice(0, 7)}-01T00:00:00Z`),
         )
       : date;
-  const canAdd = Boolean(start && !upcoming && countries.length > 0);
+  // Undated trips too: memories are written in trips, and every marked country has one
+  // (2026-12-10). An upcoming trip has nothing to remember yet.
+  const canAdd = Boolean(!upcoming && countries.length > 0);
+  // "Anı ekle" on a country page opens this page with ?memory=new: the form starts open (set at
+  // first render; the trip comes from the device, so this part is never rendered on the server).
+  useEffect(() => {
+    if (adding && askedForMemory()) {
+      document.getElementById('trip-memories')?.scrollIntoView?.({ block: 'start' });
+    }
+    // Only once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const chosen = country && countries.includes(country) ? country : countries[0];
 
   return (
@@ -587,7 +606,7 @@ function TripMemories({
         )}
       </div>
 
-      {adding && start && chosen && (
+      {adding && chosen && (
         <div className={styles.memoryAdd}>
           {countries.length > 1 && (
             <label className={styles.field} htmlFor={`${id}-country`}>
@@ -608,7 +627,7 @@ function TripMemories({
           )}
           <MemoryForm
             title={messages.memories.formTitle}
-            initial={{ text: '', date: start.slice(0, 7) }}
+            initial={{ text: '', ...(start ? { date: start.slice(0, 7) } : {}) }}
             onCancel={() => setAdding(false)}
             onSubmit={async (input) => {
               const result = newPostcard(newId(), chosen, input, new Date());

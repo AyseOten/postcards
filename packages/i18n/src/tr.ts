@@ -980,6 +980,9 @@ export const tr = {
     hint: 'Neler yaşadın, kimlerle? Yalnızca bu cihazda kalır.',
     empty: 'Henüz bir anı yok. Nereye gittin, kimler vardı, ne güzeldi?',
     add: 'Anı ekle',
+    /** Memories are written in trips (2026-12-10); the country page links to them. */
+    whichTrip: 'Hangi seyahate?',
+    fromTrip: 'Seyahat: {trip}',
     formTitle: 'Yeni anı',
     editTitle: 'Anıyı düzenle',
     when: 'Ne zaman',

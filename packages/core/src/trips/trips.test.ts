@@ -8,6 +8,8 @@ import {
   expenseTotals,
   isTripDate,
   memoriesOfTrip,
+  memoryTripsForCountry,
+  tripOfMemory,
   seasonOf,
   newTrip,
   pastTripsByYear,
@@ -235,6 +237,41 @@ describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', ()
     // The dated trip keeps its own; without the list of trips nothing changes (old callers).
     expect(ids(memoriesOfTrip(dated, memories, [undated, dated]))).toEqual(['ny']);
     expect(memoriesOfTrip(undated, memories)).toEqual([]);
+  });
+
+  it('finds the trip a memory belongs to, and the trips a new memory can go in', () => {
+    const memory = (countryCode: string, date?: string) => ({
+      id: `${countryCode}-${date ?? 'none'}`,
+      countryCode,
+      ...(date ? { date } : {}),
+      text: 'x',
+      createdAt: at,
+      updatedAt: at,
+    });
+    const undated = trip({ id: 'us', title: 'ABD', stops: [{ id: 'a', countryCode: 'US' }] });
+    const ny = trip({
+      id: 'ny',
+      title: 'New York',
+      start: '2024-05-01',
+      end: '2024-05-08',
+      stops: [{ id: 'b', countryCode: 'US' }],
+    });
+    const soon = trip({
+      id: 'soon',
+      title: 'Kaliforniya',
+      start: '2099-01-01',
+      stops: [{ id: 'c', countryCode: 'US' }],
+    });
+    const all = [undated, ny, soon];
+    expect(tripOfMemory(memory('US', '2024-05'), all)?.id).toBe('ny');
+    expect(tripOfMemory(memory('US', '2019'), all)?.id).toBe('us');
+    expect(tripOfMemory(memory('CA', '2019'), all)).toBeUndefined();
+    // The upcoming trip is left out: nothing to remember yet.
+    expect(
+      memoryTripsForCountry('US', all, '2026-12-10')
+        .map((t) => t.id)
+        .sort(),
+    ).toEqual(['ny', 'us']);
   });
 
   it('names the season of a day', () => {

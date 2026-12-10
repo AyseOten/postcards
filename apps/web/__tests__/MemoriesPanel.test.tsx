@@ -1,7 +1,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryCode, CountryMark, Postcard } from '@postcards/core';
-import type { MarksRepository, PostcardsRepository, RatingsRepository } from '@postcards/data';
-import { getMessages } from '@postcards/i18n';
+import type { CountryCode, CountryMark, Postcard, Trip } from '@postcards/core';
+import type {
+  MarksRepository,
+  PostcardsRepository,
+  RatingsRepository,
+  TripsRepository,
+} from '@postcards/data';
+import { format, getMessages } from '@postcards/i18n';
 import { CountryPage } from '../components/explore/CountryPage';
 import { setAnalyticsSink, type AnalyticsEvent } from '../lib/analytics';
 
@@ -50,7 +55,26 @@ function postcardsRepo(initial: Postcard[] = []) {
   return repository;
 }
 
-async function open(marks: CountryMark[], postcards = postcardsRepo()) {
+const tripOf = (id: string, title: string, extra: Partial<Trip> = {}): Trip => ({
+  id,
+  title,
+  stops: [{ id: `${id}-s`, countryCode: 'JP' }],
+  flights: [],
+  expenses: [],
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...extra,
+});
+
+function tripsRepo(list: Trip[] = []): TripsRepository {
+  return {
+    list: async () => list,
+    upsert: async () => {},
+    remove: async () => {},
+  } as unknown as TripsRepository;
+}
+
+async function open(marks: CountryMark[], postcards = postcardsRepo(), trips = tripsRepo()) {
   const markRepository = marksRepo(marks);
   render(
     <CountryPage
@@ -59,6 +83,7 @@ async function open(marks: CountryMark[], postcards = postcardsRepo()) {
       marks={markRepository}
       ratings={ratingsRepo}
       postcards={postcards}
+      trips={trips}
     />,
   );
   await act(async () => {});
@@ -202,5 +227,51 @@ describe('memories (Phase 2 spec §5.8)', () => {
     expect(within(card()).getByText(m.memories.saveFailed)).toBeInTheDocument();
     expect(within(card()).getByRole('form')).toBeInTheDocument();
     expect(events).toEqual([]);
+  });
+});
+
+describe('memories are written in trips (2026-12-10)', () => {
+  it('"Anı ekle" opens the one trip of the country with its memory form', async () => {
+    await open([mark('visited')], postcardsRepo(), tripsRepo([tripOf('t1', 'Japonya')]));
+    expect(within(card()).getByRole('link', { name: m.memories.add })).toHaveAttribute(
+      'href',
+      '/tr/trips/t1?memory=new#trip-memories',
+    );
+  });
+
+  it('asks which trip when there are several, leaving out upcoming ones', async () => {
+    await open(
+      [mark('visited')],
+      postcardsRepo(),
+      tripsRepo([
+        tripOf('t1', 'Japonya'),
+        tripOf('t2', 'Sakura 2024', { start: '2024-04-01', end: '2024-04-10' }),
+        tripOf('t3', 'Kış 2099', { start: '2099-01-01' }),
+      ]),
+    );
+    fireEvent.click(within(card()).getByRole('button', { name: m.memories.add }));
+    const which = screen.getByRole('navigation', { name: m.memories.whichTrip });
+    expect(within(which).getByRole('link', { name: 'Sakura 2024' })).toHaveAttribute(
+      'href',
+      '/tr/trips/t2?memory=new#trip-memories',
+    );
+    expect(within(which).getByRole('link', { name: 'Japonya' })).toBeInTheDocument();
+    expect(within(which).queryByRole('link', { name: 'Kış 2099' })).toBeNull();
+  });
+
+  it('shows under each memory the trip it belongs to', async () => {
+    await open(
+      [mark('visited')],
+      postcardsRepo([memory({ date: '2024-04' })]),
+      tripsRepo([
+        tripOf('t1', 'Japonya'),
+        tripOf('t2', 'Sakura 2024', { start: '2024-04-01', end: '2024-04-10' }),
+      ]),
+    );
+    expect(
+      within(card()).getByRole('link', {
+        name: format(m.memories.fromTrip, { trip: 'Sakura 2024' }),
+      }),
+    ).toHaveAttribute('href', '/tr/trips/t2');
   });
 });

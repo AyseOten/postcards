@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   editPostcard,
@@ -38,7 +39,23 @@ interface MemoriesPanelProps {
   saveFailed?: boolean;
   onSave: (postcard: Postcard) => Promise<boolean>;
   onRemove: (id: string) => Promise<boolean>;
+  /**
+   * The trips a new memory can be written in (2026-12-10: memories are written in trips). With
+   * one, "Anı ekle" opens it; with more, it asks which. Without any, the memory is written here.
+   */
+  trips?: readonly TripLink[];
+  /** The trip each memory belongs to, shown under it as a link. */
+  tripOf?: (memory: Postcard) => TripLink | undefined;
 }
+
+export interface TripLink {
+  id: string;
+  title: string;
+}
+
+/** The trip page with its memory form open. */
+const newMemoryHref = (locale: string, trip: TripLink) =>
+  `/${locale}/trips/${trip.id}?memory=new#trip-memories`;
 
 /**
  * "Anıların" (Phase 2 spec §5.8, ADR 0023): a diary for a visited or lived country. Each memory
@@ -52,10 +69,14 @@ export function MemoriesPanel({
   saveFailed,
   onSave,
   onRemove,
+  trips = [],
+  tripOf,
 }: MemoriesPanelProps) {
   const messages = useMessages();
+  const locale = useLocale();
   const titleId = useId();
   const [adding, setAdding] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState<string>();
   const [open, setOpen] = useState<string>();
   const [removed, setRemoved] = useState<Postcard>();
@@ -80,11 +101,24 @@ export function MemoriesPanel({
         <h2 id={titleId} className={lists.title}>
           {messages.memories.title}
         </h2>
-        {!adding && !full && (
+        {!adding && !full && trips.length === 1 && trips[0] && (
+          <Link className={styles.addButton} href={newMemoryHref(locale, trips[0])}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
+            {messages.memories.add}
+          </Link>
+        )}
+        {!adding && !full && trips.length !== 1 && (
           <button
             type="button"
             className={styles.addButton}
+            aria-expanded={trips.length > 1 ? choosing : undefined}
             onClick={() => {
+              if (trips.length > 1) {
+                setChoosing((v) => !v);
+                return;
+              }
               setAdding(true);
               setEditing(undefined);
               setOpen(undefined);
@@ -97,6 +131,19 @@ export function MemoriesPanel({
           </button>
         )}
       </div>
+
+      {choosing && trips.length > 1 && (
+        <nav className={styles.whichTrip} aria-label={messages.memories.whichTrip}>
+          <p className={lists.help}>{messages.memories.whichTrip}</p>
+          <ul>
+            {trips.map((trip) => (
+              <li key={trip.id}>
+                <Link href={newMemoryHref(locale, trip)}>{trip.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {memories.length === 0 && !adding && <p className={lists.empty}>{messages.memories.empty}</p>}
 
@@ -151,6 +198,7 @@ export function MemoriesPanel({
               ) : (
                 <Memory
                   memory={memory}
+                  trip={tripOf?.(memory)}
                   menuOpen={open === memory.id}
                   onMenu={() => setOpen(open === memory.id ? undefined : memory.id)}
                   onEdit={() => {
@@ -200,18 +248,22 @@ function useDateLabel() {
 
 function Memory({
   memory,
+  trip,
   menuOpen,
   onMenu,
   onEdit,
   onRemove,
 }: {
   memory: Postcard;
+  /** The trip it belongs to (2026-12-10), linked under it. */
+  trip?: TripLink;
   menuOpen: boolean;
   onMenu: () => void;
   onEdit: () => void;
   onRemove: () => void;
 }) {
   const messages = useMessages();
+  const locale = useLocale();
   const dateLabel = useDateLabel();
   const [expanded, setExpanded] = useState(false);
   const textId = useId();
@@ -295,6 +347,11 @@ function Memory({
             </div>
           )}
         </dl>
+      )}
+      {trip && (
+        <Link className={styles.tripLink} href={`/${locale}/trips/${trip.id}`}>
+          {format(messages.memories.fromTrip, { trip: trip.title })}
+        </Link>
       )}
     </article>
   );

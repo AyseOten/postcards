@@ -681,6 +681,33 @@ export function memoriesOfTrip(
   );
 }
 
+/**
+ * The trip a memory belongs to (2026-12-10: memories are written in trips; the country page
+ * shows which trip each one is from): the dated trip whose countries and dates it matches, or
+ * else an undated trip of its country. Undefined when no trip has its country.
+ */
+export function tripOfMemory(memory: Postcard, trips: readonly Trip[]): Trip | undefined {
+  return (
+    trips.find((t) => tripSpan(t).start && memoriesOfTrip(t, [memory]).length > 0) ??
+    trips.find((t) => !tripSpan(t).start && tripCountries(t).includes(memory.countryCode))
+  );
+}
+
+/**
+ * The trips a new memory of a country can be written in: those with the country that have
+ * started or have no dates (an upcoming trip has nothing to remember yet), newest first.
+ */
+export function memoryTripsForCountry(
+  code: CountryCode,
+  trips: readonly Trip[],
+  today: string,
+): Trip[] {
+  return sortTrips(
+    trips.filter((t) => tripCountries(t).includes(code) && tripStatus(t, today) !== 'upcoming'),
+    today,
+  );
+}
+
 /** One row of a trip's route: a stop (with its place in the stop order) or a flight. */
 export type RouteEntry =
   { kind: 'stop'; stop: TripStop; index: number } | { kind: 'flight'; flight: Flight };

@@ -967,6 +967,9 @@ export const en: Messages = {
     hint: 'What happened, and who was there? Stays on this device only.',
     empty: 'No memories yet. Where did you go, who was there, what was lovely?',
     add: 'Add a memory',
+    /** Memories are written in trips (2026-12-10); the country page links to them. */
+    whichTrip: 'Which trip?',
+    fromTrip: 'Trip: {trip}',
     formTitle: 'New memory',
     editTitle: 'Edit memory',
     when: 'When',

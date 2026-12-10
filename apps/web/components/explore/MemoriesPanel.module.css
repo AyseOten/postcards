@@ -23,6 +23,7 @@
 
 .addButton {
   composes: primary from '../ui/Button.module.css';
+  text-decoration: none;
 }
 
 .addButton svg {
@@ -209,4 +210,33 @@
 
 .errorLine {
   margin: 0;
+}
+
+/* "Seyahat: Sakura Zamanı Japonya" under a memory (2026-12-10: memories are written in trips). */
+.tripLink {
+  display: inline-block;
+  margin-block-start: var(--space-xs);
+  color: var(--color-accent-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+}
+
+/* "Hangi seyahate?": the trips a new memory can go in. */
+.whichTrip ul {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whichTrip a {
+  display: flex;
+  align-items: center;
+  min-height: var(--min-tap-size);
+  padding-inline: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-strong);
 }

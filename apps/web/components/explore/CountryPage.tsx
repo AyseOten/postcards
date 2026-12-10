@@ -15,6 +15,10 @@ import {
   visitYear,
   type CountryCode,
   type MarkStatus,
+  localDay,
+  memoryTripsForCountry,
+  tripOfMemory,
+  type Postcard,
 } from '@postcards/core';
 import type { CountryFacts } from '@postcards/core/facts';
 import type {
@@ -22,6 +26,7 @@ import type {
   MarksRepository,
   PostcardsRepository,
   RatingsRepository,
+  TripsRepository,
 } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
@@ -31,6 +36,7 @@ import {
   marksRepository,
   postcardsRepository,
   ratingsRepository,
+  tripsRepository,
 } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { canGoBackInApp } from '../../lib/nav-history';
@@ -45,7 +51,7 @@ import { MemoriesPanel } from './MemoriesPanel';
 import { RatingsPanel } from './RatingsPanel';
 import { TipsPanel } from './TipsPanel';
 import { useLists } from '@postcards/app';
-import { useMemories } from '@postcards/app';
+import { useMemories, useTrips } from '@postcards/app';
 import { useRatings } from '@postcards/app';
 
 /** The EU Delegation to Türkiye on the visa cascade for Turkish citizens (15 July 2025). */
@@ -63,6 +69,7 @@ interface CountryPageProps {
   ratings?: RatingsRepository;
   lists?: ListsRepository;
   postcards?: PostcardsRepository;
+  trips?: TripsRepository;
 }
 
 /**
@@ -77,6 +84,7 @@ export function CountryPage({
   ratings: ratingsRepo = ratingsRepository,
   lists: listsRepo = listsRepository,
   postcards: postcardsRepo = postcardsRepository,
+  trips: tripsRepo = tripsRepository,
 }: CountryPageProps) {
   const messages = useMessages();
   const locale = useLocale();
@@ -85,6 +93,17 @@ export function CountryPage({
   const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
   const memories = useMemories(postcardsRepo);
   const countryMemories = postcardsForCountry(memories.memories, code);
+  // Memories are written in trips (2026-12-10); null: no first-visit years from this page.
+  const { trips } = useTrips(tripsRepo, null);
+  const today = localDay(new Date());
+  const memoryTrips = memoryTripsForCountry(code, trips, today).map(({ id, title }) => ({
+    id,
+    title,
+  }));
+  const tripOf = (memory: Postcard) => {
+    const trip = tripOfMemory(memory, trips);
+    return trip ? { id: trip.id, title: trip.title } : undefined;
+  };
   const mark = byCode.get(code);
   const rating = ratings.find((r) => r.countryCode === code);
   const continent = getMarkable(code)?.continent;
@@ -250,6 +269,8 @@ export function CountryPage({
           <MemoriesPanel
             code={code}
             memories={countryMemories}
+            trips={memoryTrips}
+            tripOf={tripOf}
             firstVisitYear={mark?.firstVisitYear}
             saveFailed={memories.saveFailed}
             onSave={memories.save}
