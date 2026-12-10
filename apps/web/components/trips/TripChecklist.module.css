@@ -257,3 +257,15 @@
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
 }
+
+/* With a mouse, an item's edit and remove show on hover or focus, so the text gets the room
+   (2026-12-10: "Seyahat sigor…"). On touch screens they stay. */
+@media (hover: hover) {
+  .item:not(:hover, :focus-within) .remove {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+}

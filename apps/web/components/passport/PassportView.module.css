@@ -240,7 +240,6 @@
   list-style: none;
 }
 
-
 @media (min-width: 480px) {
   .stamps {
     grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
@@ -508,8 +507,7 @@
   margin-block: var(--space-xs);
   border-radius: var(--radius-full);
   background:
-    linear-gradient(var(--color-primary), var(--color-primary)) 0 0 / var(--progress) 100%
-      no-repeat,
+    linear-gradient(var(--color-primary), var(--color-primary)) 0 0 / var(--progress) 100% no-repeat,
     var(--color-surface-muted);
 }
 
