@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useMemo } from 'react';
 import { I18nProvider, deviceLocale, useI18n } from '../src/i18n';
 import { useTheme } from '../src/theme';
@@ -25,9 +27,14 @@ function Pages() {
 export default function RootLayout() {
   const locale = useMemo(deviceLocale, []);
   return (
-    <I18nProvider locale={locale}>
-      <StatusBar style="auto" />
-      <Pages />
-    </I18nProvider>
+    // Native gestures (the map's drag and pinch) need this root (react-native-gesture-handler).
+    <GestureHandlerRootView style={styles.root}>
+      <I18nProvider locale={locale}>
+        <StatusBar style="auto" />
+        <Pages />
+      </I18nProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

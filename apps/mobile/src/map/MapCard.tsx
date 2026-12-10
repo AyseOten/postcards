@@ -14,7 +14,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { UndoToast } from './UndoToast';
 import { useStatusNames } from './useMarking';
-import { WorldMap, type WorldMapHandle } from './WorldMap';
+import { WorldMap, type MapGesture, type WorldMapHandle } from './WorldMap';
 
 const CARD_PADDING = nativeSpacing.md - nativeSpacing.xs;
 const KINDS = new Map(getMapShapes().map((s) => [s.code, s]));
@@ -32,6 +32,8 @@ interface Props {
   saveFailed: boolean;
   /** Lets the list move the map (continents, search results). */
   mapRef: RefObject<WorldMapHandle | null>;
+  /** The fingers on the map, made by the page so its scrolling waits for them. */
+  gesture: MapGesture;
 }
 
 /**
@@ -51,6 +53,7 @@ export function MapCard({
   onUndoDone,
   saveFailed,
   mapRef: map,
+  gesture,
 }: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -83,6 +86,7 @@ export function MapCard({
       <View style={[styles.map, { height: mapHeight, backgroundColor: colors.mapOcean }]}>
         <WorldMap
           ref={map}
+          gesture={gesture}
           theme={theme}
           byCode={byCode}
           selected={selected}
