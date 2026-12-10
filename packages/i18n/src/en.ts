@@ -5,6 +5,11 @@ export const en: Messages = {
     tagline: 'Your travel world in one place',
     slogan: 'Color your world!',
   },
+  crash: {
+    title: 'Something went wrong',
+    text: 'This screen could not open. Your data is safe; you can try again.',
+    retry: 'Try again',
+  },
   status: {
     visited: 'Visited',
     lived: 'Lived',

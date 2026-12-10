@@ -24,6 +24,8 @@ değişince bu dosya da aynı PR'da güncellenir.
 
 ## Harita
 
+Web ile telefonun birebir listesi: `docs/parity/mobile-web.md`.
+
 | Durum | Ne olur |
 |---|---|
 | Bir ülkeye dokunuldu | Ülke seçilir (çerçevelenir); henüz işaretlenmez ("önce sor"). |

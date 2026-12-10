@@ -1,8 +1,12 @@
 import { useState, type RefObject } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import {
+  FIRST_VISIT_YEAR_MIN,
+  flagEmoji,
   getMapShapes,
+  getMarkable,
   getPlaceName,
+  isSchengen,
   MARK_STATUSES,
   type CountryCode,
   type CountryMark,
@@ -12,6 +16,7 @@ import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
+import { StatusIcon } from '../StatusIcon';
 import { UndoToast } from './UndoToast';
 import { useStatusNames } from './useMarking';
 import { storage } from '../repositories';
@@ -55,6 +60,8 @@ interface Props {
   gesture: MapGesture;
   /** The list's status filter: only these countries are coloured on the map. */
   only?: MarkStatus;
+  /** First-visit year of a been-there country, as in the web's country detail (SPEC.md §5.2). */
+  onSetYear: (code: CountryCode, year: number | undefined) => void;
 }
 
 /**
@@ -76,6 +83,7 @@ export function MapCard({
   mapRef: map,
   gesture,
   only,
+  onSetYear,
 }: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -96,6 +104,11 @@ export function MapCard({
   const statusName = useStatusNames();
   const shape = selected ? KINDS.get(selected) : undefined;
   const mark = selected ? byCode.get(selected) : undefined;
+  const continent = selected ? getMarkable(selected)?.continent : undefined;
+  const beenThere = mark?.status === 'visited' || mark?.status === 'lived';
+  const thisYear = new Date().getFullYear();
+  const years: number[] = [];
+  for (let y = thisYear; y >= FIRST_VISIT_YEAR_MIN; y -= 1) years.push(y);
 
   const button = (label: string, glyph: string, onPress: () => void) => (
     <Pressable
@@ -135,7 +148,14 @@ export function MapCard({
           {button(messages.map.zoomReset, '⌂', () => map.current?.reset())}
         </View>
         {/* First visit only: how the map works, then never again (2026-12-10, like an intro). */}
-        {tip ? (
+        {byCode.size === 0 ? (
+          // Until the first mark (SPEC.md §5.16), as on the web: a friendly first step.
+          <View style={[styles.tip, { backgroundColor: colors.primary }]} accessibilityRole="text">
+            <Text style={[styles.label, styles.tipText, { color: colors.onPrimary }]}>
+              {messages.map.emptyTitle} · {messages.map.emptyTouch}
+            </Text>
+          </View>
+        ) : tip ? (
           <View style={[styles.tip, { backgroundColor: colors.primary }]} accessibilityRole="alert">
             <Text style={[styles.label, styles.tipText, { color: colors.onPrimary }]}>
               {messages.map.hintTouch}
@@ -197,6 +217,7 @@ export function MapCard({
                   style={[styles.title, { color: colors.accentText }]}
                   accessibilityRole="header"
                 >
+                  {flagEmoji(selected) ? `${flagEmoji(selected)} ` : ''}
                   {name(selected)}
                 </Text>
                 <Text
@@ -207,6 +228,25 @@ export function MapCard({
                 >
                   {mark ? statusName[mark.status] : messages.map.unmarked}
                 </Text>
+              </View>
+              {/* The continent and Schengen, as in the web's country detail. */}
+              <View style={styles.meta}>
+                {continent ? (
+                  <Text style={[styles.small, { color: colors.textMuted }]}>
+                    {messages.continents[continent]}
+                  </Text>
+                ) : null}
+                {isSchengen(selected) ? (
+                  <Text
+                    style={[
+                      styles.small,
+                      styles.metaChip,
+                      { color: colors.text, backgroundColor: colors.surfaceMuted },
+                    ]}
+                  >
+                    {messages.detail.schengen}
+                  </Text>
+                ) : null}
               </View>
               <View style={styles.statuses}>
                 {MARK_STATUSES.map((s) => {
@@ -225,7 +265,11 @@ export function MapCard({
                         },
                       ]}
                     >
-                      <View style={[styles.swatch, { backgroundColor: theme.status[s].mapFill }]} />
+                      <StatusIcon
+                        status={s}
+                        color={on ? theme.status[s].chipText : theme.status[s].mapStroke}
+                        size={nativeTextStyles.bodyMd.fontSize}
+                      />
                       <Text
                         style={[
                           styles.label,
@@ -238,9 +282,44 @@ export function MapCard({
                   );
                 })}
               </View>
-              <Text style={[styles.small, { color: colors.textMuted }]}>
-                {messages.map.panelHint}
-              </Text>
+              {beenThere ? (
+                <View style={styles.yearRow}>
+                  <Text style={[styles.small, { color: colors.textMuted }]}>
+                    {messages.detail.year}
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.years}
+                  >
+                    {[undefined, ...years].map((y) => {
+                      const on = mark?.firstVisitYear === y;
+                      return (
+                        <Pressable
+                          key={y ?? 'none'}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: on }}
+                          onPress={() => onSetYear(selected, y)}
+                          style={[
+                            styles.year,
+                            { backgroundColor: on ? colors.primary : colors.surface },
+                          ]}
+                        >
+                          <Text
+                            style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}
+                          >
+                            {y ?? messages.detail.yearNone}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              ) : (
+                <Text style={[styles.small, { color: colors.textMuted }]}>
+                  {messages.map.panelHint}
+                </Text>
+              )}
             </>
           )}
         </View>
@@ -338,6 +417,21 @@ const styles = StyleSheet.create({
     paddingVertical: nativeSpacing.sm,
   },
   tipText: { flex: 1 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
+  metaChip: {
+    borderRadius: nativeRadii.full,
+    paddingHorizontal: nativeSpacing.sm,
+    paddingVertical: nativeSpacing.xs / 2,
+    overflow: 'hidden',
+  },
+  yearRow: { gap: nativeSpacing.xs },
+  years: { gap: nativeSpacing.xs },
+  year: {
+    borderRadius: nativeRadii.full,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs,
+    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    justifyContent: 'center',
+  },
   beenOnly: {
     position: 'absolute',
     top: nativeSpacing.sm,

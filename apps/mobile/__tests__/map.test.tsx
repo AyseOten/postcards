@@ -25,6 +25,15 @@ const stored = (code: string) =>
     }[]
   ).find((mark) => mark.countryCode === code)?.status;
 
+/** The stored first-visit year of one country. */
+const year = (code: string) =>
+  (
+    JSON.parse(mockItems.get(MARKS_STORAGE_KEY) ?? '[]') as {
+      countryCode: string;
+      firstVisitYear?: number;
+    }[]
+  ).find((mark) => mark.countryCode === code)?.firstVisitYear;
+
 async function show() {
   await render(
     <GestureHandlerRootView>
@@ -64,14 +73,23 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     await show();
     expect(screen.getByText(m.map.hintTouch)).toBeOnTheScreen();
     await tapCountry('FR');
-    expect(screen.getByRole('header', { name: 'Fransa' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: /Fransa$/ })).toBeOnTheScreen();
+    // As in the web's country detail: the continent and Schengen.
+    // (Avrupa is also a row of the list below.)
+    expect(screen.getAllByText(m.continents.EU).length).toBeGreaterThan(1);
+    expect(screen.getByText(m.detail.schengen)).toBeOnTheScreen();
     expect(stored('FR')).toBeUndefined();
 
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: m.status.visited }));
     });
     expect(stored('FR')).toBe('visited');
-    expect(screen.getByText('Fransa · Gittim')).toBeOnTheScreen();
+    // A new country is celebrated in the bar, as on the web: "Fransa · Gittim · 3. ülke!".
+    expect(screen.getByText(/^Fransa · Gittim · \d+\. ülke!$/)).toBeOnTheScreen();
+
+    // Been there: the first-visit year can be chosen right here.
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: '2024' })));
+    expect(year('FR')).toBe(2024);
 
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: m.map.undo }));
@@ -116,7 +134,7 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Peru: Gittim' }));
     });
     expect(stored('PE')).toBe('visited');
-    expect(screen.getByText('Peru · Gittim')).toBeOnTheScreen();
+    expect(screen.getByText(/^Peru · Gittim · \d+\. ülke!$/)).toBeOnTheScreen();
   });
 
   it('opens a continent to its countries, and keeps unmarked continents in one box', async () => {

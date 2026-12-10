@@ -14,6 +14,13 @@ const BRAND_ONLY =
 // ("@postcards/core") are lowercase and do not match.
 const BRAND_PATTERN = '/Postcards|postcardsfrom\\.world|postcards\\.fromworld/';
 
+/** The brand rule's selectors, for configs that add their own (the phone's Hermes rule). */
+export const BRAND_SYNTAX = [
+  { selector: `Literal[value=${BRAND_PATTERN}]`, message: BRAND_ONLY },
+  { selector: `TemplateElement[value.raw=${BRAND_PATTERN}]`, message: BRAND_ONLY },
+  { selector: `JSXText[value=${BRAND_PATTERN}]`, message: BRAND_ONLY },
+];
+
 export default [
   {
     files: ['**/*.{ts,tsx}'],
@@ -30,12 +37,7 @@ export default [
           ],
         },
       ],
-      'no-restricted-syntax': [
-        'error',
-        { selector: `Literal[value=${BRAND_PATTERN}]`, message: BRAND_ONLY },
-        { selector: `TemplateElement[value.raw=${BRAND_PATTERN}]`, message: BRAND_ONLY },
-        { selector: `JSXText[value=${BRAND_PATTERN}]`, message: BRAND_ONLY },
-      ],
+      'no-restricted-syntax': ['error', ...BRAND_SYNTAX],
     },
   },
   {

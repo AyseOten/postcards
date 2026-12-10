@@ -1,5 +1,12 @@
 import { useCallback, useState } from 'react';
-import { getPlaceName, type CountryCode, type CountryMark, type MarkStatus } from '@postcards/core';
+import {
+  getCelebrations,
+  getPlaceName,
+  nextMark,
+  type CountryCode,
+  type CountryMark,
+  type MarkStatus,
+} from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { useI18n } from '../i18n';
 
@@ -38,11 +45,22 @@ export function useMarking({ byCode, setStatus, remove, restore }: Marks) {
       setUndo({ code, previous, text: format(messages.map.removed, { place: name(code) }) });
       return;
     }
+    const before = [...byCode.values()];
+    const after = [
+      ...before.filter((m) => m.countryCode !== code),
+      nextMark(previous, code, status),
+    ];
+    const added = getCelebrations(before, after).newCountry;
     await setStatus(code, status);
+    const text = format(messages.map.marked, { place: name(code), status: statusName[status] });
     setUndo({
       code,
       previous,
-      text: format(messages.map.marked, { place: name(code), status: statusName[status] }),
+      // "Japonya · Gittim · 24. ülke!" when this mark added a country, as on the web.
+      text:
+        added?.code === code
+          ? format(messages.celebrate.newCountry, { text, count: added.count })
+          : text,
     });
   };
 
