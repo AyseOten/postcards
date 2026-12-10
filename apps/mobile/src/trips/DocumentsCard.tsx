@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useBusy } from '@postcards/app';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
@@ -116,9 +116,19 @@ export function DocumentsCard({
     if (!uri) return;
     void new File(uri).preview().catch(() => setProblem(t.noPreview));
   };
+  /**
+   * The phone's share sheet (2026-12-10): AirDrop, "Dosyalar'a kaydet", mail… so a copy can be
+   * kept elsewhere, since documents stay on this phone.
+   */
+  const share = (document: TripDocument) => {
+    const uri = documents.uri(document.id);
+    if (!uri) return;
+    void Share.share({ url: uri, title: document.name }).catch(() => setProblem(t.noPreview));
+  };
   const menu = (document: TripDocument) =>
     showMenu(document.name, undefined, [
       { text: format(t.openLabel, { name: document.name }), onPress: () => open(document) },
+      { text: t.share, onPress: () => share(document) },
       {
         text: t.remove,
         style: 'destructive',
@@ -185,12 +195,21 @@ export function DocumentsCard({
           {problem}
         </Text>
       ) : null}
+      {/* Said plainly, as a notice (2026-12-10): not on other devices, gone with this phone. */}
+      <Text
+        style={[
+          styles.small,
+          styles.notice,
+          { color: colors.text, backgroundColor: colors.background },
+        ]}
+      >
+        {t.privateNote}
+      </Text>
       <View style={styles.row}>
         <Text style={[styles.small, styles.note, { color: colors.textMuted }]}>
-          {t.privateNote}
           {/* The space used, once it starts to matter (half the device's share), as on the web. */}
           {used >= DOCUMENTS_MAX_BYTES / 2
-            ? ` · ${format(t.usage, { used: size(used), max: size(DOCUMENTS_MAX_BYTES) })}`
+            ? format(t.usage, { used: size(used), max: size(DOCUMENTS_MAX_BYTES) })
             : ''}
         </Text>
         <Button label={busy ? t.adding : t.add} onPress={add} disabled={busy} />
@@ -217,5 +236,11 @@ const styles = StyleSheet.create({
   icon: { alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
   note: { flex: 1 },
+  notice: {
+    borderRadius: nativeRadii.md,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs,
+    paddingVertical: nativeSpacing.sm,
+    overflow: 'hidden',
+  },
   small: nativeTextStyles.labelSm,
 });
