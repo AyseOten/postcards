@@ -583,6 +583,11 @@ export const tr = {
   documents: {
     title: 'Belgeler',
     add: '+ Belge ekle',
+    /** Where a document comes from on the phone (2026-12-10). */
+    fromCamera: 'Kamerayla çek',
+    fromPhotos: 'Fotoğraflardan seç',
+    fromFiles: 'Dosyalardan seç',
+    filesCount: '{count} dosya · yalnızca bu cihazda',
     empty: 'Biletler, otel onayları ve QR kodları burada, internet olmasa da elinin altında.',
     unavailable: 'Bu tarayıcı belgeleri saklayamıyor (gizli pencere olabilir).',
     privateNote:

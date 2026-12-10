@@ -26,6 +26,8 @@ import { MemoriesCard } from '../../src/trips/MemoriesCard';
 import { PrepCard } from '../../src/trips/PrepCard';
 import { ReservationsCard } from '../../src/trips/ReservationsCard';
 import { SpendingCard } from '../../src/trips/SpendingCard';
+import { DocumentsCard } from '../../src/trips/DocumentsCard';
+import { WeatherCard } from '../../src/trips/WeatherCard';
 import { getCountryFacts } from '@postcards/core/facts';
 import { useMarks } from '@postcards/app';
 import { Button } from '../../src/ui/Button';
@@ -137,6 +139,7 @@ export default function TripScreen() {
         }
         onDelete={deleteTrip}
       />
+      {preparing ? <WeatherCard trip={trip} today={today} /> : null}
       {preparing ? (
         <>
           <PrepCard
@@ -169,6 +172,18 @@ export default function TripScreen() {
           />
         </>
       ) : null}
+      <DocumentsCard
+        tripId={trip.id}
+        onRemoved={(text, run) =>
+          setUndo({
+            text,
+            run: () => {
+              setUndo(undefined);
+              run();
+            },
+          })
+        }
+      />
       <RouteCard
         trip={trip}
         onChange={change}

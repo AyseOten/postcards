@@ -20,7 +20,7 @@ import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
-import { storage, stores } from '../../src/repositories';
+import { documents, storage, stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
 import { TripCard } from '../../src/trips/TripCard';
 
@@ -63,6 +63,12 @@ export default function TripsTab() {
       })
       .catch(() => undefined);
   }, [loaded]);
+  // Files of documents that were removed, or whose trip is gone, are freed here (spec 3.5 §5.4).
+  const tripIds = loaded ? trips.map((t) => t.id).join(',') : undefined;
+  useEffect(() => {
+    if (tripIds === undefined) return;
+    void documents.purge(tripIds ? tripIds.split(',') : []).catch(() => undefined);
+  }, [tripIds]);
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState('');
 

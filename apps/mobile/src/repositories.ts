@@ -6,6 +6,7 @@ import {
   LocalWeatherRepository,
   syncStoreStorage,
 } from '@postcards/data';
+import { PhoneDocumentsRepository } from './documents';
 
 /**
  * The phone's repositories (Phase 6 spec §5, ADR 0035): the same wiring, keys and outbox as the
@@ -22,3 +23,6 @@ export const preferences = new LocalPreferencesRepository(() => storage);
 /** The last ECB rates and forecasts, for offline use (Phase 3 spec §5.6, Phase 3.5 spec §5.5). */
 export const rates = new LocalRatesRepository(() => storage);
 export const weather = new LocalWeatherRepository(() => storage);
+
+/** Trip documents in the app's own folder, on this phone only (spec 3.5 §5.4). */
+export const documents = new PhoneDocumentsRepository(() => storage);
