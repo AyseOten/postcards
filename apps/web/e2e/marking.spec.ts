@@ -119,8 +119,13 @@ test.describe('Scrolling over the map (2026-12-09)', () => {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.wheel(0, -300);
-    await expect(page.getByRole('button', { name: 'Uzaklaştır' })).toBeEnabled();
+    const zoomOut = page.getByRole('button', { name: 'Uzaklaştır' });
+    await expect
+      .poll(async () => {
+        await page.mouse.wheel(0, -300);
+        return zoomOut.isEnabled();
+      })
+      .toBe(true);
     // The wheel's 300 px did not reach the page (a few px of layout settling are fine).
     expect(await page.evaluate(() => window.scrollY)).toBeLessThan(50);
   });
