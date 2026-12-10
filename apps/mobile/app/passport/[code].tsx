@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMarks } from '@postcards/app';
 import {
   getMarkable,
@@ -147,6 +147,16 @@ export default function StampDetailScreen() {
             </View>
           ))}
         </View>
+        <Link href={`/country/${code}`} asChild>
+          <Pressable
+            accessibilityRole="link"
+            style={StyleSheet.flatten([styles.countryLink, { backgroundColor: colors.primary }])}
+          >
+            <Text style={[styles.countryLinkText, { color: colors.onPrimary }]}>
+              {messages.stampDetail.countryPage}
+            </Text>
+          </Pressable>
+        </Link>
       </View>
     </Screen>
   );
@@ -187,6 +197,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   factValue: nativeTextStyles.titleMd,
+  countryLink: {
+    minHeight: nativeMinTapSize,
+    borderRadius: nativeRadii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: nativeSpacing.xs,
+  },
+  countryLinkText: nativeTextStyles.labelMd,
   body: nativeTextStyles.bodyMd,
   small: { ...nativeTextStyles.labelSm, textAlign: 'center' },
 });

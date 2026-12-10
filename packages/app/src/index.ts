@@ -4,6 +4,7 @@
  * arguments, so each app wires its own storage.
  */
 export { notifyDataChanged, useDataVersion } from './data-changed';
+export { checkedMonth } from './checked-month';
 export { newId } from './id';
 export { defaultHomeCurrency, money } from './money';
 export { formatDateRange, formatShortRange, tripCountdown } from './trip-text';

@@ -22,6 +22,10 @@ function Pages() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ title: messages.settings.title }} />
       <Stack.Screen
+        name="country/[code]"
+        options={{ title: '', headerBackTitle: messages.countryPage.back }}
+      />
+      <Stack.Screen
         name="passport/[code]"
         options={{ title: '', headerBackTitle: messages.stampDetail.back }}
       />

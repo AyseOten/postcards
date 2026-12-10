@@ -27,8 +27,8 @@ Durumlar:
 | Yakınlaştır / uzaklaştır / başlangıca dön | ✅ |
 | Üst özet: ülke, dünya yüzdesi, kıta | ✅ (#197'de birimleriyle) |
 | "Bu yıl" kartı ve "Yıl seç" | ✅ |
-| "Bu yıl"daki bayrağa dokununca ülke sayfası | ⏳ Keşfet ve ülke sayfası adımı |
-| Ülke detayında pul | ⏳ Keşfet ve ülke sayfası adımı (pul bileşeni `src/passport/Stamp.tsx` hazır) |
+| "Bu yıl"daki bayrağa dokununca ülke sayfası | ✅ (Keşfet PR'ı) |
+| Ülke detayında pul | ⏳ Sonraki adım (pul bileşeni `src/passport/Stamp.tsx` hazır) |
 | Ülke detayında "Anıların" ve "Ülke sayfasını aç" bağlantıları | ⏳ Keşfet ve ülke sayfası adımı |
 | Büyük kutlamalar (10. ülke, kıta tamamlandı) | ⏳ Kutlama tasarımı bekleniyor |
 | Küre görünümü | ⏳ Telefon küre tasarımı bekleniyor |
@@ -86,7 +86,25 @@ Durumlar:
 | Koleksiyonlar: son tamamlanan ve en yakın iki tanesi, "Tüm koleksiyonlar", eksik kıtalar | ✅ (bu PR) |
 | Favorilerin (puanlardan) | ✅ (bu PR) |
 | Pul detayı: ‹ › ile diğer pullar, durum, ilk ziyaret yılı, seyahat ve anı sayısı, kilitli pul notu | ✅ (bu PR) |
-| Pul detayında "Ülke sayfasına git" | ⏳ Keşfet ve ülke sayfası adımı |
+| Pul detayında "Ülke sayfasına git" | ✅ (Keşfet PR'ı) |
 | Pasaportu paylaşma kartı | ⏳ Paylaşma adımı (telefonda resim üretmek gerekiyor) |
 | Pulun üstünde ülkenin kendi dilindeki adı ("ITALIA") | ➖ Telefonun motorunda (Hermes) bu dil verisi yok; büyük harfle Türkçe ad yazıyor |
 | Kutup Dairesi notu (Antarktika) | ⏳ Keşfet ve ülke sayfası adımında eklenecek |
+
+## Keşfet ve ülke sayfası
+
+| Web'de | Telefonda |
+|---|---|
+| Bütün ülkeler A–Z, fotoğraf, kıta ve Schengen etiketi | ✅ (bu PR) |
+| Arama ve kıta filtresi, "N ülke" | ✅ (bu PR) |
+| "Listelerim": listesi ya da puanı olan ülkeler, en yeni üstte | ✅ (bu PR) |
+| Karttan durum seçme; aynı duruma basınca kaldırma | ✅ (bu PR, menüden) |
+| Ülke sayfası: fotoğraf ve kaynak, durum düğmeleri, ilk ziyaret yılı | ✅ (bu PR) |
+| Kısaca: para birimi ve günlük kur, Türk pasaportu için vize ve resmî kaynak | ✅ (bu PR; para biriminin uzun adı yok, Hermes'te `Intl.DisplayNames` yok) |
+| Kısaca: Schengen başvuru istatistikleri ve kademeli vize | ⏳ Pasaportum adımıyla birlikte |
+| Bilmen gerekenler | ✅ (bu PR, açılır kart) |
+| Listelerin: ikonlu satırlar, işaretleme, ekleme | ✅ (bu PR, seyahat kartıyla aynı bileşen) |
+| Listelerde "Önerilenler" ve rota listeleri | ⏳ Öneriler adımı |
+| Senin puanların: 1–5, aynı puana basınca silinir, "N başlık daha" | ✅ (bu PR) |
+| Anıların · Seyahatlerinden, seyahatine bağlantı | ✅ (bu PR) |
+| Haritadaki ülke kartında "Ülke sayfası ›" | ✅ (bu PR) |
