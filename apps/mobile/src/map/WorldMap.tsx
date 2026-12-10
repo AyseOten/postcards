@@ -17,9 +17,17 @@ import {
   getMapShapes,
   getMapViewBox,
   type CountryCode,
+  type MapBox,
   type CountryMark,
 } from '@postcards/core';
-import { homeView, panBy, toViewBox, zoomAt, type View as MapView } from '@postcards/core/map-view';
+import {
+  fitView,
+  homeView,
+  panBy,
+  toViewBox,
+  zoomAt,
+  type View as MapView,
+} from '@postcards/core/map-view';
 import type { Theme } from '@postcards/tokens';
 
 const WORLD = getMapViewBox();
@@ -39,6 +47,8 @@ export interface WorldMapHandle {
   zoomIn(): void;
   zoomOut(): void;
   reset(): void;
+  /** Shows a part of the map: a continent, or a country found in the list (2026-12-09). */
+  focus(box: MapBox): void;
 }
 
 interface Props {
@@ -100,6 +110,7 @@ export function WorldMap({
       zoomIn: () => zoomBy(BUTTON_ZOOM),
       zoomOut: () => zoomBy(1 / BUTTON_ZOOM),
       reset: () => setView(undefined),
+      focus: (target: MapBox) => setView(fitView(target, WORLD, live.current.box)),
     };
   }, []);
 
