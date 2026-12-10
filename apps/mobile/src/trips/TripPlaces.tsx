@@ -78,6 +78,8 @@ export function TripPlaces({
           : messages.trips.placesEmpty
       }
     >
+      {/* Said plainly (2026-12-10): these are the country's lists, not a list of this trip. */}
+      <Text style={[styles.small, { color: colors.textMuted }]}>{messages.trips.placesHint}</Text>
       {adding && target ? (
         <View style={styles.form}>
           <TextInput

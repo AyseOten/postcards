@@ -96,6 +96,8 @@ export function TripPlaces({
               {format(t.placesMeta, { count: total, places: withLists.map(name).join(', ') })}
             </span>
           )}
+          {/* Said plainly (2026-12-10): these are the country's lists, not a list of this trip. */}
+          <span className={styles.meta}>{t.placesHint}</span>
         </div>
         {countries.length > 0 && !adding && (
           <button type="button" className={styles.add} onClick={() => setAdding(true)}>
