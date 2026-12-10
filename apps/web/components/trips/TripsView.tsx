@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import {
-  daysBetween,
   getPlaceName,
   isBeenThere,
   localDay,
@@ -31,7 +30,7 @@ import type {
 } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '@postcards/app';
+import { formatDateRange, newId, tripCountdown } from '@postcards/app';
 import {
   documentsRepository,
   marksRepository,
@@ -50,19 +49,7 @@ import { useTrips } from './useTrips';
 /** "3 Nis 2026" or "3–7 Nis 2026" for a trip's dates, in the user's language. */
 export function useDateRange() {
   const locale = useLocale();
-  return (start?: string, end?: string) => {
-    if (!start) return undefined;
-    const date = (d: string) => new Date(`${d}T00:00:00Z`);
-    const fmt = new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    });
-    return !end || end === start
-      ? fmt.format(date(start))
-      : fmt.formatRange(date(start), date(end));
-  };
+  return (start?: string, end?: string) => formatDateRange(locale, start, end);
 }
 
 /**
@@ -268,18 +255,7 @@ export function TripsView({
 /** "12 gün kaldı", "Yarın başlıyor", "Şu an seyahattesin" or nothing, for a trip and a day. */
 export function useCountdown() {
   const messages = useMessages();
-  return (trip: Trip, today: string): string | undefined => {
-    const { start } = tripSpan(trip);
-    const status = tripStatus(trip, today);
-    const until = start ? daysBetween(today, start) : undefined;
-    if (status === 'ongoing') return messages.trips.ongoing;
-    if (status === 'upcoming' && until !== undefined)
-      return until === 1
-        ? messages.trips.tomorrow
-        : format(messages.trips.countdown, { count: until });
-    if (status !== 'past' && until === 0) return messages.trips.today;
-    return undefined;
-  };
+  return (trip: Trip, today: string): string | undefined => tripCountdown(messages, trip, today);
 }
 
 /**

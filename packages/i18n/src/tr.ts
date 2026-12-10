@@ -826,6 +826,13 @@ export const tr = {
   /** Trips (Phase 3 spec §5.1, §5.2). */
   trips: {
     title: 'Seyahatlerin',
+    /** Filter chips on the phone's trip list (2026-12-10 Stitch design). */
+    filterUpcoming: 'Yaklaşan',
+    filterUndated: 'Tarihsiz',
+    filterPast: 'Geçmiş',
+    filterLabel: 'Seyahat durumu filtresi',
+    tripCount: '{count} seyahat',
+    pastYear: 'Geçmiş · {year}',
     intro: 'Yaklaşan planların ve yıl yıl biriktirdiğin seyahat günlüğün.',
     new: 'Yeni seyahat',
     newTitle: 'Yeni seyahat',
