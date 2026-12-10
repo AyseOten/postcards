@@ -157,7 +157,7 @@ export function TripPlaces({
                   ]}
                 />
                 <Text style={[styles.label, { color: colors.accentText }]}>
-                  {messages.lists.kinds[group.kind]}
+                  {messages.lists.sections[group.kind]}
                 </Text>
                 <Text style={[styles.small, { color: colors.textMuted }]}>
                   {group.items.length} {shown ? '▴' : '▾'}

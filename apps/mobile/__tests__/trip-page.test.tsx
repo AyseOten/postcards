@@ -386,7 +386,7 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     const card = await screen.findByRole('button', { name: new RegExp(`^${m.trips.placesTitle}`) });
     await act(async () => fireEvent.press(card));
     await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.kinds.see}`) })),
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.sections.see}`) })),
     );
     expect(screen.getByText(/Belém$/)).toBeOnTheScreen();
     // Ticked here, the same list as on the country page.

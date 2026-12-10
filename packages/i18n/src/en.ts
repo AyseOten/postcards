@@ -333,6 +333,12 @@ export const en: Messages = {
   lists: {
     suggested: 'Suggested',
     title: 'Your lists',
+    /** The kinds as rows with icons (2026-12-10 design); "kinds" stays for links and cards. */
+    sections: {
+      see: 'Museums & places to see',
+      eat: 'Restaurants & cafés',
+      buy: 'Shopping & things to buy',
+    },
     kinds: {
       buy: 'To buy',
       eat: 'To eat',
@@ -865,8 +871,15 @@ export const en: Messages = {
     undated: 'No dates',
     undatedHint:
       'Your trips without dates yet. Add dates to put them on your timeline and set your first-visit year.',
-    emptyTitle: 'No trips yet',
-    emptyText: 'Add your first trip: where, when and which stops.',
+    emptyTitle: 'Add your first trip',
+    emptyText: 'Where, when and which stops; the trip page gathers the rest.',
+    /** What a trip gives, on the empty trips page (2026-12-10 feedback: it looked empty). */
+    emptyFeatures: [
+      'A route map, stops and flights',
+      'A checklist, bookings, documents and the weather',
+      'Memories, spending and a yearly recap',
+    ],
+    emptyHint: 'Countries you mark "Visited" on the map show up here as suggestions; one tap turns them into a trip.',
     suggest: 'Add your last visit, {country}, as a trip?',
     suggestAdd: 'Add',
     countdown: '{count} days to go',
@@ -1127,7 +1140,7 @@ export const en: Messages = {
   },
   theme: {
     label: 'Theme',
-    system: 'Auto',
+    system: 'Match device',
     light: 'Light',
     dark: 'Dark',
     toDark: 'Switch to dark mode',

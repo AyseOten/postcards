@@ -28,11 +28,11 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import { RoutesEditor } from './RoutesEditor';
 import { ShareListPanel } from './ShareListPanel';
+import { KindIcon } from '../lists/KindIcon';
 import styles from './ListsPanel.module.css';
 import { BusyForm } from '../BusyForm';
 
 type SingleKind = Exclude<ListKind, 'route'>;
-const KINDS: readonly SingleKind[] = ['buy', 'eat', 'see'];
 
 interface ListsPanelProps {
   code: CountryCode;
@@ -92,8 +92,10 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
         {messages.lists.title}
       </h2>
 
+      {/* The kinds as rows with icons and counts (2026-12-10 design, as on a trip's "Yerler &
+          alınacaklar"); the chosen one opens its list below. */}
       <div className={styles.kinds} role="group" aria-label={messages.lists.title}>
-        {KINDS.map((option) => {
+        {(['see', 'eat', 'buy'] as const).map((option) => {
           const count = findList(lists, code, option)?.items.length ?? 0;
           return (
             <button
@@ -103,7 +105,8 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
               aria-pressed={kind === option}
               onClick={() => setKind(option)}
             >
-              {messages.lists.kinds[option]}
+              <KindIcon kind={option} />
+              <span className={styles.kindName}>{messages.lists.sections[option]}</span>
               {count > 0 && <span className={styles.count}>{count}</span>}
             </button>
           );
@@ -114,7 +117,8 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
           aria-pressed={kind === 'route'}
           onClick={() => setKind('route')}
         >
-          {messages.routes.tab}
+          <KindIcon kind="route" />
+          <span className={styles.kindName}>{messages.routes.tab}</span>
           {routes.length > 0 && <span className={styles.count}>{routes.length}</span>}
         </button>
       </div>

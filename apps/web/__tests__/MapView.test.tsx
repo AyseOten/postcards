@@ -280,7 +280,7 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(preferences.setMapView).toHaveBeenCalledWith('flat');
   });
 
-  it('a search on the globe goes to the flat map, without changing the saved view', async () => {
+  it('a search on the globe goes to the flat map, without changing the saved view, and back when cleared', async () => {
     window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as never;
     jest.useFakeTimers();
     try {
@@ -318,6 +318,17 @@ describe('MapView (SPEC.md §5.1)', () => {
         'true',
       );
       expect(preferences.setMapView).not.toHaveBeenCalled();
+      // The search box emptied: back to the globe, as before the search (2026-12-10).
+      fireEvent.change(screen.getByRole('searchbox', { name: m.list.search }), {
+        target: { value: '' },
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(600);
+      });
+      expect(screen.getByRole('button', { name: m.map.viewGlobe })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
     } finally {
       jest.useRealTimers();
     }
