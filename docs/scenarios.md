@@ -36,10 +36,11 @@ değişince bu dosya da aynı PR'da güncellenir.
 | Sürüklerken ya da yakınlaştırırken | Hiçbir ülke seçilmez (bitişten sonra 0,3 sn de). |
 | Harita üzerinde yukarı/aşağı kaydırma (mobil) | Harita oynar; sayfa haritanın dışından kaydırılır. |
 | + / − / ⌂ | Yakınlaştırır / uzaklaştırır / Türkiye merkezli başlangıca döner. |
-| "Sadece gezdiklerim" açık | İstiyorum renkleri gizlenir; lejantta İstiyorum çıkmaz. |
+| "Sadece gördüklerim" açık | İstiyorum renkleri gizlenir; Gittim ve Yaşadım tek renk; lejantta "Gördüklerim" yazar. |
+| Listede durum filtresi (Gittim / Yaşadım / İstiyorum) | Haritada da yalnızca o durumdaki ülkeler renkli kalır; lejant da süzülür. "Tümü" hepsini geri getirir. Web ve mobil aynı. |
 | Aramaya 3 harf yazıldı (web) | Harita en iyi eşleşen ülkeye gider. Küre açıksa o ziyaret için düz haritaya geçer; kayıtlı görünüm değişmez. |
 | Arama (mobil) | Liste süzülür; satıra dokununca harita o ülkeye yakınlaşır ve sayfa yukarı kayar. |
-| Kıta satırı açıldı | Ülkeleri listelenir ve harita o kıtaya gider. |
+| Kıta satırı açıldı | Ülkeleri listelenir ve harita o kıtaya gider; sayfa kaymaz. |
 | Listede bir durum düğmesine dokunuldu | Haritadaki gibi işaretler; ikinci dokunuş kaldırır. |
 | "Henüz işaretlenmeyenler" çipi | Harita o kıtaya gider. |
 | Bu yıl | O yıl ilk kez gidilen ülkeler; yılı girilmemiş olanlar işaretlendiği yıla göre sayılır. "Yıl seç" ile yıl verilebilir. |

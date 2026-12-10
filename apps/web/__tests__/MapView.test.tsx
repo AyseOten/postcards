@@ -150,7 +150,23 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(within(card).getByText(/Yılını seçmediğin 1 ülke/)).toBeInTheDocument();
   });
 
-  it('"Sadece gezdiklerim" hides the wishlist and paints visited and lived in one color', async () => {
+  it('the list filter also filters the map and its legend', async () => {
+    const { container } = await renderMap(
+      fakeRepository([
+        { countryCode: 'FR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },
+        { countryCode: 'JP', status: 'lived', createdAt: '2026-01-03T00:00:00.000Z' },
+      ]).repository,
+    );
+    expect(styles(container)).toContain('[data-code="FR"]');
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${m.status.lived}`) }));
+    expect(styles(container)).not.toContain('[data-code="FR"]');
+    expect(styles(container)).toContain('[data-code="JP"]');
+    const legend = screen.getByRole('list', { name: m.map.legend });
+    expect(within(legend).queryByText(m.status.visited)).not.toBeInTheDocument();
+    expect(within(legend).getByText(m.status.lived)).toBeInTheDocument();
+  });
+
+  it('"Sadece gördüklerim" hides the wishlist and paints visited and lived in one color', async () => {
     const { container } = await renderMap(
       fakeRepository([
         { countryCode: 'FR', status: 'visited', createdAt: '2026-01-01T00:00:00.000Z' },

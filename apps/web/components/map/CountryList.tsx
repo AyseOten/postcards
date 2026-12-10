@@ -42,6 +42,9 @@ export type ListFilter = 'all' | MarkStatus;
 const FILTERS: readonly ListFilter[] = ['all', 'visited', 'lived', 'wishlist'];
 
 interface CountryListProps {
+  /** The status filter; the map above shows the same countries (2026-12-10, the owner). */
+  filter: ListFilter;
+  onFilter: (filter: ListFilter) => void;
   marks: readonly CountryMark[];
   byCode: ReadonlyMap<CountryCode, CountryMark>;
   query: string;
@@ -67,10 +70,11 @@ export function CountryList({
   onSelect,
   onChoose,
   onContinent,
+  filter,
+  onFilter: setFilter,
 }: CountryListProps) {
   const messages = useMessages();
   const locale = useLocale();
-  const [filter, setFilter] = useState<ListFilter>('all');
   // Open from the start: on phones the list is a sheet under the map (Stitch, 2026-12-09).
   const [open, setOpen] = useState(true);
   const [openContinents, setOpenContinents] = useState<ReadonlySet<string>>(new Set());

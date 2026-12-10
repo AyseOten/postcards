@@ -31,7 +31,7 @@ import { GlobeLoading } from '../loading/PageLoading';
 import { ShareCardDialog } from '../passport/ShareCard';
 import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from './CountryDetail';
-import { CountryList } from './CountryList';
+import { CountryList, type ListFilter } from './CountryList';
 import { MapLegend } from './MapLegend';
 import dynamic from 'next/dynamic';
 import { MapEmpty } from './MapEmpty';
@@ -323,19 +323,20 @@ export function MapView({
   }
 
   /**
-   * "Sadece gezdiklerim" (SPEC.md §5.1): the map paints only visited and lived places, all in
+   * "Sadece gördüklerim" (SPEC.md §5.1; renamed 2026-12-10): the map paints only visited and lived places, all in
    * one color (Gittim's), so the map reads as one "been there" shape.
    */
   const [beenOnly, setBeenOnly] = useState(false);
-  const painted = useMemo(
-    () =>
-      beenOnly
-        ? marks
-            .filter((mark) => mark.status !== 'wishlist')
-            .map((mark) => ({ ...mark, status: 'visited' as const }))
-        : marks,
-    [marks, beenOnly],
-  );
+  /** The list's status filter also filters the map (2026-12-10, the owner). */
+  const [filter, setFilter] = useState<ListFilter>('all');
+  const painted = useMemo(() => {
+    const shown = filter === 'all' ? marks : marks.filter((mark) => mark.status === filter);
+    return beenOnly
+      ? shown
+          .filter((mark) => mark.status !== 'wishlist')
+          .map((mark) => ({ ...mark, status: 'visited' as const }))
+      : shown;
+  }, [marks, beenOnly, filter]);
   /** The country named on the map and drawn raised: the open menu's, or the one last found. */
   const chosen = menu?.code ?? raised;
   const chosenStatus = chosen ? byCode.get(chosen)?.status : undefined;
@@ -385,7 +386,11 @@ export function MapView({
                   .join(' · ')}
               </p>
             )}
-            {loaded && marks.length === 0 ? <MapEmpty /> : <MapLegend beenOnly={beenOnly} />}
+            {loaded && marks.length === 0 ? (
+              <MapEmpty />
+            ) : (
+              <MapLegend beenOnly={beenOnly} only={filter === 'all' ? undefined : filter} />
+            )}
             {stamp && (
               <MarkStamp
                 key={stamp.key}
@@ -489,6 +494,8 @@ export function MapView({
         </label>
         <CountryList
           marks={marks}
+          filter={filter}
+          onFilter={setFilter}
           byCode={byCode}
           query={query}
           selected={menu?.code}
