@@ -216,7 +216,13 @@ export function TripDocuments({
                     <FileIcon pdf={d.type === 'application/pdf'} />
                   </span>
                 )}
-                <span className={styles.name}>{d.name}</span>
+                <span className={styles.tileText}>
+                  <span className={styles.name}>{d.name}</span>
+                  {/* "PDF · 240 KB", as in the 2026-12-10 design. */}
+                  <span className={styles.size}>
+                    {`${d.type === 'application/pdf' ? 'PDF' : d.type.replace('image/', '').toUpperCase()} · ${size(d.size)}`}
+                  </span>
+                </span>
               </button>
               {/* Always in reach (2026-12-10): a copy can be kept elsewhere or moved to another
                   device, since documents stay on this one. */}

@@ -1005,6 +1005,7 @@ export const en: Messages = {
       'No lists for these countries yet. Add places to see, eat and buy on a country page.',
     placesHint:
       'Your country lists: what you tick or add here also shows on the country page. For things to do before the trip, use the checklist.',
+    expensesShow: 'All {count} expenses',
     placesAdd: 'Add',
     placesName: 'What to add?',
     placesKind: 'List',

@@ -32,6 +32,8 @@ test.describe('Hit test: nothing covers a control', () => {
             const style = getComputedStyle(el);
             if (style.visibility === 'hidden' || style.display === 'none') continue;
             if (el.closest('[aria-hidden="true"], [inert], dialog:not([open])')) continue;
+            // Inside a closed <details> (the trip's expense list): not shown until it opens.
+            if (el.closest('details:not([open])') && !el.closest('summary')) continue;
             // Visually hidden controls (a file input behind its button) are reached another way.
             const rect = el.getBoundingClientRect();
             if (rect.width < 4 || rect.height < 4) continue;

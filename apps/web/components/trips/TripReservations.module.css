@@ -51,9 +51,10 @@
 
 .row {
   display: grid;
-  gap: var(--space-sm);
+  align-content: start;
+  gap: var(--space-xs);
   min-width: 0;
-  padding: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-lg);
   background: var(--color-background);
 }
@@ -282,5 +283,12 @@
   .code {
     order: 3;
     margin-inline-start: calc(2.25rem + var(--space-sm));
+  }
+}
+
+/* Two columns of compact rows when the column is wide (2026-12-10 design). */
+@container trip-column (min-width: 36rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

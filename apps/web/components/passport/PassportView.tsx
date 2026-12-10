@@ -173,10 +173,10 @@ export function PassportView({
               </dd>
             </div>
           </dl>
+          {/* Share card (SPEC.md §5.6): once there is something to share; a button on the cover
+              instead of a card of its own (2026-12-10). */}
+          {stats.countriesVisited > 0 && <ShareCard marks={marks} compact />}
         </section>
-
-        {/* Share card (SPEC.md §5.6): once there is something to share. */}
-        {stats.countriesVisited > 0 && <ShareCard marks={marks} />}
 
         {/* 2. Numbers */}
         <section className={styles.card} aria-labelledby="numbers-title">

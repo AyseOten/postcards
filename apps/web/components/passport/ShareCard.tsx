@@ -18,24 +18,41 @@ const defaultRenderer: CardRenderer = async (model, fontFamily) =>
 interface ShareCardProps {
   marks: readonly CountryMark[];
   render?: CardRenderer;
+  /**
+   * Only the button, for the passport cover (2026-12-10 feedback: the separate card took too
+   * much room). The teaser line becomes the button's description.
+   */
+  compact?: boolean;
 }
 
 /**
  * "Paylaşım kartı" on the Pasaport tab (SPEC.md §5.6): a teaser card whose button opens the
  * share dialog.
  */
-export function ShareCard({ marks, render }: ShareCardProps) {
+export function ShareCard({ marks, render, compact = false }: ShareCardProps) {
   const messages = useMessages();
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   return (
-    <section className={styles.teaser} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.teaserTitle}>
-        {messages.share.title}
-      </h2>
-      <p className={styles.teaserText}>{messages.share.teaser}</p>
-      <button ref={opener} type="button" className={styles.cta} onClick={() => setOpen(true)}>
+    // One compact row (2026-12-10 feedback: the card took too much room): title and line, then
+    // the button at the end; on the passport cover only the button shows.
+    <section className={compact ? styles.compact : styles.teaser} aria-labelledby={titleId}>
+      <div className={compact ? 'visually-hidden' : styles.teaserCopy}>
+        <h2 id={titleId} className={styles.teaserTitle}>
+          {messages.share.title}
+        </h2>
+        <p id={`${titleId}-text`} className={styles.teaserText}>
+          {messages.share.teaser}
+        </p>
+      </div>
+      <button
+        ref={opener}
+        type="button"
+        className={compact ? styles.ctaOnCover : styles.cta}
+        aria-describedby={`${titleId}-text`}
+        onClick={() => setOpen(true)}
+      >
         <span className={styles.ctaIcon} aria-hidden="true">
           <svg viewBox="0 0 24 24" width="0.85rem" height="0.85rem" focusable="false">
             <path

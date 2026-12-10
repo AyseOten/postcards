@@ -50,21 +50,18 @@
   gap: var(--space-sm);
 }
 
-/* Two groups side by side only when the card is wide enough (2026-12-10: in the trip page's
-   narrow side column the items were cut short, "Priz adap…"). */
-@container trip-column (min-width: 32rem) {
-  .groups {
+/* The 2026-12-10 design: a flat list in two columns, the groups as small labels. */
+@container trip-column (min-width: 22rem) {
+  .items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-md);
   }
 }
 
 .group {
   display: grid;
   align-content: start;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--color-background);
+  gap: 2px;
 }
 
 .groupTitle {
@@ -91,7 +88,7 @@
   align-items: center;
   gap: var(--space-sm);
   min-width: 0;
-  min-height: var(--min-tap-size);
+  min-height: 2.25rem;
   cursor: pointer;
 }
 
@@ -259,4 +256,16 @@
 .source span {
   color: var(--color-text-muted);
   font-size: var(--text-label-sm-font-size);
+}
+
+/* With a mouse, an item's edit and remove show on hover or focus, so the text gets the room
+   (2026-12-10: "Seyahat sigor…"). On touch screens they stay. */
+@media (hover: hover) {
+  .item:not(:hover, :focus-within) .remove {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
 }
