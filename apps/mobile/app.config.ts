@@ -37,6 +37,17 @@ const config: ExpoConfig = {
         microphonePermission: false,
       },
     ],
+    // "Takvime ekle" opens the phone's own new-event screen; older iOS asks for calendar access
+    // first, so the reason is written here. The app never reads the calendar.
+    [
+      'expo-calendar',
+      {
+        calendarPermission: `${BRAND.name} adds your trip and its flights to your calendar when you ask. It never reads your calendar.`,
+        writeOnlyCalendarPermission: `${BRAND.name} adds your trip and its flights to your calendar when you ask.`,
+        writeOnlyAccess: true,
+        remindersPermission: false,
+      },
+    ],
   ],
   experiments: { typedRoutes: true },
 };

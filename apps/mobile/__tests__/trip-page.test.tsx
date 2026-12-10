@@ -281,6 +281,41 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     ]);
   });
 
+  it('draws the route on a small map, and adds the trip and its flight to the calendar', async () => {
+    const calendar = jest.requireMock('expo-calendar/legacy') as {
+      createEventInCalendarAsync: jest.Mock;
+    };
+    calendar.createEventInCalendarAsync.mockClear();
+    const alert = jest.spyOn(Alert, 'alert');
+    await seed({
+      id: 'cal',
+      title: 'Tokyo baharı',
+      start: '2027-04-01',
+      end: '2027-04-08',
+      stops: [{ id: 's', countryCode: 'JP' }],
+      flights: [{ id: 'f', from: 'IST', to: 'NRT', date: '2027-04-01', flightNumber: 'TK52' }],
+    });
+    await open('/trip/cal');
+    // As on the web: the map is named after the route, and shows the first flight's distance.
+    expect(
+      await screen.findByLabelText(m.trips.routeMap.replace('{route}', 'Japonya')),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/^IST → NRT · [\d.,]+ km$/)).toBeOnTheScreen();
+
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: 'Tokyo baharı için seçenekler' })),
+    );
+    await pressAlert(alert, m.trips.calendar);
+    expect(calendar.createEventInCalendarAsync.mock.calls.map(([e]) => e.title)).toEqual([
+      'Tokyo baharı',
+      'IST → NRT · TK52',
+    ]);
+    expect(calendar.createEventInCalendarAsync.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ allDay: true, notes: 'Japonya' }),
+    );
+    alert.mockRestore();
+  });
+
   it('refuses a flight from an airport to itself, as on the web', async () => {
     await seed({ id: 'sa', title: 'Aynı', start: day(-20), end: day(-10), stops: [] });
     await open('/trip/sa');

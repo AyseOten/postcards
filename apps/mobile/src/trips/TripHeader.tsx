@@ -33,6 +33,7 @@ export function TripHeader({
   onEditDates,
   onSaveDates,
   onDelete,
+  onCalendar,
 }: {
   trip: Trip;
   today: string;
@@ -41,6 +42,8 @@ export function TripHeader({
   /** Returns the save, so the button shows it is working. */
   onSaveDates: (dates: { start?: string; end?: string }) => unknown;
   onDelete: () => void;
+  /** "Takvime ekle": the trip and its dated flights. */
+  onCalendar: () => void;
 }) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -61,6 +64,8 @@ export function TripHeader({
   const menu = () =>
     Alert.alert(trip.title, undefined, [
       { text: messages.trips.edit, onPress: () => onEditDates(true) },
+      // As on the web: only a trip with dates can go into a calendar.
+      ...(trip.start ? [{ text: messages.trips.calendar, onPress: onCalendar }] : []),
       { text: messages.trips.deleteTrip, style: 'destructive', onPress: onDelete },
       { text: messages.trips.cancel, style: 'cancel' },
     ]);

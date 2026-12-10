@@ -62,8 +62,8 @@ Durumlar:
 | Anılar: ekleme, düzenleme, silme | ✅ |
 | Birden çok ülkeli seyahatte anının ülkesi | ✅ |
 | Anılar boşken "yaklaşan" / "geçmiş" metinleri | ✅ (Seyahatler PR'ı) |
-| Takvime ekle (.ics) | 🔜 sonraki PR |
-| Rota haritası | 🔜 sonraki PR |
+| Takvime ekle | ✅ (telefonun kendi "Yeni etkinlik" ekranıyla; web'deki .ics ile aynı olaylar) |
+| Rota haritası | ✅ |
 
 ## Her ekranda
 

@@ -1,4 +1,4 @@
-import { tripCalendar, yearRecap } from './calendar';
+import { tripCalendar, tripCalendarEvents, yearRecap } from './calendar';
 import type { Trip } from './index';
 
 const trip = (extra: Partial<Trip> = {}): Trip => ({
@@ -45,6 +45,25 @@ describe('Takvime ekle (Phase 3 spec §5.7)', () => {
     expect(
       tripCalendar(trip({ start: undefined, end: undefined, flights: [] }), options),
     ).toBeUndefined();
+  });
+
+  it('gives the same events to the phone, with the last day included', () => {
+    expect(tripCalendarEvents(trip(), options.countryName)).toEqual([
+      {
+        key: 'trip-t1',
+        start: '2026-04-01',
+        end: '2026-04-10',
+        title: 'Japonya, bahar; 2026',
+        notes: 'Japonya, Güney Kore',
+      },
+      { key: 'flight-f1', start: '2026-04-01', end: '2026-04-01', title: 'IST → HND · TK198' },
+    ]);
+    expect(
+      tripCalendarEvents(
+        trip({ start: undefined, end: undefined, flights: [] }),
+        options.countryName,
+      ),
+    ).toEqual([]);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   memoriesWrittenIn,
   tripCountries,
   tripSpan,
+  tripCalendarEvents,
   tripStatus,
   type Postcard,
   type Trip,
@@ -26,6 +27,8 @@ import { MemoriesCard } from '../../src/trips/MemoriesCard';
 import { PrepCard } from '../../src/trips/PrepCard';
 import { ReservationsCard } from '../../src/trips/ReservationsCard';
 import { SpendingCard } from '../../src/trips/SpendingCard';
+import { addToCalendar } from '../../src/trips/calendar';
+import { RouteMap } from '../../src/trips/RouteMap';
 import { DocumentsCard } from '../../src/trips/DocumentsCard';
 import { WeatherCard } from '../../src/trips/WeatherCard';
 import { getCountryFacts } from '@postcards/core/facts';
@@ -138,6 +141,11 @@ export default function TripScreen() {
           })
         }
         onDelete={deleteTrip}
+        onCalendar={() =>
+          void addToCalendar(tripCalendarEvents(trip, name)).catch(() =>
+            Alert.alert(messages.trips.calendarFailed),
+          )
+        }
       />
       {preparing ? <WeatherCard trip={trip} today={today} /> : null}
       {preparing ? (
@@ -184,6 +192,7 @@ export default function TripScreen() {
           })
         }
       />
+      <RouteMap trip={trip} />
       <RouteCard
         trip={trip}
         onChange={change}
