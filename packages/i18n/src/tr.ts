@@ -979,6 +979,7 @@ export const tr = {
     notConverted: '{codes} çevrilemedi.',
     removedExpense: 'Harcama silindi',
     calendar: 'Takvime ekle',
+    calendarFailed: 'Takvim açılamadı. Yeniden dene.',
     recapCountries: 'Bu yılın ülkeleri',
     recapOpenTrip: '{country}: {trip} seyahatini aç',
     recapTitle: '{year} özeti',

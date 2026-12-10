@@ -32,53 +32,75 @@ function nextDay(day: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** One all-day event of "Takvime ekle": its first and last day, both included. */
+export interface TripCalendarEvent {
+  key: string;
+  start: string;
+  end: string;
+  title: string;
+  notes?: string;
+}
+
 /**
- * "Takvime ekle" (Phase 3 spec §5.7): the trip as an all-day event, and each dated flight as an
- * all-day event on its day ("IST → HND · TK198"). Made on the device; nothing is sent anywhere.
- * Returns undefined for a trip without dates.
+ * The events of "Takvime ekle" (Phase 3 spec §5.7): the trip as an all-day event, and each dated
+ * flight as an all-day event on its day ("IST → HND · TK198"). Shared by the web's .ics file and
+ * the phone's calendar. Empty for a trip without dates.
+ */
+export function tripCalendarEvents(
+  trip: Trip,
+  countryName: (code: CountryCode) => string,
+): TripCalendarEvent[] {
+  const { start, end } = tripSpan(trip);
+  if (!start) return [];
+  const countries = tripCountries(trip).map(countryName).join(', ');
+  return [
+    {
+      key: `trip-${trip.id}`,
+      start,
+      end: end ?? start,
+      title: trip.title,
+      ...(countries ? { notes: countries } : {}),
+    },
+    ...trip.flights
+      .filter((f): f is typeof f & { date: string } => Boolean(f.date))
+      .map((f) => ({
+        key: `flight-${f.id}`,
+        start: f.date,
+        end: f.date,
+        title: `${f.from} → ${f.to}${f.flightNumber ? ` · ${f.flightNumber}` : ''}`,
+      })),
+  ];
+}
+
+/**
+ * "Takvime ekle" on the web: the events above as an .ics file. Made on the device; nothing is
+ * sent anywhere. Returns undefined for a trip without dates.
  */
 export function tripCalendar(
   trip: Trip,
   options: { now: Date; domain: string; countryName: (code: CountryCode) => string },
 ): string | undefined {
-  const { start, end } = tripSpan(trip);
-  if (!start) return undefined;
+  const events = tripCalendarEvents(trip, options.countryName);
+  if (!events.length) return undefined;
   const stamp = options.now
     .toISOString()
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}/, '');
-  const event = (uid: string, from: string, to: string, summary: string, description?: string) => [
-    'BEGIN:VEVENT',
-    `UID:${uid}@${options.domain}`,
-    `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${compact(from)}`,
-    `DTEND;VALUE=DATE:${compact(nextDay(to))}`,
-    `SUMMARY:${escapeText(summary)}`,
-    ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
-    'END:VEVENT',
-  ];
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     `PRODID:-//${options.domain}//Trips//EN`,
     'CALSCALE:GREGORIAN',
-    ...event(
-      `trip-${trip.id}`,
-      start,
-      end ?? start,
-      trip.title,
-      tripCountries(trip).map(options.countryName).join(', ') || undefined,
-    ),
-    ...trip.flights
-      .filter((f) => f.date)
-      .flatMap((f) =>
-        event(
-          `flight-${f.id}`,
-          f.date as string,
-          f.date as string,
-          `${f.from} → ${f.to}${f.flightNumber ? ` · ${f.flightNumber}` : ''}`,
-        ),
-      ),
+    ...events.flatMap((e) => [
+      'BEGIN:VEVENT',
+      `UID:${e.key}@${options.domain}`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${compact(e.start)}`,
+      `DTEND;VALUE=DATE:${compact(nextDay(e.end))}`,
+      `SUMMARY:${escapeText(e.title)}`,
+      ...(e.notes ? [`DESCRIPTION:${escapeText(e.notes)}`] : []),
+      'END:VEVENT',
+    ]),
     'END:VCALENDAR',
   ];
   return `${lines.map(fold).join('\r\n')}\r\n`;
