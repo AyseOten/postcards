@@ -1,5 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import {
   getMapShapes,
   getPlaceName,
@@ -16,7 +16,8 @@ import { UndoToast } from './UndoToast';
 import { useStatusNames } from './useMarking';
 import { WorldMap, type MapGesture, type WorldMapHandle } from './WorldMap';
 
-const CARD_PADDING = nativeSpacing.md - nativeSpacing.xs;
+/** Thin, so the map gets the room (2026-12-10: "haritaya çok yer kalması gerek"). */
+const CARD_PADDING = nativeSpacing.xs + nativeSpacing.xs / 2;
 const KINDS = new Map(getMapShapes().map((s) => [s.code, s]));
 
 interface Props {
@@ -59,8 +60,8 @@ export function MapCard({
   const theme = useTheme();
   const { colors } = theme;
   const { width, height } = useWindowDimensions();
-  // No fixed size: about square on a phone, never taller than half the screen.
-  const mapHeight = Math.round(Math.min(width * 0.85, height * 0.5));
+  // No fixed size: about square on a phone, never taller than 55% of the screen.
+  const mapHeight = Math.round(Math.min(width * 0.95, height * 0.55));
   const [beenOnly, setBeenOnly] = useState(false);
 
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
@@ -104,6 +105,25 @@ export function MapCard({
           {button(messages.map.zoomOut, '−', () => map.current?.zoomOut())}
           {button(messages.map.zoomReset, '⌂', () => map.current?.reset())}
         </View>
+        {/* "Sadece gezdiklerim" as a small switch on the map, not a row of its own. */}
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: beenOnly }}
+          accessibilityLabel={messages.map.beenOnly}
+          onPress={() => setBeenOnly((v) => !v)}
+          hitSlop={nativeSpacing.sm}
+          style={[styles.beenOnly, { backgroundColor: beenOnly ? colors.primary : colors.surface }]}
+        >
+          <View
+            style={[
+              styles.swatch,
+              { backgroundColor: beenOnly ? colors.onPrimary : theme.status.visited.mapFill },
+            ]}
+          />
+          <Text style={[styles.small, { color: beenOnly ? colors.onPrimary : colors.text }]}>
+            {messages.map.beenOnly}
+          </Text>
+        </Pressable>
         <View
           style={[styles.legend, { backgroundColor: colors.surface }]}
           accessibilityLabel={messages.map.legend}
@@ -181,16 +201,6 @@ export function MapCard({
         </Text>
       ) : null}
       {undo ? <UndoToast message={undo.text} onDone={onUndoDone} onUndo={onUndo} /> : null}
-
-      <View style={styles.footer}>
-        <Switch
-          value={beenOnly}
-          onValueChange={setBeenOnly}
-          accessibilityLabel={messages.map.beenOnly}
-          trackColor={{ true: theme.status.visited.mapStroke, false: colors.surfaceMuted }}
-        />
-        <Text style={[styles.label, { color: colors.text }]}>{messages.map.beenOnly}</Text>
-      </View>
     </View>
   );
 }
@@ -198,7 +208,7 @@ export function MapCard({
 const styles = StyleSheet.create({
   card: {
     borderRadius: nativeRadii.xl,
-    padding: nativeSpacing.md - nativeSpacing.xs,
+    padding: CARD_PADDING,
     gap: nativeSpacing.sm,
   },
   map: { borderRadius: nativeRadii.lg, overflow: 'hidden' },
@@ -264,5 +274,15 @@ const styles = StyleSheet.create({
   label: nativeTextStyles.labelMd,
   small: nativeTextStyles.labelSm,
   body: nativeTextStyles.bodyMd,
-  footer: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
+  beenOnly: {
+    position: 'absolute',
+    top: nativeSpacing.sm,
+    start: nativeSpacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.xs,
+    borderRadius: nativeRadii.full,
+    paddingHorizontal: nativeSpacing.sm,
+    paddingVertical: nativeSpacing.xs,
+  },
 });
