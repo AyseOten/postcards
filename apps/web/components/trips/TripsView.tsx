@@ -174,9 +174,29 @@ export function TripsView({
       {creating && <NewTripForm onCancel={() => setCreating(false)} onCreate={create} />}
 
       {loaded && trips.length === 0 && suggestions.length === 0 && !creating && (
-        <section className={styles.empty}>
-          <h2 className={styles.sectionTitle}>{messages.trips.emptyTitle}</h2>
+        // What a trip gives and one clear start (2026-12-10 feedback: the page looked empty).
+        <section className={styles.emptyTrips} aria-labelledby="trips-empty">
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M3 11l18-8-8 18-2-8z" />
+            </svg>
+          </span>
+          <h2 id="trips-empty" className={styles.sectionTitle}>
+            {messages.trips.emptyTitle}
+          </h2>
           <p className={styles.muted}>{messages.trips.emptyText}</p>
+          <ul className={styles.emptyFeatures}>
+            {messages.trips.emptyFeatures.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+          <button type="button" className={styles.primary} onClick={() => setCreating(true)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
+            {messages.trips.new}
+          </button>
+          <p className={styles.emptyHint}>{messages.trips.emptyHint}</p>
         </section>
       )}
 

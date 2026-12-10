@@ -204,6 +204,9 @@ export function MapView({
   );
   /** The country shown raised on the map: chosen in the list or the search (2026-12-09). */
   const [raised, setRaised] = useState<CountryCode>();
+  const resetView = viewport.reset;
+  /** Set once a search moved the map, with the view mode it had before. */
+  const searchMoved = useRef<{ mode: typeof mode } | undefined>(undefined);
 
   // Typing a country in the search moves the flat map to it (2026-12-08, a tester's idea): the
   // best match, after a pause, so the map does not jump on every key.
@@ -211,10 +214,20 @@ export function MapView({
     // Not on every key (2026-12-08 feedback): from 3 letters, or once one country is left, and
     // only after typing stops for half a second.
     const text = query.trim();
+    // The search box emptied after a search moved the map: back to how it was (2026-12-10).
+    if (!text && searchMoved.current) {
+      const before = searchMoved.current;
+      searchMoved.current = undefined;
+      setRaised(undefined);
+      resetView();
+      if (before.mode !== 'flat') setMode(before.mode);
+      return;
+    }
     const results = text ? searchMarkable(text) : [];
     const code = text.length >= 3 || results.length === 1 ? results[0]?.code : undefined;
     if (!code) return;
     const timer = setTimeout(() => {
+      searchMoved.current ??= { mode };
       // Searching shows the place on the flat map, also when the globe was on (2026-12-10);
       // this runs again once the flat map is there.
       if (mode !== 'flat') {
@@ -225,7 +238,7 @@ export function MapView({
       setRaised(code);
     }, 500);
     return () => clearTimeout(timer);
-  }, [query, mode, focusCountry]);
+  }, [query, mode, focusCountry, resetView]);
 
   // The raised country: a copy drawn last (so on top of its neighbours), lifted with a soft
   // shadow. Only a picture; taps still reach the real shape underneath.
@@ -240,7 +253,9 @@ export function MapView({
     const copy = shape.cloneNode(true) as SVGElement;
     copy.setAttribute('data-raised', '');
     copy.setAttribute('aria-hidden', 'true');
-    parent.appendChild(copy);
+    // Under the names, so its own and its neighbours' names stay readable (2026-12-10: a search
+    // for Arjantin covered "Şili" and hid "Arjantin").
+    parent.insertBefore(copy, parent.querySelector(':scope > [data-labels]'));
     return () => copy.remove();
   }, [menu?.code, raised, mode, marks]);
 
