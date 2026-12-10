@@ -980,6 +980,10 @@ export const tr = {
     hint: 'Neler yaşadın, kimlerle? Yalnızca bu cihazda kalır.',
     empty: 'Henüz bir anı yok. Nereye gittin, kimler vardı, ne güzeldi?',
     add: 'Anı ekle',
+    /** Memories are written in trips (2026-12-10); the country page shows and links them. */
+    fromTrips: 'Seyahatlerinden',
+    emptyTrips: 'Anılarını seyahatlerine yazarsın; bu ülkedekiler burada bir arada görünür.',
+    fromTrip: 'Seyahat: {trip}',
     formTitle: 'Yeni anı',
     editTitle: 'Anıyı düzenle',
     when: 'Ne zaman',
@@ -1022,7 +1026,7 @@ export const tr = {
     noStamp: 'Gittiğinde damgan burada olacak',
     year: 'İlk ziyaret yılı',
     yearNone: 'Seçilmedi',
-    memories: 'Anılarını yaz',
+    memories: 'Anıların',
     saved: 'Kaydedildi',
   },
   /** "Bu yıl" card under the map: what was added to the map this calendar year. */

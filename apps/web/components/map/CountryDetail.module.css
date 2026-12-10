@@ -241,7 +241,7 @@
   min-height: calc(var(--min-tap-size) - var(--space-xs));
 }
 
-/* "Anılarını yaz ›": the way to the diary on the country page (Phase 2 spec §5.8). */
+/* "Anıların ›": the way to the diary on the country page (Phase 2 spec §5.8). */
 .memoriesLink {
   display: flex;
   align-items: center;

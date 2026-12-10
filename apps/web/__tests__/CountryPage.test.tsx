@@ -4,6 +4,9 @@ import type { MarksRepository, PostcardsRepository, RatingsRepository } from '@p
 import { getMessages } from '@postcards/i18n';
 import { CountryPage } from '../components/explore/CountryPage';
 
+const push = jest.fn();
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+
 const m = getMessages('tr');
 const mark = (countryCode: string, status: CountryMark['status']): CountryMark => ({
   countryCode,

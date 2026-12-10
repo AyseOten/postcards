@@ -90,7 +90,6 @@
     gap: var(--space-md) var(--space-lg);
   }
 
-
   .tip:only-child {
     grid-column: 1 / -1;
   }

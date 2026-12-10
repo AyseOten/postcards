@@ -1,24 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   editPostcard,
   FIRST_VISIT_YEAR_MIN,
-  newPostcard,
   POSTCARD_COMPANION_MAX_LENGTH,
   POSTCARD_COMPANIONS_MAX,
   POSTCARD_PLACES_MAX_LENGTH,
   POSTCARD_TEXT_MAX_LENGTH,
-  POSTCARDS_PER_COUNTRY_MAX,
   textLength,
-  type CountryCode,
   type Postcard,
   type PostcardError,
   type PostcardInput,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { track } from '../../lib/analytics';
-import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import lists from './ListsPanel.module.css';
@@ -30,39 +26,48 @@ const CLAMP_LINES = 6;
 const CLAMP_CHARACTERS = 320;
 
 interface MemoriesPanelProps {
-  code: CountryCode;
   /** This country's memories, newest first. */
   memories: readonly Postcard[];
-  /** The first-visit year, to start a new memory with. */
-  firstVisitYear?: number;
   saveFailed?: boolean;
   onSave: (postcard: Postcard) => Promise<boolean>;
   onRemove: (id: string) => Promise<boolean>;
+  /**
+   * For a country you have been to that has no trip yet (marked before automatic trips): "Anı
+   * ekle" adds the country's undated trip and opens its memory form, so no country is left
+   * without a place to write.
+   */
+  onStartTrip?: () => void;
+  /** The trip each memory belongs to, linked on it (memories are written in trips, 2026-12-10). */
+  tripOf?: (memory: Postcard) => TripLink | undefined;
+}
+
+export interface TripLink {
+  id: string;
+  title: string;
 }
 
 /**
- * "Anıların" (Phase 2 spec §5.8, ADR 0023): a diary for a visited or lived country. Each memory
- * has a text and, if the user likes, when, who was there and where. Shown only for a country the
- * user has been to; everything stays on the device.
+ * "Anıların" (Phase 2 spec §5.8, ADR 0023) on the country page: every memory of the country, "from
+ * your trips". Memories are written in trips (the owner's decision and Stitch design, 2026-12-10),
+ * so there is no "Anı ekle" here; each memory links to its trip and can still be edited or
+ * deleted. Everything stays on the device.
  */
 export function MemoriesPanel({
-  code,
   memories,
-  firstVisitYear,
   saveFailed,
   onSave,
   onRemove,
+  onStartTrip,
+  tripOf,
 }: MemoriesPanelProps) {
   const messages = useMessages();
   const titleId = useId();
-  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string>();
   const [open, setOpen] = useState<string>();
   const [removed, setRemoved] = useState<Postcard>();
-  const full = memories.length >= POSTCARDS_PER_COUNTRY_MAX;
   const section = useRef<HTMLElement>(null);
 
-  // "Anılarını yaz ›" in the country detail links to #memories; the card appears only after the
+  // "Anıların ›" in the country detail links to #memories; the card appears only after the
   // marks load, too late for the browser's own jump.
   useEffect(() => {
     if (window.location.hash === '#memories') section.current?.scrollIntoView({ block: 'start' });
@@ -75,51 +80,24 @@ export function MemoriesPanel({
       className={`${lists.card} ${styles.card}`}
       aria-labelledby={titleId}
     >
-      {/* Title and "Anı ekle" on one line (2026-12-08 design). */}
+      {/* Title and where the memories come from (2026-12-10 Stitch design). */}
       <div className={styles.head}>
         <h2 id={titleId} className={lists.title}>
           {messages.memories.title}
         </h2>
-        {!adding && !full && (
-          <button
-            type="button"
-            className={styles.addButton}
-            onClick={() => {
-              setAdding(true);
-              setEditing(undefined);
-              setOpen(undefined);
-            }}
-          >
+        {onStartTrip ? (
+          <button type="button" className={styles.addButton} onClick={onStartTrip}>
             <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
               <path d="M8 3.5v9M3.5 8h9" />
             </svg>
             {messages.memories.add}
           </button>
+        ) : (
+          <span className={styles.source}>{messages.memories.fromTrips}</span>
         )}
       </div>
 
-      {memories.length === 0 && !adding && <p className={lists.empty}>{messages.memories.empty}</p>}
-
-      {adding && (
-        <MemoryForm
-          title={messages.memories.formTitle}
-          initial={{ text: '', ...(firstVisitYear ? { date: String(firstVisitYear) } : {}) }}
-          onCancel={() => setAdding(false)}
-          onSubmit={async (input) => {
-            const result = newPostcard(newId(), code, input, new Date());
-            if (!result.ok) return result.errors;
-            if (!(await onSave(result.postcard))) return [];
-            track({ name: 'memory_added' });
-            setAdding(false);
-            return undefined;
-          }}
-        />
-      )}
-      {full && (
-        <p className={lists.help}>
-          {format(messages.memories.full, { max: POSTCARDS_PER_COUNTRY_MAX })}
-        </p>
-      )}
+      {memories.length === 0 && <p className={lists.empty}>{messages.memories.emptyTrips}</p>}
       {saveFailed && (
         <p className={lists.error} role="alert">
           {messages.memories.saveFailed}
@@ -151,11 +129,11 @@ export function MemoriesPanel({
               ) : (
                 <Memory
                   memory={memory}
+                  trip={tripOf?.(memory)}
                   menuOpen={open === memory.id}
                   onMenu={() => setOpen(open === memory.id ? undefined : memory.id)}
                   onEdit={() => {
                     setEditing(memory.id);
-                    setAdding(false);
                     setOpen(undefined);
                   }}
                   onRemove={async () => {
@@ -200,18 +178,22 @@ function useDateLabel() {
 
 function Memory({
   memory,
+  trip,
   menuOpen,
   onMenu,
   onEdit,
   onRemove,
 }: {
   memory: Postcard;
+  /** The trip it belongs to (2026-12-10), linked under it. */
+  trip?: TripLink;
   menuOpen: boolean;
   onMenu: () => void;
   onEdit: () => void;
   onRemove: () => void;
 }) {
   const messages = useMessages();
+  const locale = useLocale();
   const dateLabel = useDateLabel();
   const [expanded, setExpanded] = useState(false);
   const textId = useId();
@@ -230,6 +212,16 @@ function Memory({
           </time>
         ) : (
           <span className={styles.date}>{messages.memories.undated}</span>
+        )}
+        {trip && (
+          <Link
+            className={styles.tripLink}
+            href={`/${locale}/trips/${trip.id}`}
+            aria-label={format(messages.memories.fromTrip, { trip: trip.title })}
+          >
+            {trip.title}
+            <span aria-hidden="true"> ›</span>
+          </Link>
         )}
         <button
           type="button"

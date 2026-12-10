@@ -1,9 +1,17 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryCode, CountryMark, Postcard } from '@postcards/core';
-import type { MarksRepository, PostcardsRepository, RatingsRepository } from '@postcards/data';
-import { getMessages } from '@postcards/i18n';
+import type { CountryCode, CountryMark, Postcard, Trip } from '@postcards/core';
+import type {
+  MarksRepository,
+  PostcardsRepository,
+  RatingsRepository,
+  TripsRepository,
+} from '@postcards/data';
+import { format, getMessages } from '@postcards/i18n';
 import { CountryPage } from '../components/explore/CountryPage';
 import { setAnalyticsSink, type AnalyticsEvent } from '../lib/analytics';
+
+const push = jest.fn();
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 const m = getMessages('tr');
 const mark = (status: CountryMark['status'], extra = {}): CountryMark => ({
@@ -50,7 +58,26 @@ function postcardsRepo(initial: Postcard[] = []) {
   return repository;
 }
 
-async function open(marks: CountryMark[], postcards = postcardsRepo()) {
+const tripOf = (id: string, title: string, extra: Partial<Trip> = {}): Trip => ({
+  id,
+  title,
+  stops: [{ id: `${id}-s`, countryCode: 'JP' }],
+  flights: [],
+  expenses: [],
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  ...extra,
+});
+
+function tripsRepo(list: Trip[] = []): TripsRepository {
+  return {
+    list: async () => list,
+    upsert: async () => {},
+    remove: async () => {},
+  } as unknown as TripsRepository;
+}
+
+async function open(marks: CountryMark[], postcards = postcardsRepo(), trips = tripsRepo()) {
   const markRepository = marksRepo(marks);
   render(
     <CountryPage
@@ -59,6 +86,7 @@ async function open(marks: CountryMark[], postcards = postcardsRepo()) {
       marks={markRepository}
       ratings={ratingsRepo}
       postcards={postcards}
+      trips={trips}
     />,
   );
   await act(async () => {});
@@ -66,6 +94,13 @@ async function open(marks: CountryMark[], postcards = postcardsRepo()) {
 }
 
 const card = () => screen.getByRole('region', { name: m.memories.title });
+
+/** Opens the edit form of the only memory (memories are written in trips; edited here too). */
+function editForm() {
+  fireEvent.click(within(card()).getByRole('button', { name: /Anı seçenekleri/ }));
+  fireEvent.click(within(card()).getByRole('button', { name: m.memories.edit }));
+  return within(card()).getByRole('form', { name: m.memories.editTitle });
+}
 
 describe('memories (Phase 2 spec §5.8)', () => {
   const events: AnalyticsEvent[] = [];
@@ -87,39 +122,31 @@ describe('memories (Phase 2 spec §5.8)', () => {
     expect(within(card()).getByText('Kyoto’da tapınaklar')).toBeInTheDocument();
   });
 
-  it('writes a memory, starting from the first-visit year, and counts it without its content', async () => {
-    const { postcards } = await open([mark('visited', { firstVisitYear: 2019 })]);
-    expect(within(card()).getByText(m.memories.empty)).toBeInTheDocument();
+  it('has no "Anı ekle" when the country has a trip: memories are written in trips (2026-12-10)', async () => {
+    await open([mark('visited')], postcardsRepo(), tripsRepo([tripOf('t1', 'Japonya')]));
+    expect(within(card()).getByText(m.memories.fromTrips)).toBeInTheDocument();
+    expect(within(card()).getByText(m.memories.emptyTrips)).toBeInTheDocument();
+    expect(within(card()).queryByRole('button', { name: m.memories.add })).toBeNull();
+  });
 
-    fireEvent.click(within(card()).getByRole('button', { name: m.memories.add }));
-    const form = within(card()).getByRole('form', { name: m.memories.formTitle });
-    expect(within(form).getByRole('combobox', { name: m.memories.year })).toHaveValue('2019');
-    fireEvent.change(within(form).getByRole('textbox', { name: /Yazı/ }), {
-      target: { value: 'Tapınaklar, matcha.\nÇok güzeldi.' },
-    });
-    fireEvent.change(within(form).getByRole('textbox', { name: /Kimlerle/ }), {
-      target: { value: 'Elif, Can, elif' },
-    });
-    fireEvent.change(within(form).getByRole('textbox', { name: /Nereler/ }), {
-      target: { value: 'Kyoto, Nara' },
-    });
+  it('without a trip, "Anı ekle" adds the country\'s undated trip and opens its memory form', async () => {
+    const saved: Trip[] = [];
+    const trips = {
+      list: async () => saved,
+      upsert: jest.fn(async (trip: Trip) => void saved.push(trip)),
+      remove: async () => {},
+    } as unknown as TripsRepository;
+    await open([mark('visited')], postcardsRepo(), trips);
     await act(async () => {
-      fireEvent.click(within(form).getByRole('button', { name: m.memories.save }));
+      fireEvent.click(within(card()).getByRole('button', { name: m.memories.add }));
     });
-
-    expect(postcards.upsert).toHaveBeenCalledWith(
+    expect(saved).toEqual([
       expect.objectContaining({
-        countryCode: 'JP',
-        date: '2019',
-        text: 'Tapınaklar, matcha.\nÇok güzeldi.',
-        companions: ['Elif', 'Can'],
-        places: 'Kyoto, Nara',
+        title: 'Japonya',
+        stops: [expect.objectContaining({ countryCode: 'JP' })],
       }),
-    );
-    expect(within(card()).queryByRole('form')).not.toBeInTheDocument();
-    expect(within(card()).getByText('Elif, Can')).toBeInTheDocument();
-    expect(within(card()).getByText('2019')).toBeInTheDocument();
-    expect(events).toEqual([{ name: 'memory_added' }]);
+    ]);
+    expect(push).toHaveBeenCalledWith(`/tr/trips/${saved[0]?.id}?memory=new#trip-memories`);
   });
 
   it('lists memories newest first, with the month written out', async () => {
@@ -174,9 +201,8 @@ describe('memories (Phase 2 spec §5.8)', () => {
   });
 
   it('does not save a text over 2,000 characters, and says why', async () => {
-    const { postcards } = await open([mark('visited')]);
-    fireEvent.click(within(card()).getByRole('button', { name: m.memories.add }));
-    const form = within(card()).getByRole('form', { name: m.memories.formTitle });
+    const { postcards } = await open([mark('visited')], postcardsRepo([memory()]));
+    const form = editForm();
     fireEvent.change(within(form).getByRole('textbox', { name: /Yazı/ }), {
       target: { value: 'a'.repeat(2001) },
     });
@@ -186,13 +212,12 @@ describe('memories (Phase 2 spec §5.8)', () => {
   });
 
   it('says so when a memory cannot be saved', async () => {
-    const postcards = postcardsRepo();
+    const postcards = postcardsRepo([memory()]);
     postcards.upsert = jest.fn(async () => {
       throw new Error('QuotaExceededError');
     });
     await open([mark('visited')], postcards);
-    fireEvent.click(within(card()).getByRole('button', { name: m.memories.add }));
-    const form = within(card()).getByRole('form', { name: m.memories.formTitle });
+    const form = editForm();
     fireEvent.change(within(form).getByRole('textbox', { name: /Yazı/ }), {
       target: { value: 'Kyoto' },
     });
@@ -202,5 +227,23 @@ describe('memories (Phase 2 spec §5.8)', () => {
     expect(within(card()).getByText(m.memories.saveFailed)).toBeInTheDocument();
     expect(within(card()).getByRole('form')).toBeInTheDocument();
     expect(events).toEqual([]);
+  });
+});
+
+describe('memories are written in trips (2026-12-10)', () => {
+  it('shows under each memory the trip it belongs to', async () => {
+    await open(
+      [mark('visited')],
+      postcardsRepo([memory({ date: '2024-04' })]),
+      tripsRepo([
+        tripOf('t1', 'Japonya'),
+        tripOf('t2', 'Sakura 2024', { start: '2024-04-01', end: '2024-04-10' }),
+      ]),
+    );
+    expect(
+      within(card()).getByRole('link', {
+        name: format(m.memories.fromTrip, { trip: 'Sakura 2024' }),
+      }),
+    ).toHaveAttribute('href', '/tr/trips/t2');
   });
 });

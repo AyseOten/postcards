@@ -484,7 +484,11 @@ function StopForm({
 
   if (compact) {
     return (
-      <form className={`${lists.add} ${styles.addStop}`} data-bar onSubmit={(event) => void submit(event)}>
+      <form
+        className={`${lists.add} ${styles.addStop}`}
+        data-bar
+        onSubmit={(event) => void submit(event)}
+      >
         <label htmlFor={nameId} className="visually-hidden">
           {label}
         </label>

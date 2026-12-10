@@ -967,6 +967,10 @@ export const en: Messages = {
     hint: 'What happened, and who was there? Stays on this device only.',
     empty: 'No memories yet. Where did you go, who was there, what was lovely?',
     add: 'Add a memory',
+    /** Memories are written in trips (2026-12-10); the country page shows and links them. */
+    fromTrips: 'From your trips',
+    emptyTrips: 'You write memories in your trips; the ones in this country show up here together.',
+    fromTrip: 'Trip: {trip}',
     formTitle: 'New memory',
     editTitle: 'Edit memory',
     when: 'When',
@@ -1009,7 +1013,7 @@ export const en: Messages = {
     noStamp: 'Your stamp will be here once you go',
     year: 'First visit',
     yearNone: 'Not set',
-    memories: 'Write your memories',
+    memories: 'Your memories',
     saved: 'Saved',
   },
   year: {

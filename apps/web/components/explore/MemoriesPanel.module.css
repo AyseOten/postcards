@@ -1,6 +1,6 @@
 /* "Anıların" (Phase 2 spec §5.8). The card, buttons and fields come from ListsPanel.module.css;
    these are the diary parts. All values from tokens. */
-/* Room above the card when "Anılarını yaz ›" jumps to it. */
+/* Room above the card when "Anıların ›" jumps to it. */
 .card {
   scroll-margin-block-start: var(--space-xl);
 }
@@ -23,6 +23,7 @@
 
 .addButton {
   composes: primary from '../ui/Button.module.css';
+  text-decoration: none;
 }
 
 .addButton svg {
@@ -209,4 +210,23 @@
 
 .errorLine {
   margin: 0;
+}
+
+/* "Seyahatlerinden" beside the title (2026-12-10 Stitch design: memories are written in trips). */
+.source {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+}
+
+/* The memory's trip, next to its date; opens the trip. */
+.tripLink {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-accent-text);
+  font-size: var(--text-label-sm-font-size);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
