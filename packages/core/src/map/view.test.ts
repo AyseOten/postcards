@@ -1,5 +1,6 @@
 import {
   centre,
+  centredTransform,
   coverView,
   gestureScaleLimits,
   fitView,
@@ -180,5 +181,27 @@ describe('viewAfterGesture (phone fingers → the next view)', () => {
     const [min, max] = gestureScaleLimits(zoomed, world, box);
     expect(min).toBeCloseTo(1 / 4);
     expect(max).toBeCloseTo(MAX_ZOOM / 4);
+  });
+});
+
+describe('centredTransform (React Native scales around the centre)', () => {
+  it('puts every point where the top-left transform does', () => {
+    const box = { width: 360, height: 300 };
+    const gesture = { scale: 2.5, translateX: -200, translateY: -90 };
+    const t = centredTransform(gesture, box);
+    const c = { x: box.width / 2, y: box.height / 2 };
+    for (const p of [
+      { x: 0, y: 0 },
+      { x: 90, y: 150 },
+      { x: 360, y: 300 },
+    ]) {
+      // Centre-based: c + s·(p − c), then translate.
+      const shown = {
+        x: c.x + t.scale * (p.x - c.x) + t.translateX,
+        y: c.y + t.scale * (p.y - c.y) + t.translateY,
+      };
+      expect(shown.x).toBeCloseTo(gesture.translateX + gesture.scale * p.x);
+      expect(shown.y).toBeCloseTo(gesture.translateY + gesture.scale * p.y);
+    }
   });
 });

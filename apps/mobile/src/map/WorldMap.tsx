@@ -1,4 +1,12 @@
-import { memo, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import {
+  memo,
+  useCallback,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import {
   GestureDetector,
@@ -20,6 +28,7 @@ import {
   type MapBox,
 } from '@postcards/core';
 import {
+  centredTransform,
   fitView,
   gestureScaleLimits,
   homeView,
@@ -43,6 +52,8 @@ const HOME_FOCUS = getMapLabels().find((l) => l.code === 'TR') ?? {
 /** Movement (pt) after which a touch is a drag, not a tap (SPEC.md §5.1). */
 const TAP_SLOP = 8;
 const BUTTON_ZOOM = 1.6;
+/** After a drag or pinch, taps on countries wait this long (ms). */
+const TAP_QUIET_MS = 300;
 /**
  * The map is drawn one box wider on every side than what shows, so a drag reveals map, not
  * empty ocean, before the fingers lift.
@@ -73,7 +84,18 @@ export function useMapGesture() {
   // Where the current drag or pinch started.
   const pan = useSharedValue({ x: 0, y: 0, ox: 0, oy: 0, fresh: true, on: false });
   const pinch = useSharedValue({ scale: 1, x: 0, y: 0, fx: 0, fy: 0, on: false });
+  /** The map box's size on screen, for the centre the platform scales around. */
+  const boxSize = useSharedValue({ width: 1, height: 1 });
   const onEnd = useRef<(gesture: GestureTransform) => void>(() => undefined);
+  /**
+   * While fingers drag or pinch, and a moment after, a lifted finger is not a tap on a country
+   * (2026-12-10: a pinch selected the country under one finger).
+   */
+  const busy = useRef({ on: false, until: 0 });
+  const setBusy = (on: boolean) => {
+    busy.current = { on, until: on ? 0 : Date.now() + TAP_QUIET_MS };
+  };
+  const canTap = useCallback(() => !busy.current.on && Date.now() > busy.current.until, []);
   const commit = (s: number, x: number, y: number) =>
     onEnd.current({ scale: s, translateX: x, translateY: y });
 
@@ -82,6 +104,7 @@ export function useMapGesture() {
     live.value -= 1;
     if (live.value <= 0) {
       live.value = 0;
+      scheduleOnRN(setBusy, false);
       scheduleOnRN(commit, scale.value, tx.value, ty.value);
     }
   };
@@ -89,8 +112,10 @@ export function useMapGesture() {
   const panGesture = usePanGesture({
     testID: 'map-pan',
     minDistance: TAP_SLOP,
+    cancelsJSResponder: true,
     onActivate: () => {
       'worklet';
+      scheduleOnRN(setBusy, true);
       live.value += 1;
       pan.value = { x: tx.value, y: ty.value, ox: 0, oy: 0, fresh: true, on: true };
     },
@@ -122,6 +147,11 @@ export function useMapGesture() {
 
   const pinchGesture = usePinchGesture({
     testID: 'map-pinch',
+    cancelsJSResponder: true,
+    onBegin: () => {
+      'worklet';
+      scheduleOnRN(setBusy, true);
+    },
     onActivate: (event) => {
       'worklet';
       live.value += 1;
@@ -155,7 +185,7 @@ export function useMapGesture() {
   });
 
   const gesture = useSimultaneousGestures(panGesture, pinchGesture);
-  return { gesture, scale, tx, ty, limits, onEnd };
+  return { gesture, scale, tx, ty, limits, boxSize, onEnd, canTap };
 }
 
 export type MapGesture = ReturnType<typeof useMapGesture>;
@@ -204,6 +234,18 @@ export function WorldMap({
     const { width, height } = event.nativeEvent.layout;
     if (width > 0 && height > 0) setSize({ width, height });
   };
+  useLayoutEffect(() => {
+    gesture.boxSize.value = { width: size.width, height: size.height };
+  }, [gesture.boxSize, size.width, size.height]);
+
+  // Taps on countries only when no drag or pinch is going on.
+  const { canTap } = gesture;
+  const select = useCallback(
+    (code: CountryCode) => {
+      if (canTap()) onSelect(code);
+    },
+    [canTap, onSelect],
+  );
 
   // The fingers lifted: draw the map where they left it.
   gesture.onEnd.current = (transform) => {
@@ -234,9 +276,19 @@ export function WorldMap({
     };
   }, []);
 
-  const moving = useAnimatedStyle(() => ({
-    transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }],
-  }));
+  // The gesture math uses screen = translate + scale × map point (top-left origin); React Native
+  // scales around the box's centre (2026-12-10: the pinch zoomed somewhere else than between the
+  // fingers), so the translation is adjusted.
+  const { boxSize } = gesture;
+  const moving = useAnimatedStyle(() => {
+    const t = centredTransform(
+      { scale: scale.value, translateX: tx.value, translateY: ty.value },
+      boxSize.value,
+    );
+    return {
+      transform: [{ translateX: t.translateX }, { translateY: t.translateY }, { scale: t.scale }],
+    };
+  });
 
   // The drawn area: the view plus one view on every side.
   const drawn = {
@@ -249,7 +301,7 @@ export function WorldMap({
   return (
     <GestureDetector gesture={gesture.gesture}>
       <View testID="world-map" style={styles.fill} onLayout={onLayout}>
-        <Animated.View style={[styles.fill, styles.origin, moving]}>
+        <Animated.View style={[styles.fill, moving]}>
           <Svg
             width={size.width * (1 + 2 * MARGIN)}
             height={size.height * (1 + 2 * MARGIN)}
@@ -267,7 +319,7 @@ export function WorldMap({
               byCode={byCode}
               selected={selected}
               beenOnly={beenOnly}
-              onSelect={onSelect}
+              onSelect={select}
             />
           </Svg>
         </Animated.View>
@@ -351,6 +403,4 @@ const Countries = memo(function Countries({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  // Scale from the box's top-left, which the gesture math assumes (viewAfterGesture).
-  origin: { transformOrigin: 'left top' },
 });
