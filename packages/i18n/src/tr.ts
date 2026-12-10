@@ -1015,6 +1015,12 @@ export const tr = {
     placesMeta: '{count} kayıt · {places}',
     placesEmpty:
       'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
+    placesHint:
+      'Ülke listelerin: burada işaretlediklerin ve eklediklerin ülke sayfasında da görünür. Seyahatten önce yapılacaklar için Hazırlık listesini kullan.',
+    placesAdd: 'Ekle',
+    placesName: 'Ne eklensin?',
+    placesKind: 'Liste',
+    placesCountry: 'Ülke',
     placesOpen: '{country} listelerini aç',
     legendFlight: 'Uçuş',
     legendGround: 'Tren / Kara',

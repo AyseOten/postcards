@@ -83,7 +83,7 @@ Android sonraya kaldı.
 | T18 | Belgeyi aç, indir (web: köşedeki düğme) ya da paylaş (telefon: ⋯ → "Paylaş ya da kaydet"), sil ve geri al | Önizleme açılır; dosya iner ya da paylaşım ekranı açılır; geri al çalışır | | |
 | T18b | Belgeler kartını oku | Belgelerin yalnızca bu cihazda olduğu, başka cihazda görünmediği ve cihaz kaybolursa gideceği açıkça yazar | | |
 | T19 | Cihazın alanı doluyken belge ekle | "Kaydedilemedi" yazar; düğme takılı kalmaz | | |
-| T20 | Yerler & alınacaklar | Ülkelerin listeleri türlerine göre; web'de bağlantı ülke sayfasındaki listelere gider | | |
+| T20 | Yerler & alınacaklar: aç, bir maddeyi işaretle, "+ Ekle" ile ekle | Ülkelerin listeleri ikonlu satırlarda; işaret ve yeni madde ülke sayfasında da görünür; ekleme seçili durağın ülkesine | | |
 | T21 | "Harita" düğmesi (telefon) | Harita tam ekran; "Liste" ile geri döner | — | |
 
 ## 5. Keşfet, ülke sayfası, listeler (yalnızca web; telefonda Keşfet sonra)

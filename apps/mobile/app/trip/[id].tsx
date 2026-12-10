@@ -277,7 +277,10 @@ export default function TripScreen() {
               </View>
             </View>
           )}
-          <TripPlaces countries={tripCountries(trip)} />
+          <TripPlaces
+            countries={tripCountries(trip)}
+            {...(stop ? { country: stop.countryCode } : {})}
+          />
           <View onLayout={(event) => setRouteY(event.nativeEvent.layout.y)}>
             <RouteCard
               trip={trip}

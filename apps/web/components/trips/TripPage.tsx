@@ -122,7 +122,7 @@ export function TripPage({
   const [undo, setUndo] = useState<Undo>();
   const [deleted, setDeleted] = useState<Trip>();
   const [chosenStop, setChosenStop] = useState<string>();
-  const { lists } = useLists(listsRepo);
+  const { lists, save: saveList } = useLists(listsRepo);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const trip = trips.find((t) => t.id === id);
   const back = `/${locale}/trips`;
@@ -508,7 +508,12 @@ export function TripPage({
               <p className={styles.muted}>{messages.trips.firstStopText}</p>
             </section>
           )}
-          <TripPlaces lists={lists} countries={countries} />
+          <TripPlaces
+            lists={lists}
+            countries={countries}
+            {...(stop ? { country: stop.countryCode } : {})}
+            onSave={saveList}
+          />
           {/* The whole route, to edit, reorder and remove stops and flights. Open on the web,
               where there is room; a card that opens on the phone. */}
           <section className={styles.card2} aria-labelledby="trip-route">
