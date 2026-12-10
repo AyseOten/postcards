@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { format } from '@postcards/i18n';
 import { useMessages } from '../I18nProvider';
 import styles from '../DeleteAccountDialog.module.css';
+import own from './SuggestionDialog.module.css';
 
 /**
  * A suggested country on Seyahatler (ADR 0032, revised 2026-12-10): it becomes a real trip only
@@ -58,17 +59,18 @@ export function SuggestionDialog({
           <p id="suggestion-text" className={styles.text}>
             {format(messages.trips.suggestionText, { country })}
           </p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={onClose} autoFocus>
-              {messages.trips.cancel}
+          <div className={own.choices}>
+            <button type="button" className={styles.next} onClick={onDates}>
+              {messages.trips.suggestionDates}
             </button>
             <button type="button" className={styles.secondary} onClick={onMemory}>
               {messages.memories.add}
             </button>
-            <button type="button" className={styles.next} onClick={onDates}>
-              {messages.trips.suggestionDates}
-            </button>
           </div>
+          {/* Still the first focus: closing is the safe default. */}
+          <button type="button" className={own.cancel} onClick={onClose} autoFocus>
+            {messages.trips.cancel}
+          </button>
         </div>
       )}
     </dialog>

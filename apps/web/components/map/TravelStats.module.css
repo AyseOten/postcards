@@ -113,9 +113,10 @@
 
 /* Details: "Gittim 5 · Yaşadım 6", the share of the world as a bar, a dot per continent. */
 .sub {
+  /* One size up for reading (2026-12-10 review); the colour already passes AA. */
   color: var(--color-text-muted);
-  font-size: var(--text-label-sm-font-size);
-  line-height: var(--text-label-sm-line-height);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
