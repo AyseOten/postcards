@@ -30,12 +30,17 @@ Bu dosya, ürün sahibinin bir ürün yönetimi sohbetinden getirdiği öneriler
 | 4 | **Kod doğru.** Yıl durağın tarihinden hesaplanıyor. | Yılbaşını aşan seyahat ile işareti kaldırılıp yeniden eklenen ülke için testler. |
 | 5 | **"Pasaportum" ayarı.** | Ayarlar'da pasaport ülkesi seçilir; başlangıç değeri konum ve dilden tahmin edilir. Türk pasaportu notları yalnızca pasaport Türkiye ise görünür. Başka bir pasaportta "Bu pasaport için vize notumuz yok; resmî kaynaktan bak" yazar. Her vize satırında "bilgi amaçlıdır, resmî kaynaktan doğrula" uyarısı olur. Web ve telefonda aynı. |
 
+**Senaryolardaki açık sorular (ürün sahibi, 2026-12-10):**
+- **Çakışan seyahatler:** uyarı verilir ama engellenmez; onay da sorulmaz.
+- **Süresi geçmiş iptal:** kırmızımsı "İptal süresi geçti · N gün önce".
+- **Yeniden eklenen ülkenin yılı:** saklanmaz. "Geri al" yılı da getirir; sonradan eklenirse yıl tarihli seyahatten gelir, yoksa boş kalır.
+
 **Kalite turunun sırası:**
 1. Bu kararlar ve elle deneme senaryoları (`docs/testing/manual-scenarios.md`).
 2. Eşitleme bildirimi.
 3. Belgeler metni ve indirme ya da paylaşma.
 4. Pasaportum.
-5. Sınır durumlarının testleri.
+5. Sınır durumları: testler, çakışan seyahat uyarısı, süresi geçmiş iptal.
 6. Senaryoları birlikte deneme.
 
 ## 2. Eksik olabilecek hata ve sınır durumları

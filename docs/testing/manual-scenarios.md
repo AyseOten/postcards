@@ -37,7 +37,7 @@ Android sonraya kaldı.
 | H1 | Hiç işaret yokken haritayı aç | "İlk ülkeni ekle" görünür | | |
 | H2 | Bir ülkeye dokun, "Gittim"i seç | Ülke boyanır; "Fransa · Gittim · 1. ülke!"; sayaçlar artar | | |
 | H3 | Aynı ülkede seçili duruma tekrar dokun | İşaret kalkar; "Geri al" çalışır | | |
-| H4 | İşareti kaldırıp yeniden ekle | İlk ziyaret yılı ve kutlama doğru davranır (yıl kaybolmamalı ya da açıkça sıfırlanmalı) | | |
+| H4 | İşareti kaldırıp "Geri al"; sonra kaldırıp sonradan yeniden ekle | Geri al yılı da getirir. Sonradan yeniden ekleyince yıl, o ülkenin tarihli bir seyahati varsa ondan gelir; yoksa boş kalır. Gizlice saklanan yıl yok. (Karar 2026-12-10.) | | |
 | H5 | İki parmakla bir ülkenin üstünde yakınlaştır, sonra sürükle | Harita parmakların arasında kalır, kaymaz, donmaz | — | |
 | H6 | Listede "Yaşadım" filtresi | Haritada yalnızca o ülkeler renkli; lejant da süzülür | | |
 | H7 | "Sadece gördüklerim" | İstiyorum gizlenir; Gittim ve Yaşadım tek renk | | |
@@ -53,7 +53,7 @@ Android sonraya kaldı.
 |---|---|---|---|---|
 | S1 | "+ Yeni seyahat": ad, ilk durak, tarih aralığı, Oluştur | Seyahat oluşur ve açılır | | |
 | S2 | Bitişi başlangıçtan önce seçmeye çalış | Olmaz (web: uyarı, telefon: takvim başlangıcı kaydırır) | | |
-| S3 | İki seyahatin tarihleri çakışsın | İkisi de kaydedilir; listede ikisi de görünür (çakışma uyarısı yok; doğru mu?) | | |
+| S3 | İki seyahatin tarihleri çakışsın | Formda "Bu tarihler 'Roma Kaçamağı' ile çakışıyor" notu çıkar; kayıt yine tek dokunuşla olur. Seyahat sayfasında küçük bir uyarı kalır. (Karar 2026-12-10; yapılacak.) | | |
 | S4 | Filtreler (Yaklaşan / Tarihsiz / Geçmiş) | Sayılar ve liste doğru | | |
 | S5 | "Haritandaki ülkeler" çipi → "Tarih ekle" / "Anı ekle" | Seyahat oluşur, ilgili form açık gelir | | |
 | S6 | Geçmiş seyahatler | "N seyahat · N ülke · N gün"; her yılın özeti; bayrak seyahati açar | | |
@@ -75,7 +75,7 @@ Android sonraya kaldı.
 | T10 | Seyahati sil (anısı varken) | Onay ister; ikisi de silinir; "Geri al" ikisini de getirir | | |
 | T11 | Takvime ekle | Web: .ics iner. iPhone: takvim ekranı dolu açılır, sonra uçuşlar | | |
 | T12 | Hazırlık listesi: önerilen liste, işaretle, sil ve geri al, önceki seyahatten kopyala | Çalışır | | |
-| T13 | Rezervasyon: onay kodunu kopyala, adresi haritada aç; iptal süresi geçmişken | Geri sayım "geçti" der ya da kaybolur (doğru mu?) | | |
+| T13 | Rezervasyon: onay kodunu kopyala, adresi haritada aç; iptal süresi geçmişken | Kırmızımsı "İptal süresi geçti · 2 gün önce" yazar; seyahatten sonra rezervasyon "Tamamlandı" olur. (Karar 2026-12-10.) | | |
 | T14 | Harcama ekle; kur servisi çalışmazken (çevrimdışı) | Son kayıtlı kurla çevrilir; çevrilemeyen ayrı yazar | | |
 | T15 | Hava ve saat: seyahat 9 günden uzaktayken | "Daha sonra" yazar; hiçbir şey sormaz | | |
 | T16 | Hava ve saat: çevrimdışı | "Alınamadı" ya da son kayıtlı tahmin | | |
