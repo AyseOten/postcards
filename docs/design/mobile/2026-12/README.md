@@ -26,3 +26,8 @@ owner wins (e.g. ⋯ in a card's corner); every PR says where it differs and why
 
 Personal data in the mocks was replaced with examples before committing (an email address, names
 in a memory). The images are Stitch's placeholders and are not used in the app.
+
+The web version of the trip page (two columns, 2026-12-10) was pasted in chat by the product owner
+and built in the same layout: the sticky route map with its legend, Hazırlık, Harcamalar and Hava
+ve saat on the start side; the stop tabs with "+ Durak ekle" and "+ Uçuş ekle", the stop card,
+"Yerler & alınacaklar", Rota, Rezervasyonlar and Belgeler on the end side.

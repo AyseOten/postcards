@@ -87,7 +87,7 @@ export function ListsPanel({ code, lists, onSave, onRemove }: ListsPanelProps) {
     newList({ id: newId(), countryCode: code, kind: kind === 'route' ? 'buy' : kind }, new Date());
 
   return (
-    <section className={styles.card} aria-labelledby={titleId}>
+    <section id="lists" className={styles.card} aria-labelledby={titleId}>
       <h2 id={titleId} className={styles.title}>
         {messages.lists.title}
       </h2>

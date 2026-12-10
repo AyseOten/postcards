@@ -979,6 +979,13 @@ export const en: Messages = {
     mapView: 'Map',
     listView: 'List',
     photoCredit: 'Photo: {author} · {licence}',
+    /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
+    placesTitle: 'Places & things to buy',
+    placesMeta: '{count} items · {places}',
+    placesEmpty: 'No lists for these countries yet. Add places to see, eat and buy on a country page.',
+    placesOpen: 'Open the lists for {country}',
+    legendFlight: 'Flight',
+    legendGround: 'Train / road',
     recapCountries: 'This year’s countries',
     recapOpenTrip: '{country}: open the trip {trip}',
     recapTitle: '{year} in review',

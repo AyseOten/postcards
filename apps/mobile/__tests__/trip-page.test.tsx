@@ -367,6 +367,30 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(screen.getByRole('header', { name: 'Avrupa 2026' })).toBeOnTheScreen();
   });
 
+  it('shows the trip countries\' lists under "Yerler & alınacaklar", as on the web', async () => {
+    const at = new Date().toISOString();
+    await stores.lists.upsert({
+      id: 'pt-see',
+      countryCode: 'PT',
+      kind: 'see',
+      items: [{ id: 'i', name: 'Belém', done: false }],
+      createdAt: at,
+      updatedAt: at,
+    });
+    await seed({
+      id: 'pl',
+      title: 'Lizbon',
+      stops: [{ id: 's', countryCode: 'PT', place: 'Lizbon' }],
+    });
+    await open('/trip/pl');
+    const card = await screen.findByRole('button', { name: new RegExp(`^${m.trips.placesTitle}`) });
+    await act(async () => fireEvent.press(card));
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.kinds.see}`) })),
+    );
+    expect(screen.getByText(/Belém$/)).toBeOnTheScreen();
+  });
+
   it('asks for the first stop when the trip has none', async () => {
     await seed({ id: 'ns', title: 'Sonbahar Kaçamağı', start: day(60), end: day(67), stops: [] });
     await open('/trip/ns');

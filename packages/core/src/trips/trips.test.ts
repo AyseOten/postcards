@@ -16,6 +16,7 @@ import {
   sortTrips,
   totalIn,
   tripAirports,
+  stopArrivals,
   tripRoute,
   tripDays,
   tripSpan,
@@ -455,5 +456,27 @@ describe('mergeRates: ECB first, gaps from a second source (2026-12-08)', () => 
     expect(mergeRates(undefined, extra)).toBe(extra);
     expect(mergeRates(ecb, undefined)).toBe(ecb);
     expect(mergeRates(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe('stopArrivals (2026-12-10)', () => {
+  it('gives each stop the flight that reaches it, and none to a stop reached by land', () => {
+    const trip = {
+      id: 't',
+      title: 'Avrupa',
+      start: '2026-05-07',
+      end: '2026-05-28',
+      stops: [
+        { id: 'lis', countryCode: 'PT', arrival: '2026-05-07' },
+        { id: 'opo', countryCode: 'PT', arrival: '2026-05-12', transport: 'train' as const },
+      ],
+      flights: [{ id: 'f', from: 'IST', to: 'LIS', date: '2026-05-07' }],
+      expenses: [],
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const arrivals = stopArrivals(trip);
+    expect(arrivals.get('lis')?.id).toBe('f');
+    expect(arrivals.has('opo')).toBe(false);
   });
 });

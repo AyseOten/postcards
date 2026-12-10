@@ -1,6 +1,11 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CountryMark, Postcard, Trip } from '@postcards/core';
-import type { MarksRepository, PostcardsRepository, TripsRepository } from '@postcards/data';
+import type {
+  ListsRepository,
+  MarksRepository,
+  PostcardsRepository,
+  TripsRepository,
+} from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { TripPage } from '../components/trips/TripPage';
 import { TripsView } from '../components/trips/TripsView';
@@ -280,7 +285,8 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     // Saved: the form closes, so an empty form never looks like nothing was saved.
     expect(screen.queryByRole('form', { name: m.trips.addStop })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Japonya için seçenekler/ }));
+    // The route card's row (the stop card's menu is "1 · Japonya için seçenekler").
+    fireEvent.click(screen.getByRole('button', { name: /^Japonya için seçenekler/ }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: m.trips.remove }));
     });
@@ -315,6 +321,83 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     );
   });
 
+  it('shows the stops as tabs, the chosen stop with its credited photo, and the countries’ lists', async () => {
+    const lists: ListsRepository = {
+      list: async () => [
+        {
+          id: 'l',
+          countryCode: 'PT',
+          kind: 'see',
+          items: [
+            { id: 'i1', name: 'Belém', done: false },
+            { id: 'i2', name: 'Alfama', done: true },
+          ],
+          createdAt: at,
+          updatedAt: at,
+        },
+      ],
+      upsert: async () => {},
+      remove: async () => {},
+    } as unknown as ListsRepository;
+    render(
+      <TripPage
+        id="t1"
+        repository={tripsRepo([
+          trip({
+            start: '2025-05-07',
+            end: '2025-05-28',
+            stops: [
+              {
+                id: 'a',
+                countryCode: 'PT',
+                place: 'Lizbon',
+                arrival: '2025-05-07',
+                departure: '2025-05-12',
+              },
+              { id: 'b', countryCode: 'ES', place: 'San Sebastián', transport: 'train' },
+            ],
+            flights: [{ id: 'f', from: 'IST', to: 'LIS', date: '2025-05-07' }],
+          }),
+        ])}
+        marks={marksRepo()}
+        postcards={postcardsRepo()}
+        lists={lists}
+        photos={{
+          PT: {
+            src: 'https://upload.wikimedia.org/x/960px-Lisboa.jpg',
+            author: 'Ana',
+            licence: 'CC BY-SA 4.0',
+            page: 'https://commons.wikimedia.org/wiki/File:Lisboa.jpg',
+          },
+        }}
+      />,
+    );
+    await act(async () => {});
+    expect(screen.getByRole('tab', { name: '1 · Lizbon · 7–12 May' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const card = screen.getByRole('region', { name: '1 · Lizbon' });
+    expect(within(card).getByText('✈ IST → LIS')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'Foto: Ana · CC BY-SA 4.0' })).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Lisboa.jpg',
+    );
+    // The second stop came by train and has no photo here.
+    fireEvent.click(screen.getByRole('tab', { name: /^2 · San Sebastián/ }));
+    expect(screen.getByRole('region', { name: '2 · San Sebastián' })).toHaveTextContent(
+      m.trips.transports.train,
+    );
+
+    const places = screen.getByRole('region', { name: m.trips.placesTitle });
+    expect(places).toHaveTextContent(m.lists.kinds.see);
+    expect(within(places).getByText('Belém')).toBeInTheDocument();
+    expect(within(places).getByRole('link', { name: /^Portekiz listelerini aç/ })).toHaveAttribute(
+      'href',
+      '/tr/explore/pt#lists',
+    );
+  });
+
   it('shows the memories from its countries and dates', async () => {
     await open(
       trip({ start: '2025-04-01', end: '2025-04-10', stops: [{ id: 'a', countryCode: 'JP' }] }),
@@ -331,12 +414,12 @@ describe('a trip (Phase 3 spec §5.2)', () => {
         { id: 'out', countryCode: 'JP', date: '2019', text: 'Eski', createdAt: at, updatedAt: at },
       ],
     );
-    const section = screen.getByRole('region', { name: m.trips.memories });
+    const section = screen.getByRole('region', { name: m.trips.stopMemories });
     expect(section).toHaveTextContent('Sakura');
     expect(section).not.toHaveTextContent('Eski');
   });
 
-  it('adds a memory from a past trip, in the chosen country and the trip’s month', async () => {
+  it('adds a memory at the chosen stop, in its country and the trip’s month', async () => {
     const saved: Postcard[] = [];
     const repository = tripsRepo([
       trip({
@@ -357,23 +440,23 @@ describe('a trip (Phase 3 spec §5.2)', () => {
       />,
     );
     await act(async () => {});
-    const section = screen.getByRole('region', { name: m.trips.memories });
+    const section = screen.getByRole('region', { name: m.trips.stopMemories });
     expect(section).toHaveTextContent(m.trips.memoriesInvite);
     expect(screen.getByText(m.trips.done)).toBeInTheDocument();
-    fireEvent.click(within(section).getByRole('button', { name: m.memories.add }));
-    fireEvent.change(within(section).getByRole('combobox', { name: m.trips.memoryCountry }), {
-      target: { value: 'KR' },
-    });
-    fireEvent.change(within(section).getByRole('textbox', { name: new RegExp(m.memories.text) }), {
+    // The second stop's tab (2026-12-10 design): its memories are written in Güney Kore.
+    fireEvent.click(screen.getByRole('tab', { name: /^2 · Güney Kore/ }));
+    const atStop = screen.getByRole('region', { name: m.trips.stopMemories });
+    fireEvent.click(within(atStop).getByRole('button', { name: m.memories.add }));
+    fireEvent.change(within(atStop).getByRole('textbox', { name: new RegExp(m.memories.text) }), {
       target: { value: 'Seul’de ilk akşam' },
     });
     await act(async () => {
-      fireEvent.click(within(section).getByRole('button', { name: m.memories.save }));
+      fireEvent.click(within(atStop).getByRole('button', { name: m.memories.save }));
     });
     expect(saved).toEqual([
       expect.objectContaining({ countryCode: 'KR', date: '2025-04', text: 'Seul’de ilk akşam' }),
     ]);
-    expect(section).toHaveTextContent('Seul’de ilk akşam');
+    expect(atStop).toHaveTextContent('Seul’de ilk akşam');
   });
 
   it('offers the stops’ and flights’ dates when the trip’s own dates miss them (2026-12-09)', async () => {
@@ -395,7 +478,7 @@ describe('a trip (Phase 3 spec §5.2)', () => {
 
   it('asks nothing of an upcoming trip’s memories yet', async () => {
     await open(trip({ start: day(30), stops: [{ id: 'a', countryCode: 'JP' }] }));
-    const section = screen.getByRole('region', { name: m.trips.memories });
+    const section = screen.getByRole('region', { name: m.trips.stopMemories });
     expect(section).toHaveTextContent(m.trips.memoriesUpcoming);
     expect(within(section).queryByRole('button', { name: m.memories.add })).not.toBeInTheDocument();
   });

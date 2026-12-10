@@ -6,7 +6,7 @@
 export { notifyDataChanged, useDataVersion } from './data-changed';
 export { newId } from './id';
 export { defaultHomeCurrency, money } from './money';
-export { formatDateRange, tripCountdown } from './trip-text';
+export { formatDateRange, formatShortRange, tripCountdown } from './trip-text';
 export { useLists } from './useLists';
 export { useMarks } from './useMarks';
 export { useMemories } from './useMemories';

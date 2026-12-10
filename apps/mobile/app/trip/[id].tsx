@@ -33,6 +33,7 @@ import { SpendingCard } from '../../src/trips/SpendingCard';
 import { addToCalendar } from '../../src/trips/calendar';
 import { RouteMap } from '../../src/trips/RouteMap';
 import { StopCard, StopTabs } from '../../src/trips/StopCard';
+import { TripPlaces } from '../../src/trips/TripPlaces';
 import { COVER_OVERLAP, TripCover } from '../../src/trips/TripCover';
 import { showMenu } from '../../src/ui/ActionMenu';
 import { DocumentsCard } from '../../src/trips/DocumentsCard';
@@ -276,6 +277,7 @@ export default function TripScreen() {
               </View>
             </View>
           )}
+          <TripPlaces countries={tripCountries(trip)} />
           <View onLayout={(event) => setRouteY(event.nativeEvent.layout.y)}>
             <RouteCard
               trip={trip}

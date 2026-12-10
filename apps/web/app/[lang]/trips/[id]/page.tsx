@@ -2,6 +2,7 @@ import { listMarkable } from '@postcards/core';
 import { getCountryFacts } from '@postcards/core/facts';
 import { TripPage } from '../../../../components/trips/TripPage';
 import { pageLocale } from '../../../../lib/page-locale';
+import { stopPhotos } from '../../../../lib/country-photos.server';
 
 /** A personal page: never indexed. */
 export const metadata = { robots: { index: false, follow: false } };
@@ -19,5 +20,5 @@ export default async function Page(props: { params: Promise<{ lang: string; id: 
     const list = getCountryFacts(country.code).currencies;
     if (list?.length) currencies[country.code] = list;
   }
-  return <TripPage id={id} currencies={currencies} />;
+  return <TripPage id={id} currencies={currencies} photos={stopPhotos()} />;
 }

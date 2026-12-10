@@ -415,3 +415,31 @@ export function itemsFromText(text: string): string[] {
   }
   return names;
 }
+
+/** One kind of list across a trip's countries: what "Yerler & alınacaklar" shows. */
+export interface TripPlaces {
+  kind: Exclude<ListKind, 'route'>;
+  items: { countryCode: CountryCode; item: ListItem }[];
+}
+
+/**
+ * "Yerler & alınacaklar" on a trip (2026-12-10 web design): the user's Gezilecekler, Yenecekler
+ * and Alınacaklar lists of the trip's countries, in the trip's country order. Kinds with nothing
+ * in them are left out; routes are not places.
+ */
+export function tripPlaces(
+  lists: readonly TravelList[],
+  countries: readonly CountryCode[],
+): TripPlaces[] {
+  const kinds = ['see', 'eat', 'buy'] as const;
+  return kinds
+    .map((kind) => ({
+      kind,
+      items: countries.flatMap((code) =>
+        lists
+          .filter((l) => l.kind === kind && l.countryCode === code)
+          .flatMap((l) => l.items.map((item) => ({ countryCode: code, item }))),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}

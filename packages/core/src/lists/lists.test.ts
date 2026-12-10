@@ -1,4 +1,5 @@
 import {
+  tripPlaces,
   addItem,
   checkItemInput,
   checkList,
@@ -343,5 +344,36 @@ describe('itemsFromText: one line, one item (§5.3)', () => {
 
   it('works with Windows line breaks', () => {
     expect(itemsFromText('Matcha\r\nYuzu')).toEqual(['Matcha', 'Yuzu']);
+  });
+});
+
+describe('tripPlaces (2026-12-10)', () => {
+  const list = (
+    id: string,
+    countryCode: string,
+    kind: 'see' | 'eat' | 'buy' | 'route',
+    names: string[],
+  ) => ({
+    id,
+    countryCode,
+    kind,
+    items: names.map((name, i) => ({ id: `${id}${i}`, name, done: false })),
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  });
+
+  it("gathers the trip countries' lists by kind, in the trip's order, and leaves routes out", () => {
+    const places = tripPlaces(
+      [
+        list('a', 'ES', 'see', ['La Concha']),
+        list('b', 'PT', 'see', ['Belém', 'Alfama']),
+        list('c', 'PT', 'buy', ['Konserve sardalya']),
+        list('d', 'FR', 'eat', ['Croissant']),
+        list('e', 'PT', 'route', ['Lizbon']),
+      ],
+      ['PT', 'ES'],
+    );
+    expect(places.map((p) => p.kind)).toEqual(['see', 'buy']);
+    expect(places[0]?.items.map((i) => i.item.name)).toEqual(['Belém', 'Alfama', 'La Concha']);
   });
 });

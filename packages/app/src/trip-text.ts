@@ -44,3 +44,18 @@ export function tripCountdown(messages: Messages, trip: Trip, today: string): st
   if (status !== 'past' && until === 0) return messages.trips.today;
   return undefined;
 }
+
+/**
+ * A stop's dates in a tab (2026-12-10 trip page design): "7–12 May", "28 May – 3 Haz" across
+ * months, or one day. Undefined without a first day.
+ */
+export function formatShortRange(locale: string, from?: string, to?: string): string | undefined {
+  if (!from) return undefined;
+  const at = (day: string) => new Date(`${day}T00:00:00Z`);
+  const day = (d: string) => at(d).getUTCDate();
+  const month = (d: string) =>
+    new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(at(d));
+  if (!to || to === from) return `${day(from)} ${month(from)}`;
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${day(from)}–${day(to)} ${month(to)}`;
+  return `${day(from)} ${month(from)} – ${day(to)} ${month(to)}`;
+}

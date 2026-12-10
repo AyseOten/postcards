@@ -740,6 +740,23 @@ export function tripRoute(trip: Trip): RouteEntry[] {
 }
 
 /**
+ * The flight that brings the traveller to each stop (2026-12-10 trip page design): the last
+ * flight before it in the route. Keyed by the stop's id; stops reached otherwise are missing.
+ */
+export function stopArrivals(trip: Trip): Map<string, Flight> {
+  const found = new Map<string, Flight>();
+  let last: Flight | undefined;
+  for (const entry of tripRoute(trip)) {
+    if (entry.kind === 'flight') last = entry.flight;
+    else {
+      if (last) found.set(entry.stop.id, last);
+      last = undefined;
+    }
+  }
+  return found;
+}
+
+/**
  * The airports of a trip's flights in route order, without repeating a connection:
  * IST→LIS, LIS→OPO, OPO→IST gives ["IST", "LIS", "OPO", "IST"]; a gap starts a new leg
  * (IST→LIS, VGO→IST gives ["IST", "LIS", "VGO", "IST"]). Empty without flights.
