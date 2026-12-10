@@ -14,6 +14,31 @@ export const SYNC_CURSOR_KEY = 'postcards.sync.cursor.v1';
 
 const CHUNK = 200;
 
+/** localStorage key for this device's changes that a newer one overtook (quality round, 2026-12-10). */
+export const SYNC_CONFLICTS_KEY = 'postcards.sync.conflicts.v1';
+
+/**
+ * A change on this device that a newer change from another device overtook before it could be
+ * sent (ADR 0034 amendment, 2026-12-10). The newest record still wins, but this device's version
+ * is kept here, so the user is told and can bring it back ("Bu cihazdakini kullan").
+ */
+export interface SyncConflict {
+  id: string;
+  table: SyncTable;
+  key: string;
+  /** When this device noticed (ISO). */
+  at: string;
+  /** What the other device did: changed the record, or removed it. */
+  theirs: 'changed' | 'removed';
+  /** This device's change: the record as saved here, or as it was when removed here. */
+  mine: { op: 'upsert' | 'remove'; record: unknown };
+}
+
+interface StoredConflicts {
+  userId: string;
+  list: SyncConflict[];
+}
+
 /** What a local repository offers the engine (the raw ones, which note nothing). */
 interface Store<T> {
   list(): Promise<T[]>;
@@ -38,6 +63,16 @@ const rowKey = (table: SyncTable, row: RemoteRow) =>
 function sameContent(a: unknown, b: unknown): boolean {
   if (a === undefined) return false;
   const strip = (r: unknown) => JSON.stringify({ ...(r as object), updatedAt: undefined });
+  return strip(a) === strip(b);
+}
+
+/**
+ * The same data apart from its times: a mark keeps its change time in createdAt, so two devices
+ * marking a country "Gittim" are not a conflict.
+ */
+function sameData(a: unknown, b: unknown): boolean {
+  const strip = (r: unknown) =>
+    JSON.stringify({ ...(r as object), updatedAt: undefined, createdAt: undefined });
   return strip(a) === strip(b);
 }
 
@@ -111,6 +146,85 @@ export class SyncEngine {
     }
   }
 
+  /**
+   * This device's change, when a newer one from the account overtook it and they differ; else
+   * nothing (the same content arrived, or both removed it).
+   */
+  private overtaken<T>(
+    table: SyncTable,
+    key: string,
+    waiting: OutboxEntry,
+    local: T | undefined,
+    row: RemoteRow,
+    codec: Codec<T>,
+  ): SyncConflict | undefined {
+    const theirs = row.deleted_at ? 'removed' : 'changed';
+    if (waiting.op === 'remove') {
+      if (theirs === 'removed' || waiting.record === undefined) return undefined;
+      return this.conflict(table, key, theirs, { op: 'remove', record: waiting.record });
+    }
+    if (local === undefined) return undefined;
+    if (theirs === 'changed' && sameData(local, codec.fromRow(row))) return undefined;
+    return this.conflict(table, key, theirs, { op: 'upsert', record: local });
+  }
+
+  private conflict(
+    table: SyncTable,
+    key: string,
+    theirs: SyncConflict['theirs'],
+    mine: SyncConflict['mine'],
+  ): SyncConflict {
+    const at = this.now().toISOString();
+    return { id: `${table}:${key}:${at}`, table, key, at, theirs, mine };
+  }
+
+  /** This device's overtaken changes, oldest first (for the signed-in user only). */
+  conflicts(): SyncConflict[] {
+    try {
+      const raw = this.getStorage()?.getItem(SYNC_CONFLICTS_KEY);
+      const parsed = raw ? (JSON.parse(raw) as StoredConflicts) : undefined;
+      if (parsed?.userId === this.userId && Array.isArray(parsed.list)) return parsed.list;
+    } catch {
+      // A broken store: nothing to show.
+    }
+    return [];
+  }
+
+  private saveConflicts(list: SyncConflict[]): void {
+    try {
+      // One per record: a later conflict of the same record replaces the earlier one.
+      const latest = new Map(list.map((c) => [`${c.table}:${c.key}`, c]));
+      const value: StoredConflicts = { userId: this.userId, list: [...latest.values()] };
+      this.getStorage()?.setItem(SYNC_CONFLICTS_KEY, JSON.stringify(value));
+    } catch {
+      // Without storage the notice is lost; the account still holds the newest record.
+    }
+  }
+
+  /** "Tamam": the newer version stays; the notice goes. */
+  dismissConflict(id: string): void {
+    this.saveConflicts(this.conflicts().filter((c) => c.id !== id));
+  }
+
+  /**
+   * "Bu cihazdakini kullan": this device's version comes back as the newest change and is sent
+   * on the next sync. Returns false when the conflict is gone.
+   */
+  async keepMine(id: string): Promise<boolean> {
+    const conflict = this.conflicts().find((c) => c.id === id);
+    const part = conflict && this.parts().find((p) => p.table === conflict.table);
+    if (!conflict || !part) return false;
+    if (conflict.mine.op === 'upsert') {
+      await part.store.upsert(conflict.mine.record);
+      this.outbox.note(conflict.table, conflict.key, 'upsert');
+    } else {
+      await part.store.remove(conflict.key);
+      this.outbox.note(conflict.table, conflict.key, 'remove', conflict.mine.record);
+    }
+    this.dismissConflict(id);
+    return true;
+  }
+
   /** Runs a sync, or joins the one running (and runs once more after it). */
   sync(): Promise<SyncResult> {
     if (this.running) {
@@ -150,6 +264,7 @@ export class SyncEngine {
     const pending = this.outbox.pending(table);
     const stale: Record<string, OutboxEntry> = {};
     const mine = new Map((await store.list()).map((r) => [codec.key(r), r]));
+    const conflicts: SyncConflict[] = [];
     let received = 0;
     let newest = since;
     for (const row of rows) {
@@ -160,7 +275,11 @@ export class SyncEngine {
       const waiting = pending[key];
       // A change on this device that is newer than the account's: keep it, it is pushed next.
       if (waiting && waiting.at > changed) continue;
-      if (waiting) stale[key] = waiting;
+      if (waiting) {
+        stale[key] = waiting;
+        const lost = this.overtaken(table, key, waiting, mine.get(key), row, codec);
+        if (lost) conflicts.push(lost);
+      }
       if (row.deleted_at) {
         if (mine.has(key)) {
           await store.remove(key);
@@ -177,8 +296,10 @@ export class SyncEngine {
       mine.set(key, record);
       received += 1;
     }
-    // Local changes the account has since overtaken are dropped, not sent over newer ones.
+    // Local changes the account has since overtaken are not sent over newer ones; they are kept
+    // as conflicts, so nothing is lost without the user knowing.
     this.outbox.confirm(table, stale);
+    if (conflicts.length) this.saveConflicts([...this.conflicts(), ...conflicts]);
     if (newest) cursors.tables[table] = newest;
     return received;
   }

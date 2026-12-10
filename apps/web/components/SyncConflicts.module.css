@@ -1,0 +1,47 @@
+/* The sync conflict notice (2026-12-10): above the content, at the bottom of the window. */
+.notice {
+  position: fixed;
+  inset-inline: var(--space-md);
+  inset-block-end: calc(var(--space-xl) * 3);
+  z-index: 40;
+  display: grid;
+  gap: var(--space-sm);
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level2);
+}
+
+@media (min-width: 56rem) {
+  .notice {
+    inset-block-end: var(--space-lg);
+  }
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  line-height: var(--text-body-md-line-height);
+}
+
+.more {
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.primary {
+  composes: primary from './ui/Button.module.css';
+}
+
+.secondary {
+  composes: tonal from './ui/Button.module.css';
+}
