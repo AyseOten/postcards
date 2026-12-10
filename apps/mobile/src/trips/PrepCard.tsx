@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { newId } from '@postcards/app';
 import {
   CHECKLIST_CATEGORIES,
@@ -20,6 +20,7 @@ import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { DateField } from '../ui/DateField';
+import { showMenu } from '../ui/ActionMenu';
 
 /**
  * "Hazırlık" on the phone (Phase 3.5 spec §5.2, the owner's Stitch design): progress in the
@@ -64,7 +65,7 @@ export function PrepCard({
     }
   };
   const menu = (item: ChecklistItem) =>
-    Alert.alert(item.text, undefined, [
+    showMenu(item.text, undefined, [
       { text: messages.trips.edit, onPress: () => setEditing(item.id) },
       {
         text: messages.trips.remove,
@@ -79,7 +80,7 @@ export function PrepCard({
       { text: messages.trips.cancel, style: 'cancel' },
     ]);
   const copyFrom = () =>
-    Alert.alert(t.copy, undefined, [
+    showMenu(t.copy, undefined, [
       ...sources.slice(0, 4).map((trip) => ({
         text: trip.title,
         onPress: () => void save([...items, ...copyChecklist(trip.checklist ?? [], newId)]),

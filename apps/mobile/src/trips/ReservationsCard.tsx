@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { newId } from '@postcards/app';
 import {
@@ -23,6 +23,7 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { DateField } from '../ui/DateField';
 import { TimeField } from '../ui/TimeField';
+import { showMenu } from '../ui/ActionMenu';
 
 /** The address in Google Maps, the free link (no API, no key), as on the web. */
 const mapsUrl = (address: string) =>
@@ -60,7 +61,7 @@ export function ReservationsCard({
     [date ? shortDate(date) : undefined, time].filter(Boolean).join(' ');
 
   const menu = (r: Reservation) =>
-    Alert.alert(r.name, undefined, [
+    showMenu(r.name, undefined, [
       { text: messages.trips.edit, onPress: () => setEditing(r.id) },
       {
         text: messages.trips.remove,

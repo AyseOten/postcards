@@ -1,4 +1,4 @@
-import { Alert, type AlertButton } from 'react-native';
+import { ActionSheetIOS, Alert, type AlertButton } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Slot } from 'expo-router';
@@ -53,8 +53,25 @@ function first<T>(items: T[]): T {
   return item;
 }
 
-/** Presses the Alert button with this text in the last Alert shown. */
+/** The "⋯" menus: on iOS the system's action sheet (2026-12-10). */
+// (No native module in tests: the sheet is only recorded, and pressed by `pressAlert`.)
+const sheet = jest
+  .spyOn(ActionSheetIOS, 'showActionSheetWithOptions')
+  .mockImplementation(() => undefined);
+
+/**
+ * Presses the item with this text in whichever was shown last: an action sheet (menus) or an
+ * Alert (confirmations).
+ */
 function pressAlert(spy: jest.SpyInstance, text: string) {
+  const lastSheet = sheet.mock.invocationCallOrder.at(-1) ?? -1;
+  const lastAlert = spy.mock.invocationCallOrder.at(-1) ?? -1;
+  if (lastSheet > lastAlert) {
+    const [options, done] = sheet.mock.calls.at(-1) as [{ options: string[] }, (i: number) => void];
+    const index = options.options.indexOf(text);
+    if (index < 0) throw new Error(`no menu item ${text}`);
+    return act(async () => done(index));
+  }
   const buttons = (spy.mock.calls.at(-1)?.[2] ?? []) as AlertButton[];
   const button = buttons.find((b) => b.text === text);
   if (!button?.onPress) throw new Error(`no alert button ${text}`);

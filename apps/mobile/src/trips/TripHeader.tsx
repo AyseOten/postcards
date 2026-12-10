@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatDateRange, tripCountdown } from '@postcards/app';
 import {
   getPlaceName,
@@ -18,6 +18,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { RangeCalendar } from '../ui/RangeCalendar';
+import { showMenu } from '../ui/ActionMenu';
 
 const TURKISH_CITY: Readonly<Record<string, string>> = { Istanbul: 'İstanbul', Izmir: 'İzmir' };
 
@@ -62,7 +63,7 @@ export function TripHeader({
   });
 
   const menu = () =>
-    Alert.alert(trip.title, undefined, [
+    showMenu(trip.title, undefined, [
       { text: messages.trips.edit, onPress: () => onEditDates(true) },
       // As on the web: only a trip with dates can go into a calendar.
       ...(trip.start ? [{ text: messages.trips.calendar, onPress: onCalendar }] : []),

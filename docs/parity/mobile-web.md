@@ -72,3 +72,4 @@ Durumlar:
 | Bir ekran çizilemezse "Bir şey ters gitti · Yeniden dene" (uygulama kapanmaz) | ✅ (bu PR) |
 | Telefonun motorunda olmayan Intl özellikleri lint ile yakalanır | ✅ (bu PR) |
 | Tarih ve saat seçicileri uygulamanın dilinde | ✅ (#197) |
+| "⋯" menülerinde bütün seçenekler (Android'de uyarı penceresi en fazla 3 düğme gösteriyordu) | ✅ (iOS'ta sistemin alttan menüsü, Android'de bizim alttan menümüz) |

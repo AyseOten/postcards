@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useBusy } from '@postcards/app';
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,6 +13,7 @@ import { documents } from '../repositories';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { showMenu } from '../ui/ActionMenu';
 
 /**
  * "Belgeler" on the phone (Phase 3.5 spec §5.4, the owner's Stitch design): tickets, vouchers and
@@ -104,7 +105,7 @@ export function DocumentsCard({
       });
   };
   const add = () =>
-    Alert.alert(t.title, undefined, [
+    showMenu(t.title, undefined, [
       { text: t.fromCamera, onPress: () => void fromCamera() },
       { text: t.fromPhotos, onPress: () => void fromPhotos() },
       { text: t.fromFiles, onPress: () => void fromFiles() },
@@ -116,7 +117,7 @@ export function DocumentsCard({
     void new File(uri).preview().catch(() => setProblem(t.noPreview));
   };
   const menu = (document: TripDocument) =>
-    Alert.alert(document.name, undefined, [
+    showMenu(document.name, undefined, [
       { text: format(t.openLabel, { name: document.name }), onPress: () => open(document) },
       {
         text: t.remove,
