@@ -1626,3 +1626,31 @@ a.recapFlag::after {
   flex: 0 1 auto;
   max-width: 20rem;
 }
+
+/* "Haritandaki ülkeler": suggested countries as small chips, not cards (2026-12-10), so 40
+   countries take a few lines. */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: calc(var(--min-tap-size) - var(--space-xs));
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}

@@ -41,7 +41,7 @@ export function StampDetail({
   const messages = useMessages();
   const locale = useLocale();
   const router = useRouter();
-  const { marks, byCode, loaded } = useMarks(marksRepo, null);
+  const { marks, byCode, loaded } = useMarks(marksRepo);
   const [counts, setCounts] = useState<{ trips: number; memories: number }>();
 
   useEffect(() => {

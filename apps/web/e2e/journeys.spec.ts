@@ -3,12 +3,25 @@ import { expectNoSidewaysScroll, mapReady, openWithMarks, visited } from './help
 
 /** Flows that cross pages: what one screen saves, another must show (2026-12-09). */
 test.describe('Journeys across pages', () => {
-  test('marking a country "Gittim" on its page adds an undated trip for it', async ({ page }) => {
+  test('a country marked "Gittim" is suggested on Seyahatler, and becomes a trip with dates', async ({
+    page,
+  }) => {
     await page.goto('/tr/explore/de');
     await page.getByRole('button', { name: 'Gittim' }).first().click();
     await page.goto('/tr/trips');
-    const undated = page.getByRole('region', { name: 'Tarihsiz' });
-    await expect(undated).toContainText('Almanya');
+    // No trip was made by marking (ADR 0032, revised 2026-12-10): a suggestion chip instead.
+    await expect(page.getByRole('region', { name: 'Tarihsiz' })).toHaveCount(0);
+    const suggestions = page.getByRole('region', { name: /Haritandaki ülkeler/ });
+    await suggestions.getByRole('button', { name: 'Almanya' }).click();
+    await page
+      .getByRole('dialog', { name: 'Almanya' })
+      .getByRole('button', { name: 'Tarih ekle' })
+      .click();
+    await expect(page).toHaveURL(/\/tr\/trips\/[^/?]+\?edit=dates/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Almanya' })).toBeVisible();
+    await page.goto('/tr/trips');
+    await expect(page.getByRole('region', { name: 'Tarihsiz' })).toContainText('Almanya');
+    await expect(page.getByRole('region', { name: /Haritandaki ülkeler/ })).toHaveCount(0);
     await expectNoSidewaysScroll(page);
   });
 

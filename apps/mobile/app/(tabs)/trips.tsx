@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { newId, useMemories, useTrips } from '@postcards/app';
+import { newId, notifyDataChanged, useMemories, useTrips } from '@postcards/app';
+import { retireAutoTripsOnce } from '@postcards/data';
 import {
   localDay,
   memoriesOfTrip,
@@ -14,7 +15,7 @@ import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
-import { stores } from '../../src/repositories';
+import { storage, stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
 import { TripCard } from '../../src/trips/TripCard';
 
@@ -32,6 +33,15 @@ export default function TripsTab() {
   const { trips, loaded, save } = useTrips(stores.trips, stores.marks);
   const { memories } = useMemories(stores.postcards);
   const [filter, setFilter] = useState<Filter>('all');
+  // Once per device: the old automatic trips nobody touched become suggestions (2026-12-10).
+  useEffect(() => {
+    if (!loaded) return;
+    void retireAutoTripsOnce(stores.trips, stores.postcards, () => storage)
+      .then((count) => {
+        if (count) notifyDataChanged();
+      })
+      .catch(() => undefined);
+  }, [loaded]);
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState('');
 

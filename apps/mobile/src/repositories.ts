@@ -6,6 +6,6 @@ import { createLocalRepositories, syncStoreStorage } from '@postcards/data';
  * web, on Expo's SQLite key–value store. It reads and writes synchronously like localStorage,
  * so every repository and the sync engine run unchanged, and it works in Expo Go.
  */
-const storage = syncStoreStorage(Storage);
+export const storage = syncStoreStorage(Storage);
 
 export const stores = createLocalRepositories(() => storage);

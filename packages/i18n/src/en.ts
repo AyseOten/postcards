@@ -835,7 +835,7 @@ export const en: Messages = {
     past: 'Past trips',
     undated: 'No dates',
     undatedHint:
-      'Countries you mark land here as trips. Add dates to put them on your timeline and set your first-visit year.',
+      'Your trips without dates yet. Add dates to put them on your timeline and set your first-visit year.',
     emptyTitle: 'No trips yet',
     emptyText: 'Add your first trip: where, when and which stops.',
     suggest: 'Add your last visit, {country}, as a trip?',
@@ -888,6 +888,11 @@ export const en: Messages = {
     removedStop: '{country} removed',
     removedTrip: '"{title}" deleted',
     deleteTrip: 'Delete trip',
+    /** Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10). */
+    suggestionsTitle: 'Countries on your map',
+    suggestionsHint: 'You have been to these countries but they are in no trip yet. Add dates or a memory to make one.',
+    suggestionText: 'Add dates or a memory for {country} to save it as a trip.',
+    suggestionDates: 'Add dates',
     /** Deleting a trip deletes the memories written in it (2026-12-10). */
     deleteWithMemoriesTitle: 'Delete the trip and its memories?',
     deleteWithMemoriesText:

@@ -19,6 +19,7 @@ export {
   type KeyValueStorage,
   type SyncKeyValueStore,
 } from './storage';
+export { AUTO_TRIPS_RETIRED_KEY, retireAutoTripsOnce } from './retire-auto-trips';
 export {
   createLocalRepositories,
   type LocalRepositories,

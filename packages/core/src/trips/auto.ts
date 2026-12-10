@@ -1,12 +1,52 @@
+import type { Postcard } from '../postcards';
 import type { CountryCode, CountryMark } from '../types';
-import { newTrip, tripSpan, type ChecklistCategory, type ChecklistItem, type Trip } from './index';
+import {
+  memoriesWrittenIn,
+  newTrip,
+  tripSpan,
+  type ChecklistCategory,
+  type ChecklistItem,
+  type Trip,
+} from './index';
 
 /**
- * Trips made automatically from marks (2026-12-08, product owner): marking a country "Gittim" or
- * "Yaşadım" adds a trip for it, so Seyahatlerim shows every place you have been and the year can
- * be set from there. Reversible choices, noted in the PR: one undated stop titled with the
- * country's name; nothing for countries already in a trip; existing marks are not backfilled.
+ * Marks and trips (ADR 0032, revised 2026-12-10 with the product owner): marking a country no
+ * longer adds a trip. Seyahatler suggests the countries you have been to that are in no trip
+ * (`tripSuggestions`); a real trip is made only when you add dates or a memory to one
+ * (`autoTrip`). Marking and unmarking leaves nothing behind.
  */
+
+/**
+ * The countries marked "Gittim" or "Yaşadım" that no trip has yet, newest mark first: the
+ * suggestions on Seyahatler.
+ */
+export function tripSuggestions(
+  marks: readonly CountryMark[],
+  trips: readonly Trip[],
+): CountryMark[] {
+  const inTrips = new Set(trips.flatMap((t) => t.stops.map((s) => s.countryCode)));
+  return marks
+    .filter((m) => (m.status === 'visited' || m.status === 'lived') && !inTrips.has(m.countryCode))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/**
+ * The trips the old automatic marking made that nobody has touched (no dates, stops beyond the
+ * one bare stop, flights, spending, checklist, reservations, edits or memories). Removed once:
+ * the country then shows as a suggestion instead (2026-12-10).
+ */
+export function retirableAutoTrips(trips: readonly Trip[], memories: readonly Postcard[]): Trip[] {
+  return trips.filter((t) => {
+    const stop = t.stops[0];
+    return (
+      stop !== undefined &&
+      untouchedAutoTrip(stop.countryCode, [t]) !== undefined &&
+      (t.checklist ?? []).length === 0 &&
+      (t.reservations ?? []).length === 0 &&
+      memoriesWrittenIn(t, memories).length === 0
+    );
+  });
+}
 
 /** A new one-stop, undated trip for the country, or undefined when a trip already has it. */
 export function autoTrip(
