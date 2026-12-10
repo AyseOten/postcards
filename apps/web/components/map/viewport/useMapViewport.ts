@@ -17,7 +17,7 @@ import {
   zoomOf,
   type Size,
   type View,
-} from './view';
+} from '@postcards/core/map-view';
 
 /** Movement (px) after which a press is a drag, not a tap (SPEC.md §5.1). */
 const TAP_SLOP = 8;

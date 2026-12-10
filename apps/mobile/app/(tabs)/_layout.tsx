@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { BRAND } from '@postcards/core';
 import { nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../../src/i18n';
 import { SettingsButton } from '../../src/SettingsButton';
@@ -28,6 +29,8 @@ export default function TabsLayout() {
           name={name}
           options={{
             title: messages.nav[tab],
+            // The Harita tab is the home screen: its header shows the app's name (Stitch design).
+            headerTitle: name === 'index' ? BRAND.name : messages.nav[tab],
             // React Navigation's default label adds English words ("tab, 2 of 5"); the state is
             // already announced, so the name alone is right in every language.
             tabBarAccessibilityLabel: messages.nav[tab],

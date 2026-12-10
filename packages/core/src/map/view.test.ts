@@ -11,7 +11,7 @@ import {
   toViewBox,
   zoomAt,
   zoomOf,
-} from '../components/map/viewport/view';
+} from './view';
 
 const world = { width: 1000, height: 520 };
 const ratio = 1000 / 520;
