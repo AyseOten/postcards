@@ -3,7 +3,7 @@ import type { ScrollView } from 'react-native-gesture-handler';
 import { useMarks } from '@postcards/app';
 import { continentBox, getMapLabels, type CountryCode } from '@postcards/core';
 import { Screen } from '../../src/Screen';
-import { CountryList } from '../../src/map/CountryList';
+import { CountryList, type Filter } from '../../src/map/CountryList';
 import { MapCard } from '../../src/map/MapCard';
 import { ThisYear } from '../../src/map/ThisYear';
 import { TravelStats } from '../../src/map/TravelStats';
@@ -23,6 +23,7 @@ export default function MapTab() {
   const { marks, byCode, saveFailed, saveDetails } = marking;
   const { undo, choose, undoLast, clear } = useMarking(marking);
   const [selected, setSelected] = useState<CountryCode>();
+  const [filter, setFilter] = useState<Filter>('all');
   const map = useRef<WorldMapHandle>(null);
   const gesture = useMapGesture();
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -52,6 +53,7 @@ export default function MapTab() {
         saveFailed={saveFailed}
         mapRef={map}
         gesture={gesture}
+        only={filter === 'all' ? undefined : filter}
       />
       <CountryList
         marks={marks}
@@ -59,10 +61,12 @@ export default function MapTab() {
         selected={selected}
         onSelect={selectFromList}
         onChoose={choose}
+        filter={filter}
+        onFilter={setFilter}
         onContinent={(continent) => {
           const box = continentBox(continent);
+          // The map moves, but the page stays on the list (2026-12-10, the owner).
           if (box) map.current?.focus(box);
-          page.current?.scrollTo({ y: 0, animated: true });
         }}
       />
       <ThisYear

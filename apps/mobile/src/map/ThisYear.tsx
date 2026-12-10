@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   FIRST_VISIT_YEAR_MIN,
+  flagEmoji,
   getPlaceName,
   getYearSummary,
   type CountryCode,
@@ -80,7 +81,7 @@ export function ThisYear({
                 style={[chip, styles.small, { color: colors.accentText }]}
                 accessibilityLabel={name(code)}
               >
-                {code}
+                {flagEmoji(code) ?? code}
               </Text>
             ))}
             {hidden > 0 ? (

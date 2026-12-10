@@ -55,6 +55,7 @@ export function DateField({
       </View>
       {open ? (
         <DateTimePicker
+          locale={locale}
           value={value ? new Date(`${value}T12:00:00`) : new Date()}
           mode="date"
           display={Platform.OS === 'ios' ? 'inline' : 'default'}

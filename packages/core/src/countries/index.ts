@@ -125,3 +125,19 @@ export function getMarkableByContinent(continent: Continent): readonly Country[]
 export function getCountriesByContinent(continent: Continent): readonly Country[] {
   return countries.filter((country) => country.continent === continent);
 }
+
+/**
+ * The flag of a two-letter code as an emoji ("TR" → 🇹🇷), drawn by the phone itself: no image
+ * files and no app size (2026-12-10, the owner wanted flags on the phone). Undefined for anything
+ * that is not two letters.
+ */
+export function flagEmoji(code: string): string | undefined {
+  if (!/^[A-Za-z]{2}$/.test(code)) return undefined;
+  const base = 0x1f1e6;
+  return String.fromCodePoint(
+    ...code
+      .toUpperCase()
+      .split('')
+      .map((letter) => base + letter.charCodeAt(0) - 65),
+  );
+}

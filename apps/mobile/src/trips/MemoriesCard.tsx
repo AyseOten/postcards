@@ -252,6 +252,7 @@ function MemoryForm({
       </Pressable>
       {picking ? (
         <DateTimePicker
+          locale={locale}
           value={date ? new Date(`${date.slice(0, 7)}-15T12:00:00`) : new Date()}
           mode="date"
           maximumDate={new Date()}

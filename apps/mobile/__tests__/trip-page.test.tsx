@@ -92,8 +92,15 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
   it('opens with the dates form from ?edit=dates', async () => {
     await seed({ id: 'it', title: 'İtalya', stops: [{ id: 's', countryCode: 'IT' }] });
     await open('/trip/it?edit=dates');
-    expect(await screen.findByText(m.trips.start)).toBeOnTheScreen();
-    expect(screen.getByText(m.trips.end)).toBeOnTheScreen();
+    // One calendar: the first tap is the start, the second the end, the days between are marked.
+    await screen.findByText(new RegExp(`^${m.trips.start}`));
+    const days = screen.getAllByRole('button', { name: /^\d{1,2} \S+ \d{4}$/ });
+    await act(async () => fireEvent.press(days.at(10) as never));
+    await act(async () => fireEvent.press(days.at(13) as never));
+    expect(days.filter((d) => d.props.accessibilityState?.selected)).toHaveLength(4);
+    // Saving wrote the range without crashing (2026-12-10: the phone lacks formatRange).
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    expect(await screen.findByText(/11\D{0,8}[–-]\s?14/)).toBeOnTheScreen();
   });
 
   it('asks before deleting a trip with memories, and undo brings both back', async () => {

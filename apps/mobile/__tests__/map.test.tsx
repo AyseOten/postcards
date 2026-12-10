@@ -111,7 +111,7 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     await act(async () => {
       fireEvent.changeText(screen.getByLabelText(m.list.search), 'Per');
     });
-    expect(screen.getByRole('button', { name: 'Peru' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /Peru$/ })).toBeOnTheScreen();
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Peru: Gittim' }));
     });
@@ -180,6 +180,27 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     await act(async () => pinch.end({ focalX: 100, focalY: 100, scale: 1.5 }));
     await tapCountry('BR');
     expect(screen.queryByRole('header', { name: 'Brezilya' })).toBeNull();
+  });
+
+  it('colours only the countries of the list filter on the map', async () => {
+    mockItems.set(
+      MARKS_STORAGE_KEY,
+      JSON.stringify([
+        { countryCode: 'IT', status: 'visited', createdAt: '2025-01-01T00:00:00.000Z' },
+        { countryCode: 'DE', status: 'lived', createdAt: '2025-01-01T00:00:00.000Z' },
+      ]),
+    );
+    await show();
+    const fill = (code: string) => screen.getByTestId(`country-${code}`).props.fill;
+    const land = fill('FR');
+    const lived = await screen.findByRole('button', {
+      name: new RegExp(`^${m.status.lived} [1-9]`),
+    });
+    expect(fill('IT')).not.toEqual(land);
+    // "Yaşadım" in the list: Italy (Gittim) goes back to plain land, Germany stays coloured.
+    await act(async () => fireEvent.press(lived));
+    expect(fill('IT')).toEqual(land);
+    expect(fill('DE')).not.toEqual(land);
   });
 
   it('switches "Sadece gezdiklerim" from the small chip on the map', async () => {

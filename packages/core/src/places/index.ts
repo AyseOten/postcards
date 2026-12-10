@@ -25,13 +25,33 @@ export function capitalOf(code: CountryCode): Capital | undefined {
 
 /** Minutes ahead of UTC in a time zone at a moment ("Asia/Tokyo" → 540). */
 export function utcOffsetMinutes(timeZone: string, at: Date): number {
-  const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
-    .formatToParts(at)
-    .find((p) => p.type === 'timeZoneName')?.value;
-  const m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(part ?? '');
-  if (!m) return 0;
-  const minutes = Number(m[2]) * 60 + Number(m[3] ?? 0);
-  return m[1] === '-' ? -minutes : minutes;
+  // The wall clock in the zone, read as if it were UTC, minus the moment itself. Only plain date
+  // and time parts: the phone's engine (Hermes) lacks timeZoneName "longOffset" (2026-12-10).
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+    }).formatToParts(at);
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((p) => p.type === type)?.value ?? NaN);
+    const wall = Date.UTC(
+      get('year'),
+      get('month') - 1,
+      get('day'),
+      get('hour') % 24,
+      get('minute'),
+    );
+    const minute = Math.floor(at.getTime() / 60_000) * 60_000;
+    const offset = Math.round((wall - minute) / 60_000);
+    return Number.isFinite(offset) ? offset : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** Hours between two zones at a moment: +6 means the destination is six hours ahead. */

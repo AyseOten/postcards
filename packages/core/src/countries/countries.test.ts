@@ -2,6 +2,7 @@ import { isCountryCodeFormat } from '../types';
 import { RAW_COUNTRIES } from './data.generated';
 import { EXTRA_COUNTRIES } from './extra-countries';
 import {
+  flagEmoji,
   CONTINENT_DECISIONS,
   CONTINENTS,
   COUNTRY_CODES,
@@ -229,5 +230,15 @@ describe('getPlaceName', () => {
 
   it('returns undefined for unknown codes', () => {
     expect(getPlaceName('XX')).toBeUndefined();
+  });
+});
+
+describe('flagEmoji (2026-12-10)', () => {
+  it('turns a two-letter code into its flag, and refuses anything else', () => {
+    expect(flagEmoji('TR')).toBe('🇹🇷');
+    expect(flagEmoji('jp')).toBe('🇯🇵');
+    expect(flagEmoji('AQ')).toBe('🇦🇶');
+    expect(flagEmoji('TUR')).toBeUndefined();
+    expect(flagEmoji('')).toBeUndefined();
   });
 });

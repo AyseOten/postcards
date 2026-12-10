@@ -14,7 +14,12 @@ import {
   usePinchGesture,
   useSimultaneousGestures,
 } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  measure,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import {
@@ -24,6 +29,7 @@ import {
   getMapShapes,
   getMapViewBox,
   type CountryCode,
+  type MarkStatus,
   type CountryMark,
   type MapBox,
 } from '@postcards/core';
@@ -86,6 +92,25 @@ export function useMapGesture() {
   const pinch = useSharedValue({ scale: 1, x: 0, y: 0, fx: 0, fy: 0, on: false });
   /** The map box's size on screen, for the centre the platform scales around. */
   const boxSize = useSharedValue({ width: 1, height: 1 });
+  /** The map box, measured on the UI thread to place the fingers in it. */
+  const boxRef = useAnimatedRef<View>();
+  /**
+   * The point between the two fingers, in the map box (2026-12-10, third report of the zoom
+   * drifting): from the fingers' positions on the screen minus the box's position, so it does
+   * not depend on which view the platform measures the pinch in.
+   */
+  const focal = useSharedValue<{ x: number; y: number } | null>(null);
+  const between = (touches: readonly { absoluteX: number; absoluteY: number }[]) => {
+    'worklet';
+    const [a, b] = touches;
+    if (!a || !b) return null;
+    const box = measure(boxRef);
+    if (!box) return null;
+    return {
+      x: (a.absoluteX + b.absoluteX) / 2 - box.pageX,
+      y: (a.absoluteY + b.absoluteY) / 2 - box.pageY,
+    };
+  };
   const onEnd = useRef<(gesture: GestureTransform) => void>(() => undefined);
   /**
    * While fingers drag or pinch, and a moment after, a lifted finger is not a tap on a country
@@ -152,31 +177,43 @@ export function useMapGesture() {
       'worklet';
       scheduleOnRN(setBusy, true);
     },
+    onTouchesDown: (event) => {
+      'worklet';
+      focal.value = between(event.allTouches);
+    },
+    onTouchesMove: (event) => {
+      'worklet';
+      const point = between(event.allTouches);
+      if (point) focal.value = point;
+    },
     onActivate: (event) => {
       'worklet';
       live.value += 1;
+      const point = focal.value ?? { x: event.focalX, y: event.focalY };
       pinch.value = {
         scale: scale.value,
         x: tx.value,
         y: ty.value,
-        fx: event.focalX,
-        fy: event.focalY,
+        fx: point.x,
+        fy: point.y,
         on: true,
       };
     },
     onUpdate: (event) => {
       'worklet';
       const start = pinch.value;
+      const point = focal.value ?? { x: event.focalX, y: event.focalY };
       const [min, max] = limits.value;
       const next = Math.min(max, Math.max(min, start.scale * event.scale));
       const ratio = next / start.scale;
       // Zoom around where the fingers started, and follow them as they move together.
-      tx.value = start.fx - (start.fx - start.x) * ratio + (event.focalX - start.fx);
-      ty.value = start.fy - (start.fy - start.y) * ratio + (event.focalY - start.fy);
+      tx.value = start.fx - (start.fx - start.x) * ratio + (point.x - start.fx);
+      ty.value = start.fy - (start.fy - start.y) * ratio + (point.y - start.fy);
       scale.value = next;
     },
     onFinalize: () => {
       'worklet';
+      focal.value = null;
       if (!pinch.value.on) return;
       pinch.value = { ...pinch.value, on: false };
       pan.value = { ...pan.value, fresh: true };
@@ -185,7 +222,7 @@ export function useMapGesture() {
   });
 
   const gesture = useSimultaneousGestures(panGesture, pinchGesture);
-  return { gesture, scale, tx, ty, limits, boxSize, onEnd, canTap };
+  return { gesture, scale, tx, ty, limits, boxSize, boxRef, onEnd, canTap };
 }
 
 export type MapGesture = ReturnType<typeof useMapGesture>;
@@ -196,6 +233,8 @@ interface Props {
   selected: CountryCode | undefined;
   /** "Sadece gezdiklerim": wishlist countries are drawn as unmarked. */
   beenOnly: boolean;
+  /** Only this status is coloured (the list's filter). */
+  only?: MarkStatus;
   onSelect: (code: CountryCode) => void;
   /** Accessible name of the map (i18n). */
   label: string;
@@ -216,6 +255,7 @@ export function WorldMap({
   byCode,
   selected,
   beenOnly,
+  only,
   onSelect,
   label,
   initialSize,
@@ -302,7 +342,13 @@ export function WorldMap({
     <GestureDetector gesture={gesture.gesture}>
       {/* Never flattened away: the fingers' positions must be measured on this fixed box, not on
           the moving picture inside it (2026-12-10: the zoom drifted sideways). */}
-      <View testID="world-map" collapsable={false} style={styles.fill} onLayout={onLayout}>
+      <View
+        ref={gesture.boxRef}
+        testID="world-map"
+        collapsable={false}
+        style={styles.fill}
+        onLayout={onLayout}
+      >
         <Animated.View style={[styles.fill, moving]}>
           <Svg
             width={size.width * (1 + 2 * MARGIN)}
@@ -321,6 +367,7 @@ export function WorldMap({
               byCode={byCode}
               selected={selected}
               beenOnly={beenOnly}
+              only={only}
               onSelect={select}
             />
           </Svg>
@@ -330,7 +377,10 @@ export function WorldMap({
   );
 }
 
-type CountriesProps = Pick<Props, 'theme' | 'byCode' | 'selected' | 'beenOnly' | 'onSelect'>;
+type CountriesProps = Pick<
+  Props,
+  'theme' | 'byCode' | 'selected' | 'beenOnly' | 'only' | 'onSelect'
+>;
 
 /** The drawing, kept apart so a new view does not re-render 250 paths in React. */
 const Countries = memo(function Countries({
@@ -338,12 +388,13 @@ const Countries = memo(function Countries({
   byCode,
   selected,
   beenOnly,
+  only,
   onSelect,
 }: CountriesProps) {
   const { colors } = theme;
   const paint = (code: CountryCode) => {
     const mark = byCode.get(code);
-    if (!mark || (beenOnly && mark.status === 'wishlist')) {
+    if (!mark || (beenOnly && mark.status === 'wishlist') || (only && mark.status !== only)) {
       return { fill: colors.mapLand, stroke: colors.mapLandBorder };
     }
     const status = theme.status[mark.status];

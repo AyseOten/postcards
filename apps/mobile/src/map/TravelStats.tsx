@@ -18,8 +18,8 @@ const ICONS = {
 
 /**
  * The travel summary above the map as one thin row (2026-12-10, the owner: the three cards were
- * too tall and pushed the list away): an icon and a number each, for countries, the share of
- * the world and continents. The names are read out to screen readers.
+ * too tall and pushed the list away): an icon, a number and its name ("3 ülke", "%2 dünya",
+ * "1/7 kıta"; 2026-12-10: a bare number was unclear).
  */
 export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
   const { messages, locale } = useI18n();
@@ -72,7 +72,12 @@ export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
           >
             <Path d={ICONS[item.key]} />
           </Svg>
-          <Text style={[styles.value, { color: colors.accentText }]}>{item.value}</Text>
+          <Text style={[styles.value, { color: colors.accentText }]}>
+            {item.value}{' '}
+            <Text style={[styles.unit, { color: colors.textMuted }]}>
+              {item.label.toLocaleLowerCase(locale)}
+            </Text>
+          </Text>
         </View>
       ))}
     </View>
@@ -91,4 +96,5 @@ const styles = StyleSheet.create({
     paddingVertical: nativeSpacing.sm,
   },
   value: nativeTextStyles.titleMd,
+  unit: nativeTextStyles.labelMd,
 });
