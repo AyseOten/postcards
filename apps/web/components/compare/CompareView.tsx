@@ -40,7 +40,7 @@ import { StatusMenu, type MenuAnchor } from '../map/StatusMenu';
 import { UndoToast } from '../map/UndoToast';
 import { useMarks } from '../map/useMarks';
 import { useMapViewport } from '../map/viewport/useMapViewport';
-import type { Size } from '../map/viewport/view';
+import type { Size } from '@postcards/core/map-view';
 import { ZoomControls } from '../map/ZoomControls';
 import type { CardPhoto } from '../explore/ExploreView';
 import { CompareLinkForm } from './CompareLinkForm';

@@ -43,7 +43,7 @@ import { statusStyles } from './statusStyles';
 import { UndoToast } from './UndoToast';
 import { useMarks } from './useMarks';
 import { useMapViewport } from './viewport/useMapViewport';
-import type { Size } from './viewport/view';
+import type { Size } from '@postcards/core/map-view';
 import { ViewToggle, type MapMode } from './ViewToggle';
 import { ZoomControls } from './ZoomControls';
 

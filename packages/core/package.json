@@ -8,7 +8,8 @@
     "./globe": "./src/globe/index.ts",
     "./replay-motion": "./src/replay/motion.ts",
     "./facts": "./src/countries/facts.ts",
-    "./airports": "./src/airports/index.ts"
+    "./airports": "./src/airports/index.ts",
+    "./map-view": "./src/map/view.ts"
   },
   "scripts": {
     "lint": "eslint .",
