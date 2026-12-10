@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import type { ScrollView } from 'react-native';
+import type { ScrollView } from 'react-native-gesture-handler';
 import { useMarks } from '@postcards/app';
 import { continentBox, getMapLabels, type CountryCode } from '@postcards/core';
 import { Screen } from '../../src/Screen';
@@ -9,7 +9,7 @@ import { MapCard } from '../../src/map/MapCard';
 import { ThisYear } from '../../src/map/ThisYear';
 import { TravelStats } from '../../src/map/TravelStats';
 import { useMarking } from '../../src/map/useMarking';
-import type { WorldMapHandle } from '../../src/map/WorldMap';
+import { useMapGesture, type WorldMapHandle } from '../../src/map/WorldMap';
 import { stores } from '../../src/repositories';
 
 const LABELS = new Map(getMapLabels().map((l) => [l.code, l]));
@@ -26,6 +26,7 @@ export default function MapTab() {
   const { undo, choose, undoLast, clear } = useMarking(marking);
   const [selected, setSelected] = useState<CountryCode>();
   const map = useRef<WorldMapHandle>(null);
+  const gesture = useMapGesture();
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
 
   /** From the list: select the country, show it on the map, and scroll up to the map. */
@@ -40,7 +41,7 @@ export default function MapTab() {
   };
 
   return (
-    <Screen ref={page}>
+    <Screen ref={page} waitFor={gesture.gesture}>
       <TravelStats marks={marks} />
       <MapCard
         byCode={byCode}
@@ -52,6 +53,7 @@ export default function MapTab() {
         onUndoDone={clear}
         saveFailed={saveFailed}
         mapRef={map}
+        gesture={gesture}
       />
       <CountryList
         marks={marks}

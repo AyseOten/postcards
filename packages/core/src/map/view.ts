@@ -177,3 +177,43 @@ export function fitView(
   const cy = bounds.y + bounds.height / 2;
   return clampView({ x: cx - width / 2, y: cy - height / 2, width, height }, world, box);
 }
+
+/**
+ * A finger gesture on the phone, as the transform it put on the drawn map: screen point =
+ * translate + scale × map point, with the origin at the box's top-left (Phase 6, 2026-12-10).
+ */
+export interface GestureTransform {
+  scale: number;
+  translateX: number;
+  translateY: number;
+}
+
+/**
+ * The view that shows what the fingers left on screen, kept inside the zoom limits and the
+ * world. The phone moves a picture of the map while the fingers move (cheap), then draws this
+ * view once when they lift (sharp).
+ */
+export function viewAfterGesture(
+  view: View,
+  screen: Size,
+  gesture: GestureTransform,
+  world: Size,
+  box: number,
+): View {
+  const scale = gesture.scale > 0 ? gesture.scale : 1;
+  const unit = view.width / screen.width;
+  const moved: View = {
+    x: view.x + (-gesture.translateX / scale) * unit,
+    y: view.y + (-gesture.translateY / scale) * unit,
+    width: view.width / scale,
+    height: view.height / scale,
+  };
+  // zoomAt with factor 1 keeps the centre and applies the zoom limits and the world's edges.
+  return zoomAt(moved, world, box, 1, centre(moved));
+}
+
+/** The gesture scales allowed from a view: the zoom limits (1×–24×) as a factor of now. */
+export function gestureScaleLimits(view: View, world: Size, box: number): [number, number] {
+  const zoom = zoomOf(view, world, box);
+  return [MIN_ZOOM / zoom, MAX_ZOOM / zoom];
+}

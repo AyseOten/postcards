@@ -1,15 +1,14 @@
+import { memo, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import {
-  memo,
-  useCallback,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentRef,
-  type Ref,
-} from 'react';
-import { PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+  GestureDetector,
+  usePanGesture,
+  usePinchGesture,
+  useSimultaneousGestures,
+} from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import Svg, { Circle, G, Path } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 import {
   getMapDots,
   getMapFrame,
@@ -17,15 +16,17 @@ import {
   getMapShapes,
   getMapViewBox,
   type CountryCode,
-  type MapBox,
   type CountryMark,
+  type MapBox,
 } from '@postcards/core';
 import {
   fitView,
+  gestureScaleLimits,
   homeView,
-  panBy,
   toViewBox,
+  viewAfterGesture,
   zoomAt,
+  type GestureTransform,
   type View as MapView,
 } from '@postcards/core/map-view';
 import type { Theme } from '@postcards/tokens';
@@ -42,6 +43,11 @@ const HOME_FOCUS = getMapLabels().find((l) => l.code === 'TR') ?? {
 /** Movement (pt) after which a touch is a drag, not a tap (SPEC.md §5.1). */
 const TAP_SLOP = 8;
 const BUTTON_ZOOM = 1.6;
+/**
+ * The map is drawn one box wider on every side than what shows, so a drag reveals map, not
+ * empty ocean, before the fingers lift.
+ */
+const MARGIN = 1;
 
 export interface WorldMapHandle {
   zoomIn(): void;
@@ -50,6 +56,109 @@ export interface WorldMapHandle {
   /** Shows a part of the map: a continent, or a country found in the list (2026-12-09). */
   focus(box: MapBox): void;
 }
+
+/**
+ * The fingers on the map (2026-12-10: the first version re-drew 250 countries on every move,
+ * froze, and lost the zoom when one finger lifted). One finger drags, two fingers pinch around
+ * the point between them and drag at the same time. While they move, only a picture of the map
+ * moves (on the UI thread); when the last finger lifts, the map is drawn once at the new view.
+ * Created by the page so its scroll view can wait for the map (`requireToFail`).
+ */
+export function useMapGesture() {
+  const scale = useSharedValue(1);
+  const tx = useSharedValue(0);
+  const ty = useSharedValue(0);
+  const limits = useSharedValue<[number, number]>([0.01, 100]);
+  const live = useSharedValue(0);
+  // Where the current drag or pinch started.
+  const pan = useSharedValue({ x: 0, y: 0, ox: 0, oy: 0, fresh: true, on: false });
+  const pinch = useSharedValue({ scale: 1, x: 0, y: 0, fx: 0, fy: 0, on: false });
+  const onEnd = useRef<(gesture: GestureTransform) => void>(() => undefined);
+  const commit = (s: number, x: number, y: number) =>
+    onEnd.current({ scale: s, translateX: x, translateY: y });
+
+  const finish = () => {
+    'worklet';
+    live.value -= 1;
+    if (live.value <= 0) {
+      live.value = 0;
+      scheduleOnRN(commit, scale.value, tx.value, ty.value);
+    }
+  };
+
+  const panGesture = usePanGesture({
+    testID: 'map-pan',
+    minDistance: TAP_SLOP,
+    onActivate: () => {
+      'worklet';
+      live.value += 1;
+      pan.value = { x: tx.value, y: ty.value, ox: 0, oy: 0, fresh: true, on: true };
+    },
+    onUpdate: (event) => {
+      'worklet';
+      if (pinch.value.on) return;
+      // After a pinch, the remaining finger drags on from where the pinch left the map.
+      if (pan.value.fresh) {
+        pan.value = {
+          x: tx.value,
+          y: ty.value,
+          ox: event.translationX,
+          oy: event.translationY,
+          fresh: false,
+          on: true,
+        };
+      }
+      tx.value = pan.value.x + event.translationX - pan.value.ox;
+      ty.value = pan.value.y + event.translationY - pan.value.oy;
+    },
+    onFinalize: () => {
+      'worklet';
+      // A tap never activated the drag: nothing to finish.
+      if (!pan.value.on) return;
+      pan.value = { ...pan.value, on: false };
+      finish();
+    },
+  });
+
+  const pinchGesture = usePinchGesture({
+    testID: 'map-pinch',
+    onActivate: (event) => {
+      'worklet';
+      live.value += 1;
+      pinch.value = {
+        scale: scale.value,
+        x: tx.value,
+        y: ty.value,
+        fx: event.focalX,
+        fy: event.focalY,
+        on: true,
+      };
+    },
+    onUpdate: (event) => {
+      'worklet';
+      const start = pinch.value;
+      const [min, max] = limits.value;
+      const next = Math.min(max, Math.max(min, start.scale * event.scale));
+      const ratio = next / start.scale;
+      // Zoom around where the fingers started, and follow them as they move together.
+      tx.value = start.fx - (start.fx - start.x) * ratio + (event.focalX - start.fx);
+      ty.value = start.fy - (start.fy - start.y) * ratio + (event.focalY - start.fy);
+      scale.value = next;
+    },
+    onFinalize: () => {
+      'worklet';
+      if (!pinch.value.on) return;
+      pinch.value = { ...pinch.value, on: false };
+      pan.value = { ...pan.value, fresh: true };
+      finish();
+    },
+  });
+
+  const gesture = useSimultaneousGestures(panGesture, pinchGesture);
+  return { gesture, scale, tx, ty, limits, onEnd };
+}
+
+export type MapGesture = ReturnType<typeof useMapGesture>;
 
 interface Props {
   theme: Theme;
@@ -62,14 +171,15 @@ interface Props {
   label: string;
   /** The size to draw at before the first layout (then the measured one is used). */
   initialSize: { width: number; height: number };
-  /** Lets the zoom buttons drive the map. */
+  gesture: MapGesture;
+  /** Lets the zoom buttons and the list drive the map. */
   ref?: Ref<WorldMapHandle>;
 }
 
 /**
  * The world map on the phone (Phase 6 spec §5): the same paths as the web from packages/core,
- * drawn with react-native-svg. One finger pans, two fingers zoom, a tap selects a country; the
- * zoom limits and the start view are the web's (`@postcards/core/map-view`).
+ * drawn with react-native-svg. The zoom limits and the start view are the web's
+ * (`@postcards/core/map-view`).
  */
 export function WorldMap({
   theme,
@@ -79,6 +189,7 @@ export function WorldMap({
   onSelect,
   label,
   initialSize,
+  gesture,
   ref,
 }: Props) {
   const [measured, setSize] = useState<{ width: number; height: number }>();
@@ -86,115 +197,88 @@ export function WorldMap({
   const box = size.width / size.height;
   const [view, setView] = useState<MapView>();
   const current = view ?? homeView(WORLD, box, HOME_FOCUS);
+  const latest = useRef({ view: current, box, size });
+  latest.current = { view: current, box, size };
 
-  // The latest values for the gesture handlers, which are created once.
-  const live = useRef({ view: current, box, size });
-  live.current = { view: current, box, size };
-
-  // Where the map is on screen, to turn the fingers' page positions into map positions.
-  const container = useRef<ComponentRef<typeof View>>(null);
-  const origin = useRef({ x: 0, y: 0 });
-  const onLayout = useCallback((event: LayoutChangeEvent) => {
+  const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     if (width > 0 && height > 0) setSize({ width, height });
-    container.current?.measureInWindow((x, y) => (origin.current = { x, y }));
-  }, []);
+  };
+
+  // The fingers lifted: draw the map where they left it.
+  gesture.onEnd.current = (transform) => {
+    const { view: v, box: b, size: s } = latest.current;
+    setView(viewAfterGesture(v, s, transform, WORLD, b));
+  };
+
+  // Once the new view is drawn, the picture goes back to no transform, and the pinch limits
+  // follow the new zoom. A layout effect, so both land in the same frame.
+  const { scale, tx, ty, limits } = gesture;
+  useLayoutEffect(() => {
+    scale.value = 1;
+    tx.value = 0;
+    ty.value = 0;
+    limits.value = gestureScaleLimits(current, WORLD, box);
+  }, [current, box, scale, tx, ty, limits]);
 
   useImperativeHandle(ref, () => {
     const zoomBy = (factor: number) => {
-      const { view: v, box: b } = live.current;
-      if (!v) return;
+      const { view: v, box: b } = latest.current;
       setView(zoomAt(v, WORLD, b, factor, { x: v.x + v.width / 2, y: v.y + v.height / 2 }));
     };
     return {
       zoomIn: () => zoomBy(BUTTON_ZOOM),
       zoomOut: () => zoomBy(1 / BUTTON_ZOOM),
       reset: () => setView(undefined),
-      focus: (target: MapBox) => setView(fitView(target, WORLD, live.current.box)),
+      focus: (target: MapBox) => setView(fitView(target, WORLD, latest.current.box)),
     };
   }, []);
 
-  const gesture = useRef<{ start: MapView; distance?: number; mid?: { x: number; y: number } }>(
-    undefined,
-  );
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        // Taps go to the countries; only a drag or a pinch is taken by the map.
-        onMoveShouldSetPanResponder: (event, g) =>
-          (event.nativeEvent?.touches?.length ?? 0) > 1 ||
-          Math.abs(g.dx) > TAP_SLOP ||
-          Math.abs(g.dy) > TAP_SLOP,
-        onPanResponderGrant: () => {
-          container.current?.measureInWindow((x, y) => (origin.current = { x, y }));
-          const start = live.current.view;
-          gesture.current = start ? { start } : undefined;
-        },
-        onPanResponderMove: (event, g) => {
-          const state = gesture.current;
-          const { box: b, size: s } = live.current;
-          if (!state) return;
-          const scale = state.start.width / s.width;
-          const touches = event.nativeEvent.touches;
-          if (touches.length >= 2 && touches[0] && touches[1]) {
-            const [a, c] = [touches[0], touches[1]];
-            const distance = Math.hypot(a.pageX - c.pageX, a.pageY - c.pageY);
-            const mid = {
-              x: (a.pageX + c.pageX) / 2 - origin.current.x,
-              y: (a.pageY + c.pageY) / 2 - origin.current.y,
-            };
-            if (!state.distance || !state.mid) {
-              state.distance = distance;
-              state.mid = mid;
-              return;
-            }
-            const at = {
-              x: state.start.x + state.mid.x * scale,
-              y: state.start.y + state.mid.y * scale,
-            };
-            setView(zoomAt(state.start, WORLD, b, distance / state.distance, at));
-            return;
-          }
-          setView(panBy(state.start, WORLD, b, -g.dx * scale, -g.dy * scale));
-        },
-        onPanResponderRelease: () => {
-          gesture.current = undefined;
-        },
-        onPanResponderTerminationRequest: () => false,
-      }),
-    [],
-  );
+  const moving = useAnimatedStyle(() => ({
+    transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }],
+  }));
+
+  // The drawn area: the view plus one view on every side.
+  const drawn = {
+    x: current.x - current.width * MARGIN,
+    y: current.y - current.height * MARGIN,
+    width: current.width * (1 + 2 * MARGIN),
+    height: current.height * (1 + 2 * MARGIN),
+  };
 
   return (
-    <View
-      ref={container}
-      testID="world-map"
-      style={styles.fill}
-      onLayout={onLayout}
-      {...responder.panHandlers}
-    >
-      <Svg
-        width={size.width}
-        height={size.height}
-        viewBox={toViewBox(current)}
-        accessibilityRole="image"
-        accessibilityLabel={label}
-      >
-        <Countries
-          theme={theme}
-          byCode={byCode}
-          selected={selected}
-          beenOnly={beenOnly}
-          onSelect={onSelect}
-        />
-      </Svg>
-    </View>
+    <GestureDetector gesture={gesture.gesture}>
+      <View testID="world-map" style={styles.fill} onLayout={onLayout}>
+        <Animated.View style={[styles.fill, styles.origin, moving]}>
+          <Svg
+            width={size.width * (1 + 2 * MARGIN)}
+            height={size.height * (1 + 2 * MARGIN)}
+            viewBox={toViewBox(drawn)}
+            style={{
+              position: 'absolute',
+              left: -size.width * MARGIN,
+              top: -size.height * MARGIN,
+            }}
+            accessibilityRole="image"
+            accessibilityLabel={label}
+          >
+            <Countries
+              theme={theme}
+              byCode={byCode}
+              selected={selected}
+              beenOnly={beenOnly}
+              onSelect={onSelect}
+            />
+          </Svg>
+        </Animated.View>
+      </View>
+    </GestureDetector>
   );
 }
 
 type CountriesProps = Pick<Props, 'theme' | 'byCode' | 'selected' | 'beenOnly' | 'onSelect'>;
 
-/** The drawing, kept apart so a pan (a new viewBox) does not re-render 250 paths. */
+/** The drawing, kept apart so a new view does not re-render 250 paths in React. */
 const Countries = memo(function Countries({
   theme,
   byCode,
@@ -265,4 +349,8 @@ const Countries = memo(function Countries({
   );
 });
 
-const styles = StyleSheet.create({ fill: { flex: 1 } });
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  // Scale from the box's top-left, which the gesture math assumes (viewAfterGesture).
+  origin: { transformOrigin: 'left top' },
+});

@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { createGestureController } from 'react-native-gesture-handler/jest-utils';
 import { getMessages } from '@postcards/i18n';
 import { MARKS_STORAGE_KEY } from '@postcards/data';
 import MapTab from '../app/(tabs)/index';
@@ -25,9 +27,11 @@ const stored = (code: string) =>
 
 async function show() {
   await render(
-    <I18nProvider locale="tr">
-      <MapTab />
-    </I18nProvider>,
+    <GestureHandlerRootView>
+      <I18nProvider locale="tr">
+        <MapTab />
+      </I18nProvider>
+    </GestureHandlerRootView>,
   );
 }
 
@@ -135,5 +139,30 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       firstVisitYear?: number;
     }[];
     expect(marks.some((mark) => mark.firstVisitYear === year - 3)).toBe(true);
+  });
+
+  it('keeps the zoom when one finger lifts after a pinch, and drags on from there', async () => {
+    await show();
+    // The drawn width in map units (react-native-svg splits the viewBox into these props).
+    const width = () => Number(screen.getByLabelText(m.map.label).props.vbWidth);
+    const before = width();
+    const pinch = createGestureController('map-pinch');
+    const pan = createGestureController('map-pan');
+    await act(async () => {
+      pinch.begin({ focalX: 180, focalY: 150, scale: 1 });
+      pinch.activate({ focalX: 180, focalY: 150, scale: 1 });
+      pan.begin({ translationX: 0, translationY: 0 });
+      pan.activate({ translationX: 0, translationY: 0 });
+      pinch.update({ focalX: 180, focalY: 150, scale: 2 });
+      pan.update({ translationX: 2, translationY: 0 });
+      // One finger lifts: the pinch ends, the other finger keeps dragging.
+      pinch.end({ focalX: 180, focalY: 150, scale: 2 });
+      pan.update({ translationX: 10, translationY: 0 });
+      pan.update({ translationX: 30, translationY: 0 });
+      pan.end({ translationX: 30, translationY: 0 });
+    });
+    // Drawn once, at twice the zoom: the visible width is half of what it was (2026-12-10 bug:
+    // it went back to the start).
+    expect(width() / before).toBeCloseTo(0.5, 1);
   });
 });

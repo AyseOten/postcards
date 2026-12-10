@@ -1,5 +1,7 @@
 import {
+  centre,
   coverView,
+  gestureScaleLimits,
   fitView,
   FOCUS_MAX_ZOOM,
   fullView,
@@ -11,6 +13,7 @@ import {
   toViewBox,
   zoomAt,
   zoomOf,
+  viewAfterGesture,
 } from './view';
 
 const world = { width: 1000, height: 520 };
@@ -107,5 +110,75 @@ describe('focusing a searched country (2026-12-08)', () => {
   it('fits a tall country in a wide box by its height', () => {
     const view = fitView({ x: 400, y: 100, width: 20, height: 200 }, world, ratio);
     expect(view.height).toBeGreaterThanOrEqual(200 * 1.6 - 0.001);
+  });
+});
+
+describe('viewAfterGesture (phone fingers → the next view)', () => {
+  const box = 1.2;
+  const screen = { width: 360, height: 300 };
+  const start = fullView(world, box);
+
+  it('leaves the view as it was when nothing moved', () => {
+    expect(
+      viewAfterGesture(start, screen, { scale: 1, translateX: 0, translateY: 0 }, world, box),
+    ).toEqual(start);
+  });
+
+  it('zooms in around the point the fingers held', () => {
+    const at = { x: 90, y: 150 }; // screen point under the fingers
+    const scale = 2;
+    // Zooming around `at` keeps it in place: translate = at − scale × at.
+    const next = viewAfterGesture(
+      start,
+      screen,
+      { scale, translateX: at.x - scale * at.x, translateY: at.y - scale * at.y },
+      world,
+      box,
+    );
+    expect(zoomOf(next, world, box)).toBeCloseTo(2);
+    const unit = start.width / screen.width;
+    const worldAt = { x: start.x + at.x * unit, y: start.y + at.y * unit };
+    const nextUnit = next.width / screen.width;
+    expect(next.x + at.x * nextUnit).toBeCloseTo(worldAt.x);
+    expect(next.y + at.y * nextUnit).toBeCloseTo(worldAt.y);
+  });
+
+  it('pans the other way to the fingers, by the same distance on screen', () => {
+    const zoomed = zoomAt(start, world, box, 4, centre(start));
+    const next = viewAfterGesture(
+      zoomed,
+      screen,
+      { scale: 1, translateX: 36, translateY: 0 },
+      world,
+      box,
+    );
+    expect(next.x).toBeCloseTo(zoomed.x - (36 * zoomed.width) / screen.width);
+    expect(next.width).toBeCloseTo(zoomed.width);
+  });
+
+  it('never goes past the zoom limits, however far the fingers spread', () => {
+    const far = viewAfterGesture(
+      start,
+      screen,
+      { scale: 500, translateX: 0, translateY: 0 },
+      world,
+      box,
+    );
+    expect(zoomOf(far, world, box)).toBeCloseTo(MAX_ZOOM);
+    const out = viewAfterGesture(
+      start,
+      screen,
+      { scale: 0.1, translateX: 0, translateY: 0 },
+      world,
+      box,
+    );
+    expect(zoomOf(out, world, box)).toBeCloseTo(1);
+  });
+
+  it('gives the allowed gesture scales from the current zoom', () => {
+    const zoomed = zoomAt(start, world, box, 4, centre(start));
+    const [min, max] = gestureScaleLimits(zoomed, world, box);
+    expect(min).toBeCloseTo(1 / 4);
+    expect(max).toBeCloseTo(MAX_ZOOM / 4);
   });
 });

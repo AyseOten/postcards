@@ -1,6 +1,8 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { nativeSpacing } from '@postcards/tokens';
+import type { MapGesture } from './map/WorldMap';
 import { useTheme } from './theme';
 
 /**
@@ -10,14 +12,18 @@ import { useTheme } from './theme';
 export function Screen({
   children,
   ref,
+  waitFor,
 }: {
   children?: ReactNode;
   ref?: Ref<ComponentRef<typeof ScrollView>>;
+  /** A gesture inside the page that wins over scrolling (the map's fingers). */
+  waitFor?: MapGesture['gesture'];
 }) {
   const { colors } = useTheme();
   return (
     <ScrollView
       ref={ref}
+      requireToFail={waitFor}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
