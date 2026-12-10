@@ -54,8 +54,10 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       ]),
     );
     await show();
-    expect(await screen.findByText('Gittim 1 · Yaşadım 1')).toBeOnTheScreen();
-    expect(screen.getByText('1/7')).toBeOnTheScreen();
+    // One thin row: an icon and a number each, named for screen readers (2026-12-10).
+    expect(await screen.findByLabelText('Ülke 2')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Kıta 1/7')).toBeOnTheScreen();
+    expect(screen.queryByText(/Gittim 1 · Yaşadım 1/)).toBeNull();
   });
 
   it('asks first: a tap selects a country, a status marks it, "Geri al" undoes it', async () => {
@@ -178,5 +180,15 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     await act(async () => pinch.end({ focalX: 100, focalY: 100, scale: 1.5 }));
     await tapCountry('BR');
     expect(screen.queryByRole('header', { name: 'Brezilya' })).toBeNull();
+  });
+
+  it('switches "Sadece gezdiklerim" from the small chip on the map', async () => {
+    await show();
+    const chip = screen.getByRole('switch', { name: m.map.beenOnly });
+    expect(screen.getByText(m.status.wishlistShort)).toBeOnTheScreen();
+    await act(async () => fireEvent.press(chip));
+    expect(chip.props.accessibilityState).toEqual({ checked: true });
+    // The legend drops "İstiyorum" while only been-there countries are coloured.
+    expect(screen.queryByText(m.status.wishlistShort)).toBeNull();
   });
 });

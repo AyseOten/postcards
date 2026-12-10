@@ -1,14 +1,25 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { getTravelStats, type CountryMark } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 
+/** 24×24 outline icons: a pin (countries), a globe (world), stacked layers (continents). */
+const ICONS = {
+  countries:
+    'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+  world:
+    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
+  continents: 'M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5',
+} as const;
+
 /**
- * The three small cards above the map (SPEC.md §5.4, the owner's Stitch design for mobile):
- * countries with the split by status, share of the world with a bar, continents with a dot each.
+ * The travel summary above the map as one thin row (2026-12-10, the owner: the three cards were
+ * too tall and pushed the list away): an icon and a number each, for countries, the share of
+ * the world and continents. The names are read out to screen readers.
  */
 export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
   const { messages, locale } = useI18n();
@@ -16,81 +27,68 @@ export function TravelStats({ marks }: { marks: readonly CountryMark[] }) {
   const stats = useMemo(() => getTravelStats(marks), [marks]);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const percent = Math.min(100, stats.worldPercent);
-  const visited = marks.filter((m) => m.status === 'visited').length;
-  const lived = marks.filter((m) => m.status === 'lived').length;
-  const continents = stats.continentsVisited.length;
-  const card = [styles.card, { backgroundColor: colors.surface }];
-  const label = [styles.label, { color: colors.textMuted }];
-  const value = [styles.value, { color: colors.accentText }];
+  const items = [
+    {
+      key: 'countries' as const,
+      label: messages.stats.countries,
+      value: number.format(stats.countriesVisited),
+      color: status.wishlist.mapStroke,
+    },
+    {
+      key: 'world' as const,
+      label: messages.stats.world,
+      value: format(messages.stats.worldValue, { percent: number.format(percent) }),
+      color: status.visited.mapStroke,
+    },
+    {
+      key: 'continents' as const,
+      label: messages.stats.continents,
+      value: format(messages.stats.continentsValue, {
+        count: number.format(stats.continentsVisited.length),
+        total: number.format(stats.continentTotal),
+      }),
+      color: colors.textMuted,
+    },
+  ];
 
   return (
     <View style={styles.row} accessibilityLabel={messages.stats.label}>
-      <View style={card}>
-        <Text style={label}>{messages.stats.countries}</Text>
-        <Text style={value}>{number.format(stats.countriesVisited)}</Text>
-        <Text style={label} numberOfLines={2}>
-          {messages.status.visited} {number.format(visited)} · {messages.status.lived}{' '}
-          {number.format(lived)}
-        </Text>
-      </View>
-      <View style={card}>
-        <Text style={label}>{messages.stats.world}</Text>
-        <Text style={value}>
-          {format(messages.stats.worldValue, { percent: number.format(percent) })}
-        </Text>
-        <View style={[styles.bar, { backgroundColor: colors.surfaceMuted }]}>
-          <View
-            style={[
-              styles.fillBar,
-              {
-                backgroundColor: status.visited.mapStroke,
-                width: `${percent > 0 ? Math.max(percent, 2) : 0}%`,
-              },
-            ]}
-          />
+      {items.map((item) => (
+        <View
+          key={item.key}
+          style={[styles.item, { backgroundColor: colors.surface }]}
+          accessible
+          accessibilityLabel={`${item.label} ${item.value}`}
+        >
+          <Svg
+            width={nativeTextStyles.titleMd.fontSize}
+            height={nativeTextStyles.titleMd.fontSize}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={item.color}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <Path d={ICONS[item.key]} />
+          </Svg>
+          <Text style={[styles.value, { color: colors.accentText }]}>{item.value}</Text>
         </View>
-      </View>
-      <View style={card}>
-        <Text style={label}>{messages.stats.continents}</Text>
-        <Text style={value}>
-          {format(messages.stats.continentsValue, {
-            count: number.format(continents),
-            total: number.format(stats.continentTotal),
-          })}
-        </Text>
-        <View style={styles.dots}>
-          {Array.from({ length: stats.continentTotal }, (_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.dot,
-                { backgroundColor: i < continents ? colors.accentText : colors.surfaceMuted },
-              ]}
-            />
-          ))}
-        </View>
-      </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: nativeSpacing.sm },
-  card: {
+  item: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: nativeSpacing.xs + nativeSpacing.xs / 2,
     borderRadius: nativeRadii.md,
-    padding: nativeSpacing.sm + nativeSpacing.xs,
-    gap: nativeSpacing.xs / 2,
+    paddingVertical: nativeSpacing.sm,
   },
-  label: nativeTextStyles.labelSm,
-  value: nativeTextStyles.headlineSm,
-  bar: {
-    height: nativeSpacing.xs * 1.5,
-    borderRadius: nativeRadii.full,
-    overflow: 'hidden',
-    marginTop: nativeSpacing.xs / 2,
-  },
-  fillBar: { height: '100%', borderRadius: nativeRadii.full },
-  dots: { flexDirection: 'row', gap: nativeSpacing.xs, marginTop: nativeSpacing.xs },
-  dot: { width: 6, height: nativeSpacing.xs * 1.5, borderRadius: nativeRadii.full },
+  value: nativeTextStyles.titleMd,
 });
