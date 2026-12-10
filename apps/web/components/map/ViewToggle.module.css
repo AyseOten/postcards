@@ -1,4 +1,6 @@
 /* A small two-option switch in the map's top-start corner. All values from tokens. */
+/* Top left on every width (2026-12-10, the owner: it sat right on phones, left on desktop; the
+   mobile Stitch design has it top left). The chosen country's name stays above the legend. */
 .toggle {
   position: absolute;
   z-index: 1;
@@ -45,15 +47,5 @@
 @media (pointer: coarse) {
   .option {
     min-height: calc(var(--min-tap-size) - var(--space-sm));
-  }
-}
-
-/* Phones (Stitch, 2026-12-09): top right, beside the zoom buttons; the chosen country's name
-   takes the top left. The + and − buttons stay: pinching needs two fingers, and WCAG 2.5.1 asks
-   for a one-finger way too. */
-@media (max-width: 767px) {
-  .toggle {
-    inset-inline-start: auto;
-    inset-inline-end: calc(var(--space-sm) + var(--min-tap-size) + var(--space-xs));
   }
 }

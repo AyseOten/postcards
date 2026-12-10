@@ -233,7 +233,7 @@ export function TripsView({
                       <TripCard
                         trip={trip}
                         today={today}
-                        memories={memoriesOfTrip(trip, memories).length}
+                        memories={memoriesOfTrip(trip, memories, trips).length}
                         spent={spent(trip)}
                       />
                     </li>

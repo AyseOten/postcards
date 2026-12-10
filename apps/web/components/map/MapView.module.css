@@ -76,17 +76,10 @@
 @media (min-width: 1024px) {
   .view {
     grid-template-columns: minmax(0, 1fr) 372px;
-    grid-template-areas:
-      'map search'
-      'map side';
-    grid-template-rows: auto 1fr;
+    grid-template-areas: 'map side';
     align-items: start;
     column-gap: var(--space-md);
     row-gap: 0;
-  }
-
-  .search {
-    grid-area: search;
   }
 
   .mapColumn {
@@ -370,21 +363,14 @@
   .mapCard .below {
     margin: 0;
   }
-
-  .chosen {
-    inset-block-start: var(--space-sm);
-    inset-block-end: auto;
-    max-width: calc(100% - 9rem);
-  }
 }
 
 @media (min-width: 1024px) {
   .view {
     grid-template-areas:
-      'map search'
       'map side'
       'year side';
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
   }
 
   .yearColumn {

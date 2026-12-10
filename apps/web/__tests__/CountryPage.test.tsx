@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryCode, CountryMark, CountryRating } from '@postcards/core';
-import type { MarksRepository, RatingsRepository } from '@postcards/data';
+import type { CountryCode, CountryMark, CountryRating, Postcard } from '@postcards/core';
+import type { MarksRepository, PostcardsRepository, RatingsRepository } from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { CountryPage } from '../components/explore/CountryPage';
 
@@ -247,5 +247,52 @@ describe('photo, "Kısaca" and tips (ADR 0022, Phase 2 spec §5.1, §5.7a)', () 
   it('shows no photo when there is none', async () => {
     await open([]);
     expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+  });
+});
+
+describe('memories on the country page (2026-12-10)', () => {
+  const at = '2026-12-01T00:00:00.000Z';
+  const postcards = (list: Postcard[]): PostcardsRepository => ({
+    list: jest.fn(async () => list),
+    upsert: jest.fn(async () => undefined),
+    remove: jest.fn(async () => undefined),
+    isStored: jest.fn(async () => true),
+  });
+
+  it('shows a memory of a country not marked yet (written on an upcoming trip)', async () => {
+    const memory: Postcard = {
+      id: 'p1',
+      countryCode: 'JP',
+      date: '2026-12',
+      text: 'Shibuya Sky gün batımı',
+      createdAt: at,
+      updatedAt: at,
+    };
+    render(
+      <CountryPage
+        code="JP"
+        name="Japonya"
+        marks={marksRepo([])}
+        ratings={ratingsRepo()}
+        postcards={postcards([memory])}
+      />,
+    );
+    await act(async () => {});
+    expect(screen.getByRole('heading', { name: m.memories.title })).toBeInTheDocument();
+    expect(screen.getByText('Shibuya Sky gün batımı')).toBeInTheDocument();
+  });
+
+  it('still hides the empty memories panel for a country you have not been to', async () => {
+    render(
+      <CountryPage
+        code="JP"
+        name="Japonya"
+        marks={marksRepo([])}
+        ratings={ratingsRepo()}
+        postcards={postcards([])}
+      />,
+    );
+    await act(async () => {});
+    expect(screen.queryByRole('heading', { name: m.memories.title })).toBeNull();
   });
 });

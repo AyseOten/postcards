@@ -18,8 +18,10 @@ import {
   type CountryCode,
   type CountryMark,
   type MarkStatus,
+  getMapDots,
 } from '@postcards/core';
 import type { MarksRepository, PreferencesRepository } from '@postcards/data';
+
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { marksRepository, preferencesRepository } from '../../lib/repositories';
@@ -46,6 +48,10 @@ import { useMapViewport } from './viewport/useMapViewport';
 import type { Size } from '@postcards/core/map-view';
 import { ViewToggle, type MapMode } from './ViewToggle';
 import { ZoomControls } from './ZoomControls';
+
+const DOTS = getMapDots();
+/** The box shown around a small place's dot when it is searched, in map units. */
+const DOT_BOX = 12;
 
 /** The globe and its ~140 KB of data load only when it is opened (ADR 0017). */
 const GlobeMap = dynamic(() => import('./GlobeMap').then((m) => m.GlobeMap), {
@@ -183,15 +189,16 @@ export function MapView({
         });
         return;
       }
-      try {
-        const dot = canvas.current?.querySelector<SVGGraphicsElement>(
-          `svg[data-map="flat"] [data-code="${code}"]`,
-        );
-        const b = dot?.getBBox();
-        if (b) focusOn({ x: b.x, y: b.y, width: b.width, height: b.height });
-      } catch {
-        // getBBox is not available everywhere (e.g. tests); the map stays where it is.
-      }
+      // Small places are dots: a box around the dot from the map data (2026-12-10: "mald" did
+      // not move the map; reading the box from the page was unreliable).
+      const dot = DOTS.find((d) => d.code === code);
+      if (dot)
+        focusOn({
+          x: dot.x - DOT_BOX / 2,
+          y: dot.y - DOT_BOX / 2,
+          width: DOT_BOX,
+          height: DOT_BOX,
+        });
     },
     [focusOn],
   );
@@ -201,7 +208,6 @@ export function MapView({
   // Typing a country in the search moves the flat map to it (2026-12-08, a tester's idea): the
   // best match, after a pause, so the map does not jump on every key.
   useEffect(() => {
-    if (mode !== 'flat') return;
     // Not on every key (2026-12-08 feedback): from 3 letters, or once one country is left, and
     // only after typing stops for half a second.
     const text = query.trim();
@@ -209,6 +215,12 @@ export function MapView({
     const code = text.length >= 3 || results.length === 1 ? results[0]?.code : undefined;
     if (!code) return;
     const timer = setTimeout(() => {
+      // Searching shows the place on the flat map, also when the globe was on (2026-12-10);
+      // this runs again once the flat map is there.
+      if (mode !== 'flat') {
+        setMode('flat');
+        return;
+      }
       focusCountry(code);
       setRaised(code);
     }, 500);
@@ -335,27 +347,6 @@ export function MapView({
   return (
     <div className={styles.view}>
       <style>{styleBlock}</style>
-      {/* Top on narrow screens; above the list in the side column on wide ones. */}
-      {/* A borderless search card with a magnifier (2026-12-08 design). */}
-      <label className={styles.search}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="m20 20-4.2-4.2" />
-        </svg>
-        <input
-          ref={search}
-          type="search"
-          className={styles.searchInput}
-          aria-label={messages.list.search}
-          aria-keyshortcuts="/"
-          placeholder={messages.list.searchPlaceholder}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setQuery('');
-          }}
-        />
-      </label>
       <div className={styles.mapColumn}>
         <TravelStats marks={marks} loaded={loaded} />
 
@@ -474,6 +465,28 @@ export function MapView({
       </div>
 
       <div className={styles.sideColumn}>
+        {/* Above the list it searches, on every width (2026-12-10: on phones it sat above the
+            map, far from the list it filters). */}
+        {/* A borderless search card with a magnifier (2026-12-08 design). */}
+        <label className={styles.search}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m20 20-4.2-4.2" />
+          </svg>
+          <input
+            ref={search}
+            type="search"
+            className={styles.searchInput}
+            aria-label={messages.list.search}
+            aria-keyshortcuts="/"
+            placeholder={messages.list.searchPlaceholder}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setQuery('');
+            }}
+          />
+        </label>
         <CountryList
           marks={marks}
           byCode={byCode}

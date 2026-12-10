@@ -162,7 +162,7 @@ export function TripPage({
   const days = tripDays(trip);
   const countries = tripCountries(trip);
   const toMark = status === 'past' || status === 'ongoing' ? countriesToMark(trip, marks) : [];
-  const tripMemories = memoriesOfTrip(trip, memories);
+  const tripMemories = memoriesOfTrip(trip, memories, trips);
 
   const route = tripRoute(trip);
   /** Flights after the last stop fly home: a landing plane (Stitch, 2026-12-09). */

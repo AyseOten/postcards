@@ -264,6 +264,49 @@ describe('MapView (SPEC.md §5.1)', () => {
     expect(preferences.setMapView).toHaveBeenCalledWith('flat');
   });
 
+  it('a search on the globe goes to the flat map, without changing the saved view', async () => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as never;
+    jest.useFakeTimers();
+    try {
+      const preferences = {
+        getTheme: jest.fn(async () => 'system' as const),
+        setTheme: jest.fn(async () => {}),
+        getMapView: jest.fn(async () => 'globe' as const),
+        setMapView: jest.fn(async () => {}),
+        getCelebrated: jest.fn(async () => new Set<string>()),
+        addCelebrated: jest.fn(async () => {}),
+        getHomeCurrency: async () => undefined,
+        setHomeCurrency: async () => {},
+        getInviteSnoozedUntil: async () => undefined,
+        setInviteSnoozedUntil: async () => {},
+      };
+      render(
+        <MapView
+          places={buildPlaces('tr')}
+          world={getMapViewBox()}
+          repository={fakeRepository().repository}
+          preferences={preferences}
+        >
+          <WorldMap />
+        </MapView>,
+      );
+      await act(async () => {});
+      fireEvent.change(screen.getByRole('searchbox', { name: m.list.search }), {
+        target: { value: 'mald' },
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(600);
+      });
+      expect(screen.getByRole('button', { name: m.map.viewFlat })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(preferences.setMapView).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('draws the globe outline and grid behind the countries', async () => {
     const { container } = await renderMap(fakeRepository().repository);
     const svg = container.querySelector('svg[role="group"]') as SVGSVGElement;
