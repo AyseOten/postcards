@@ -1,6 +1,6 @@
 # 0035. The mobile app shares the data layer and the React logic; only screens are new
 
-Date: 2026-12-10 · Status: proposed (waiting for the product owner)
+Date: 2026-12-10 · Status: accepted (#174); storage amended in step 2, see below
 
 ## Context
 Phase 6 adds an Expo app (ARCHITECTURE.md §2). The web already has pure rules in
@@ -10,9 +10,10 @@ The local repositories read and write through a small synchronous `KeyValueStora
 no DOM. Documents use IndexedDB.
 
 ## Decision
-- **Storage:** `react-native-mmkv` behind `KeyValueStorage`. It is synchronous like
-  `localStorage`, so every local repository, the outbox and the sync engine run on the phone
-  unchanged, with the same keys.
+- **Storage:** Expo's SQLite key–value store (`expo-sqlite/kv-store`) behind
+  `KeyValueStorage`. It reads and writes synchronously like `localStorage`, so every local
+  repository, the outbox and the sync engine run on the phone unchanged, with the same keys.
+  (First written as `react-native-mmkv`; see the amendment.)
 - **React logic:** a new `packages/app` holds the data hooks, `useDataVersion` and the sync
   provider's logic, moved out of `apps/web`; both apps import them. It may import React but
   no DOM or React Native APIs.
@@ -36,7 +37,21 @@ no DOM. Documents use IndexedDB.
 - One data layer and one sync behaviour on both platforms; a bug fixed once is fixed twice.
 - Moving the hooks is a refactor of the web first; the web's tests guard it.
 - New dependencies for `apps/mobile` (each with its reason in its PR): expo and expo-router,
-  react-native-mmkv, react-native-svg, react-native-gesture-handler, react-native-reanimated,
+  expo-sqlite, react-native-svg, react-native-gesture-handler, react-native-reanimated,
   expo-secure-store, expo-apple-authentication, a native Google sign-in module,
   expo-file-system, expo-document-picker, expo-image-picker, expo-sharing,
   react-native-view-shot.
+
+## Amendment (2026-12-10, step 2): SQLite key–value store instead of MMKV
+`react-native-mmkv` 4 is a native (Nitro) module that Expo Go does not include, so the product
+owner could not try the app on a phone without a development build, which needs EAS builds and,
+for an iPhone, a registered device. `expo-sqlite/kv-store` is in Expo Go, is synchronous like
+MMKV, and keeps the data in SQLite on the device. The repositories see only `KeyValueStorage`,
+so switching back to MMKV later changes one file (`apps/mobile/src/repositories.ts`).
+
+Also in step 2:
+- The repository wiring (notes migration, outbox, account tables) is one function,
+  `createLocalRepositories`, used by both apps, so the phone cannot drift from the web.
+- `packages/app` imports `react` from its own folder, which pnpm links to the web's React. The
+  phone's Metro and Jest configs force the one React that React Native ships with; without it
+  the shared hooks fail with "Invalid hook call" (checked in a test).

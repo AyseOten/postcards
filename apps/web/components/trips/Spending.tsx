@@ -12,7 +12,7 @@ import {
 import type { PreferencesRepository, RatesRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import { money, useMoney } from '../useMoney';
 import { RowMenu } from './RowMenu';

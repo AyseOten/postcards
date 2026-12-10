@@ -4,6 +4,8 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const SHARED_REACT =
+  'packages/app is shared by web and mobile: React only, no DOM, React Native or Next.js (ADR 0035).';
 const PLATFORM_FREE = 'packages/core must run on web, mobile and server (see CLAUDE.md).';
 
 export default defineConfig([
@@ -65,6 +67,38 @@ export default defineConfig([
           'process',
           'Buffer',
         ].map((name) => ({ name, message: PLATFORM_FREE })),
+      ],
+    },
+  },
+  {
+    // Architecture rule: packages/app runs in the browser and on the phone (ADR 0035).
+    files: ['packages/app/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'node:*',
+                'react-dom',
+                'react-dom/*',
+                'react-native',
+                'react-native/*',
+                'next',
+                'next/*',
+                'expo*',
+              ],
+              message: SHARED_REACT,
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'EventTarget', 'Event'].map(
+          (name) => ({ name, message: SHARED_REACT }),
+        ),
       ],
     },
   },

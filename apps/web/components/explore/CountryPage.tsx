@@ -44,9 +44,9 @@ import { ListsPanel } from './ListsPanel';
 import { MemoriesPanel } from './MemoriesPanel';
 import { RatingsPanel } from './RatingsPanel';
 import { TipsPanel } from './TipsPanel';
-import { useLists } from './useLists';
-import { useMemories } from './useMemories';
-import { useRatings } from './useRatings';
+import { useLists } from '@postcards/app';
+import { useMemories } from '@postcards/app';
+import { useRatings } from '@postcards/app';
 
 /** The EU Delegation to Türkiye on the visa cascade for Turkish citizens (15 July 2025). */
 const CASCADE_INFO_URL =

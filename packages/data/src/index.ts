@@ -13,7 +13,17 @@ export {
   PREFERENCES_STORAGE_KEY,
   type PreferencesRepository,
 } from './preferences-repository';
-export { browserLocalStorage, type KeyValueStorage } from './storage';
+export {
+  browserLocalStorage,
+  syncStoreStorage,
+  type KeyValueStorage,
+  type SyncKeyValueStore,
+} from './storage';
+export {
+  createLocalRepositories,
+  type LocalRepositories,
+  type RawStores,
+} from './local-repositories';
 export { themeBootstrapScript } from './theme-bootstrap';
 export { InvalidRecordError } from './local-collection';
 export {

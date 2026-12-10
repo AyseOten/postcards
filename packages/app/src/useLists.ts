@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TravelList } from '@postcards/core';
 import type { ListsRepository } from '@postcards/data';
-import { useDataVersion } from '../../lib/data-changed';
+import { useDataVersion } from './data-changed';
 
 /**
  * The user's lists and routes, loaded from and saved through a ListsRepository. A change shows

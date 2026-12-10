@@ -15,3 +15,20 @@ export function browserLocalStorage(): KeyValueStorage | undefined {
     return undefined;
   }
 }
+
+/** A store with synchronous string reads and writes, like Expo's SQLite key–value store. */
+export interface SyncKeyValueStore {
+  getItemSync(key: string): string | null;
+  setItemSync(key: string, value: string): void;
+}
+
+/**
+ * The phone's storage behind the same interface as localStorage (Phase 6 spec §5), so every
+ * local repository, the outbox and the sync engine run unchanged with the same keys.
+ */
+export function syncStoreStorage(store: SyncKeyValueStore): KeyValueStorage {
+  return {
+    getItem: (key) => store.getItemSync(key),
+    setItem: (key, value) => store.setItemSync(key, value),
+  };
+}

@@ -18,7 +18,7 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import lists from './ListsPanel.module.css';

@@ -1,0 +1,25 @@
+{
+  "name": "@postcards/app",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@postcards/core": "workspace:*",
+    "@postcards/data": "workspace:*",
+    "@postcards/i18n": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "react": "19.3.1"
+  }
+}

@@ -19,7 +19,7 @@ the App Store.
 | Layer | Shared as is | New for mobile |
 |---|---|---|
 | Rules (`packages/core`) | everything: countries, map geometry, trips, stamps, weather summary, sync rules | none |
-| Data (`packages/data`) | repositories, outbox, sync engine, account upload, codecs | a storage adapter (MMKV), documents on the file system |
+| Data (`packages/data`) | repositories, outbox, sync engine, account upload, codecs | a storage adapter (SQLite key–value), documents on the file system |
 | Texts (`packages/i18n`) | all strings, TR and EN | none |
 | Design (`packages/tokens`) | colours, spacing, type, radii | a JS export of the tokens for StyleSheet (the web reads CSS variables) |
 | React logic (new `packages/app`) | the data hooks (`useMarks`, `useTrips`, `useMemories`, `useRatings`, `useLists`), the sync provider's logic, `useDataVersion` | moved out of `apps/web`, with no DOM |
@@ -49,9 +49,10 @@ found from photo locations, haptics on stamps beyond the basics.
 
 - **Navigation:** Expo Router, five tabs at the bottom (Harita, Seyahatler, Keşfet, Arkadaşlar,
   Pasaport), Ayarlar from the gear, the same as the web.
-- **Storage:** `react-native-mmkv` implements the `KeyValueStorage` interface the local
-  repositories already use (synchronous, like `localStorage`), so repositories, outbox and sync
-  run unchanged. The same keys (`postcards.*.v1`) are used.
+- **Storage:** Expo's SQLite key–value store implements the `KeyValueStorage` interface the
+  local repositories already use (synchronous, like `localStorage`), so repositories, outbox and
+  sync run unchanged. The same keys (`postcards.*.v1`) are used. It works in Expo Go (ADR 0035
+  amendment: MMKV did not).
 - **Documents:** a `FileSystemDocumentsRepository` (expo-file-system) with the same interface as
   the IndexedDB one; files picked with expo-document-picker or the camera (expo-image-picker).
   Still on the device only.
@@ -73,7 +74,7 @@ From the checklist kept since 2026-12-09:
 - 5.1.1(v): account deletion in the app (Ayarlar, the two-step dialog).
 - 5.1.1 and 5.1.2: privacy policy and terms linked in the app and the listing (#173);
   privacy labels match the policy; `PrivacyInfo.xcprivacy` declares the required-reason APIs
-  (e.g. UserDefaults through MMKV and file timestamps).
+  (e.g. UserDefaults and file timestamps, as Expo modules declare them).
 - 1.2: shared lists and compare links are user content others see: a "Bildir" action and a way
   to remove one's own links before launch (ARCHITECTURE.md §12).
 - 3.1.1: no paid features at launch; when they come, only through in-app purchase (ADR 0014).
@@ -95,8 +96,8 @@ From the checklist kept since 2026-12-09:
 Each step is one small PR.
 1. `apps/mobile` with Expo Router, TypeScript strict and the monorepo wiring (Metro and pnpm);
    five empty tabs with the real tab bar; tokens and i18n; CI typecheck and tests.
-2. `packages/app`: move the data hooks out of the web (web tests unchanged); the MMKV storage
-   adapter in `packages/data`, tested.
+2. `packages/app`: move the data hooks out of the web (web tests unchanged); the phone's storage
+   adapter and the shared repository wiring in `packages/data`, tested.
 3. Map tab.
 4. Passport and the share card.
 5. Trips and the workspace (documents on the file system).

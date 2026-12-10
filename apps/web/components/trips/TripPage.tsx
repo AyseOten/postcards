@@ -38,7 +38,7 @@ import type {
 } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import {
   documentsRepository,
   weatherRepository,
@@ -48,7 +48,7 @@ import {
 } from '../../lib/repositories';
 import { flightKm, getAirport } from '@postcards/core/airports';
 import { MemoryForm } from '../explore/MemoriesPanel';
-import { useMemories } from '../explore/useMemories';
+import { useMemories } from '@postcards/app';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';

@@ -24,7 +24,7 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { CountryDetail } from '../map/CountryDetail';
 import { useMarks } from '../map/useMarks';
 import { RatingIcon } from '../explore/RatingIcon';
-import { useRatings } from '../explore/useRatings';
+import { useRatings } from '@postcards/app';
 import styles from './PassportView.module.css';
 import { PostageStamp } from './PostageStamp';
 import { ShareCard } from './ShareCard';

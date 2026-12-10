@@ -23,7 +23,7 @@ import {
   type TravelList,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import { useRouter } from 'next/navigation';
 import { tripsRepository } from '../../lib/repositories';
 import { useLocale, useMessages } from '../I18nProvider';

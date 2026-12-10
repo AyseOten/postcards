@@ -14,6 +14,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@postcards/app": "workspace:*",
     "@postcards/core": "workspace:*",
     "@postcards/data": "workspace:*",
     "@postcards/i18n": "workspace:*",

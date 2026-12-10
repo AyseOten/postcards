@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import { hasUploaded, SyncEngine, type AccountRepository, type SyncResult } from '@postcards/data';
-import { notifyDataChanged } from '../lib/data-changed';
+import { notifyDataChanged } from '@postcards/app';
 import { uploadToAccount } from '../lib/first-upload';
 import { accountRepository, accountTables, localStores, syncOutbox } from '../lib/repositories';
 
