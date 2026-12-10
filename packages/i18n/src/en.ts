@@ -653,6 +653,115 @@ export const en: Messages = {
     placeholder: 'HH:MM',
     invalid: 'Write the time like 15:30.',
   },
+  /** Privacy policy and terms (App Store 5.1.1; draft for the product owner, 2026-12-09). */
+  legal: {
+    privacyTitle: 'Privacy policy',
+    termsTitle: 'Terms of use',
+    updated: 'Last updated: {date}',
+    contact: 'Questions and requests: {email}',
+    links: 'Privacy and terms',
+    signInNote: 'By signing in you accept the {terms} and the {privacy}.',
+    signInTerms: 'terms of use',
+    signInPrivacy: 'privacy policy',
+    privacy: [
+      {
+        title: 'In short',
+        body: [
+          '{name} is a personal app for the countries you have been to and want to see, your trips and your memories. You can use it without an account; then all your data stays on your own device.',
+          'We do not sell your data, use it for advertising or share it with anyone.',
+        ],
+      },
+      {
+        title: 'What stays on your device',
+        body: [
+          'With or without an account, your marked countries, ratings, lists, memories, trips, spending and preferences (language, theme, home currency) are kept in the browser storage on this device.',
+          'Documents you add to trips (tickets, hotel confirmations, QR codes) are kept on this device only; they are never uploaded to your account or sent anywhere.',
+        ],
+      },
+      {
+        title: 'If you create an account',
+        body: [
+          'You can sign in with Google or Apple. From them we receive only what identifies your account (an ID and an email address); with Apple you can hide your email.',
+          'While signed in, your countries, ratings, lists, memories and trips (with their checklists, reservations and spending) are backed up to your account and synced between your devices. Documents and preferences are not synced.',
+          'Account data is stored with Supabase in the European Union (Frankfurt). Each record is open only to its own account.',
+        ],
+      },
+      {
+        title: 'The little that leaves',
+        body: [
+          'Weather: for an upcoming trip, the approximate position of the destination (latitude and longitude rounded to about 1 km) is sent through our server to MET Norway (the Norwegian Meteorological Institute). The trip itself is not sent.',
+          "Exchange rates: spending is converted with the European Central Bank's daily rates and an open fallback source; these requests carry nothing about you.",
+          'Country guess: to suggest a home currency and to choose who sees visa notes, we use the country our hosting provider infers from your IP address; we do not store your IP address.',
+          'Usage measurement: to learn which features are used, we count anonymous events without cookies (for example "a trip was added"). Contents such as countries, dates, notes or names never go into them.',
+          'The app is hosted on Vercel; its servers may keep short-lived technical logs (IP address, browser type) for security and error tracking.',
+        ],
+      },
+      {
+        title: 'Share links',
+        body: [
+          'When you create a list, comparison or share card, what you share travels inside the link itself, and anyone with the link can see it. Upcoming trip dates and spending never go into a share.',
+        ],
+      },
+      {
+        title: 'Your rights',
+        body: [
+          'In Settings you can download all your data as a file.',
+          "In Settings you can delete your account for good; your account data is deleted at once. You can also clear this device's data at the same time.",
+          'For your rights of access, correction, deletion and objection under GDPR and KVKK, write to us.',
+        ],
+      },
+      {
+        title: 'Children',
+        body: [
+          '{name} is not meant for children under 13 and does not knowingly collect their data.',
+        ],
+      },
+      {
+        title: 'Changes',
+        body: [
+          'If we change this policy we update the date on this page; for an important change we also tell you in the app.',
+        ],
+      },
+    ],
+    terms: [
+      {
+        title: 'The service',
+        body: [
+          '{name} is a free app for keeping your trips and memories for yourself. By using it you accept these terms.',
+        ],
+      },
+      {
+        title: 'Information',
+        body: [
+          'Country facts, visa notes, weather and exchange rates are for information only and may be wrong or out of date. Checking visa, passport and entry rules with official sources before you travel is your responsibility.',
+        ],
+      },
+      {
+        title: 'Your content',
+        body: [
+          "Your notes, lists and memories are yours. When you create a share link you share that content with whoever receives it; do not share content that is illegal, infringes others' rights or harasses others.",
+        ],
+      },
+      {
+        title: 'Account',
+        body: [
+          'Keeping your account safe is your responsibility. You can delete your account at any time in Settings. We may close accounts that seriously break these terms.',
+        ],
+      },
+      {
+        title: 'Liability',
+        body: [
+          'We offer the app as it is. We take care not to lose your data; still, we suggest downloading your important information from Settings now and then. As far as the law allows, we are not liable for indirect damage from using the app.',
+        ],
+      },
+      {
+        title: 'Changes',
+        body: [
+          'If we change these terms we update the date on this page; using the app after a change means you accept the new terms.',
+        ],
+      },
+    ],
+  },
   /** "Hazırlık" on a trip (Phase 3.5 spec §5.2). */
   prep: {
     title: 'Preparation',

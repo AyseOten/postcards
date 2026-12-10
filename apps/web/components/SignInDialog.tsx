@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AccountRepository, SignInProvider } from '@postcards/data';
 import { track } from '../lib/analytics';
-import { useMessages } from './I18nProvider';
+import { useLocale, useMessages } from './I18nProvider';
 import styles from './SignInDialog.module.css';
 
 /**
@@ -21,6 +21,7 @@ export function SignInDialog({
   onClose: () => void;
 }) {
   const messages = useMessages();
+  const locale = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -128,6 +129,26 @@ export function SignInDialog({
           <button type="button" className={styles.skip} onClick={onClose}>
             {messages.signIn.skip}
           </button>
+          {/* App Store 5.1.1: the terms and the privacy policy before an account is made. */}
+          <p className={styles.legal}>
+            {(() => {
+              const [before, middle = '', after = ''] =
+                messages.legal.signInNote.split(/\{terms\}|\{privacy\}/);
+              return (
+                <>
+                  {before}
+                  <a href={`/${locale}/terms`} target="_blank" rel="noopener">
+                    {messages.legal.signInTerms}
+                  </a>
+                  {middle}
+                  <a href={`/${locale}/privacy`} target="_blank" rel="noopener">
+                    {messages.legal.signInPrivacy}
+                  </a>
+                  {after}
+                </>
+              );
+            })()}
+          </p>
         </div>
       </div>
     </dialog>

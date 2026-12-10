@@ -164,3 +164,16 @@
   composes: ghost from './ui/Button.module.css';
   color: var(--color-text-muted);
 }
+
+/* "Giriş yaparak kullanım koşullarını ve gizlilik politikasını kabul etmiş olursun." */
+.legal {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.legal a {
+  color: var(--color-text);
+}

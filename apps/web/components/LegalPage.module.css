@@ -1,0 +1,59 @@
+/* Privacy policy and terms: one readable column. All values from tokens. */
+.page {
+  display: grid;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 42.5rem;
+  margin-inline: auto;
+}
+
+.head {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-headline-lg-font-size);
+  line-height: var(--text-headline-lg-line-height);
+  font-weight: var(--font-weight-bold);
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-title-md-font-size);
+  font-weight: var(--text-title-md-font-weight);
+}
+
+.paragraph {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+  line-height: var(--text-body-md-line-height);
+  text-wrap: pretty;
+}
+
+.contact {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-md-font-size);
+}
+
+.contact a {
+  color: var(--color-primary);
+}
