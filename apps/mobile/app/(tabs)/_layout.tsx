@@ -41,3 +41,6 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+/** A screen that fails to draw shows "Bir şey ters gitti" with "Yeniden dene", not a crash. */
+export { CrashScreen as ErrorBoundary } from '../../src/CrashScreen';

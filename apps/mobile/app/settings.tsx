@@ -4,3 +4,6 @@ import { Screen } from '../src/Screen';
 export default function Settings() {
   return <Screen />;
 }
+
+/** A screen that fails to draw shows "Bir şey ters gitti" with "Yeniden dene", not a crash. */
+export { CrashScreen as ErrorBoundary } from '../src/CrashScreen';

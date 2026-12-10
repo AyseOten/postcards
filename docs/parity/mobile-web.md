@@ -1,0 +1,73 @@
+# Web ile telefon: birebir kontrol listesi
+
+Ürün sahibinin isteği (2026-12-10): telefondaki her ekranda web'deki her dokunuş, bağlantı ve durum olsun.
+Bu liste web bileşenlerinden çıkarıldı. Yöntem: web'in kullandığı her metin anahtarı telefonda var mı diye bakıldı, sonra her biri elle doğrulandı.
+Her yeni telefon ekranının PR'ı bu listeyi günceller.
+
+Durumlar:
+- ✅ telefonda var
+- 🔜 bu turda ekleniyor (PR numarasıyla)
+- ⏳ başka bir adıma bağlı (hangisi olduğu yazılı)
+
+## Harita
+
+| Web'de | Telefonda |
+|---|---|
+| Ülkeye dokun → durum seç (Gittim / Yaşadım / İstiyorum); aynı duruma tekrar dokununca kaldırılır; "Geri al" | ✅ |
+| İşaretleyince "Japonya · Gittim · 24. ülke!" kutlaması | ✅ (bu PR) |
+| Durum düğmelerinde tik / ev / yıldız ikonları | ✅ (bu PR) |
+| Ülke detayında kıta ve Schengen etiketi | ✅ (bu PR, seçili ülke kartında) |
+| Ülke detayında ilk ziyaret yılı | ✅ (bu PR, seçili ülke kartında) |
+| İlk işaretten önce "İlk ülkeni ekle" | ✅ (bu PR) |
+| "Bir ülkeye dokun" ipucu | ✅ (#197: yalnızca ilk açılışta) |
+| Liste: arama, Tümü / Gittim / Yaşadım / İstiyorum filtreleri, kıtalar | ✅ |
+| Liste filtresi haritayı da süzer | ✅ (#197, web'de #198) |
+| Listede bayraklar ve durum ikonları | ✅ (#197) |
+| "Sadece gördüklerim" | ✅ (ad değişikliği #198) |
+| Yakınlaştır / uzaklaştır / başlangıca dön | ✅ |
+| Üst özet: ülke, dünya yüzdesi, kıta | ✅ (#197'de birimleriyle) |
+| "Bu yıl" kartı ve "Yıl seç" | ✅ |
+| "Bu yıl"daki bayrağa dokununca ülke sayfası | ⏳ Keşfet ve ülke sayfası adımı |
+| Ülke detayında pul | ⏳ Pasaport adımı (pul bileşeni orada yapılacak) |
+| Ülke detayında "Anıların" ve "Ülke sayfasını aç" bağlantıları | ⏳ Keşfet ve ülke sayfası adımı |
+| Büyük kutlamalar (10. ülke, kıta tamamlandı) | ⏳ Kutlama tasarımı bekleniyor |
+| Küre görünümü | ⏳ Telefon küre tasarımı bekleniyor |
+| "Kartını paylaş" | ⏳ Paylaşım kartı adımı |
+| Giriş yapmamışken alttaki "Giriş yap" notu | ⏳ Ayarlar ve giriş adımı (telefonda giriş o zaman gelir) |
+
+## Seyahatler listesi
+
+| Web'de | Telefonda |
+|---|---|
+| Yaklaşan / Tarihsiz / Geçmiş bölümleri | ✅ |
+| "Haritandaki ülkeler" öneri çipleri | ✅ |
+| Yeni seyahat: ad, ilk durak, gidiş ve dönüş tarihleri | 🔜 Seyahatler PR'ı (telefonda şimdilik yalnızca ad var) |
+| Geçmiş başlığında "N seyahat · N ülke · N gün" | 🔜 Seyahatler PR'ı |
+| Yıl özeti (seyahat, ülke, uçuş, km, gün, harcama) | 🔜 Seyahatler PR'ı |
+| Yıl özetini resim olarak paylaşma | ⏳ Paylaşım kartı adımı |
+
+## Seyahat sayfası
+
+| Web'de | Telefonda |
+|---|---|
+| Başlık, tarihler, silme ve "Geri al" | ✅ (tarih seçimi #197'de tek takvim) |
+| Rota: durak ve uçuş ekleme, düzenleme, sıralama, silme | ✅ |
+| Uçuşta kapı ve terminal | 🔜 Seyahatler PR'ı |
+| Aynı havalimanı uyarısı | 🔜 Seyahatler PR'ı |
+| Durakta ulaşım "Yok" | 🔜 Seyahatler PR'ı |
+| Başlamış seyahatte "Bu ülkeleri haritada işaretle" ve "N ülke işaretlendi" | 🔜 Seyahatler PR'ı (mesaj eksik) |
+| Hazırlık listesi, rezervasyonlar, harcamalar, hava ve saat | ✅ |
+| Belgeler | ✅; kullanılan alan satırı ve "kaydedilemedi" mesajı 🔜 Seyahatler PR'ı |
+| Anılar: ekleme, düzenleme, silme | ✅ |
+| Birden çok ülkeli seyahatte anının ülkesi | 🔜 Seyahatler PR'ı |
+| Anılar boşken "yaklaşan" / "geçmiş" metinleri | 🔜 Seyahatler PR'ı |
+| Takvime ekle (.ics) | 🔜 Seyahatler PR'ı |
+| Rota haritası | 🔜 Seyahatler PR'ı |
+
+## Her ekranda
+
+| Konu | Telefonda |
+|---|---|
+| Bir ekran çizilemezse "Bir şey ters gitti · Yeniden dene" (uygulama kapanmaz) | ✅ (bu PR) |
+| Telefonun motorunda olmayan Intl özellikleri lint ile yakalanır | ✅ (bu PR) |
+| Tarih ve saat seçicileri uygulamanın dilinde | ✅ (#197) |

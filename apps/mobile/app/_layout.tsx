@@ -42,3 +42,6 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({ root: { flex: 1 } });
+
+/** A screen that fails to draw shows "Bir şey ters gitti" with "Yeniden dene", not a crash. */
+export { CrashScreen as ErrorBoundary } from '../src/CrashScreen';

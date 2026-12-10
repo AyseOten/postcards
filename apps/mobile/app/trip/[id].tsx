@@ -254,3 +254,6 @@ const styles = StyleSheet.create({
   mark: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
   markButton: { flexDirection: 'row' },
 });
+
+/** A screen that fails to draw shows "Bir şey ters gitti" with "Yeniden dene", not a crash. */
+export { CrashScreen as ErrorBoundary } from '../../src/CrashScreen';

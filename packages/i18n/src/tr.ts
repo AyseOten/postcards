@@ -9,6 +9,11 @@ export const tr = {
     slogan: 'Dünyanı renklendir!',
   },
   /** Mark statuses (SPEC.md §5.1, ADR 0003). `wishlistShort` is for chips and the legend. */
+  crash: {
+    title: 'Bir şey ters gitti',
+    text: 'Bu ekran açılamadı. Verilerin yerinde; yeniden deneyebilirsin.',
+    retry: 'Yeniden dene',
+  },
   status: {
     visited: 'Gittim',
     lived: 'Yaşadım',

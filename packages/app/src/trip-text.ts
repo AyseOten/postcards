@@ -14,8 +14,10 @@ export function formatDateRange(locale: Locale, start?: string, end?: string): s
   if (!end || end === start) return fmt.format(date(start));
   // formatRange ("3–7 Nis 2026") is missing in the phone's engine (Hermes; 2026-12-10: saving
   // dates crashed the trip page): then the start without its year, a dash, and the end.
+  // eslint-disable-next-line no-restricted-syntax -- checked here, with a fallback below
   if (typeof fmt.formatRange === 'function') {
     try {
+      // eslint-disable-next-line no-restricted-syntax -- only where the engine has it
       return fmt.formatRange(date(start), date(end));
     } catch {
       // Fall through to the plain range.
