@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   CONTINENTS,
+  flagEmoji,
   getContinentProgress,
   getMarkableByContinent,
   MARK_STATUSES,
@@ -16,12 +17,16 @@ import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
+import { StatusIcon } from '../StatusIcon';
 import { useStatusNames } from './useMarking';
 
-type Filter = 'all' | MarkStatus;
+export type Filter = 'all' | MarkStatus;
 const FILTERS: readonly Filter[] = ['all', 'visited', 'lived', 'wishlist'];
 
 interface Props {
+  /** The status filter; the map above shows the same (2026-12-10, the owner). */
+  filter: Filter;
+  onFilter: (filter: Filter) => void;
   marks: readonly CountryMark[];
   byCode: ReadonlyMap<CountryCode, CountryMark>;
   selected: CountryCode | undefined;
@@ -38,13 +43,21 @@ interface Props {
  * design for mobile). Everything on the map can be done here too, which is also the path for
  * screen readers. With "Tümü", continents with marks come first and the rest wait in one box.
  */
-export function CountryList({ marks, byCode, selected, onSelect, onChoose, onContinent }: Props) {
+export function CountryList({
+  marks,
+  byCode,
+  selected,
+  onSelect,
+  onChoose,
+  onContinent,
+  filter,
+  onFilter: setFilter,
+}: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
   const { colors } = theme;
   const statusName = useStatusNames();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<ReadonlySet<Continent>>(new Set());
 
   const progress = useMemo(() => getContinentProgress(marks), [marks]);
@@ -90,6 +103,7 @@ export function CountryList({ marks, byCode, selected, onSelect, onChoose, onCon
           style={styles.place}
         >
           <Text style={[styles.body, { color: colors.text }]} numberOfLines={1}>
+            {flagEmoji(country.code) ? `${flagEmoji(country.code)}  ` : ''}
             {name}
           </Text>
         </Pressable>
@@ -115,15 +129,11 @@ export function CountryList({ marks, byCode, selected, onSelect, onChoose, onCon
                   },
                 ]}
               >
-                <Text
-                  style={[
-                    styles.small,
-                    { color: on ? theme.status[s].chipText : colors.textMuted },
-                  ]}
-                  accessible={false}
-                >
-                  {statusName[s].slice(0, 1)}
-                </Text>
+                <StatusIcon
+                  status={s}
+                  color={on ? theme.status[s].chipText : colors.textMuted}
+                  size={nativeTextStyles.bodyMd.fontSize}
+                />
               </Pressable>
             );
           })}

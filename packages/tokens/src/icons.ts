@@ -13,3 +13,10 @@ export const TAB_ICON_PATHS = {
 } as const;
 
 export type TabIconKey = keyof typeof TAB_ICON_PATHS;
+
+/** Check (visited), house (lived), star (wishlist): the mark statuses' outline icons. */
+export const STATUS_ICON_PATHS = {
+  visited: 'M5 12.5l4.5 4.5L19 7.5',
+  lived: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5',
+  wishlist: 'M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z',
+} as const;

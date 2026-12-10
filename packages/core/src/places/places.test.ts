@@ -49,6 +49,10 @@ describe('capitals and time (Phase 3.5 spec §5.5)', () => {
     const winter = new Date('2026-12-21T12:00:00Z');
     expect(utcOffsetMinutes('Asia/Tokyo', winter)).toBe(540);
     expect(utcOffsetMinutes('America/New_York', winter)).toBe(-300);
+    // Half and quarter hours, worked out from the wall clock (no 'longOffset' on the phone).
+    expect(utcOffsetMinutes('Asia/Kolkata', winter)).toBe(330);
+    expect(utcOffsetMinutes('Asia/Kathmandu', winter)).toBe(345);
+    expect(utcOffsetMinutes('UTC', winter)).toBe(0);
     expect(hoursAhead('Asia/Tokyo', 'Europe/Istanbul', winter)).toBe(6);
     expect(hoursAhead('Europe/London', 'Europe/Istanbul', winter)).toBe(-3);
     expect(hoursAhead('Europe/London', 'Europe/Istanbul', new Date('2026-07-01T12:00:00Z'))).toBe(

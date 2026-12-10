@@ -15,7 +15,7 @@ export function TimeField({
   value: string | undefined;
   onChange: (value: string | undefined) => void;
 }) {
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const [h, m] = (value ?? '12:00').split(':').map(Number);
@@ -44,6 +44,7 @@ export function TimeField({
       </View>
       {open ? (
         <DateTimePicker
+          locale={locale}
           value={new Date(2000, 0, 1, h ?? 12, m ?? 0)}
           mode="time"
           is24Hour

@@ -12,7 +12,7 @@ export {
   type PairKind,
 } from './contrast';
 export { THEME_ATTRIBUTE, toCssVariables } from './css';
-export { TAB_ICON_PATHS, type TabIconKey } from './icons';
+export { STATUS_ICON_PATHS, TAB_ICON_PATHS, type TabIconKey } from './icons';
 export {
   nativeMinTapSize,
   nativeRadii,

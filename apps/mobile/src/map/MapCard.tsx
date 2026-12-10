@@ -14,9 +14,27 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { UndoToast } from './UndoToast';
 import { useStatusNames } from './useMarking';
+import { storage } from '../repositories';
 import { WorldMap, type MapGesture, type WorldMapHandle } from './WorldMap';
 
 /** Thin, so the map gets the room (2026-12-10: "haritaya çok yer kalması gerek"). */
+/** Set once the map's first-visit tip was closed or a country was chosen. */
+const TIP_KEY = 'postcards.tips.mapTap.v1';
+const tipSeen = () => {
+  try {
+    return storage.getItem(TIP_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
+const markTipSeen = () => {
+  try {
+    storage.setItem(TIP_KEY, '1');
+  } catch {
+    // The tip may show again; nothing else depends on it.
+  }
+};
+
 const CARD_PADDING = nativeSpacing.xs + nativeSpacing.xs / 2;
 const KINDS = new Map(getMapShapes().map((s) => [s.code, s]));
 
@@ -35,6 +53,8 @@ interface Props {
   mapRef: RefObject<WorldMapHandle | null>;
   /** The fingers on the map, made by the page so its scrolling waits for them. */
   gesture: MapGesture;
+  /** The list's status filter: only these countries are coloured on the map. */
+  only?: MarkStatus;
 }
 
 /**
@@ -55,6 +75,7 @@ export function MapCard({
   saveFailed,
   mapRef: map,
   gesture,
+  only,
 }: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -63,6 +84,13 @@ export function MapCard({
   // No fixed size: about square on a phone, never taller than 55% of the screen.
   const mapHeight = Math.round(Math.min(width * 0.95, height * 0.55));
   const [beenOnly, setBeenOnly] = useState(false);
+  const [tip, setTip] = useState(() => !tipSeen());
+  const closeTip = () => {
+    setTip(false);
+    markTipSeen();
+  };
+  // Choosing a country is the lesson learned: the tip goes for good.
+  if (tip && selected) closeTip();
 
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
   const statusName = useStatusNames();
@@ -92,6 +120,7 @@ export function MapCard({
           byCode={byCode}
           selected={selected}
           beenOnly={beenOnly}
+          only={only}
           onSelect={onSelect}
           label={messages.map.label}
           // The card's inner width: the page margins and the card padding on each side.
@@ -105,6 +134,17 @@ export function MapCard({
           {button(messages.map.zoomOut, '−', () => map.current?.zoomOut())}
           {button(messages.map.zoomReset, '⌂', () => map.current?.reset())}
         </View>
+        {/* First visit only: how the map works, then never again (2026-12-10, like an intro). */}
+        {tip ? (
+          <View style={[styles.tip, { backgroundColor: colors.primary }]} accessibilityRole="alert">
+            <Text style={[styles.label, styles.tipText, { color: colors.onPrimary }]}>
+              {messages.map.hintTouch}
+            </Text>
+            <Pressable accessibilityRole="button" onPress={closeTip} hitSlop={8}>
+              <Text style={[styles.label, { color: colors.onPrimary }]}>{messages.map.close}</Text>
+            </Pressable>
+          </View>
+        ) : null}
         {/* "Sadece gezdiklerim" as a small switch on the map, not a row of its own. */}
         <Pressable
           accessibilityRole="switch"
@@ -128,7 +168,9 @@ export function MapCard({
           style={[styles.legend, { backgroundColor: colors.surface }]}
           accessibilityLabel={messages.map.legend}
         >
-          {MARK_STATUSES.filter((s) => !beenOnly || s !== 'wishlist').map((s) => (
+          {MARK_STATUSES.filter(
+            (s) => (!beenOnly || s !== 'wishlist') && (!only || s === only),
+          ).map((s) => (
             <View key={s} style={styles.legendItem}>
               <View style={[styles.swatch, { backgroundColor: theme.status[s].mapFill }]} />
               <Text style={[styles.small, { color: colors.text }]}>{statusName[s]}</Text>
@@ -137,63 +179,72 @@ export function MapCard({
         </View>
       </View>
 
-      <View style={[styles.selection, { backgroundColor: colors.background }]}>
-        {!selected || !shape ? (
-          <Text style={[styles.small, { color: colors.textMuted }]}>{messages.map.hintTouch}</Text>
-        ) : shape.kind !== 'markable' ? (
-          <Text style={[styles.body, { color: colors.text }]}>
-            {shape.kind === 'territory' && shape.belongsTo
-              ? format(messages.map.territory, {
-                  place: name(shape.code),
-                  owner: name(shape.belongsTo),
-                })
-              : format(messages.map.disputed, { place: name(shape.code) })}
-          </Text>
-        ) : (
-          <>
-            <View style={styles.selectedHead}>
-              <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
-                {name(selected)}
-              </Text>
-              <Text
-                style={[styles.chip, { color: colors.text, backgroundColor: colors.surfaceMuted }]}
-              >
-                {mark ? statusName[mark.status] : messages.map.unmarked}
-              </Text>
-            </View>
-            <View style={styles.statuses}>
-              {MARK_STATUSES.map((s) => {
-                const on = mark?.status === s;
-                return (
-                  <Pressable
-                    key={s}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                    onPress={() => onChoose(selected, s)}
-                    style={[
-                      styles.status,
-                      {
-                        backgroundColor: on ? theme.status[s].chipBackground : colors.surface,
-                        borderColor: on ? theme.status[s].mapStroke : colors.border,
-                      },
-                    ]}
-                  >
-                    <View style={[styles.swatch, { backgroundColor: theme.status[s].mapFill }]} />
-                    <Text
-                      style={[styles.label, { color: on ? theme.status[s].chipText : colors.text }]}
-                    >
-                      {statusName[s]}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Text style={[styles.small, { color: colors.textMuted }]}>
-              {messages.map.panelHint}
+      {selected && shape ? (
+        <View style={[styles.selection, { backgroundColor: colors.background }]}>
+          {shape.kind !== 'markable' ? (
+            <Text style={[styles.body, { color: colors.text }]}>
+              {shape.kind === 'territory' && shape.belongsTo
+                ? format(messages.map.territory, {
+                    place: name(shape.code),
+                    owner: name(shape.belongsTo),
+                  })
+                : format(messages.map.disputed, { place: name(shape.code) })}
             </Text>
-          </>
-        )}
-      </View>
+          ) : (
+            <>
+              <View style={styles.selectedHead}>
+                <Text
+                  style={[styles.title, { color: colors.accentText }]}
+                  accessibilityRole="header"
+                >
+                  {name(selected)}
+                </Text>
+                <Text
+                  style={[
+                    styles.chip,
+                    { color: colors.text, backgroundColor: colors.surfaceMuted },
+                  ]}
+                >
+                  {mark ? statusName[mark.status] : messages.map.unmarked}
+                </Text>
+              </View>
+              <View style={styles.statuses}>
+                {MARK_STATUSES.map((s) => {
+                  const on = mark?.status === s;
+                  return (
+                    <Pressable
+                      key={s}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      onPress={() => onChoose(selected, s)}
+                      style={[
+                        styles.status,
+                        {
+                          backgroundColor: on ? theme.status[s].chipBackground : colors.surface,
+                          borderColor: on ? theme.status[s].mapStroke : colors.border,
+                        },
+                      ]}
+                    >
+                      <View style={[styles.swatch, { backgroundColor: theme.status[s].mapFill }]} />
+                      <Text
+                        style={[
+                          styles.label,
+                          { color: on ? theme.status[s].chipText : colors.text },
+                        ]}
+                      >
+                        {statusName[s]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={[styles.small, { color: colors.textMuted }]}>
+                {messages.map.panelHint}
+              </Text>
+            </>
+          )}
+        </View>
+      ) : null}
 
       {saveFailed ? (
         <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
@@ -274,6 +325,19 @@ const styles = StyleSheet.create({
   label: nativeTextStyles.labelMd,
   small: nativeTextStyles.labelSm,
   body: nativeTextStyles.bodyMd,
+  tip: {
+    position: 'absolute',
+    bottom: nativeSpacing.xl + nativeSpacing.md,
+    start: nativeSpacing.sm,
+    end: nativeSpacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.sm,
+    borderRadius: nativeRadii.md,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs,
+    paddingVertical: nativeSpacing.sm,
+  },
+  tipText: { flex: 1 },
   beenOnly: {
     position: 'absolute',
     top: nativeSpacing.sm,

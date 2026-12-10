@@ -8,6 +8,9 @@ const { useRef } = require('react');
 
 const useSharedValue = (initial) => useRef({ value: initial }).current;
 const useAnimatedStyle = (style) => style();
+const useAnimatedRef = () => useRef(null);
+// No layout in tests: the pinch falls back to the platform's focal point.
+const measure = () => null;
 const createAnimatedComponent = (Component) => Component;
 const Animated = { View, createAnimatedComponent, call: () => undefined };
 
@@ -16,6 +19,8 @@ module.exports = {
   default: Animated,
   useSharedValue,
   useAnimatedStyle,
+  useAnimatedRef,
+  measure,
   createAnimatedComponent,
   useEvent: () => () => undefined,
   useComposedEventHandler: () => () => undefined,
