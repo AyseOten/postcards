@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { formatDateRange, tripCountdown } from '@postcards/app';
 import {
@@ -59,70 +60,79 @@ export function TripCard({
   const codes = tripCountries(trip);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
-      <View style={styles.top}>
-        <View style={styles.text}>
-          {past ? (
-            <View style={[styles.chip, { backgroundColor: theme.status.visited.chipBackground }]}>
-              <Text style={[styles.small, { color: theme.status.visited.chipText }]}>
-                ✓ {messages.trips.done}
-              </Text>
-            </View>
-          ) : countdown ? (
-            <View style={[styles.chip, { backgroundColor: theme.status.wishlist.chipBackground }]}>
-              <View style={[styles.dot, { backgroundColor: theme.status.wishlist.mapStroke }]} />
-              <Text style={[styles.small, { color: theme.status.wishlist.chipText }]}>
-                {countdown}
-              </Text>
+    <Link href={`/trip/${trip.id}`} asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={[trip.title, countdown, meta.join(' · ')].filter(Boolean).join(', ')}
+        // A child of <Link asChild> takes one style object.
+        style={StyleSheet.flatten([styles.card, { backgroundColor: colors.surface }])}
+      >
+        <View style={styles.top}>
+          <View style={styles.text}>
+            {past ? (
+              <View style={[styles.chip, { backgroundColor: theme.status.visited.chipBackground }]}>
+                <Text style={[styles.small, { color: theme.status.visited.chipText }]}>
+                  ✓ {messages.trips.done}
+                </Text>
+              </View>
+            ) : countdown ? (
+              <View
+                style={[styles.chip, { backgroundColor: theme.status.wishlist.chipBackground }]}
+              >
+                <View style={[styles.dot, { backgroundColor: theme.status.wishlist.mapStroke }]} />
+                <Text style={[styles.small, { color: theme.status.wishlist.chipText }]}>
+                  {countdown}
+                </Text>
+              </View>
+            ) : null}
+            <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
+              {trip.title}
+            </Text>
+            <Text style={[styles.body, { color: colors.textMuted }]}>{meta.join(' · ')}</Text>
+          </View>
+          {codes.length ? (
+            <View style={styles.codes}>
+              {codes.slice(0, 3).map((code) => (
+                <Text
+                  key={code}
+                  style={[
+                    styles.code,
+                    { backgroundColor: colors.background, color: colors.accentText },
+                  ]}
+                  accessibilityLabel={name(code)}
+                >
+                  {code}
+                </Text>
+              ))}
             </View>
           ) : null}
-          <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
-            {trip.title}
-          </Text>
-          <Text style={[styles.body, { color: colors.textMuted }]}>{meta.join(' · ')}</Text>
         </View>
-        {codes.length ? (
-          <View style={styles.codes}>
-            {codes.slice(0, 3).map((code) => (
-              <Text
-                key={code}
-                style={[
-                  styles.code,
-                  { backgroundColor: colors.background, color: colors.accentText },
-                ]}
-                accessibilityLabel={name(code)}
-              >
-                {code}
-              </Text>
-            ))}
+        {!past && strip.length ? (
+          <View style={[styles.strip, { backgroundColor: colors.mapOcean }]}>
+            <Text
+              style={[styles.small, styles.stripText, { color: colors.accentText }]}
+              numberOfLines={1}
+            >
+              {strip.join(' · ')}
+            </Text>
+            {!undated ? (
+              <Svg width={56} height={16} viewBox="0 0 64 18" accessible={false}>
+                <Path
+                  d="M5,13 Q32,2 59,13"
+                  fill="none"
+                  stroke={theme.status.wishlist.mapStroke}
+                  strokeWidth={1.8}
+                  strokeDasharray="3 3"
+                  strokeLinecap="round"
+                />
+                <Circle cx={5} cy={13} r={2.2} fill={colors.accentText} />
+                <Circle cx={59} cy={13} r={2.2} fill={theme.status.wishlist.mapStroke} />
+              </Svg>
+            ) : null}
           </View>
         ) : null}
-      </View>
-      {!past && strip.length ? (
-        <View style={[styles.strip, { backgroundColor: colors.mapOcean }]}>
-          <Text
-            style={[styles.small, styles.stripText, { color: colors.accentText }]}
-            numberOfLines={1}
-          >
-            {strip.join(' · ')}
-          </Text>
-          {!undated ? (
-            <Svg width={56} height={16} viewBox="0 0 64 18" accessible={false}>
-              <Path
-                d="M5,13 Q32,2 59,13"
-                fill="none"
-                stroke={theme.status.wishlist.mapStroke}
-                strokeWidth={1.8}
-                strokeDasharray="3 3"
-                strokeLinecap="round"
-              />
-              <Circle cx={5} cy={13} r={2.2} fill={colors.accentText} />
-              <Circle cx={59} cy={13} r={2.2} fill={theme.status.wishlist.mapStroke} />
-            </Svg>
-          ) : null}
-        </View>
-      ) : null}
-    </View>
+      </Pressable>
+    </Link>
   );
 }
 

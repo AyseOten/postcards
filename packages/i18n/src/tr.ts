@@ -901,6 +901,8 @@ export const tr = {
     removedStop: '{country} çıkarıldı',
     removedTrip: '"{title}" silindi',
     deleteTrip: 'Seyahati sil',
+    /** Empties an optional date on the phone (2026-12-10). */
+    clearDate: 'Temizle',
     /** Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10). */
     suggestionsTitle: 'Haritandaki ülkeler',
     suggestionsHint: 'Gittiğin bu ülkeler henüz bir seyahatte değil. Tarih ya da anı eklersen seyahatin olur.',

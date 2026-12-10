@@ -20,6 +20,10 @@ function Pages() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ title: messages.settings.title }} />
+      <Stack.Screen
+        name="trip/[id]"
+        options={{ title: '', headerBackTitle: messages.trips.back }}
+      />
     </Stack>
   );
 }
