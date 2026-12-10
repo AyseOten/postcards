@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useBusy } from '@postcards/app';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -47,15 +48,19 @@ export function DocumentsCard({
     if (result.ok) return setProblem(undefined);
     setProblem(format(t.refused[result.reason], { name }));
   };
+  // Copying a file takes a moment: the button waits, and a second file waits for the first.
+  const { busy, run } = useBusy();
   const addPicked = async (picked: PickedPhoneFile | undefined) => {
     if (!picked) return;
-    try {
-      say(await documents.add(tripId, picked), picked.name);
-    } catch {
-      // The phone refused to copy it (storage full…): say so, as on the web.
-      setProblem(t.saveFailed);
-    }
-    reload();
+    await run(async () => {
+      try {
+        say(await documents.add(tripId, picked), picked.name);
+      } catch {
+        // The phone refused to copy it (storage full…): say so, as on the web.
+        setProblem(t.saveFailed);
+      }
+      reload();
+    });
   };
   const fromCamera = async () => {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -187,7 +192,7 @@ export function DocumentsCard({
             ? ` · ${format(t.usage, { used: size(used), max: size(DOCUMENTS_MAX_BYTES) })}`
             : ''}
         </Text>
-        <Button label={t.add} onPress={add} />
+        <Button label={busy ? t.adding : t.add} onPress={add} disabled={busy} />
       </View>
     </Card>
   );

@@ -68,6 +68,7 @@ import { RowMenu } from './RowMenu';
 import { useCountdown, useDateRange } from './TripsView';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
+import { BusyForm } from '../BusyForm';
 
 interface Undo {
   text: string;
@@ -768,12 +769,12 @@ function TripHeadForm({
   const [end, setEnd] = useState(trip.end ?? '');
   const endBeforeStart = Boolean(start && end && end < start);
   return (
-    <form
+    <BusyForm
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();
         // Blank dates are cleared: undefined values are dropped by editTrip.
-        void onSave({ title, start: start || undefined, end: end || undefined });
+        return onSave({ title, start: start || undefined, end: end || undefined });
       }}
       onKeyDown={(event) => event.key === 'Escape' && onCancel()}
     >
@@ -823,7 +824,7 @@ function TripHeadForm({
           {messages.trips.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 
@@ -953,10 +954,10 @@ function StopForm({
   }
 
   return (
-    <form
+    <BusyForm
       className={styles.form}
       aria-label={messages.trips.addStop}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => event.key === 'Escape' && onCancel()}
     >
       <div className={styles.fields}>
@@ -1026,7 +1027,7 @@ function StopForm({
           {messages.trips.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 
@@ -1171,10 +1172,10 @@ function FlightDetails({
   );
 
   return (
-    <form
+    <BusyForm
       className={styles.form}
       aria-label={format(t.detailsFor, { route: `${flight.from} → ${flight.to}` })}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => event.key === 'Escape' && onCancel()}
     >
       <div className={styles.fields}>
@@ -1216,7 +1217,7 @@ function FlightDetails({
           {messages.trips.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 
@@ -1270,11 +1271,11 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
   }
 
   return (
-    <form
+    <BusyForm
       key={key}
       className={styles.form}
       aria-label={messages.trips.addFlight}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
     >
       <div className={styles.fields}>
@@ -1327,6 +1328,6 @@ function AddFlight({ onAdd }: { onAdd: (flight: Flight) => Promise<boolean> }) {
           {messages.trips.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }

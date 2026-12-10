@@ -17,6 +17,7 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { money, useMoney } from '../useMoney';
 import { RowMenu } from './RowMenu';
 import styles from './Trips.module.css';
+import { BusyForm } from '../BusyForm';
 
 /**
  * A trip's spending (Phase 3 spec §5.6): expenses in any currency, the total and the split by
@@ -246,10 +247,10 @@ function ExpenseForm({
   }
 
   return (
-    <form
+    <BusyForm
       className={styles.form}
       aria-label={messages.trips.addExpense}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => event.key === 'Escape' && onCancel()}
     >
       <div className={styles.fields}>
@@ -313,6 +314,6 @@ function ExpenseForm({
           {messages.trips.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }

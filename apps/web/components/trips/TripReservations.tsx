@@ -19,6 +19,7 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { TimeField } from '../TimeField';
 import { RowMenu } from './RowMenu';
 import styles from './TripReservations.module.css';
+import { BusyForm } from '../BusyForm';
 
 type Draft = Omit<Reservation, 'id'>;
 const EMPTY: Draft = { kind: 'hotel', name: '' };
@@ -224,10 +225,10 @@ export function TripReservations({
       )}
 
       {editing !== undefined ? (
-        <form
+        <BusyForm
           className={styles.form}
           aria-label={editing ? t.editTitle : t.add}
-          onSubmit={(event) => void submit(event)}
+          onSubmit={submit}
         >
           <div className={styles.kinds} role="radiogroup" aria-label={t.kind}>
             {RESERVATION_KINDS.map((kind) => (
@@ -337,7 +338,7 @@ export function TripReservations({
               {messages.trips.cancel}
             </button>
           </div>
-        </form>
+        </BusyForm>
       ) : (
         reservations.length < RESERVATIONS_MAX && (
           <div className={styles.actions}>

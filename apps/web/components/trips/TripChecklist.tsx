@@ -19,6 +19,7 @@ import { track } from '../../lib/analytics';
 import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './TripChecklist.module.css';
+import { BusyForm } from '../BusyForm';
 
 /**
  * "Hazırlık" (Phase 3.5 spec §5.2, Stitch design 2026-12-09): the trip's checklist by group,
@@ -202,7 +203,7 @@ export function TripChecklist({
       )}
 
       {adding && (
-        <form className={styles.form} onSubmit={(event) => void add(event)}>
+        <BusyForm className={styles.form} onSubmit={add}>
           <label htmlFor={inputId} className="visually-hidden">
             {t.itemLabel}
           </label>
@@ -233,7 +234,7 @@ export function TripChecklist({
           <button type="button" className={styles.ghost} onClick={() => setAdding(false)}>
             {messages.trips.cancel}
           </button>
-        </form>
+        </BusyForm>
       )}
 
       {copying && (
@@ -332,10 +333,10 @@ function ItemEditor({
   }
 
   return (
-    <form
+    <BusyForm
       className={styles.editor}
       aria-label={format(t.editTitle, { item: item.text })}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => event.key === 'Escape' && onCancel()}
     >
       <label className={styles.editField} htmlFor={`${id}-text`}>
@@ -395,6 +396,6 @@ function ItemEditor({
           {messages.trips.cancel}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }

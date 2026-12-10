@@ -181,6 +181,7 @@ export function TripDocuments({
               type="button"
               className={styles.add}
               disabled={busy}
+              aria-busy={busy || undefined}
               onClick={() => input.current?.click()}
             >
               {t.add}

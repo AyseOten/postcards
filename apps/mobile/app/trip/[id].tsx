@@ -133,7 +133,7 @@ export default function TripScreen() {
         editingDates={editingDates}
         onEditDates={setEditingDates}
         onSaveDates={(dates) =>
-          void change({ start: dates.start, end: dates.end }).then((ok) => {
+          change({ start: dates.start, end: dates.end }).then((ok) => {
             if (ok) setEditingDates(false);
           })
         }

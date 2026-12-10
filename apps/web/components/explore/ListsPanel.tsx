@@ -29,6 +29,7 @@ import { UndoToast } from '../map/UndoToast';
 import { RoutesEditor } from './RoutesEditor';
 import { ShareListPanel } from './ShareListPanel';
 import styles from './ListsPanel.module.css';
+import { BusyForm } from '../BusyForm';
 
 type SingleKind = Exclude<ListKind, 'route'>;
 const KINDS: readonly SingleKind[] = ['buy', 'eat', 'see'];
@@ -305,7 +306,7 @@ function ListEditor({
         </ol>
       )}
 
-      <form className={styles.add} data-bar onSubmit={(event) => void add(event)}>
+      <BusyForm className={styles.add} data-bar onSubmit={add}>
         <label htmlFor={inputId} className="visually-hidden">
           {format(messages.lists.addLabel, { list: messages.lists.kinds[kind] })}
         </label>
@@ -331,7 +332,7 @@ function ListEditor({
           </span>
           {messages.lists.add}
         </button>
-      </form>
+      </BusyForm>
       {!full && suggestions.length > 0 && (
         <div className={styles.suggestions}>
           <p className={styles.suggestionsLabel}>{messages.lists.suggested}</p>
@@ -434,11 +435,11 @@ function EditItem({
   const nameTooLong = [...name.trim()].length > ITEM_NAME_MAX_LENGTH;
   const noteTooLong = [...note.trim()].length > ITEM_NOTE_MAX_LENGTH;
   return (
-    <form
+    <BusyForm
       className={styles.edit}
       onSubmit={(event) => {
         event.preventDefault();
-        void onSave({ name, ...(note.trim() ? { note } : {}) });
+        return onSave({ name, ...(note.trim() ? { note } : {}) });
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
@@ -487,7 +488,7 @@ function EditItem({
           {messages.lists.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 
