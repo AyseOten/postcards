@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {
   editPostcard,
@@ -21,6 +21,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { showMenu } from '../ui/ActionMenu';
 
 /**
  * "Anılar" on the phone's trip page (the owner's Stitch design; memories are written in trips,
@@ -62,7 +63,7 @@ export function MemoriesCard({
       : (date ?? messages.memories.undated);
 
   const menu = (memory: Postcard) =>
-    Alert.alert(when(memory.date), undefined, [
+    showMenu(when(memory.date), undefined, [
       { text: messages.memories.edit, onPress: () => setEditing(memory.id) },
       { text: messages.memories.remove, style: 'destructive', onPress: () => onRemove(memory) },
       { text: messages.trips.cancel, style: 'cancel' },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { money, newId, notifyDataChanged, useMarks, useMemories, useTrips } from '@postcards/app';
 import { retireAutoTripsOnce } from '@postcards/data';
 import {
@@ -33,6 +33,7 @@ import { YearRecap } from '../../src/trips/YearRecap';
 import { Button } from '../../src/ui/Button';
 import { RangeCalendar } from '../../src/ui/RangeCalendar';
 import { SearchField } from '../../src/ui/SearchField';
+import { showMenu } from '../../src/ui/ActionMenu';
 
 type Filter = 'all' | 'upcoming' | 'undated' | 'past';
 const FILTERS: readonly Filter[] = ['all', 'upcoming', 'undated', 'past'];
@@ -57,7 +58,7 @@ export default function TripsTab() {
     router.push(next === 'dates' ? `/trip/${trip.id}?edit=dates` : `/trip/${trip.id}?memory=new`);
   };
   const askSuggestion = (code: CountryCode) =>
-    Alert.alert(name(code), format(messages.trips.suggestionText, { country: name(code) }), [
+    showMenu(name(code), format(messages.trips.suggestionText, { country: name(code) }), [
       { text: messages.trips.cancel, style: 'cancel' },
       { text: messages.memories.add, onPress: () => void fromSuggestion(code, 'memory') },
       { text: messages.trips.suggestionDates, onPress: () => void fromSuggestion(code, 'dates') },

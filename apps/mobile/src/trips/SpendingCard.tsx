@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { money, newId } from '@postcards/app';
 import {
   convert,
@@ -17,6 +17,7 @@ import { useMoney } from '../money';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { showMenu } from '../ui/ActionMenu';
 
 /**
  * "Harcamalar" on the phone (Phase 3 spec §5.6, the owner's Stitch design): the total in the
@@ -81,7 +82,7 @@ export function SpendingCard({
   };
 
   const menu = (expense: Expense, amount: string) =>
-    Alert.alert(amount, undefined, [
+    showMenu(amount, undefined, [
       {
         text: messages.trips.remove,
         style: 'destructive',

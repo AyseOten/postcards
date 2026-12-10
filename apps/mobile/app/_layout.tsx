@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useMemo } from 'react';
 import { I18nProvider, deviceLocale, useI18n } from '../src/i18n';
 import { useTheme } from '../src/theme';
+import { MenuHost } from '../src/ui/ActionMenu';
 
 function Pages() {
   const { messages } = useI18n();
@@ -36,6 +37,7 @@ export default function RootLayout() {
       <I18nProvider locale={locale}>
         <StatusBar style="auto" />
         <Pages />
+        <MenuHost />
       </I18nProvider>
     </GestureHandlerRootView>
   );

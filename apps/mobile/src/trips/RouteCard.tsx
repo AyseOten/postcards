@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatDateRange, newId } from '@postcards/app';
 import {
   FLIGHTS_MAX,
@@ -27,6 +27,7 @@ import { Card } from '../ui/Card';
 import { DateField } from '../ui/DateField';
 import { SearchField } from '../ui/SearchField';
 import { TimeField } from '../ui/TimeField';
+import { showMenu } from '../ui/ActionMenu';
 
 type Editing = { kind: 'stop'; id?: string } | { kind: 'flight'; id?: string } | undefined;
 
@@ -68,7 +69,7 @@ export function RouteCard({
     void onChange({ stops });
   };
   const stopMenu = (stop: TripStop, index: number) =>
-    Alert.alert(stop.place ?? name(stop.countryCode), undefined, [
+    showMenu(stop.place ?? name(stop.countryCode), undefined, [
       { text: messages.trips.edit, onPress: () => setEditing({ kind: 'stop', id: stop.id }) },
       ...(index > 0 ? [{ text: messages.trips.up, onPress: () => moveStop(index, -1) }] : []),
       ...(index < trip.stops.length - 1
@@ -91,7 +92,7 @@ export function RouteCard({
       { text: messages.trips.cancel, style: 'cancel' as const },
     ]);
   const flightMenu = (flight: Flight) =>
-    Alert.alert(`${flight.from} → ${flight.to}`, undefined, [
+    showMenu(`${flight.from} → ${flight.to}`, undefined, [
       { text: messages.trips.edit, onPress: () => setEditing({ kind: 'flight', id: flight.id }) },
       {
         text: messages.trips.remove,
