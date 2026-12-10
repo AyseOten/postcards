@@ -1,0 +1,42 @@
+# 0035. The mobile app shares the data layer and the React logic; only screens are new
+
+Date: 2026-12-10 · Status: proposed (waiting for the product owner)
+
+## Context
+Phase 6 adds an Expo app (ARCHITECTURE.md §2). The web already has pure rules in
+`packages/core`, repositories, an outbox and a sync engine in `packages/data`, texts and tokens.
+The local repositories read and write through a small synchronous `KeyValueStorage`
+(`localStorage` on the web). The data hooks and the sync provider live in `apps/web` but use
+no DOM. Documents use IndexedDB.
+
+## Decision
+- **Storage:** `react-native-mmkv` behind `KeyValueStorage`. It is synchronous like
+  `localStorage`, so every local repository, the outbox and the sync engine run on the phone
+  unchanged, with the same keys.
+- **React logic:** a new `packages/app` holds the data hooks, `useDataVersion` and the sync
+  provider's logic, moved out of `apps/web`; both apps import them. It may import React but
+  no DOM or React Native APIs.
+- **Documents:** a file-system implementation of `DocumentsRepository` (expo-file-system),
+  same interface, still device only.
+- **Sign-in:** native Google and Apple sign-in, then Supabase `signInWithIdToken`; sessions in
+  secure storage.
+- **Server routes:** the app calls the web's `/api/weather` and `/api/rates` instead of the
+  outside services, so keys, User-Agents and caches stay on our server.
+
+## Alternatives considered
+- **AsyncStorage.** The usual React Native store, but asynchronous: every local repository and
+  the sync engine would need a second, async code path.
+- **SQLite (expo-sqlite) now.** Better for very large data and queries, but the data is small
+  (hundreds of records) and the repositories are already written for a key–value store; it can
+  come later behind the same interfaces.
+- **A web view wrapper.** Fast to ship, but fails App Store 4.2 (minimum functionality) and
+  gives a poor offline map.
+
+## Consequences
+- One data layer and one sync behaviour on both platforms; a bug fixed once is fixed twice.
+- Moving the hooks is a refactor of the web first; the web's tests guard it.
+- New dependencies for `apps/mobile` (each with its reason in its PR): expo and expo-router,
+  react-native-mmkv, react-native-svg, react-native-gesture-handler, react-native-reanimated,
+  expo-secure-store, expo-apple-authentication, a native Google sign-in module,
+  expo-file-system, expo-document-picker, expo-image-picker, expo-sharing,
+  react-native-view-shot.
