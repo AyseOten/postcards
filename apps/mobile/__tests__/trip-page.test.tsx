@@ -18,6 +18,8 @@ jest.mock('expo-sqlite/kv-store', () => ({
   },
 }));
 
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
+
 const m = getMessages('tr');
 const day = (offset: number) => localDay(new Date(Date.now() + offset * 86_400_000));
 
@@ -137,5 +139,68 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(made?.stops).toEqual([expect.objectContaining({ countryCode: 'DE' })]);
     expect(screen).toHavePathname(`/trip/${made?.id}`);
     alert.mockRestore();
+  });
+
+  it('starts the checklist from the suggested list and ticks an item', async () => {
+    await seed({
+      id: 'up',
+      title: 'Kış Viyanası',
+      start: day(20),
+      end: day(24),
+      stops: [{ id: 's', countryCode: 'AT' }],
+    });
+    await open('/trip/up');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${m.prep.title}`) })),
+    );
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.prep.addSuggested })),
+    );
+    const passport = screen.getByRole('checkbox', { name: m.prep.suggested.passport });
+    await act(async () => fireEvent.press(passport));
+    const trip = (await stores.trips.list()).find((t) => t.id === 'up');
+    expect(trip?.checklist).toHaveLength(10);
+    expect(trip?.checklist?.find((i) => i.text === m.prep.suggested.passport)?.done).toBe(true);
+    expect(screen.getByRole('button', { name: new RegExp(`1/10 hazır`) })).toBeOnTheScreen();
+  });
+
+  it('adds a reservation and copies its confirmation code', async () => {
+    const Clipboard = jest.requireMock('expo-clipboard') as { setStringAsync: jest.Mock };
+    await seed({
+      id: 'rs',
+      title: 'Tokyo',
+      start: day(10),
+      end: day(14),
+      stops: [{ id: 's', countryCode: 'JP' }],
+    });
+    await open('/trip/rs');
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.reservations.title}`) }),
+      ),
+    );
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.reservations.addButton })),
+    );
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.reservations.name), 'Park Hotel Tokyo'),
+    );
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.reservations.confirmation), 'JP-849201'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    const trip = (await stores.trips.list()).find((t) => t.id === 'rs');
+    expect(trip?.reservations).toEqual([
+      expect.objectContaining({
+        kind: 'hotel',
+        name: 'Park Hotel Tokyo',
+        confirmation: 'JP-849201',
+      }),
+    ]);
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: 'Onay kodunu kopyala: JP-849201' })),
+    );
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('JP-849201');
+    expect(screen.getByText(m.reservations.copied)).toBeOnTheScreen();
   });
 });
