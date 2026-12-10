@@ -336,7 +336,7 @@ describe('a trip (Phase 3 spec §5.2)', () => {
           updatedAt: at,
         },
       ],
-      upsert: async () => {},
+      upsert: jest.fn(async () => {}),
       remove: async () => {},
     } as unknown as ListsRepository;
     render(
@@ -395,6 +395,34 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     expect(within(places).getByRole('link', { name: /^Portekiz listelerini aç/ })).toHaveAttribute(
       'href',
       '/tr/explore/pt#lists',
+    );
+    // Ticked here, the same list as on the country page.
+    await act(async () => {
+      fireEvent.click(within(places).getByRole('checkbox', { name: /Belém/ }));
+    });
+    expect(lists.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        countryCode: 'PT',
+        items: expect.arrayContaining([expect.objectContaining({ name: 'Belém', done: true })]),
+      }),
+    );
+    // "+ Ekle": to the chosen stop's country (İspanya), in the chosen list.
+    fireEvent.click(within(places).getByRole('button', { name: `+ ${m.trips.placesAdd}` }));
+    fireEvent.change(within(places).getByRole('textbox', { name: m.trips.placesName }), {
+      target: { value: 'Pintxos' },
+    });
+    fireEvent.change(within(places).getByRole('combobox', { name: m.trips.placesKind }), {
+      target: { value: 'eat' },
+    });
+    await act(async () => {
+      fireEvent.click(within(places).getByRole('button', { name: m.trips.placesAdd }));
+    });
+    expect(lists.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        countryCode: 'ES',
+        kind: 'eat',
+        items: [expect.objectContaining({ name: 'Pintxos', done: false })],
+      }),
     );
   });
 

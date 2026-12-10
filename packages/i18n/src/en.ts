@@ -1000,6 +1000,10 @@ export const en: Messages = {
     placesMeta: '{count} items · {places}',
     placesEmpty:
       'No lists for these countries yet. Add places to see, eat and buy on a country page.',
+    placesAdd: 'Add',
+    placesName: 'What to add?',
+    placesKind: 'List',
+    placesCountry: 'Country',
     placesOpen: 'Open the lists for {country}',
     legendFlight: 'Flight',
     legendGround: 'Train / road',

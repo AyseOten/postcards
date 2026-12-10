@@ -1702,6 +1702,25 @@ a.recapFlag::after {
   display: grid;
   gap: var(--space-md);
   min-width: 0;
+  /* Cards inside choose their own layout from the column's width (TripChecklist). */
+  container: trip-column / inline-size;
+}
+
+/* One column on narrow screens: the map, then the stops and the rest of the end side, then
+   Hazırlık, Harcamalar and Hava ve saat (2026-12-10: the stops came last on phones). */
+@media (max-width: 55.99rem) {
+  .tripAside,
+  .tripMain {
+    display: contents;
+  }
+
+  .tripMain > * {
+    order: 1;
+  }
+
+  .tripAside > :not(.mapCard) {
+    order: 2;
+  }
 }
 
 @media (min-width: 56rem) {
@@ -1729,12 +1748,6 @@ a.recapFlag::after {
 .mapCard figure {
   border: 0;
   border-radius: var(--radius-lg);
-}
-
-@media (min-width: 56rem) {
-  .mapCard figure {
-    aspect-ratio: 1 / 1;
-  }
 }
 
 .mapEmpty {

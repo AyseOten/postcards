@@ -82,7 +82,7 @@ Android sonraya kaldı.
 | T17 | Belge ekle: kamera, fotoğraflar, dosyalar; 10 MB'tan büyük; PDF olmayan | Uygun olan eklenir; olmayanın adı ve sebebi yazar | | |
 | T18 | Belgeyi aç, sil ve geri al | Telefonun önizlemesi açılır; geri al çalışır | | |
 | T19 | Cihazın alanı doluyken belge ekle | "Kaydedilemedi" yazar; düğme takılı kalmaz | | |
-| T20 | Yerler & alınacaklar | Ülkelerin listeleri türlerine göre; web'de bağlantı ülke sayfasındaki listelere gider | | |
+| T20 | Yerler & alınacaklar: aç, bir maddeyi işaretle, "+ Ekle" ile ekle | Ülkelerin listeleri ikonlu satırlarda; işaret ve yeni madde ülke sayfasında da görünür; ekleme seçili durağın ülkesine | | |
 | T21 | "Harita" düğmesi (telefon) | Harita tam ekran; "Liste" ile geri döner | — | |
 
 ## 5. Keşfet, ülke sayfası, listeler (yalnızca web; telefonda Keşfet sonra)

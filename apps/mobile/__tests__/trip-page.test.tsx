@@ -389,6 +389,21 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.kinds.see}`) })),
     );
     expect(screen.getByText(/Belém$/)).toBeOnTheScreen();
+    // Ticked here, the same list as on the country page.
+    await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Belém' })));
+    let saved = (await stores.lists.list()).find((l) => l.id === 'pt-see');
+    expect(saved?.items[0]?.done).toBe(true);
+    // "+ Ekle" adds to the chosen stop's country.
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.placesAdd}` })),
+    );
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.trips.placesName), 'Pastel de nata'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.lists.kinds.eat })));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.placesAdd })));
+    saved = (await stores.lists.list()).find((l) => l.countryCode === 'PT' && l.kind === 'eat');
+    expect(saved?.items.map((i) => i.name)).toEqual(['Pastel de nata']);
   });
 
   it('asks for the first stop when the trip has none', async () => {
