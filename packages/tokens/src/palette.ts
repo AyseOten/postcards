@@ -89,7 +89,7 @@ export const palette = {
   slate: '#4F6D8F', // extra tone 1: compare "only you", stamp ink
   livedBlue: '#264F80', // "Yaşadım" fill: navy blue, far from teal in hue and lightness (2026-12-07)
   livedInk: '#132F4A', // "Yaşadım" outline and chip text
-  livedBlueNight: '#3F6FA8', // "Yaşadım" fill on dark
+  livedBlueNight: '#5A8AC6', // "Yaşadım" fill on dark (lighter 2026-12-10: it sank into the dark land)
   livedLineNight: '#C9DCF2', // "Yaşadım" outline on dark
   slatePaper: '#E7EDF4',
   sandPaper: '#FBF1D9',

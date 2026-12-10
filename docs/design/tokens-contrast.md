@@ -28,7 +28,7 @@ WCAG 2.2 SC 1.4.3, AA: at least 4.5:1 for normal text.
 | dangerText / surface | `#B42318` / `#FFFFFF` | 6.57 | ✅ | `#F2877A` / `#16212E` | 6.60 | ✅ |
 | visited: chipText / chipBackground | `#0D5552` / `#E3F2F1` | 7.48 | ✅ | `#8EDBD4` / `#1A3C45` | 7.45 | ✅ |
 | visited: background / mapStroke (selected tile) | `#F6F8FB` / `#0D5552` | 8.10 | ✅ | `#0E1621` / `#8EDBD4` | 11.45 | ✅ |
-| lived: chipText / chipBackground | `#132F4A` / `#E5EAF0` | 11.32 | ✅ | `#C9DCF2` / `#20354D` | 8.94 | ✅ |
+| lived: chipText / chipBackground | `#132F4A` / `#E5EAF0` | 11.32 | ✅ | `#C9DCF2` / `#273B54` | 8.15 | ✅ |
 | lived: background / mapStroke (selected tile) | `#F6F8FB` / `#132F4A` | 12.87 | ✅ | `#0E1621` / `#C9DCF2` | 12.99 | ✅ |
 | wishlist: chipText / chipBackground | `#243447` / `#FDEEEA` | 11.22 | ✅ | `#E6EDF5` / `#3A353E` | 10.12 | ✅ |
 | wishlist: background / mapStroke (selected tile) | `#F6F8FB` / `#A9402D` | 5.71 | ✅ | `#0E1621` / `#F9B9AC` | 10.87 | ✅ |
@@ -73,7 +73,7 @@ Shown for design decisions only. Status is also shown as text (legend, panel, li
 | Pair | Light colors | Light ratio | AA | Dark colors | Dark ratio | AA |
 | --- | --- | --- | --- | --- | --- | --- |
 | visited: mapFill / mapLand | `#147D78` / `#E8EEF4` | 4.24 | – | `#2AA79F` / `#243243` | 4.42 | – |
-| lived: mapFill / mapLand | `#264F80` / `#E8EEF4` | 7.15 | – | `#3F6FA8` / `#243243` | 2.51 | – |
+| lived: mapFill / mapLand | `#264F80` / `#E8EEF4` | 7.15 | – | `#5A8AC6` / `#243243` | 3.65 | – |
 | wishlist: mapFill / mapLand | `#F9B9AC` / `#E8EEF4` | 1.43 | – | `#E98D7C` / `#243243` | 5.31 | – |
 | mapUnavailable / mapLand | `#C5CED9` / `#E8EEF4` | 1.36 | – | `#1B2633` / `#243243` | 1.18 | – |
 | mapLand / mapOcean | `#E8EEF4` / `#D6E2EE` | 1.12 | – | `#243243` / `#0B1622` | 1.40 | – |
@@ -88,8 +88,8 @@ CIE76 ΔE between map fills as seen with each vision type (Machado et al. 2009, 
 | light | protanopia | 32.4 | 31.2 | 59.9 | 22.2 |
 | light | deuteranopia | 29.6 | 45.1 | 72.7 | 24.6 |
 | light | tritanopia | 18.0 | 69.1 | 69.7 | 36.9 |
-| dark | normal | 49.9 | 74.1 | 70.6 | 34.5 |
-| dark | protanopia | 36.9 | 18.5 | 53.6 | 34.8 |
-| dark | deuteranopia | 33.1 | 37.7 | 70.4 | 34.9 |
-| dark | tritanopia | 21.0 | 89.2 | 82.0 | 31.8 |
+| dark | normal | 47.5 | 74.1 | 68.9 | 43.3 |
+| dark | protanopia | 34.2 | 18.5 | 52.2 | 43.9 |
+| dark | deuteranopia | 30.2 | 37.7 | 67.7 | 40.7 |
+| dark | tritanopia | 12.5 | 89.2 | 83.5 | 42.1 |
 
