@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lizbon &amp; Porto — Postcards</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimal Contextual Top Nav -->
+    <nav aria-label="Üst gezinme" class="flex items-center justify-between">
+      <a href="#seyahatlerim" class="inline-flex items-center gap-1.5 text-light-on-surface-secondary hover:text-light-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Seyahatlerim</span>
+      </a>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Postcards</span>
+    </nav>
+
+    <!-- 1. Header & Route Map Card -->
+    <header data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="chip-visited" data-component-type="chip" data-component-variant="assist" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-teal-tint text-light-on-teal-tint font-label text-label-lg">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg">Tamamlandı</span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><svg class="inline-block w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="7" height="12" fill="#006600"></rect><rect x="7" width="11" height="12" fill="#FF0000"></rect><circle cx="7" cy="6" r="2.3" fill="#FFCC00"></circle></svg> Portekiz</span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-light-primary text-balance" data-design-text-token="headline-lg">Lizbon &amp; Porto</h1>
+          <p class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">14–21 Eylül 2026 · 7 gece</p>
+        </div>
+
+        <button type="button" onclick="toggleMenu(&#39;trip-menu-m2&#39;)" aria-haspopup="true" aria-expanded="false" aria-controls="trip-menu-m2" aria-label="Seyahat seçenekleri" class="w-9 h-9 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+        </button>
+      </div>
+
+      <!-- Small Route Map -->
+      <div class="relative w-full h-32 rounded-lg bg-light-map-surface overflow-hidden">
+        <svg viewBox="0 0 360 128" class="w-full h-full" role="img" aria-label="İstanbul, Lizbon ve Porto rota haritası">
+          <path d="M46,38 Q76,24 124,30 T188,42 Q220,50 238,70 T204,88 Q158,86 124,76 T60,64 Z" fill="#C7D7E8" opacity="0.7"></path>
+          <path d="M238,48 Q270,42 302,54 T332,76 Q310,90 276,84 T238,68 Z" fill="#C7D7E8" opacity="0.7"></path>
+          <path d="M286,66 Q176,18 68,62" fill="none" stroke="#F27A65" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"></path>
+          <path d="M68,62 Q64,50 70,42" fill="none" stroke="#F27A65" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="286" cy="66" r="4" fill="#183B56"></circle>
+          <circle cx="286" cy="66" r="1.8" fill="#FFFFFF"></circle>
+          <circle cx="68" cy="62" r="4" fill="#147D78"></circle>
+          <circle cx="68" cy="62" r="1.8" fill="#FFFFFF"></circle>
+          <circle cx="70" cy="42" r="4" fill="#F27A65"></circle>
+          <circle cx="70" cy="42" r="1.8" fill="#FFFFFF"></circle>
+        </svg>
+        <div class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded bg-light-surface/90 text-light-primary font-label text-label-sm tabular-nums">
+          <span data-design-text-token="label-sm">IST → LIS → OPO · 2 durak</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg">
+
+      <!-- 2. Rota -->
+      <section aria-labelledby="rota-heading-m2" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="rota-heading-m2" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Rota</h2>
+          <span class="font-label text-label-sm text-light-on-teal-tint bg-light-teal-tint px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="label-sm">2/2 ziyaret edildi</span>
+        </div>
+
+        <ol class="relative flex flex-col gap-gutter-md">
+          <div class="absolute left-3.5 top-4 bottom-4 w-px bg-light-border" aria-hidden="true"></div>
+
+          <li class="relative flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-muted-surface text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">flight_takeoff</span>
+              </span>
+              <span class="font-body text-body-md text-light-on-surface font-medium tabular-nums" data-design-text-token="body-md">IST → LIS · 14 Eyl · TK 1759</span>
+            </div>
+            <button type="button" aria-label="Uçuş işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-teal text-light-on-teal font-label text-label-lg inline-flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="label-lg">1</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-lg text-light-primary font-semibold" data-design-text-token="body-lg"><svg class="inline-block w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="7" height="12" fill="#006600"></rect><rect x="7" width="11" height="12" fill="#FF0000"></rect><circle cx="7" cy="6" r="2.3" fill="#FFCC00"></circle></svg> Lizbon</span>
+                <span class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">Portekiz · 14–18 Eyl · 4 gece</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Durak işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-teal text-light-on-teal font-label text-label-lg inline-flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="label-lg">2</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-lg text-light-primary font-semibold" data-design-text-token="body-lg"><svg class="inline-block w-4 h-3 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="7" height="12" fill="#006600"></rect><rect x="7" width="11" height="12" fill="#FF0000"></rect><circle cx="7" cy="6" r="2.3" fill="#FFCC00"></circle></svg> Porto</span>
+                <span class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">Portekiz · 18–21 Eyl · 3 gece</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Durak işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="relative flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="relative z-10 w-7 h-7 rounded-full bg-light-muted-surface text-light-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">flight_land</span>
+              </span>
+              <span class="font-body text-body-md text-light-on-surface font-medium tabular-nums" data-design-text-token="body-md">OPO → IST · 21 Eyl · TK 1450</span>
+            </div>
+            <button type="button" aria-label="Uçuş işlemleri" class="w-8 h-8 rounded-sm text-light-on-surface-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </button>
+          </li>
+        </ol>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg">
+            <span data-design-text-token="label-lg">+ Durak ekle</span>
+          </button>
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-9 px-3 rounded bg-transparent text-light-primary inline-flex items-center justify-center font-label text-label-lg">
+            <span data-design-text-token="label-lg">+ Uçuş ekle</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Harcamalar -->
+      <section aria-labelledby="harcamalar-heading-m2" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 id="harcamalar-heading-m2" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Harcamalar</h2>
+          <span class="font-headline text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">₺54.800</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="w-full h-2 rounded-full bg-light-muted-surface overflow-hidden flex gap-0.5" role="img" aria-label="Harcama kategorileri dağılımı">
+            <div class="h-full bg-light-primary" style="width: 42%"></div>
+            <div class="h-full bg-light-teal" style="width: 28%"></div>
+            <div class="h-full bg-light-coral" style="width: 17%"></div>
+            <div class="h-full bg-light-on-surface-secondary" style="width: 8%"></div>
+            <div class="h-full bg-light-border" style="width: 5%"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>Konaklama</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-teal" aria-hidden="true"></span>Ulaşım</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-coral" aria-hidden="true"></span>Yemek</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-on-surface-secondary" aria-hidden="true"></span>Aktivite</span>
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-light-border" aria-hidden="true"></span>Alışveriş</span>
+          </div>
+        </div>
+
+        <ul class="flex flex-col divide-y divide-light-border">
+          <li class="py-2.5 flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body-md text-light-on-surface font-medium" data-design-text-token="body-md">Douro Nehir Teknesi</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Aktivite · 19 Eyl</span>
+            </div>
+            <span class="font-body text-body-md text-light-primary font-semibold tabular-nums shrink-0" data-design-text-token="body-md">₺1.450</span>
+          </li>
+          <li class="py-2.5 flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body-md text-light-on-surface font-medium" data-design-text-token="body-md">Ribeira Akşam Yemeği</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Yemek · 19 Eyl</span>
+            </div>
+            <span class="font-body text-body-md text-light-primary font-semibold tabular-nums shrink-0" data-design-text-token="body-md">₺2.150</span>
+          </li>
+          <li class="py-2.5 flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body-md text-light-on-surface font-medium" data-design-text-token="body-md">Lizbon–Porto Hızlı Tren</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Ulaşım · 18 Eyl</span>
+            </div>
+            <span class="font-body text-body-md text-light-primary font-semibold tabular-nums shrink-0" data-design-text-token="body-md">₺1.900</span>
+          </li>
+        </ul>
+
+        <footer class="flex flex-col gap-gutter-sm">
+          <div>
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="h-9 px-3.5 rounded bg-light-muted-surface text-light-on-muted-surface inline-flex items-center justify-center font-label text-label-lg">
+              <span data-design-text-token="label-lg">+ Harcama ekle</span>
+            </button>
+          </div>
+          <p class="font-label text-label-sm text-light-on-surface-secondary text-pretty" data-design-text-token="label-sm">
+            Harcamalar yalnızca bu cihazda kalır; hiçbir paylaşıma girmez.
+          </p>
+        </footer>
+      </section>
+
+      <!-- 4. Anılar (Filled State — 3 Memories) -->
+      <section aria-labelledby="anilar-heading-m2" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <h2 id="anilar-heading-m2" class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Anılar</h2>
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">3 anı</span>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-9 px-4 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Anı ekle</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Memory 1 -->
+          <article class="rounded-lg bg-light-background p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-3 gap-1.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlJY1IZ5PXFBIynub0bT5jyxkO4B4YCBRPn_ZUDiChXNQ-jFDjXlEVqVAjBvfsBL3J8YO7BG1YyBc-FkxSJozl-rmVWXznV52kHf5LAUf6Myj76ClkIyJmooyTjivowcaIZ1mz6bQpXKefHJfTgTcnaFhVgHzMipgnAcnf10O4fKWMNQ8mQBUplZnGRHOxyfk4S_3ZkunHG-HnRX-8RU4KILvOXWqHFtlCBQt2bgO4SAov9A1EK9QlRcb5" alt="Alfama sokaklarında sarı tramvay" class="w-full h-24 object-cover rounded-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBqVPKhVx5z3IZgJn-eXKafkJBRyuSv0VY6TyQoYKxJIw5HeqBDSLzJztDjvuIjHjjmWa_UXUI-yiV13ueoLT1QJYtULZ4bz-HPiwzaRlZUTH-LXjr6TMfxBhKoyreAfzjpwwWounYs8VZgf0xD6_5P2YXbthakeOKGppKVEicq6E_NKR8NDUTeqjeI7hzT4QWJRDsRGIzojzPJxpUofq9UG52srGmOmI9heKidHK9ItrmZthR3fReT0j_l" alt="Pastel de nata ve kahve molası" class="w-full h-24 object-cover rounded-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCg3EEfGprBNNxR_ZWfoTnTMYiWDo9BrosFzGRR74W-KVFPppGaipK4u9QZmymmeWkhIEhfd4hwacJOTFi7FATdE4jI0dVlysmljhTHVt8zDEo6ShuGCmuP0DYPFMXuy6OcKmWVlWKD4SRaFKoxSNyxV8SL7czosZ5xbz-NCqufy6lFmeJoYv4uRG8wdSRYbLGd4wo88IsAq3uuG5RWvSIkjUZlNocB6z_6wxDjhjWOVadhR7VrP3jG_oRaG-kX" alt="Lizbon çatılarından gün batımı" class="w-full h-24 object-cover rounded-sm">
+            </div>
+            <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+              Sabah 28 numaralı tramvayla Alfama&#39;ya çıktık. Ara sokaktaki küçük kafede sıcak pastel de nata molası verdik.
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">15 Eyl · Alfama, Lizbon</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-surface text-light-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">person</span>
+                <span>Elif ile</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Memory 2 -->
+          <article class="rounded-lg bg-light-background p-gutter-md flex flex-col gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAiaWvibWm1ASaVPSxueV15H47ZyCd1ewQCQZy5twmOYVWLhLKT-D2oxUAyyYvAe8aYeOWF1uVKmCmhsRtMAMGO0Tt063UY258xVGGRkiiziVMvNX3C2TixAZz68hdPGIZ-RKuDiMKxEq0hCq55yFlY8dsLz4mLhJ8f-U2ozDOgJtI1LIArK5Viygw72_8CLue683IA2384LwCkZj23noXmwjAFt4gY6dzEuHMcss6SJiACJEEOTbS3X8YfPyA" alt="Mavi çinili Lizbon cephesi" class="w-full h-32 object-cover rounded-sm">
+            <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+              Tejo kıyısında yürüyüş öncesi mavi çinili sokaklarda oyalandık. Her köşe başında başka bir avlu vardı.
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">17 Eyl · Belém, Lizbon</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-surface text-light-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">person</span>
+                <span>Elif ile</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Memory 3 -->
+          <article class="rounded-lg bg-light-background p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-2 gap-1.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5SRng7ZKePPGGjJCloDtTpv47GkNCURrgjVpLfR9gvzjEdhktt11VDsVuuypvVyF8zYcAezPdq7cbYOvkqA8-NK2tRcCFrtgKNcxAlieDxwgiv7eGcAtJTls6oomhnp53oPH2c9xdEuEnkSrFIgbMQCtjqFUYWyDYrxvlFACz4gUfM1FORZlujJYJiEMBF6Z0goqAMZRtuROOx2EV5BRxqc9_GvMF5ZEpbHqzrAf5fihQa8XR8TVe7Yas6uk" alt="Dom Luís köprüsü ve Ribeira" class="w-full h-24 object-cover rounded-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq4NV8Rin2jFAhcCxnoFQ07_ZqyeGfpeyTEardnkWmeM2xSytiUevWNC2Y7j1q1JGMPby33MPPh4q0PI7TB7xAoMDTry_BODEtl8hI1RiyApQGGj5Xh4EZ74tJyGK0NQeKuYStS5oGYk11WkM_EplSW6tQThkiqtogPSnCD6M0ZKf_TK-VkwO_VvXDIzHFM3KdFCxLok5RLkRWCVEbGl_bxPXXiWizQoNWN6_wFxfir_OgKpBYHAtTCRaX" alt="Douro nehrinde akşam tekneleri" class="w-full h-24 object-cover rounded-sm">
+            </div>
+            <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+              Dom Luís köprüsünün üst katından Ribeira&#39;ya bakmak turun en sakin anıydı. Akşam nehir kıyısında oturduk.
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">19 Eyl · Ribeira, Porto</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-surface text-light-on-surface-secondary font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">person</span>
+                <span>Elif ile</span>
+              </span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

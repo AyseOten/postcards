@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arkadaşlar — Karşılaştırma · Postcards (Mobil)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#183B56',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#243447',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#243447',
+        'light-on-surface-secondary': '#5A6A7C',
+        'light-muted-surface': '#E8EEF4',
+        'light-on-muted-surface': '#183B56',
+        'light-border': '#E2E8F0',
+        'light-teal': '#147D78',
+        'light-on-teal': '#FFFFFF',
+        'light-teal-tint': '#E3F2F1',
+        'light-on-teal-tint': '#137975',
+        'light-coral': '#F27A65',
+        'light-coral-tint': '#FDEEEA',
+        'light-danger': '#B42318',
+        'light-on-danger': '#FFFFFF',
+        'light-map-surface': '#DCE7F2',
+        'dark-primary': '#2F6191',
+        'dark-on-primary': '#FFFFFF',
+        'dark-accent-link': '#9CC0E4',
+        'dark-background': '#0E1621',
+        'dark-on-background': '#E6EDF5',
+        'dark-surface': '#16212E',
+        'dark-on-surface': '#E6EDF5',
+        'dark-on-surface-secondary': '#A3B1C2',
+        'dark-muted-surface': '#1F2C3B',
+        'dark-on-muted-surface': '#E6EDF5',
+        'dark-border': '#2A3848',
+        'dark-teal': '#2AA79F',
+        'dark-on-teal': '#0E1621',
+        'dark-teal-tint': '#153438',
+        'dark-on-teal-tint': '#8EDBD4',
+        'dark-coral': '#F4A090',
+        'dark-coral-tint': '#3B2322',
+        'dark-danger': '#C8392E',
+        'dark-on-danger': '#FFFFFF',
+        'dark-map-surface': '#1A2736',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header (Mobile Shell Parity) -->
+    <header class="px-page-margin pt-3 pb-2 flex items-center justify-between">
+      <a href="#harita" class="inline-flex items-center gap-2">
+        <span class="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span>
+        </span>
+        <span class="font-headline text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Postcards</span>
+      </a>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="h-8 px-2.5 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-muted-surface dark:text-dark-on-muted-surface shadow-[0_1px_4px_rgba(24,59,86,0.06)] font-label text-label-sm inline-flex items-center justify-center">
+          <span data-design-text-token="label-sm">TR</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" aria-label="Temayı değiştir" class="w-8 h-8 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-muted-surface dark:text-dark-on-muted-surface shadow-[0_1px_4px_rgba(24,59,86,0.06)] inline-flex items-center justify-center">
+          <span id="theme-icon" class="material-symbols-outlined text-[17px]" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Ayarlar" class="w-8 h-8 rounded-sm bg-light-surface dark:bg-dark-surface text-light-on-muted-surface dark:text-dark-on-muted-surface shadow-[0_1px_4px_rgba(24,59,86,0.06)] inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-md pb-4">
+
+      <!-- 1. Comparison Header Card -->
+      <section aria-label="Karşılaştırma özeti" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-2 bg-light-background dark:bg-dark-background px-2.5 py-1.5 rounded-md">
+              <span class="w-7 h-7 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">S</span>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-primary dark:text-dark-on-surface" data-design-text-token="label-lg">Sen</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">11 ülke · %6</span>
+              </div>
+            </div>
+
+            <span class="material-symbols-outlined text-base text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0" aria-hidden="true">compare_arrows</span>
+
+            <div class="flex items-center gap-2 bg-light-teal-tint dark:bg-dark-teal-tint px-2.5 py-1.5 rounded-md">
+              <span class="w-7 h-7 rounded-full bg-light-teal dark:bg-dark-teal text-light-on-teal dark:text-dark-on-teal font-label text-label-sm inline-flex items-center justify-center shrink-0">E</span>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-teal-tint dark:text-dark-on-teal-tint" data-design-text-token="label-lg">Elif</span>
+                <span class="font-label text-label-sm text-light-on-teal-tint dark:text-dark-on-teal-tint tabular-nums" data-design-text-token="label-sm">14 ülke · %7</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" aria-label="Yeni link oluştur" class="w-8 h-8 rounded-sm bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">link</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-xs" aria-hidden="true">verified</span>
+            %42 uyum · 6 ortak ülke
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>
+            2 ortak hayal
+          </span>
+        </div>
+
+        <p class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty" data-design-text-token="label-sm">
+          Yol arkadaşı eşleşmesi · İkiniz de Akdeniz ve Kuzey rotalarını seviyorsunuz
+        </p>
+      </section>
+
+      <!-- 2. Shared World Map + Layer Filters + Passport Stamps -->
+      <section aria-labelledby="shared-map-m-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h1 id="shared-map-m-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Ortak haritanız</h1>
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">19 ülke</span>
+        </div>
+
+        <!-- Layer Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Harita katmanı filtresi">
+          <button type="button" onclick="setMapFilterM(this)" class="map-filter-m h-8 px-2.5 rounded-full bg-light-primary dark:bg-dark-on-surface text-light-on-primary dark:text-dark-background font-label text-label-sm tabular-nums shrink-0">Tümü (19)</button>
+          <button type="button" onclick="setMapFilterM(this)" class="map-filter-m h-8 px-2.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm tabular-nums shrink-0">İkiniz de (6)</button>
+          <button type="button" onclick="setMapFilterM(this)" class="map-filter-m h-8 px-2.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm tabular-nums shrink-0">Sadece sen (5)</button>
+          <button type="button" onclick="setMapFilterM(this)" class="map-filter-m h-8 px-2.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm tabular-nums shrink-0">Sadece Elif (8)</button>
+          <button type="button" onclick="setMapFilterM(this)" class="map-filter-m h-8 px-2.5 rounded-full bg-light-muted-surface dark:bg-dark-muted-surface text-light-on-muted-surface dark:text-dark-on-muted-surface font-label text-label-sm tabular-nums shrink-0">Ortak hayal (2)</button>
+        </div>
+
+        <!-- Shared Map Canvas -->
+        <div class="relative w-full h-44 rounded-lg bg-light-map-surface dark:bg-dark-map-surface overflow-hidden">
+          <svg viewBox="0 0 360 180" class="w-full h-full" role="img" aria-label="Sen ve Elif ortak haritası">
+            <path d="M24,38 C38,24 72,22 90,34 C98,44 90,66 74,76 C56,82 36,74 26,56 Z" fill="#5A6A7C" opacity="0.86"></path>
+            <path d="M84,104 C98,100 112,110 114,132 C110,152 94,168 82,174 C76,162 76,128 84,104 Z" fill="#CBD7E4"></path>
+            <path d="M86,114 C98,112 108,120 106,138 C98,146 86,144 84,128 Z" fill="#183B56" opacity="0.92"></path>
+            <path d="M158,36 C170,28 188,28 196,38 C198,50 188,62 174,64 C162,64 154,52 158,36 Z" fill="#147D78"></path>
+            <ellipse cx="144" cy="28" rx="6" ry="3.5" fill="#F27A65"></ellipse>
+            <path d="M190,60 L212,58 L214,68 L190,70 Z" fill="#147D78"></path>
+            <path d="M158,80 C178,74 200,80 210,96 C214,114 200,142 186,158 C174,162 162,140 158,112 Z" fill="#CBD7E4"></path>
+            <path d="M206,30 C242,20 288,24 310,42 C316,58 300,76 274,84 C244,88 214,80 204,60 Z" fill="#183B56" opacity="0.92"></path>
+            <path d="M316,54 C322,58 320,70 314,74 C308,70 310,60 316,54 Z" fill="#F27A65"></path>
+            <path d="M272,126 C292,120 312,128 316,142 C312,158 290,164 274,154 Z" fill="#5A6A7C" opacity="0.86"></path>
+            <path d="M200,64 Q172,34 146,29" fill="none" stroke="#F27A65" stroke-width="1.3" stroke-dasharray="3 3"></path>
+            <path d="M200,64 Q260,36 314,62" fill="none" stroke="#F27A65" stroke-width="1.3" stroke-dasharray="3 3"></path>
+          </svg>
+        </div>
+
+        <!-- Compact Legend -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-teal dark:bg-dark-teal" aria-hidden="true"></span>İkiniz de
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>Sadece sen
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-on-surface-secondary dark:bg-dark-on-surface-secondary" aria-hidden="true"></span>Sadece Elif
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>Ortak hayal
+          </span>
+        </div>
+
+        <!-- Shared Passport Stamps Strip -->
+        <div class="flex flex-col gap-1.5 pt-1 border-t border-light-border dark:border-dark-border">
+          <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Ortak pasaport damgalarınız (6)</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">
+              <svg class="w-3.5 h-2.5 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#E30A17"></rect><circle cx="7" cy="6" r="2.6" fill="#FFFFFF"></circle><circle cx="7.8" cy="6" r="2" fill="#E30A17"></circle></svg>
+              Türkiye
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">
+              <svg class="w-3.5 h-2.5 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="7" height="12" fill="#006600"></rect><rect x="7" width="11" height="12" fill="#FF0000"></rect><circle cx="7" cy="6" r="2" fill="#FFCC00"></circle></svg>
+              Portekiz
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">
+              <svg class="w-3.5 h-2.5 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="6" height="12" fill="#009246"></rect><rect x="6" width="6" height="12" fill="#FFFFFF"></rect><rect x="12" width="6" height="12" fill="#CE2B37"></rect></svg>
+              İtalya
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">
+              <svg class="w-3.5 h-2.5 rounded-sm shrink-0" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="4" fill="#1F2937"></rect><rect y="4" width="18" height="4" fill="#DD0000"></rect><rect y="8" width="18" height="4" fill="#FFCE00"></rect></svg>
+              Almanya
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">
+              Norveç
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-teal-tint dark:bg-dark-teal-tint text-light-on-teal-tint dark:text-dark-on-teal-tint font-label text-label-sm">
+              Yunanistan
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Continent Comparison (Collapsible with Glanceable Summary) -->
+      <section aria-labelledby="continent-compare-m-heading" class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <button type="button" onclick="toggleContinents(this)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex flex-col min-w-0">
+            <h2 id="continent-compare-m-heading" class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">Kıta karşılaştırması</h2>
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Dünya: Sen %6 · Elif %7 · En çok Avrupa</span>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0 chevron-icon" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="continents-body" class="hidden flex-col gap-3 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Sen vs Elif</span>
+            <div class="inline-flex rounded-sm bg-light-muted-surface dark:bg-dark-muted-surface p-0.5" role="group" aria-label="Birim seçimi">
+              <button type="button" onclick="toggleUnitM(&#39;pct&#39;, this)" class="unit-btn-m px-2.5 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface text-light-primary dark:text-dark-on-surface font-label text-label-sm shadow-[0_1px_2px_rgba(24,59,86,0.06)]">%</button>
+              <button type="button" onclick="toggleUnitM(&#39;cnt&#39;, this)" class="unit-btn-m px-2.5 py-0.5 rounded-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary font-label text-label-sm">#</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between font-label text-label-sm tabular-nums">
+                <span class="text-light-primary dark:text-dark-accent-link font-semibold" data-pct="%6" data-cnt="11">%6</span>
+                <span class="text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Dünya</span>
+                <span class="text-light-on-teal-tint dark:text-dark-on-teal-tint font-semibold" data-pct="%7" data-cnt="14">%7</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 h-1.5">
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden flex justify-end"><div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 24%"></div></div>
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden"><div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 30%"></div></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between font-label text-label-sm tabular-nums">
+                <span class="text-light-primary dark:text-dark-accent-link font-semibold" data-pct="%13" data-cnt="6">%13</span>
+                <span class="text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Avrupa</span>
+                <span class="text-light-on-teal-tint dark:text-dark-on-teal-tint font-semibold" data-pct="%19" data-cnt="9">%19</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 h-1.5">
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden flex justify-end"><div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 38%"></div></div>
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden"><div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 52%"></div></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between font-label text-label-sm tabular-nums">
+                <span class="text-light-primary dark:text-dark-accent-link font-semibold" data-pct="%10" data-cnt="5">%10</span>
+                <span class="text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Asya</span>
+                <span class="text-light-on-teal-tint dark:text-dark-on-teal-tint font-semibold" data-pct="%8" data-cnt="4">%8</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 h-1.5">
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden flex justify-end"><div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 32%"></div></div>
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden"><div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 26%"></div></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between font-label text-label-sm tabular-nums">
+                <span class="text-light-primary dark:text-dark-accent-link font-semibold" data-pct="%7" data-cnt="4">%7</span>
+                <span class="text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Afrika</span>
+                <span class="text-light-on-teal-tint dark:text-dark-on-teal-tint font-semibold" data-pct="%4" data-cnt="2">%4</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 h-1.5">
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden flex justify-end"><div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 22%"></div></div>
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden"><div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 14%"></div></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between font-label text-label-sm tabular-nums">
+                <span class="text-light-primary dark:text-dark-accent-link font-semibold" data-pct="%0" data-cnt="0">%0</span>
+                <span class="text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Kuzey Amerika</span>
+                <span class="text-light-on-teal-tint dark:text-dark-on-teal-tint font-semibold" data-pct="%9" data-cnt="2">%9</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 h-1.5">
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden flex justify-end"><div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 0%"></div></div>
+                <div class="bg-light-muted-surface dark:bg-dark-muted-surface rounded-full overflow-hidden"><div class="h-full bg-light-teal dark:bg-dark-teal rounded-full" style="width: 28%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-light-background dark:bg-dark-background rounded-md px-3 py-2 flex items-center gap-2">
+            <span class="material-symbols-outlined text-base text-light-teal dark:text-dark-teal shrink-0" aria-hidden="true">auto_awesome</span>
+            <p class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+              İkiniz de en çok <span class="text-light-primary dark:text-dark-on-surface font-semibold">Avrupa</span>’yı gezdiniz — sıradaki kıta Asya olabilir.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Shared Wishlist + Single Navy CTA -->
+      <section class="bg-light-surface dark:bg-dark-surface rounded-card p-gutter-lg shadow-[0_2px_12px_rgba(24,59,86,0.05)] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-light-primary dark:text-dark-on-surface" data-design-text-token="title-md">İkiniz de istiyorsunuz</h2>
+          <span class="w-2 h-2 rounded-full bg-light-coral dark:bg-dark-coral" aria-hidden="true"></span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between bg-light-background dark:bg-dark-background p-2.5 rounded-md gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBv6bRYw1_vdsk_2MHh63yNy9zv58a4mmC3_RbS4oShxr-hMN3nMqJ_mKbHEpVY3be58jdVXr9fbrksignzYaQAdIcQ_rz8yXFViQHhISFpg0Wp5149hugZbOID_fsQQclm2eGt2pAhVKMg6GORV7RB73ocYzkfF5ghyouxVfU5Ru3OOo7MJ2ftoqQXefW5gLUlJ4aPK4swtgjV88vaLDk3rZGKkxOEBnF95ZwdklzUUQylwW8" alt="Japonya" class="w-10 h-10 rounded-sm object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-semibold" data-design-text-token="body-md">Japonya</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Kiraz çiçeği rotası</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0" data-design-text-token="label-sm">Asya</span>
+          </div>
+
+          <div class="flex items-center justify-between bg-light-background dark:bg-dark-background p-2.5 rounded-md gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsUAcbbISCPjSn4Iv-CFkE0QFiVK0wLj5DN_-Qa6Lt-HbiA94JQl_bv8lgb38C7BV1MGFhsm-zKRVD0CI-0mKmCPMVKQB68A5wBidewPIBAK9vUGmwEJFLokzGhY2_fvCUVHtTeid47Pn6Dyw5oMhAw8CimoQgiFQKuwPNIjyYS5sRSkjywnyVCghc5TjQ3Gt_PPSurCsAdSY-5LOdnqCssLTp_MxlsWOjz6OjpYTO-Jnp" alt="İzlanda" class="w-10 h-10 rounded-sm object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span class="font-body text-body-md text-light-primary dark:text-dark-on-surface font-semibold" data-design-text-token="body-md">İzlanda</span>
+                <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Kuzey ışıkları</span>
+              </div>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0" data-design-text-token="label-sm">Avrupa</span>
+          </div>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-9 px-4 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center gap-1.5 font-label text-label-lg">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">flight_takeoff</span>
+          <span data-design-text-token="label-lg">Ortak seyahat planla</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Mobile 5-Tab Bottom Navigation -->
+    <nav aria-label="Alt gezinme" class="sticky bottom-0 z-30 bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border px-2 py-1.5 grid grid-cols-5">
+      <a href="#harita" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">map</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Harita</span>
+      </a>
+      <a href="#seyahatler" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Seyahatler</span>
+      </a>
+      <a href="#kesfet" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Keşfet</span>
+      </a>
+      <a href="#arkadaslar" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 text-light-primary dark:text-dark-accent-link">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Arkadaşlar</span>
+      </a>
+      <a href="#pasaport" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">badge</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Pasaport</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    function setMapFilterM(btn) {
+      document.querySelectorAll('.map-filter-m').forEach(b => {
+        b.classList.remove('bg-light-primary', 'dark:bg-dark-on-surface', 'text-light-on-primary', 'dark:text-dark-background');
+        b.classList.add('bg-light-muted-surface', 'dark:bg-dark-muted-surface', 'text-light-on-muted-surface', 'dark:text-dark-on-muted-surface');
+      });
+      btn.classList.add('bg-light-primary', 'dark:bg-dark-on-surface', 'text-light-on-primary', 'dark:text-dark-background');
+      btn.classList.remove('bg-light-muted-surface', 'dark:bg-dark-muted-surface', 'text-light-on-muted-surface', 'dark:text-dark-on-muted-surface');
+    }
+
+    function toggleContinents(btn) {
+      const body = document.getElementById('continents-body');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      body.classList.toggle('flex', isHidden);
+      btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      const icon = btn.querySelector('.chevron-icon');
+      if (icon) icon.textContent = isHidden ? 'expand_less' : 'expand_more';
+    }
+
+    function toggleUnitM(unit, btn) {
+      document.querySelectorAll('.unit-btn-m').forEach(b => {
+        b.classList.remove('bg-light-surface', 'dark:bg-dark-surface', 'text-light-primary', 'dark:text-dark-on-surface', 'shadow-[0_1px_2px_rgba(24,59,86,0.06)]');
+        b.classList.add('text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary');
+      });
+      btn.classList.add('bg-light-surface', 'dark:bg-dark-surface', 'text-light-primary', 'dark:text-dark-on-surface', 'shadow-[0_1px_2px_rgba(24,59,86,0.06)]');
+      btn.classList.remove('text-light-on-surface-secondary', 'dark:text-dark-on-surface-secondary');
+      document.querySelectorAll('[data-pct]').forEach(el => {
+        el.textContent = unit === 'pct' ? el.dataset.pct : el.dataset.cnt;
+      });
+    }
+  </script>
+
+
+</body></html>
