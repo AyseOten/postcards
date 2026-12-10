@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { newId, notifyDataChanged, useMemories, useTrips } from '@postcards/app';
+import { router } from 'expo-router';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { newId, notifyDataChanged, useMarks, useMemories, useTrips } from '@postcards/app';
 import { retireAutoTripsOnce } from '@postcards/data';
 import {
+  autoTrip,
+  getPlaceName,
   localDay,
   memoriesOfTrip,
   newTrip,
   pastTripsByYear,
   sortTrips,
   tripStatus,
+  tripSuggestions,
+  type CountryCode,
   type Trip,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
@@ -28,9 +33,25 @@ const FILTERS: readonly Filter[] = ['all', 'upcoming', 'undated', 'past'];
  * the undated trips that marking a country adds, and past trips by year.
  */
 export default function TripsTab() {
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const { trips, loaded, save } = useTrips(stores.trips, stores.marks);
+  const { marks } = useMarks(stores.marks);
+  const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
+  // Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10).
+  const suggestions = loaded ? tripSuggestions(marks, trips) : [];
+  /** Makes the suggested country a real trip and opens it for dates or a memory. */
+  const fromSuggestion = async (code: CountryCode, next: 'dates' | 'memory') => {
+    const trip = autoTrip(code, trips, { trip: newId(), stop: newId() }, name(code), new Date());
+    if (!trip || !(await save(trip))) return;
+    router.push(next === 'dates' ? `/trip/${trip.id}?edit=dates` : `/trip/${trip.id}?memory=new`);
+  };
+  const askSuggestion = (code: CountryCode) =>
+    Alert.alert(name(code), format(messages.trips.suggestionText, { country: name(code) }), [
+      { text: messages.trips.cancel, style: 'cancel' },
+      { text: messages.memories.add, onPress: () => void fromSuggestion(code, 'memory') },
+      { text: messages.trips.suggestionDates, onPress: () => void fromSuggestion(code, 'dates') },
+    ]);
   const { memories } = useMemories(stores.postcards);
   const [filter, setFilter] = useState<Filter>('all');
   // Once per device: the old automatic trips nobody touched become suggestions (2026-12-10).
@@ -151,7 +172,7 @@ export default function TripsTab() {
         </View>
       ) : null}
 
-      {loaded && trips.length === 0 && !creating ? (
+      {loaded && trips.length === 0 && suggestions.length === 0 && !creating ? (
         <View style={[styles.form, { backgroundColor: colors.surface }]}>
           <Text style={[styles.sectionTitle, { color: colors.accentText }]}>
             {messages.trips.emptyTitle}
@@ -220,6 +241,26 @@ export default function TripsTab() {
             </View>
           ))
         : null}
+      {suggestions.length > 0 ? (
+        <View style={styles.section}>
+          {heading(`${messages.trips.suggestionsTitle} · ${suggestions.length}`)}
+          <Text style={[styles.small, { color: colors.textMuted }]}>
+            {messages.trips.suggestionsHint}
+          </Text>
+          <View style={styles.filters}>
+            {suggestions.map((mark) => (
+              <Pressable
+                key={mark.countryCode}
+                accessibilityRole="button"
+                onPress={() => askSuggestion(mark.countryCode)}
+                style={[styles.filter, { backgroundColor: colors.surface }]}
+              >
+                <Text style={[styles.label, { color: colors.text }]}>{name(mark.countryCode)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </Screen>
   );
 }

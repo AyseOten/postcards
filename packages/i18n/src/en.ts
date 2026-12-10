@@ -888,6 +888,8 @@ export const en: Messages = {
     removedStop: '{country} removed',
     removedTrip: '"{title}" deleted',
     deleteTrip: 'Delete trip',
+    /** Empties an optional date on the phone (2026-12-10). */
+    clearDate: 'Clear',
     /** Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10). */
     suggestionsTitle: 'Countries on your map',
     suggestionsHint: 'You have been to these countries but they are in no trip yet. Add dates or a memory to make one.',
