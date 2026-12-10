@@ -125,8 +125,7 @@ export function sharedWishContinent(bothWant: readonly string[]): Continent | un
   }
   let best: Continent | undefined;
   for (const continent of CONTINENTS) {
-    if ((byContinent.get(continent) ?? 0) > (best ? (byContinent.get(best) ?? 0) : 0))
-      best = continent;
+    if ((byContinent.get(continent) ?? 0) > (best ? (byContinent.get(best) ?? 0) : 0)) best = continent;
   }
   return best;
 }
