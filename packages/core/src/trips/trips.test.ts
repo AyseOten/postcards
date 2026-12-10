@@ -8,7 +8,6 @@ import {
   expenseTotals,
   isTripDate,
   memoriesOfTrip,
-  memoryTripsForCountry,
   tripOfMemory,
   seasonOf,
   newTrip,
@@ -239,7 +238,7 @@ describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', ()
     expect(memoriesOfTrip(undated, memories)).toEqual([]);
   });
 
-  it('finds the trip a memory belongs to, and the trips a new memory can go in', () => {
+  it('finds the trip a memory belongs to', () => {
     const memory = (countryCode: string, date?: string) => ({
       id: `${countryCode}-${date ?? 'none'}`,
       countryCode,
@@ -266,12 +265,6 @@ describe('memories and seasons for the timeline (Phase 3 spec §5.1, §5.2)', ()
     expect(tripOfMemory(memory('US', '2024-05'), all)?.id).toBe('ny');
     expect(tripOfMemory(memory('US', '2019'), all)?.id).toBe('us');
     expect(tripOfMemory(memory('CA', '2019'), all)).toBeUndefined();
-    // The upcoming trip is left out: nothing to remember yet.
-    expect(
-      memoryTripsForCountry('US', all, '2026-12-10')
-        .map((t) => t.id)
-        .sort(),
-    ).toEqual(['ny', 'us']);
   });
 
   it('names the season of a day', () => {

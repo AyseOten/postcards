@@ -122,18 +122,23 @@ test.describe('Memories (Phase 2 spec §5.8, ADR 0023)', () => {
     const marks = await page.evaluate(() => localStorage.getItem('postcards.marks.v1'));
     expect(JSON.parse(marks ?? '[]')[0]).not.toHaveProperty('note');
 
+    // Memories are written in trips (2026-12-10). Japan was marked before automatic trips, so
+    // "Anı ekle" adds its undated trip and opens the trip's memory form.
     await memories.getByRole('button', { name: 'Anı ekle' }).click();
-    await memories.getByRole('textbox', { name: /Yazı/ }).fill('Nara’da geyikler.\nÇok güzeldi.');
-    await memories.getByRole('textbox', { name: /Kimlerle/ }).fill('Elif, Can');
-    await memories.getByRole('button', { name: 'Kaydet' }).click();
-    await expect(memories.getByText('Elif, Can')).toBeVisible();
+    await expect(page).toHaveURL(/\/tr\/trips\/[^/?]+\?memory=new/);
+    const form = page.getByRole('form', { name: 'Yeni anı' });
+    await form.getByRole('textbox', { name: /Yazı/ }).fill('Nara’da geyikler.\nÇok güzeldi.');
+    await form.getByRole('textbox', { name: /Kimlerle/ }).fill('Elif, Can');
+    await form.getByRole('button', { name: 'Kaydet' }).click();
+    await expect(form).toBeHidden();
 
-    await page.reload();
+    await page.goto('/tr/explore/jp');
+    await expect(memories.getByRole('link', { name: 'Seyahat: Japonya' }).first()).toBeVisible();
     await expect(memories.getByRole('listitem')).toHaveCount(2);
     await expect(memories.getByText(/Nara’da geyikler/)).toBeVisible();
     await expectNoSidewaysScroll(page);
 
-    // "Anılarını yaz ›" in the map's country detail jumps to the card.
+    // "Anıların ›" in the map's country detail jumps to the card.
     await page.goto('/tr/explore/jp#memories');
     await expect(memories).toBeInViewport();
   });

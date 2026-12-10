@@ -693,21 +693,6 @@ export function tripOfMemory(memory: Postcard, trips: readonly Trip[]): Trip | u
   );
 }
 
-/**
- * The trips a new memory of a country can be written in: those with the country that have
- * started or have no dates (an upcoming trip has nothing to remember yet), newest first.
- */
-export function memoryTripsForCountry(
-  code: CountryCode,
-  trips: readonly Trip[],
-  today: string,
-): Trip[] {
-  return sortTrips(
-    trips.filter((t) => tripCountries(t).includes(code) && tripStatus(t, today) !== 'upcoming'),
-    today,
-  );
-}
-
 /** One row of a trip's route: a stop (with its place in the stop order) or a flight. */
 export type RouteEntry =
   { kind: 'stop'; stop: TripStop; index: number } | { kind: 'flight'; flight: Flight };
