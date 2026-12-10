@@ -12,6 +12,7 @@ import {
   getPlaceName,
   localDay,
   memoriesOfTrip,
+  memoriesWrittenIn,
   newPostcard,
   STOP_PLACE_MAX_LENGTH,
   TRANSPORT_KINDS,
@@ -48,6 +49,7 @@ import {
 } from '../../lib/repositories';
 import { flightKm, getAirport } from '@postcards/core/airports';
 import { MemoryForm } from '../explore/MemoriesPanel';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useMemories } from '@postcards/app';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -104,7 +106,8 @@ export function TripPage({
   const countdownOf = useCountdown();
   const { trips, loaded, save, remove, saveFailed } = useTrips(repository);
   const { marks, setStatus, remove: unmark } = useMarks(marksRepo);
-  const { memories, save: saveMemory } = useMemories(postcardsRepo);
+  const { memories, save: saveMemory, remove: removeMemory } = useMemories(postcardsRepo);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [undo, setUndo] = useState<Undo>();
   const [deleted, setDeleted] = useState<Trip>();
@@ -189,18 +192,33 @@ export function TripPage({
     track({ name: 'ics_downloaded' });
   };
 
-  const deleteTrip = () =>
-    void remove(trip.id).then((ok) => {
-      if (!ok) return;
-      setDeleted(trip);
-      setUndo({
-        text: format(messages.trips.removedTrip, { title: trip.title }),
-        run: () => {
-          void save(trip);
-          setDeleted(undefined);
-        },
-      });
+  /** The trip goes, and the memories written in it with it (2026-12-10); undo brings all back. */
+  const deleteNow = async () => {
+    setConfirmDelete(false);
+    const written = memoriesWrittenIn(trip, memories);
+    if (!(await remove(trip.id))) return;
+    for (const memory of written) await removeMemory(memory.id);
+    setDeleted(trip);
+    setUndo({
+      text: written.length
+        ? format(messages.trips.removedTripWithMemories, {
+            title: trip.title,
+            count: written.length,
+          })
+        : format(messages.trips.removedTrip, { title: trip.title }),
+      run: () => {
+        void save(trip).then(async () => {
+          for (const memory of written) await saveMemory(memory);
+        });
+        setDeleted(undefined);
+      },
     });
+  };
+  /** With memories in it, ask first; an empty trip goes at once (undo is there). */
+  const deleteTrip = () => {
+    if (memoriesWrittenIn(trip, memories).length) setConfirmDelete(true);
+    else void deleteNow();
+  };
 
   const removeFlight = (flight: Flight) => {
     const before = trip.flights;
@@ -491,6 +509,7 @@ export function TripPage({
               countries={countries}
               start={start}
               upcoming={status === 'upcoming'}
+              tripId={trip.id}
               memories={tripMemories}
               onSave={saveMemory}
             />
@@ -511,12 +530,25 @@ export function TripPage({
             countries={countries}
             start={start}
             upcoming={false}
+            tripId={trip.id}
             memories={tripMemories}
             onSave={saveMemory}
           />
         )}
       </div>
 
+      <ConfirmDialog
+        open={confirmDelete}
+        title={messages.trips.deleteWithMemoriesTitle}
+        text={format(messages.trips.deleteWithMemoriesText, {
+          title: trip.title,
+          count: memoriesWrittenIn(trip, memories).length,
+        })}
+        confirm={messages.trips.deleteWithMemories}
+        cancel={messages.trips.cancel}
+        onConfirm={() => void deleteNow()}
+        onClose={() => setConfirmDelete(false)}
+      />
       {undo && (
         <UndoToast
           text={undo.text}
@@ -545,12 +577,15 @@ function askedForMemory(): boolean {
 }
 
 function TripMemories({
+  tripId,
   countries,
   start,
   upcoming,
   memories,
   onSave,
 }: {
+  /** New memories are written in this trip (2026-12-10). */
+  tripId: string;
   countries: readonly CountryCode[];
   start?: string;
   upcoming: boolean;
@@ -630,7 +665,7 @@ function TripMemories({
             initial={{ text: '', ...(start ? { date: start.slice(0, 7) } : {}) }}
             onCancel={() => setAdding(false)}
             onSubmit={async (input) => {
-              const result = newPostcard(newId(), chosen, input, new Date());
+              const result = newPostcard(newId(), chosen, input, new Date(), tripId);
               if (!result.ok) return result.errors;
               if (!(await onSave(result.postcard))) return [];
               track({ name: 'memory_added' });

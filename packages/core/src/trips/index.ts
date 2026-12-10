@@ -646,47 +646,54 @@ export * from './from-route';
 export * from './documents';
 
 /**
- * The memories that belong to a trip (Phase 3 spec §5.2): their country is a stop and their
- * date ("2025" or "2025-04") falls within the trip. Newest first, as on the country page.
- *
- * An undated trip (often the one marking a country adds) has no dates to match: it shows the
- * memories of its countries that no dated trip in `allTrips` claims (2026-12-10: a memory
- * written on the country page did not show on the undated trip). Without `allTrips` it shows
- * none, as before.
+ * The memories that belong to a trip (Phase 3 spec §5.2), newest first:
+ * - those written in it (`tripId`, 2026-12-10: memories are written in trips);
+ * - older memories without a trip: matched by country and date ("2025" or "2025-04" within the
+ *   trip). An undated trip takes its countries' older memories that no dated trip in `allTrips`
+ *   claims; without `allTrips` it takes none.
  */
 export function memoriesOfTrip(
   trip: Trip,
   memories: readonly Postcard[],
   allTrips?: readonly Trip[],
 ): Postcard[] {
-  const { start, end } = tripSpan(trip);
-  const countries = new Set(tripCountries(trip));
-  if (!start) {
-    if (!allTrips) return [];
-    const dated = allTrips.filter((t) => t.id !== trip.id && tripSpan(t).start);
-    return sortPostcards(
-      memories.filter(
-        (m) =>
-          countries.has(m.countryCode) && !dated.some((t) => memoriesOfTrip(t, [m]).length > 0),
-      ),
-    );
-  }
+  const known = allTrips ? new Set(allTrips.map((t) => t.id)) : undefined;
   return sortPostcards(
-    memories.filter((m) => {
-      if (!m.date || !countries.has(m.countryCode)) return false;
-      const from = start.slice(0, m.date.length);
-      const to = (end ?? start).slice(0, m.date.length);
-      return m.date >= from && m.date <= to;
-    }),
+    memories.filter((m) =>
+      m.tripId && (!known || known.has(m.tripId))
+        ? m.tripId === trip.id
+        : byDate(trip, m, allTrips),
+    ),
   );
+}
+
+/** An older memory (no trip) matched to a trip by country and date. */
+function byDate(trip: Trip, m: Postcard, allTrips?: readonly Trip[]): boolean {
+  const { start, end } = tripSpan(trip);
+  if (!tripCountries(trip).includes(m.countryCode)) return false;
+  if (!start) {
+    if (!allTrips) return false;
+    return !allTrips.some((t) => t.id !== trip.id && tripSpan(t).start && byDate(t, m));
+  }
+  if (!m.date) return false;
+  const from = start.slice(0, m.date.length);
+  const to = (end ?? start).slice(0, m.date.length);
+  return m.date >= from && m.date <= to;
+}
+
+/** The memories written in a trip, which go with it when it is deleted (2026-12-10). */
+export function memoriesWrittenIn(trip: Trip, memories: readonly Postcard[]): Postcard[] {
+  return memories.filter((m) => m.tripId === trip.id);
 }
 
 /**
  * The trip a memory belongs to (2026-12-10: memories are written in trips; the country page
- * shows which trip each one is from): the dated trip whose countries and dates it matches, or
- * else an undated trip of its country. Undefined when no trip has its country.
+ * shows which trip each one is from): the trip it was written in; for an older memory, the dated
+ * trip whose countries and dates it matches, or else an undated trip of its country.
  */
 export function tripOfMemory(memory: Postcard, trips: readonly Trip[]): Trip | undefined {
+  const written = memory.tripId ? trips.find((t) => t.id === memory.tripId) : undefined;
+  if (written) return written;
   return (
     trips.find((t) => tripSpan(t).start && memoriesOfTrip(t, [memory]).length > 0) ??
     trips.find((t) => !tripSpan(t).start && tripCountries(t).includes(memory.countryCode))

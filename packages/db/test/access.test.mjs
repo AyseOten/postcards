@@ -161,6 +161,9 @@ describe('checks mirror the validators in packages/core', () => {
   it('refuses an empty memory, a bad date and a list over 50 items', async () => {
     await rejects('memories', { id: 'm2', text: '   ' });
     await rejects('memories', { id: 'm3', date: '2019-13' });
+    // The trip a memory is written in (2026-12-10): an id like the app's, never empty or long.
+    await rejects('memories', { id: 'm4', trip_id: '' });
+    await rejects('memories', { id: 'm5', trip_id: 'x'.repeat(65) });
     await rejects('travel_lists', { id: 'l2', items: Array.from({ length: 51 }, () => ({})) });
   });
 });

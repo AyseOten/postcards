@@ -901,6 +901,12 @@ export const tr = {
     removedStop: '{country} çıkarıldı',
     removedTrip: '"{title}" silindi',
     deleteTrip: 'Seyahati sil',
+    /** Deleting a trip deletes the memories written in it (2026-12-10). */
+    deleteWithMemoriesTitle: 'Seyahat ve anıları silinsin mi?',
+    deleteWithMemoriesText:
+      '"{title}" ve bu seyahatte yazdığın {count} anı silinecek. Hemen sonra geri alabilirsin.',
+    deleteWithMemories: 'Seyahati ve anıları sil',
+    removedTripWithMemories: '"{title}" ve {count} anı silindi',
     markTitle: 'Bu ülkeleri haritada Gittim olarak işaretle?',
     markAction: 'İşaretle',
     marked: '{count} ülke haritaya eklendi',

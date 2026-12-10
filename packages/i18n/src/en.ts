@@ -888,6 +888,12 @@ export const en: Messages = {
     removedStop: '{country} removed',
     removedTrip: '"{title}" deleted',
     deleteTrip: 'Delete trip',
+    /** Deleting a trip deletes the memories written in it (2026-12-10). */
+    deleteWithMemoriesTitle: 'Delete the trip and its memories?',
+    deleteWithMemoriesText:
+      '"{title}" and the {count} memories you wrote in it will be deleted. You can undo right after.',
+    deleteWithMemories: 'Delete trip and memories',
+    removedTripWithMemories: '"{title}" and {count} memories deleted',
     markTitle: 'Mark these countries as visited on the map?',
     markAction: 'Mark',
     marked: '{count} countries added to the map',
