@@ -15,14 +15,14 @@ import {
 import type { ListsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import { listsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import lists from './ListsPanel.module.css';
 import routes from './RoutesEditor.module.css';
 import styles from './SharedListView.module.css';
-import { useLists } from './useLists';
+import { useLists } from '@postcards/app';
 
 type Added =
   | { kind: 'items'; listId: string; ids: string[] }

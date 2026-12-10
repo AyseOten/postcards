@@ -4,7 +4,7 @@ import { getMessages } from '@postcards/i18n';
 import { AccountSection } from '../components/AccountSection';
 import { I18nProvider } from '../components/I18nProvider';
 import { SYNC_DELAY_MS, SyncProvider } from '../components/SyncProvider';
-import { useDataVersion } from '../lib/data-changed';
+import { useDataVersion } from '@postcards/app';
 
 const m = getMessages('tr');
 const me: Account = { id: 'u1', email: 'ayse@example.com', provider: 'google' };

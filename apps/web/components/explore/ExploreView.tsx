@@ -20,8 +20,8 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';
 import { CardStatus } from './CardStatus';
 import styles from './ExploreView.module.css';
-import { useLists } from './useLists';
-import { useRatings } from './useRatings';
+import { useLists } from '@postcards/app';
+import { useRatings } from '@postcards/app';
 
 /** A country card's photo: a small Commons copy, and where to crop it (`CountryPhoto.focus`). */
 export interface CardPhoto {

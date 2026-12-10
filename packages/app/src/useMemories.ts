@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Postcard } from '@postcards/core';
 import type { PostcardsRepository } from '@postcards/data';
-import { useDataVersion } from '../../lib/data-changed';
+import { useDataVersion } from './data-changed';
 
 /**
  * The user's memories ("Anıların", Phase 2 spec §5.8), loaded from and saved through a

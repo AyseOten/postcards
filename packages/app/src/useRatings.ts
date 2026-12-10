@@ -9,7 +9,7 @@ import {
   type RatingScore,
 } from '@postcards/core';
 import type { RatingsRepository } from '@postcards/data';
-import { useDataVersion } from '../../lib/data-changed';
+import { useDataVersion } from './data-changed';
 
 /**
  * The user's ratings, loaded from and saved through a RatingsRepository. A tap shows at once

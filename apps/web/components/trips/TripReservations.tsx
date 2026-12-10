@@ -14,7 +14,7 @@ import {
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import { TimeField } from '../TimeField';
 import { RowMenu } from './RowMenu';

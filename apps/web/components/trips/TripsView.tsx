@@ -31,14 +31,14 @@ import type {
 } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '../../lib/id';
+import { newId } from '@postcards/app';
 import {
   documentsRepository,
   marksRepository,
   postcardsRepository,
   tripsRepository,
 } from '../../lib/repositories';
-import { useMemories } from '../explore/useMemories';
+import { useMemories } from '@postcards/app';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
 import { useMarks } from '../map/useMarks';

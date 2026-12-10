@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM types only because @postcards/data's IndexedDB document store is compiled with us;
+    // this code must not use the DOM (ADR 0035).
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}

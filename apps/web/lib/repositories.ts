@@ -1,21 +1,14 @@
 import {
-  LocalListsRepository,
-  LocalMarksRepository,
-  LocalPostcardsRepository,
+  createLocalRepositories,
   LocalPreferencesRepository,
   LocalRatesRepository,
   LocalWeatherRepository,
-  SyncOutbox,
-  withOutbox,
-  LocalRatingsRepository,
-  LocalTripsRepository,
   IndexedDbDocumentsRepository,
   type DocumentsRepository,
   noAccount,
   SupabaseAccountRepository,
   type AccountRepository,
   type RemoteTables,
-  withNotesMigrated,
   type ListsRepository,
   type MarksRepository,
   type PostcardsRepository,
@@ -35,64 +28,24 @@ import { browserSupabase } from './supabase';
 export const preferencesRepository: PreferencesRepository = new LocalPreferencesRepository();
 
 /**
- * Marks and memories ("Anıların", Phase 2 spec §5.8). Old country notes move into memories once,
- * before the first read of either (ADR 0023).
+ * The five synced collections (ADR 0035: the same wiring as the phone). Old country notes move
+ * into memories before the first read (ADR 0023). Every save and removal through these is noted
+ * in `syncOutbox` (Phase 4 sync spec, ADR 0034); the raw stores in `localStores` are not, so
+ * the first-sign-in upload and "Bu cihazdaki verileri sil" never send anything back by themselves.
  */
-const migrated = withNotesMigrated(new LocalMarksRepository(), new LocalPostcardsRepository());
+const stores = createLocalRepositories();
 
-/**
- * The changes made on this device that the account has not received yet (Phase 4 sync spec,
- * ADR 0034). The UI's repositories below note every save and removal here; the raw ones in
- * `localStores` do not, so the first-sign-in upload and "Bu cihazdaki verileri sil" never send
- * anything back by themselves.
- */
-export const syncOutbox = new SyncOutbox();
+export const syncOutbox = stores.outbox;
+const raw = stores.raw;
 
-const raw = {
-  marks: migrated.marks,
-  postcards: migrated.postcards,
-  ratings: new LocalRatingsRepository(),
-  lists: new LocalListsRepository(),
-  trips: new LocalTripsRepository(),
-};
-
-export const marksRepository: MarksRepository = withOutbox(
-  raw.marks,
-  'country_marks',
-  (m) => m.countryCode,
-  syncOutbox,
-);
-
-export const postcardsRepository: PostcardsRepository = withOutbox(
-  raw.postcards,
-  'memories',
-  (p) => p.id,
-  syncOutbox,
-);
-
+export const marksRepository: MarksRepository = stores.marks;
+export const postcardsRepository: PostcardsRepository = stores.postcards;
 /** The user's own country ratings (Phase 2 spec §5.2). */
-export const ratingsRepository: RatingsRepository = withOutbox(
-  raw.ratings,
-  'ratings',
-  (r) => r.countryCode,
-  syncOutbox,
-);
-
+export const ratingsRepository: RatingsRepository = stores.ratings;
 /** The user's lists and routes (Phase 2 spec §5.3). */
-export const listsRepository: ListsRepository = withOutbox(
-  raw.lists,
-  'travel_lists',
-  (l) => l.id,
-  syncOutbox,
-);
-
+export const listsRepository: ListsRepository = stores.lists;
 /** The user's trips, with stops, flights and spending (Phase 3 spec §4). */
-export const tripsRepository: TripsRepository = withOutbox(
-  raw.trips,
-  'trips',
-  (t) => t.id,
-  syncOutbox,
-);
+export const tripsRepository: TripsRepository = stores.trips;
 
 /** Trip documents, in IndexedDB on this device only (Phase 3.5 spec §5.4). */
 export const documentsRepository: DocumentsRepository = new IndexedDbDocumentsRepository();
