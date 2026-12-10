@@ -260,4 +260,74 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       expect.objectContaining({ amount: 45.5, currency: 'EUR', category: 'food' }),
     ]);
   });
+
+  it('adds a document from the files app, refuses one too big, and opens it', async () => {
+    const picker = jest.requireMock('expo-document-picker') as { getDocumentAsync: jest.Mock };
+    const fs = jest.requireMock('expo-file-system') as { __files: Map<string, string> };
+    fs.__files.set('file://cache/bilet.pdf', 'pdf');
+    const alert = jest.spyOn(Alert, 'alert');
+    await seed({
+      id: 'dc',
+      title: 'Belge testi',
+      start: day(3),
+      end: day(6),
+      stops: [{ id: 's', countryCode: 'JP' }],
+    });
+    await open('/trip/dc');
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.documents.title}`) }),
+      ),
+    );
+
+    picker.getDocumentAsync.mockResolvedValueOnce({
+      canceled: false,
+      assets: [
+        {
+          uri: 'file://cache/bilet.pdf',
+          name: 'e-Bilet TK 293.pdf',
+          mimeType: 'application/pdf',
+          size: 1234,
+        },
+      ],
+    });
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.documents.add })));
+    await pressAlert(alert, m.documents.fromFiles);
+    expect(
+      await screen.findByRole('button', { name: 'e-Bilet TK 293.pdf belgesini aç' }),
+    ).toBeOnTheScreen();
+
+    picker.getDocumentAsync.mockResolvedValueOnce({
+      canceled: false,
+      assets: [
+        {
+          uri: 'file://cache/bilet.pdf',
+          name: 'büyük.pdf',
+          mimeType: 'application/pdf',
+          size: 11 * 1024 * 1024,
+        },
+      ],
+    });
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.documents.add })));
+    await pressAlert(alert, m.documents.fromFiles);
+    expect(await screen.findByText('“büyük.pdf” çok büyük: en fazla 10 MB.')).toBeOnTheScreen();
+    alert.mockRestore();
+  });
+
+  it('shows the local time of an upcoming trip, and says when the forecast cannot be fetched', async () => {
+    await seed({
+      id: 'wx',
+      title: 'Tokyo',
+      start: day(2),
+      end: day(4),
+      stops: [{ id: 's', countryCode: 'JP' }],
+      flights: [{ id: 'f', from: 'IST', to: 'NRT', date: day(2) }],
+    });
+    await open('/trip/wx');
+    const card = await screen.findByRole('button', {
+      name: new RegExp(`^${m.weather.title}, Tokyo \\d{2}:\\d{2}`),
+    });
+    await act(async () => fireEvent.press(card));
+    expect(await screen.findByText(m.weather.failed)).toBeOnTheScreen();
+  });
 });

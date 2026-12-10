@@ -4,3 +4,47 @@ jest.mock('react-native-worklets', () => require('react-native-worklets/lib/modu
 
 // No network in tests: calls to the web's /api routes fail as if offline (the app keeps saved data).
 global.fetch = jest.fn(() => Promise.reject(new Error('offline in tests')));
+
+// The phone's files, camera and pickers: an in-memory stand-in for tests.
+jest.mock('expo-file-system', () => {
+  const files = new Map();
+  class File {
+    constructor(...parts) {
+      this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+    }
+    get exists() {
+      return files.has(this.uri);
+    }
+    get size() {
+      return files.get(this.uri)?.length ?? 0;
+    }
+    async copy(to) {
+      files.set(to.uri, files.get(this.uri) ?? 'bytes');
+    }
+    delete() {
+      files.delete(this.uri);
+    }
+    async preview() {}
+  }
+  class Directory {
+    constructor(...parts) {
+      this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+    }
+    get exists() {
+      return true;
+    }
+    create() {}
+    list() {
+      return [...files.keys()].filter((k) => k.startsWith(`${this.uri}/`)).map((k) => new File(k));
+    }
+  }
+  return { File, Directory, Paths: { document: { uri: 'file://documents' } }, __files: files };
+});
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+jest.mock('expo-document-picker', () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));

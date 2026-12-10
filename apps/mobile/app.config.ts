@@ -24,7 +24,20 @@ const config: ExpoConfig = {
   android: {
     package: BUNDLE_ID,
   },
-  plugins: ['expo-router', 'expo-localization'],
+  plugins: [
+    'expo-router',
+    'expo-localization',
+    // Why the app asks for the camera and photos (App Store 5.1.1): trip documents only, kept on
+    // the phone (Phase 3.5 spec §5.4).
+    [
+      'expo-image-picker',
+      {
+        cameraPermission: `${BRAND.name} uses the camera to save tickets and QR codes to your trip. They stay on this phone.`,
+        photosPermission: `${BRAND.name} opens your photos so you can add a ticket or QR screenshot to your trip. It stays on this phone.`,
+        microphonePermission: false,
+      },
+    ],
+  ],
   experiments: { typedRoutes: true },
 };
 

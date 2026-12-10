@@ -571,6 +571,11 @@ export const en: Messages = {
   documents: {
     title: 'Documents',
     add: '+ Add a document',
+    /** Where a document comes from on the phone (2026-12-10). */
+    fromCamera: 'Take a photo',
+    fromPhotos: 'Choose from Photos',
+    fromFiles: 'Choose from Files',
+    filesCount: '{count} files · on this device only',
     empty: 'Tickets, hotel confirmations and QR codes, at hand even offline.',
     unavailable: 'This browser cannot keep documents (it may be a private window).',
     privateNote:

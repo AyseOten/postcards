@@ -1,0 +1,196 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
+import type { TripDocument } from '@postcards/core';
+import { format } from '@postcards/i18n';
+import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import type { PhoneAddResult, PickedPhoneFile } from '../documents';
+import { useI18n } from '../i18n';
+import { documents } from '../repositories';
+import { useTheme } from '../theme';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+
+/**
+ * "Belgeler" on the phone (Phase 3.5 spec §5.4, the owner's Stitch design): tickets, vouchers and
+ * QR screenshots from the camera, the photos or the files app, kept on this phone only. A tap
+ * opens the phone's own preview (Quick Look on iOS).
+ */
+export function DocumentsCard({
+  tripId,
+  onRemoved,
+}: {
+  tripId: string;
+  onRemoved: (text: string, undo: () => void) => void;
+}) {
+  const { messages } = useI18n();
+  const { colors } = useTheme();
+  const t = messages.documents;
+  const [list, setList] = useState<TripDocument[]>([]);
+  const [problem, setProblem] = useState<string>();
+  const reload = useCallback(() => void documents.list(tripId).then(setList), [tripId]);
+  useEffect(reload, [reload]);
+
+  const say = (result: PhoneAddResult, name: string) => {
+    if (result.ok) return setProblem(undefined);
+    setProblem(format(t.refused[result.reason], { name }));
+  };
+  const addPicked = async (picked: PickedPhoneFile | undefined) => {
+    if (!picked) return;
+    say(await documents.add(tripId, picked), picked.name);
+    reload();
+  };
+  const fromCamera = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) return;
+    const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
+    const asset = shot.canceled ? undefined : shot.assets[0];
+    if (asset)
+      await addPicked({
+        uri: asset.uri,
+        name: asset.fileName ?? `foto-${Date.now()}.jpg`,
+        type: asset.mimeType ?? 'image/jpeg',
+        size: asset.fileSize ?? new File(asset.uri).size,
+      });
+  };
+  const fromPhotos = async () => {
+    const picked = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 1,
+    });
+    const asset = picked.canceled ? undefined : picked.assets[0];
+    if (asset)
+      await addPicked({
+        uri: asset.uri,
+        name: asset.fileName ?? `foto-${Date.now()}.jpg`,
+        type: asset.mimeType ?? 'image/jpeg',
+        size: asset.fileSize ?? new File(asset.uri).size,
+      });
+  };
+  const fromFiles = async () => {
+    const picked = await DocumentPicker.getDocumentAsync({
+      type: ['application/pdf', 'image/*'],
+      copyToCacheDirectory: true,
+    });
+    const asset = picked.canceled ? undefined : picked.assets[0];
+    if (asset)
+      await addPicked({
+        uri: asset.uri,
+        name: asset.name,
+        type: asset.mimeType ?? '',
+        size: asset.size ?? new File(asset.uri).size,
+      });
+  };
+  const add = () =>
+    Alert.alert(t.title, undefined, [
+      { text: t.fromCamera, onPress: () => void fromCamera() },
+      { text: t.fromPhotos, onPress: () => void fromPhotos() },
+      { text: t.fromFiles, onPress: () => void fromFiles() },
+      { text: messages.trips.cancel, style: 'cancel' },
+    ]);
+  const open = (document: TripDocument) => {
+    const uri = documents.uri(document.id);
+    if (!uri) return;
+    void new File(uri).preview().catch(() => setProblem(t.noPreview));
+  };
+  const menu = (document: TripDocument) =>
+    Alert.alert(document.name, undefined, [
+      { text: format(t.openLabel, { name: document.name }), onPress: () => open(document) },
+      {
+        text: t.remove,
+        style: 'destructive',
+        onPress: () =>
+          void documents.remove(document.id).then((removed) => {
+            reload();
+            if (removed)
+              onRemoved(
+                format(t.removed, { name: removed.name }),
+                () => void documents.restore(removed).then(reload),
+              );
+          }),
+      },
+      { text: messages.trips.cancel, style: 'cancel' },
+    ]);
+
+  return (
+    <Card
+      title={t.title}
+      collapsible
+      summary={list.length ? format(t.filesCount, { count: list.length }) : t.empty}
+    >
+      <View style={styles.grid}>
+        {list.map((document) => {
+          const image = document.type.startsWith('image/') && !document.type.includes('hei');
+          const uri = image ? documents.uri(document.id) : undefined;
+          return (
+            <Pressable
+              key={document.id}
+              accessibilityRole="button"
+              accessibilityLabel={format(t.openLabel, { name: document.name })}
+              onPress={() => open(document)}
+              onLongPress={() => menu(document)}
+              style={[styles.tile, { backgroundColor: colors.background }]}
+            >
+              {uri ? (
+                <Image source={{ uri }} style={styles.thumb} accessible={false} />
+              ) : (
+                <View style={[styles.thumb, styles.icon, { backgroundColor: colors.surfaceMuted }]}>
+                  <Text style={[styles.small, { color: colors.accentText }]}>
+                    {document.type === 'application/pdf' ? 'PDF' : 'IMG'}
+                  </Text>
+                </View>
+              )}
+              <Text style={[styles.small, { color: colors.accentText }]} numberOfLines={2}>
+                {document.name}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={format(messages.trips.actions, { item: document.name })}
+                onPress={() => menu(document)}
+                hitSlop={8}
+              >
+                <Text style={[styles.small, { color: colors.textMuted }]} accessible={false}>
+                  ⋯
+                </Text>
+              </Pressable>
+            </Pressable>
+          );
+        })}
+      </View>
+      {problem ? (
+        <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
+          {problem}
+        </Text>
+      ) : null}
+      <View style={styles.row}>
+        <Text style={[styles.small, styles.note, { color: colors.textMuted }]}>
+          {t.privateNote}
+        </Text>
+        <Button label={t.add} onPress={add} />
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.sm },
+  tile: {
+    width: '31%',
+    minHeight: nativeMinTapSize * 2,
+    alignItems: 'center',
+    gap: nativeSpacing.xs,
+    borderRadius: nativeRadii.md,
+    padding: nativeSpacing.sm,
+  },
+  thumb: {
+    width: nativeMinTapSize - nativeSpacing.xs,
+    height: nativeMinTapSize - nativeSpacing.xs,
+    borderRadius: nativeRadii.sm,
+  },
+  icon: { alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
+  note: { flex: 1 },
+  small: nativeTextStyles.labelSm,
+});
