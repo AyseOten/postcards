@@ -106,7 +106,7 @@ export function WeatherCard({ trip, today }: { trip: Trip; today: string }) {
     .join(' · ');
 
   return (
-    <Card title={t.title} collapsible summary={summary}>
+    <Card icon="weather" title={t.title} collapsible summary={summary}>
       {!wanted ? (
         <Text style={[styles.small, { color: colors.textMuted }]}>{t.later}</Text>
       ) : load.state === 'loading' ? (

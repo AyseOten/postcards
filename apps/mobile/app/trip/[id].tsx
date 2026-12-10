@@ -332,6 +332,7 @@ export default function TripScreen() {
               <ReservationsCard
                 reservations={trip.reservations ?? []}
                 stops={trip.stops}
+                flights={trip.flights}
                 onChange={(reservations) => change({ reservations })}
                 onRemoved={(before, name) =>
                   setUndo({

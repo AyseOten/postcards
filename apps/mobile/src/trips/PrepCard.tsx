@@ -90,6 +90,7 @@ export function PrepCard({
 
   return (
     <Card
+      icon="checklist"
       title={t.title}
       collapsible
       summary={progress.total ? format(t.progress, progress) : t.empty}

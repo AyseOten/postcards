@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { newId } from '@postcards/app';
+import { formatDateRange, newId } from '@postcards/app';
 import {
   daysBetween,
   getPlaceName,
@@ -13,6 +13,7 @@ import {
   RESERVATIONS_MAX,
   type Reservation,
   type ReservationKind,
+  type Flight,
   type TripStop,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
@@ -37,11 +38,14 @@ const mapsUrl = (address: string) =>
 export function ReservationsCard({
   reservations,
   stops,
+  flights = [],
   onChange,
   onRemoved,
 }: {
   reservations: readonly Reservation[];
   stops: readonly TripStop[];
+  /** The trip's flights, shown as boarding passes as on the web (edited in Rota). */
+  flights?: readonly Flight[];
   /** False when the trip could not be saved (e.g. check-out before check-in). */
   onChange: (reservations: Reservation[]) => Promise<boolean>;
   onRemoved: (before: Reservation[], name: string) => void;
@@ -78,6 +82,7 @@ export function ReservationsCard({
 
   return (
     <Card
+      icon="bookings"
       title={t.title}
       collapsible
       summary={
@@ -91,6 +96,37 @@ export function ReservationsCard({
           : t.empty
       }
     >
+      {flights
+        .filter((f) => f.date)
+        .map((f) => (
+          <View
+            key={f.id}
+            style={[styles.pass, { backgroundColor: colors.background }]}
+            accessible
+            accessibilityLabel={[`${f.from} → ${f.to}`, f.departTime, f.arriveTime, f.flightNumber]
+              .filter(Boolean)
+              .join(', ')}
+          >
+            <View>
+              <Text style={[styles.passCode, { color: colors.accentText }]}>{f.from}</Text>
+              {f.departTime ? (
+                <Text style={[styles.small, { color: colors.textMuted }]}>{f.departTime}</Text>
+              ) : null}
+            </View>
+            <Text style={[styles.passPlane, { color: theme.status.wishlist.mapStroke }]}>✈</Text>
+            <View>
+              <Text style={[styles.passCode, { color: colors.accentText }]}>{f.to}</Text>
+              {f.arriveTime ? (
+                <Text style={[styles.small, { color: colors.textMuted }]}>{f.arriveTime}</Text>
+              ) : null}
+            </View>
+            <Text style={[styles.passMeta, { color: colors.text }]}>
+              {[f.flightNumber, f.date ? formatDateRange(locale, f.date) : undefined]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          </View>
+        ))}
       {reservations.map((r) =>
         editing === r.id ? (
           <ReservationForm
@@ -366,6 +402,16 @@ function ReservationForm({
 }
 
 const styles = StyleSheet.create({
+  pass: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.md,
+    borderRadius: nativeRadii.lg,
+    padding: nativeSpacing.sm + nativeSpacing.xs,
+  },
+  passCode: { ...nativeTextStyles.titleMd, fontWeight: '800' },
+  passPlane: nativeTextStyles.titleMd,
+  passMeta: { ...nativeTextStyles.labelSm, flex: 1, textAlign: 'right' },
   item: {
     borderRadius: nativeRadii.lg,
     padding: nativeSpacing.sm + nativeSpacing.xs,

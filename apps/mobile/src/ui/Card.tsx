@@ -1,6 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import Svg, { Path } from 'react-native-svg';
+import {
+  CARD_ICON_PATHS,
+  nativeRadii,
+  nativeSpacing,
+  nativeTextStyles,
+  type CardIconKey,
+} from '@postcards/tokens';
 import { useTheme } from '../theme';
 
 /**
@@ -9,6 +16,7 @@ import { useTheme } from '../theme';
  */
 export function Card({
   title,
+  icon,
   summary,
   right,
   collapsible = false,
@@ -19,6 +27,8 @@ export function Card({
   /** Kept open while something inside needs it (a form the page asked for). */
   forceOpen?: boolean;
   title: string;
+  /** The icon square before the title, as on the web (2026-12-10 design). */
+  icon?: CardIconKey;
   /** A glanceable line under the title ("2 kayıt · Park Hotel"). */
   summary?: string;
   /** Something at the end of the title row (a button, a total). */
@@ -27,11 +37,34 @@ export function Card({
   initiallyOpen?: boolean;
   children?: ReactNode;
 }) {
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const [openState, setOpen] = useState(!collapsible || initiallyOpen);
   const open = openState || forceOpen;
+  const tinted = icon === 'checklist' || icon === 'weather';
   const head = (
     <View style={styles.head}>
+      {icon ? (
+        <View
+          style={[
+            styles.icon,
+            { backgroundColor: tinted ? theme.status.visited.chipBackground : colors.background },
+          ]}
+        >
+          <Svg
+            width={17}
+            height={17}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={tinted ? theme.status.visited.chipText : colors.accentText}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <Path d={CARD_ICON_PATHS[icon]} />
+          </Svg>
+        </View>
+      ) : null}
       <View style={styles.headText}>
         <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
           {title}
@@ -76,6 +109,13 @@ const styles = StyleSheet.create({
     gap: nativeSpacing.sm + nativeSpacing.xs,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
+  icon: {
+    width: nativeSpacing.xl,
+    height: nativeSpacing.xl,
+    borderRadius: nativeRadii.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headText: { flex: 1, gap: nativeSpacing.xs / 2 },
   title: nativeTextStyles.titleMd,
   summary: nativeTextStyles.labelSm,
