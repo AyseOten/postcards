@@ -82,8 +82,11 @@ Web ile telefonun birebir listesi: `docs/parity/mobile-web.md`.
 | Eski anı (bağı yok) | Tarihine göre eşleşir: ülkesi ve tarihi uyan seyahat; yoksa o ülkenin tarihsiz seyahati. |
 | Seyahat silindi, anısı yok | Hemen silinir; "Geri al". |
 | Seyahat silindi, anısı var | "Seyahat ve anıları silinsin mi? … 3 anı silinecek." Onaylanırsa ikisi de silinir; "Geri al" ikisini de geri getirir. |
-| Takvime ekle (.ics) | Seyahat tarihleriyle takvim dosyası indirilir. |
-| Mobil | (mobil: 5. adım, Stitch tasarımı geldi: kartlar açılıp kapanır.) |
+| Takvime ekle | Web: seyahat ve tarihli uçuşlar .ics dosyası olarak iner. Telefon: aynı olaylar telefonun kendi "Yeni etkinlik" ekranında sırayla açılır; biri kapatılırsa kalanlar açılmaz. |
+| Yerleşim (mobil, 2026-12-10 tasarımı) | Üstte rota haritası kapak olarak; üstünde geri ve ⋯. Altında başlık, durak sekmeleri ve seçili durağın kartı (ülke fotoğrafı, nasıl gelindi, tarih, o duraktaki anılar). Sonra açılıp kapanan kartlar: Rota, Hazırlık, Rezervasyonlar, Harcamalar, Hava ve saat, Belgeler. "Harita" haritayı tam ekran açar. Web aynı yerleşime ürün sahibinin web tasarımı gelince geçer. |
+| Durağı olmayan seyahat (mobil) | Kapakta "Henüz durak eklenmedi" ve "+ Durak ekle"; altında "İlk durağını seç". İkisi de Rota kartındaki durak formunu açar. |
+| Durak kartındaki anılar (mobil) | O durağın ülkesinde bu seyahatte yazılan anılar. "+ Anı ekle" anıyı o durağın ülkesine ve bu seyahate bağlar. Aynı ülke iki durakta varsa ikisinde de görünür. |
+| Durak fotoğrafı | Şimdilik o ülkenin ücretsiz fotoğrafı (ülke sayfasındaki), lisansın istediği "Foto: yazar · lisans" bağlantısıyla. Kullanıcının fotoğrafları R2 ile, yer fotoğrafları şehirlerle gelir. |
 
 ## Ülke sayfası (Keşfet → ülke)
 

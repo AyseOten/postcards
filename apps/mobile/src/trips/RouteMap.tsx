@@ -48,7 +48,17 @@ const Land = memo(function Land({
  * numbered. Not interactive; the route card below holds the details. Hidden when nothing can be
  * placed.
  */
-export function RouteMap({ trip }: { trip: Trip }) {
+export function RouteMap({
+  trip,
+  cover,
+}: {
+  trip: Trip;
+  /**
+   * The trip page's cover (2026-12-10 design): full width, this tall, no corners; the page's sheet
+   * overlaps its bottom, so the distance pill sits higher.
+   */
+  cover?: { height: number; overlap: number };
+}) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
   const { colors } = theme;
@@ -85,7 +95,10 @@ export function RouteMap({ trip }: { trip: Trip }) {
 
   return (
     <View
-      style={[styles.figure, { backgroundColor: colors.mapOcean, borderColor: colors.border }]}
+      style={[
+        cover ? { height: cover.height } : [styles.figure, { borderColor: colors.border }],
+        { backgroundColor: colors.mapOcean, overflow: 'hidden' },
+      ]}
       accessible
       accessibilityRole="image"
       accessibilityLabel={format(messages.trips.routeMap, { route })}
@@ -181,7 +194,11 @@ export function RouteMap({ trip }: { trip: Trip }) {
       </Svg>
       {caption ? (
         <Text
-          style={[styles.caption, { backgroundColor: colors.surface, color: colors.text }]}
+          style={[
+            styles.caption,
+            { backgroundColor: colors.surface, color: colors.text },
+            cover ? { bottom: cover.overlap + nativeSpacing.sm + nativeSpacing.xs } : null,
+          ]}
           accessible={false}
         >
           {caption}
@@ -202,11 +219,11 @@ const styles = StyleSheet.create({
     ...nativeTextStyles.labelSm,
     position: 'absolute',
     bottom: nativeSpacing.sm,
-    start: nativeSpacing.sm,
     fontWeight: '700',
     borderRadius: nativeRadii.sm,
     overflow: 'hidden',
-    paddingHorizontal: nativeSpacing.sm,
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
     paddingVertical: nativeSpacing.xs / 2,
+    start: nativeSpacing.md,
   },
 });

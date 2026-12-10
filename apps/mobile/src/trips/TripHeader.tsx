@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { formatDateRange, tripCountdown } from '@postcards/app';
 import {
+  flagEmoji,
   getPlaceName,
   tripCountries,
   tripDatesToFit,
@@ -13,19 +14,18 @@ import {
 } from '@postcards/core';
 import { getAirport } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
-import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { RangeCalendar } from '../ui/RangeCalendar';
-import { showMenu } from '../ui/ActionMenu';
 
 const TURKISH_CITY: Readonly<Record<string, string>> = { Istanbul: 'İstanbul', Izmir: 'İzmir' };
 
 /**
- * The trip page's header card (the owner's Stitch design): countdown or "Tamamlandı", the
- * countries, title, "11–13 Ara 2026 · 2 gece · İstanbul çıkışlı", ⋯ in the corner, the dates form
- * and the warning when the route does not fit the dates.
+ * The trip's title on the page's sheet (the owner's 2026-12-10 design): the countries' flags and
+ * the countdown (or "Tamamlandı"), the title, "7 May – 30 Eyl 2026 · 146 gün", the dates form and
+ * the warning when the route does not fit the dates. The ⋯ menu sits on the map cover.
  */
 export function TripHeader({
   trip,
@@ -33,8 +33,6 @@ export function TripHeader({
   editingDates,
   onEditDates,
   onSaveDates,
-  onDelete,
-  onCalendar,
 }: {
   trip: Trip;
   today: string;
@@ -42,9 +40,6 @@ export function TripHeader({
   onEditDates: (editing: boolean) => void;
   /** Returns the save, so the button shows it is working. */
   onSaveDates: (dates: { start?: string; end?: string }) => unknown;
-  onDelete: () => void;
-  /** "Takvime ekle": the trip and its dated flights. */
-  onCalendar: () => void;
 }) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -62,63 +57,39 @@ export function TripHeader({
     ...(trip.end ? { end: trip.end } : {}),
   });
 
-  const menu = () =>
-    showMenu(trip.title, undefined, [
-      { text: messages.trips.edit, onPress: () => onEditDates(true) },
-      // As on the web: only a trip with dates can go into a calendar.
-      ...(trip.start ? [{ text: messages.trips.calendar, onPress: onCalendar }] : []),
-      { text: messages.trips.deleteTrip, style: 'destructive', onPress: onDelete },
-      { text: messages.trips.cancel, style: 'cancel' },
-    ]);
-
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+    <View style={styles.card}>
       <View style={styles.top}>
-        <View style={styles.chips}>
-          {status === 'past' ? (
-            <Text
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: theme.status.visited.chipBackground,
-                  color: theme.status.visited.chipText,
-                },
-              ]}
-            >
-              ✓ {messages.trips.done}
-            </Text>
-          ) : countdown ? (
-            <Text
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: theme.status.wishlist.chipBackground,
-                  color: theme.status.wishlist.chipText,
-                },
-              ]}
-            >
-              {countdown}
-            </Text>
-          ) : null}
-          {tripCountries(trip).map((code) => (
-            <Text
-              key={code}
-              style={[styles.chip, { backgroundColor: colors.background, color: colors.textMuted }]}
-            >
-              {name(code)}
-            </Text>
-          ))}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={format(messages.trips.actions, { item: trip.title })}
-          onPress={menu}
-          style={[styles.more, { backgroundColor: colors.surfaceMuted }]}
-        >
-          <Text style={[styles.title2, { color: colors.accentText }]} accessible={false}>
-            ⋯
+        <Text style={styles.flags} accessibilityLabel={tripCountries(trip).map(name).join(', ')}>
+          {tripCountries(trip)
+            .map((code) => flagEmoji(code) ?? code)
+            .join(' ')}
+        </Text>
+        {status === 'past' ? (
+          <Text
+            style={[
+              styles.chip,
+              {
+                backgroundColor: theme.status.visited.chipBackground,
+                color: theme.status.visited.chipText,
+              },
+            ]}
+          >
+            ✓ {messages.trips.done}
           </Text>
-        </Pressable>
+        ) : countdown ? (
+          <Text
+            style={[
+              styles.chip,
+              {
+                backgroundColor: theme.status.wishlist.chipBackground,
+                color: theme.status.wishlist.chipText,
+              },
+            ]}
+          >
+            {countdown}
+          </Text>
+        ) : null}
       </View>
       <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
         {trip.title}
@@ -126,11 +97,7 @@ export function TripHeader({
       <Text style={[styles.body, { color: colors.textMuted }]}>
         {[
           formatDateRange(locale, start, end) ?? messages.trips.datesNone,
-          days && days > 1
-            ? format(messages.trips.nights, { count: days - 1 })
-            : days
-              ? format(messages.trips.days, { count: days })
-              : undefined,
+          days ? format(messages.trips.days, { count: days }) : undefined,
           departure ? format(messages.trips.departsFrom, { city: departure }) : undefined,
         ]
           .filter(Boolean)
@@ -186,7 +153,8 @@ export function TripHeader({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
+  card: { gap: nativeSpacing.sm },
+  flags: { ...nativeTextStyles.titleMd, flex: 1 },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: nativeSpacing.sm },
   chips: {
     flex: 1,
@@ -200,13 +168,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
     paddingVertical: nativeSpacing.xs / 2,
     overflow: 'hidden',
-  },
-  more: {
-    width: nativeMinTapSize - nativeSpacing.sm,
-    height: nativeMinTapSize - nativeSpacing.sm,
-    borderRadius: nativeRadii.base,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   title: nativeTextStyles.headlineSm,
   title2: nativeTextStyles.titleMd,

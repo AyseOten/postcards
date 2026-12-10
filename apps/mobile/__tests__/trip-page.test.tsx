@@ -92,7 +92,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await open('/trip/jp');
     expect(await screen.findByRole('header', { name: 'Sakura Zamanı Japonya' })).toBeOnTheScreen();
     expect(screen.getByText(`✓ ${m.trips.done}`)).toBeOnTheScreen();
-    expect(screen.getByText('Kyoto')).toBeOnTheScreen();
+    // The chosen stop's card (2026-12-10 design): its number, place and country.
+    expect(screen.getByRole('header', { name: '1 · Kyoto' })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: '1 · Kyoto' })).toBeOnTheScreen();
 
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.memories.add}` })),
@@ -240,8 +242,10 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await open('/trip/rt');
     await screen.findByRole('header', { name: 'Akdeniz' });
 
+    // A trip with no stops: the cover says so, and its "+ Durak ekle" opens the stop form.
+    expect(screen.getByText(m.trips.noStopsTitle)).toBeOnTheScreen();
     await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addStop}` })),
+      fireEvent.press(first(screen.getAllByRole('button', { name: `+ ${m.trips.addStop}` }))),
     );
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.country), 'İtal'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'İtalya' })));
@@ -333,6 +337,48 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     alert.mockRestore();
   });
 
+  it('opens with the route map as a cover, and shows it on the whole screen from "Harita"', async () => {
+    await seed({
+      id: 'cv',
+      title: 'Avrupa 2026',
+      start: day(20),
+      end: day(40),
+      stops: [
+        { id: 'l', countryCode: 'PT', place: 'Lizbon' },
+        { id: 'p', countryCode: 'ES', place: 'Madrid' },
+      ],
+      flights: [{ id: 'f', from: 'IST', to: 'LIS', date: day(20) }],
+    });
+    await open('/trip/cv');
+    await screen.findByRole('header', { name: 'Avrupa 2026' });
+    // The cover: the route map, with back and ⋯ on it.
+    expect(
+      screen.getByLabelText(m.trips.routeMap.replace('{route}', 'Portekiz → İspanya')),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: m.trips.backToTrips })).toBeOnTheScreen();
+    // The first stop's card: how the traveller came, and the photo's credit as its licence asks.
+    expect(screen.getByRole('header', { name: '1 · Lizbon' })).toBeOnTheScreen();
+    expect(screen.getByText('✈ IST → LIS')).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: /^Foto: / })).toBeOnTheScreen();
+
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.mapView })));
+    const list = screen.getAllByRole('button', { name: m.trips.listView });
+    await act(async () => fireEvent.press(list.at(-1) as never));
+    expect(screen.getByRole('header', { name: 'Avrupa 2026' })).toBeOnTheScreen();
+  });
+
+  it('asks for the first stop when the trip has none', async () => {
+    await seed({ id: 'ns', title: 'Sonbahar Kaçamağı', start: day(60), end: day(67), stops: [] });
+    await open('/trip/ns');
+    await screen.findByRole('header', { name: 'Sonbahar Kaçamağı' });
+    expect(screen.getByText(m.trips.firstStopTitle)).toBeOnTheScreen();
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.trips.firstStopAction })),
+    );
+    // The Rota card opened its stop form.
+    expect(screen.getByLabelText(m.trips.country)).toBeOnTheScreen();
+  });
+
   it('refuses a flight from an airport to itself, as on the web', async () => {
     await seed({ id: 'sa', title: 'Aynı', start: day(-20), end: day(-10), stops: [] });
     await open('/trip/sa');
@@ -350,7 +396,7 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(screen.getByRole('button', { name: m.trips.save })).toBeDisabled();
   });
 
-  it('invites a memory on a dated trip with none, and names the country to choose', async () => {
+  it("invites a memory at a stop, and writes it in that stop's country", async () => {
     await seed({
       id: 'mi',
       title: 'Balkanlar',
@@ -364,10 +410,18 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await open('/trip/mi');
     await screen.findByRole('header', { name: 'Balkanlar' });
     expect(screen.getByText(m.trips.memoriesInvite)).toBeOnTheScreen();
+    // The second stop's tab: its memories are written in Bosna-Hersek.
+    await act(async () => fireEvent.press(screen.getByRole('tab', { name: /^2 · Bosna/ })));
+    expect(screen.getByRole('header', { name: /^2 · Bosna/ })).toBeOnTheScreen();
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.memories.add}` })),
     );
-    expect(screen.getByText(m.trips.memoryCountry)).toBeOnTheScreen();
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.memories.text), 'Mostar köprüsü'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.memories.save })));
+    const saved = (await stores.postcards.list()).find((p) => p.text === 'Mostar köprüsü');
+    expect(saved).toEqual(expect.objectContaining({ countryCode: 'BA', tripId: 'mi' }));
   });
 
   it('adds a document from the files app, refuses one too big, and opens it', async () => {

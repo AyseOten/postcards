@@ -1,5 +1,5 @@
 import { listMarkable } from './index';
-import { FACTS_SOURCE_DATE, getCountryFacts, PHOTO_FOCUS } from './facts';
+import { cardPhoto, FACTS_SOURCE_DATE, getCountryFacts, PHOTO_FOCUS } from './facts';
 import { COUNTRY_FACTS } from './facts.generated';
 import { CURATED_PHOTOS } from './photos.curated';
 
@@ -69,5 +69,21 @@ describe('country facts and photos (ADR 0022)', () => {
 
   it('returns an empty sheet for an unknown code', () => {
     expect(getCountryFacts('ZZ')).toEqual({});
+  });
+});
+
+describe('cardPhoto (shared with the phone, 2026-12-10)', () => {
+  it('asks Commons for a smaller copy, and uses our own card copy for Unsplash photos', () => {
+    const commons = {
+      url: 'https://upload.wikimedia.org/x/1920px-Lisbon.jpg',
+      page: 'p',
+      author: 'a',
+      licence: 'CC BY-SA 4.0',
+      width: 1920,
+      height: 1080,
+    };
+    expect(cardPhoto(commons)).toBe('https://upload.wikimedia.org/x/960px-Lisbon.jpg');
+    expect(cardPhoto({ ...commons, url: '/photos/pt.jpg' })).toBe('/photos/pt-640.jpg');
+    expect(cardPhoto({ ...commons, width: 800 })).toBe(commons.url);
   });
 });
