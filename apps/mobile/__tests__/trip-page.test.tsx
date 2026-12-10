@@ -1,4 +1,4 @@
-import { ActionSheetIOS, Alert, type AlertButton } from 'react-native';
+import { ActionSheetIOS, Alert, Share, type AlertButton } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Slot } from 'expo-router';
@@ -498,6 +498,22 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(
       await screen.findByRole('button', { name: 'e-Bilet TK 293.pdf belgesini aç' }),
     ).toBeOnTheScreen();
+    // Said plainly, and a copy can be kept elsewhere from the phone's share sheet (2026-12-10).
+    expect(screen.getByText(/bu cihaz kaybolursa onlar da gider/)).toBeOnTheScreen();
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: 'e-Bilet TK 293.pdf için seçenekler' })),
+    );
+    await pressAlert(alert, m.documents.share);
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: expect.stringContaining('file://'),
+        title: 'e-Bilet TK 293.pdf',
+      }),
+    );
+    share.mockRestore();
 
     picker.getDocumentAsync.mockResolvedValueOnce({
       canceled: false,

@@ -38,7 +38,7 @@ Bu dosya, ürün sahibinin bir ürün yönetimi sohbetinden getirdiği öneriler
 **Kalite turunun sırası:**
 1. Bu kararlar ve elle deneme senaryoları (`docs/testing/manual-scenarios.md`).
 2. Eşitleme bildirimi.
-3. Belgeler metni ve indirme ya da paylaşma.
+3. Belgeler metni ve indirme ya da paylaşma (yapıldı).
 4. Pasaportum.
 5. Sınır durumları: testler, çakışan seyahat uyarısı, süresi geçmiş iptal.
 6. Senaryoları birlikte deneme.

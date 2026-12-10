@@ -599,12 +599,15 @@ export const en: Messages = {
     filesCount: '{count} files · on this device only',
     empty: 'Tickets, hotel confirmations and QR codes, at hand even offline.',
     unavailable: 'This browser cannot keep documents (it may be a private window).',
+    /** Said plainly (quality round, 2026-12-10): where documents are, and what happens if the device is lost. */
     privateNote:
-      'Documents stay on this device only; they are not uploaded to your account or shown on your other devices.',
+      'Documents are kept only on this device: they are not uploaded to your account, do not show on your other devices, and are lost if this device is lost. Keep a copy of important ones elsewhere.',
     usage: '{used} of {max} used',
     kb: '{count} KB',
     mb: '{count} MB',
     openLabel: 'Open {name}',
+    downloadLabel: 'Download {name}',
+    share: 'Share or save',
     download: 'Download',
     remove: 'Delete',
     close: 'Close',

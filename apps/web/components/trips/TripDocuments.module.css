@@ -199,6 +199,53 @@
   text-align: center;
 }
 
+/* Each document's download, in the tile's corner (2026-12-10). */
+.grid > li {
+  position: relative;
+  min-width: 0;
+}
+
+.tileDownload {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline-end: var(--space-xs);
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+
+.tileDownload svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tileDownload:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The device-only note as a notice, not small print (2026-12-10). */
+.note {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-body-md-line-height);
+}
+
 .tileText {
   display: grid;
   gap: 2px;
@@ -212,7 +259,7 @@
 }
 
 /* In a row the download sits at the end, centred. */
-.tileDownload {
+.grid .tileDownload {
   inset-block-start: 50%;
   transform: translateY(-50%);
 }

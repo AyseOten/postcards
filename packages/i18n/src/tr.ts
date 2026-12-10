@@ -610,12 +610,15 @@ export const tr = {
     filesCount: '{count} dosya · yalnızca bu cihazda',
     empty: 'Biletler, otel onayları ve QR kodları burada, internet olmasa da elinin altında.',
     unavailable: 'Bu tarayıcı belgeleri saklayamıyor (gizli pencere olabilir).',
+    /** Said plainly (quality round, 2026-12-10): where documents are, and what happens if the device is lost. */
     privateNote:
-      'Belgeler yalnızca bu cihazda saklanır; hesabına yüklenmez ve diğer cihazlarında görünmez.',
+      'Belgeler yalnızca bu cihazda saklanır: hesabına yüklenmez, diğer cihazlarında görünmez ve bu cihaz kaybolursa onlar da gider. Önemli belgelerin bir kopyasını ayrıca sakla.',
     usage: '{used} / {max} kullanılıyor',
     kb: '{count} KB',
     mb: '{count} MB',
     openLabel: '{name} belgesini aç',
+    downloadLabel: '{name} belgesini indir',
+    share: 'Paylaş ya da kaydet',
     download: 'İndir',
     remove: 'Sil',
     close: 'Kapat',

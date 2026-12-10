@@ -80,7 +80,8 @@ Android sonraya kaldı.
 | T15 | Hava ve saat: seyahat 9 günden uzaktayken | "Daha sonra" yazar; hiçbir şey sormaz | | |
 | T16 | Hava ve saat: çevrimdışı | "Alınamadı" ya da son kayıtlı tahmin | | |
 | T17 | Belge ekle: kamera, fotoğraflar, dosyalar; 10 MB'tan büyük; PDF olmayan | Uygun olan eklenir; olmayanın adı ve sebebi yazar | | |
-| T18 | Belgeyi aç, sil ve geri al | Telefonun önizlemesi açılır; geri al çalışır | | |
+| T18 | Belgeyi aç, indir (web: köşedeki düğme) ya da paylaş (telefon: ⋯ → "Paylaş ya da kaydet"), sil ve geri al | Önizleme açılır; dosya iner ya da paylaşım ekranı açılır; geri al çalışır | | |
+| T18b | Belgeler kartını oku | Belgelerin yalnızca bu cihazda olduğu, başka cihazda görünmediği ve cihaz kaybolursa gideceği açıkça yazar | | |
 | T19 | Cihazın alanı doluyken belge ekle | "Kaydedilemedi" yazar; düğme takılı kalmaz | | |
 | T20 | Yerler & alınacaklar: aç, bir maddeyi işaretle, "+ Ekle" ile ekle | Ülkelerin listeleri ikonlu satırlarda; işaret ve yeni madde ülke sayfasında da görünür; ekleme seçili durağın ülkesine | | |
 | T21 | "Harita" düğmesi (telefon) | Harita tam ekran; "Liste" ile geri döner | — | |
@@ -120,7 +121,7 @@ Android sonraya kaldı.
 | Y1 | Dil, tema, ana para birimi | Değişir ve kalır | | — (Ayarlar sonra) |
 | Y2 | Google ile giriş; ilk girişte veriler hesaba | "N ülke, N seyahat ve N anı hesabına eklendi" | | — |
 | Y3 | İkinci cihazda (ya da tarayıcıda) aynı hesapla giriş | Ülkeler, seyahatler ve anılar gelir; belgeler gelmez (açıklaması var mı?) | | — |
-| Y4 | İki cihazda aynı seyahati değiştir, biri çevrimdışıyken | Bugün: biri kaybolur. Kalite turundan sonra: bildirim ve "Bu cihazdakini kullan" | | — |
+| Y4 | İki cihazda aynı seyahati değiştir, biri çevrimdışıyken (önce o değiştirsin) | Çevrimdışı olan bağlanınca: "“…” seyahati başka bir cihazda daha yeni değiştirildi…" bildirimi. "Bu cihazdakini kullan" bu cihazdakini geri getirip iki cihaza da yollar; "Tamam" yenisini bırakır (#208). | | — |
 | Y5 | Bir cihazda sil, diğerinde aç | Silinmiş görünür; "Geri al" sonrası iki cihazda da geri gelir | | — |
 | Y6 | Eşitleme sırasında interneti kes | Hiçbir şey kaybolmaz; bağlantı gelince gider | | — |
 | Y7 | Verilerimi indir | Dosya iner, içinde verilerin var | | — |
