@@ -357,7 +357,7 @@ function ReservationForm({
           label={messages.trips.save}
           kind="primary"
           disabled={!name.trim()}
-          onPress={() => void submit()}
+          onPress={() => submit()}
         />
       </View>
     </View>

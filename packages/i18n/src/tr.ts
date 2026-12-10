@@ -588,6 +588,7 @@ export const tr = {
   documents: {
     title: 'Belgeler',
     add: '+ Belge ekle',
+    adding: 'Ekleniyor…',
     /** Where a document comes from on the phone (2026-12-10). */
     fromCamera: 'Kamerayla çek',
     fromPhotos: 'Fotoğraflardan seç',

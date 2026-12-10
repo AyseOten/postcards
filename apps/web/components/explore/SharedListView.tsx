@@ -15,7 +15,7 @@ import {
 import type { ListsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
-import { newId } from '@postcards/app';
+import { newId, useBusy } from '@postcards/app';
 import { listsRepository } from '../../lib/repositories';
 import { Flag } from '../Flag';
 import { useLocale, useMessages } from '../I18nProvider';
@@ -57,6 +57,8 @@ export function SharedListView({
     track({ name: 'list_opened', kind: shared.kind });
   }, [shared.kind]);
 
+  /** One copy at a time: the button waits while it saves (2026-12-10). */
+  const adding = useBusy();
   async function addToMine() {
     const now = new Date();
     if (shared.kind === 'route') {
@@ -198,8 +200,9 @@ export function SharedListView({
             <button
               type="button"
               className={lists.addButton}
-              disabled={!loaded}
-              onClick={() => void addToMine()}
+              disabled={!loaded || adding.busy}
+              aria-busy={adding.busy || undefined}
+              onClick={() => void adding.run(addToMine)}
             >
               <span className={lists.plus} aria-hidden="true">
                 <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">

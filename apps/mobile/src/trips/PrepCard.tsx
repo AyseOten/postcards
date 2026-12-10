@@ -121,7 +121,7 @@ export function PrepCard({
                   item={item}
                   onCancel={() => setEditing(undefined)}
                   onSave={(next) =>
-                    void save(items.map((i) => (i.id === item.id ? next : i))).then((ok) => {
+                    save(items.map((i) => (i.id === item.id ? next : i))).then((ok) => {
                       if (ok) setEditing(undefined);
                     })
                   }
@@ -236,12 +236,7 @@ export function PrepCard({
           </View>
           <View style={styles.buttons}>
             <Button label={messages.trips.cancel} onPress={() => setAdding(false)} />
-            <Button
-              label={t.add}
-              kind="primary"
-              disabled={!text.trim()}
-              onPress={() => void add()}
-            />
+            <Button label={t.add} kind="primary" disabled={!text.trim()} onPress={() => add()} />
           </View>
         </View>
       ) : (
@@ -251,7 +246,7 @@ export function PrepCard({
               label={t.addSuggested}
               kind="primary"
               onPress={() =>
-                void save(
+                save(
                   SUGGESTED_CHECKLIST.map(({ key, category: group }) => ({
                     id: newId(),
                     text: t.suggested[key as keyof typeof t.suggested],
@@ -281,7 +276,7 @@ function ItemEditor({
 }: {
   item: ChecklistItem;
   onCancel: () => void;
-  onSave: (item: ChecklistItem) => void;
+  onSave: (item: ChecklistItem) => unknown;
 }) {
   const { messages } = useI18n();
   const { colors } = useTheme();
@@ -322,7 +317,7 @@ function ItemEditor({
             const { due: _due, note: _note, ...rest } = item;
             void _due;
             void _note;
-            onSave({
+            return onSave({
               ...rest,
               text: text.trim(),
               ...(due ? { due } : {}),

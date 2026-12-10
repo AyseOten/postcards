@@ -576,6 +576,7 @@ export const en: Messages = {
   documents: {
     title: 'Documents',
     add: '+ Add a document',
+    adding: 'Adding…',
     /** Where a document comes from on the phone (2026-12-10). */
     fromCamera: 'Take a photo',
     fromPhotos: 'Choose from Photos',

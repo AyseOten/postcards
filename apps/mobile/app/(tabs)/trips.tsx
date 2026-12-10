@@ -30,6 +30,7 @@ import { useTheme } from '../../src/theme';
 import { useMoney } from '../../src/money';
 import { TripCard } from '../../src/trips/TripCard';
 import { YearRecap } from '../../src/trips/YearRecap';
+import { Button } from '../../src/ui/Button';
 import { RangeCalendar } from '../../src/ui/RangeCalendar';
 import { SearchField } from '../../src/ui/SearchField';
 
@@ -210,20 +211,12 @@ export default function TripsTab() {
             >
               <Text style={[styles.label, { color: colors.text }]}>{messages.trips.cancel}</Text>
             </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !canCreate }}
+            <Button
+              label={messages.trips.create}
+              kind="primary"
               disabled={!canCreate}
-              onPress={() => void create()}
-              style={[
-                styles.primary,
-                { backgroundColor: colors.primary, opacity: canCreate ? 1 : 0.5 },
-              ]}
-            >
-              <Text style={[styles.label, { color: colors.onPrimary }]}>
-                {messages.trips.create}
-              </Text>
-            </Pressable>
+              onPress={() => create()}
+            />
           </View>
         </View>
       ) : null}

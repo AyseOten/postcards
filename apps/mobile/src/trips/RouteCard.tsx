@@ -353,7 +353,7 @@ function StopForm({
           label={messages.trips.save}
           kind="primary"
           disabled={!country}
-          onPress={() => void submit()}
+          onPress={() => submit()}
         />
       </View>
     </View>
@@ -499,7 +499,7 @@ function FlightForm({
           label={messages.trips.save}
           kind="primary"
           disabled={!from || !to || same}
-          onPress={() => void submit()}
+          onPress={() => submit()}
         />
       </View>
     </View>

@@ -18,7 +18,7 @@ export function CrashScreen({ retry }: ErrorBoundaryProps) {
     <View style={[styles.page, { backgroundColor: colors.background }]} accessibilityRole="alert">
       <Text style={[styles.title, { color: colors.text }]}>{t.title}</Text>
       <Text style={[styles.text, { color: colors.textMuted }]}>{t.text}</Text>
-      <Button label={t.retry} kind="primary" onPress={() => void retry()} />
+      <Button label={t.retry} kind="primary" onPress={() => retry()} />
     </View>
   );
 }

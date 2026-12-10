@@ -19,6 +19,7 @@ import { useLocale, useMessages } from '../I18nProvider';
 import { UndoToast } from '../map/UndoToast';
 import lists from './ListsPanel.module.css';
 import styles from './MemoriesPanel.module.css';
+import { BusyForm } from '../BusyForm';
 
 /** A long memory shows this many lines, then "Devamını oku" (§5.8). */
 const CLAMP_LINES = 6;
@@ -387,10 +388,10 @@ export function MemoryForm({
   }
 
   return (
-    <form
+    <BusyForm
       className={`${lists.edit} ${styles.form}`}
       aria-labelledby={titleId}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
@@ -516,7 +517,7 @@ export function MemoryForm({
           {messages.memories.save}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 

@@ -318,14 +318,14 @@ function MemoryForm({
           label={messages.memories.save}
           kind="primary"
           disabled={!text.trim()}
-          onPress={() => {
-            void onSubmit({
+          onPress={() =>
+            onSubmit({
               text,
               ...(date ? { date } : {}),
               ...(companions.trim() ? { companions } : {}),
               ...(places.trim() ? { places } : {}),
-            }).then((result) => setErrors(result ?? []));
-          }}
+            }).then((result) => setErrors(result ?? []))
+          }
         />
       </View>
     </View>

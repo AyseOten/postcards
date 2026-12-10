@@ -38,7 +38,8 @@ export function TripHeader({
   today: string;
   editingDates: boolean;
   onEditDates: (editing: boolean) => void;
-  onSaveDates: (dates: { start?: string; end?: string }) => void;
+  /** Returns the save, so the button shows it is working. */
+  onSaveDates: (dates: { start?: string; end?: string }) => unknown;
   onDelete: () => void;
 }) {
   const { messages, locale } = useI18n();

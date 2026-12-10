@@ -31,6 +31,7 @@ import type { Undo } from './ListsPanel';
 import lists from './ListsPanel.module.css';
 import styles from './RoutesEditor.module.css';
 import { ShareListPanel } from './ShareListPanel';
+import { BusyForm } from '../BusyForm';
 
 const DAY_OPTIONS = Array.from(
   { length: ROUTE_STOP_DAYS_MAX - ROUTE_STOP_DAYS_MIN + 1 },
@@ -96,7 +97,7 @@ export function RoutesEditor({
         />
       ))}
 
-      <form className={styles.create} onSubmit={(event) => void create(event)}>
+      <BusyForm className={styles.create} onSubmit={create}>
         <label htmlFor={titleId} className={styles.createLabel}>
           {messages.routes.newTitle}
         </label>
@@ -124,7 +125,7 @@ export function RoutesEditor({
             {format(messages.routes.titleTooLong, { max: ROUTE_TITLE_MAX_LENGTH })}
           </p>
         )}
-      </form>
+      </BusyForm>
     </div>
   );
 }
@@ -394,7 +395,7 @@ function RouteToTrip({ route }: { route: TravelList }) {
     );
 
   return (
-    <form className={styles.toTripForm} onSubmit={(event) => void create(event)}>
+    <BusyForm className={styles.toTripForm} onSubmit={create}>
       <label htmlFor={dateId} className={styles.toTripLabel}>
         {messages.routes.toTripStart}
       </label>
@@ -419,7 +420,7 @@ function RouteToTrip({ route }: { route: TravelList }) {
           {messages.routes.toTripFailed}
         </p>
       )}
-    </form>
+    </BusyForm>
   );
 }
 
@@ -484,11 +485,7 @@ function StopForm({
 
   if (compact) {
     return (
-      <form
-        className={`${lists.add} ${styles.addStop}`}
-        data-bar
-        onSubmit={(event) => void submit(event)}
-      >
+      <BusyForm className={`${lists.add} ${styles.addStop}`} data-bar onSubmit={submit}>
         <label htmlFor={nameId} className="visually-hidden">
           {label}
         </label>
@@ -510,14 +507,14 @@ function StopForm({
           </span>
           {submitLabel}
         </button>
-      </form>
+      </BusyForm>
     );
   }
 
   return (
-    <form
+    <BusyForm
       className={lists.edit}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
@@ -565,7 +562,7 @@ function StopForm({
           {submitLabel}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 
@@ -582,12 +579,13 @@ function RenameRoute({
   const [value, setValue] = useState(title);
   const tooLong = length(value) > ROUTE_TITLE_MAX_LENGTH;
   return (
-    <form
+    <BusyForm
       className={`${lists.add} ${styles.rename}`}
       data-bar
       onSubmit={(event) => {
         event.preventDefault();
-        if (cleanText(value) && !tooLong) void onSave(cleanText(value));
+        if (cleanText(value) && !tooLong) return onSave(cleanText(value));
+        return undefined;
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
@@ -613,6 +611,6 @@ function RenameRoute({
       <button type="submit" className={lists.addButton} disabled={!cleanText(value) || tooLong}>
         {messages.lists.save}
       </button>
-    </form>
+    </BusyForm>
   );
 }

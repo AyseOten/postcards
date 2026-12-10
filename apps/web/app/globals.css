@@ -137,3 +137,42 @@ html[data-input='pointer'] select:focus:not(#_) {
 html[data-input='pointer'] [data-bar]:focus-within:not(#_) {
   box-shadow: none;
 }
+
+/*
+ * Saving (BusyForm, 2026-12-10): the fieldset takes no room, and the submit button of a busy form
+ * shows a small spinner before its label. Without motion, a still ring says the same.
+ */
+.busy-fieldset {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+form[aria-busy='true'] button[type='submit']::before,
+button[aria-busy='true']::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  margin-inline-end: 0.45em;
+  vertical-align: -0.12em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: busy-spin 0.7s linear infinite;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  form[aria-busy='true'] button[type='submit']::before,
+  button[aria-busy='true']::before {
+    animation: none;
+  }
+}

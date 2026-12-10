@@ -284,7 +284,7 @@ function ExpenseForm({
           label={messages.trips.save}
           kind="primary"
           disabled={!valid}
-          onPress={() => void submit()}
+          onPress={() => submit()}
         />
       </View>
     </View>

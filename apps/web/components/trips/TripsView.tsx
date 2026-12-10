@@ -48,6 +48,7 @@ import { SuggestionDialog } from './SuggestionDialog';
 import { money, useMoney } from '../useMoney';
 import styles from './Trips.module.css';
 import { useTrips } from './useTrips';
+import { BusyForm } from '../BusyForm';
 
 /** "3 Nis 2026" or "3–7 Nis 2026" for a trip's dates, in the user's language. */
 export function useDateRange() {
@@ -425,10 +426,10 @@ function NewTripForm({
   }
 
   return (
-    <form
+    <BusyForm
       className={styles.form}
       aria-labelledby={`${id}-title`}
-      onSubmit={(event) => void submit(event)}
+      onSubmit={submit}
       onKeyDown={(event) => {
         if (event.key === 'Escape') onCancel();
       }}
@@ -492,7 +493,7 @@ function NewTripForm({
           {messages.trips.create}
         </button>
       </div>
-    </form>
+    </BusyForm>
   );
 }
 
