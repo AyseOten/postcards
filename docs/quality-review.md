@@ -2,7 +2,7 @@
 
 Ürün sahibinin kararı (2026-12-10): telefon web ile eşitlenince bir süre yeni özellik eklenmeyecek. Bunun yerine ürünün kalitesi artırılacak.
 
-Bu dosya, ürün sahibinin bir ürün yönetimi sohbetinden getirdiği önerileri ve onlara bakarken kullanılacak soruları toplar. Her maddenin yanında kodun bugünkü durumu yazılı. Maddeler kalite turunda tek tek ele alınacak.
+Bu dosya, ürün sahibinin bir ürün yönetimi sohbetinden getirdiği önerileri ve onlara bakarken kullanılacak soruları toplar. Kalite turu 2026-12-10'da başladı; kapsamı web ve iOS. Android, cihaz olmadığı için sonraya kaldı. Her maddenin yanında kodun bugünkü durumu yazılı. Maddeler kalite turunda tek tek ele alınacak.
 
 **Sıra:**
 1. Telefonu web ile eşitlemeyi bitir (`docs/parity/mobile-web.md`).
@@ -19,6 +19,29 @@ Bu dosya, ürün sahibinin bir ürün yönetimi sohbetinden getirdiği öneriler
 | 3 | **Paylaşım bağlantıları** | Yanlışlıkla paylaşılan link ne olacak? Linkin herkese açık olduğunu belirt; ileride süreli veya iptal edilebilir link düşün. | Karşılaştırma linkleri ülkeleri linkin içinde taşıyor; sunucuda kayıt yok, bu yüzden iptal edilemiyor. Yaklaşan seyahat tarihleri hiçbir linke girmiyor (ARCHITECTURE §13). **Açık:** paylaşmadan önce "linki alan herkes görebilir" uyarısı; iptal edilebilir link seçeneği. | Önemli |
 | 4 | **Ülke bazında ilk ziyaret yılı** | Çok ülkeli bir seyahatte yıl, seyahatin başından değil, o ülkenin durağının tarihinden hesaplanmalı. | Zaten böyle: `firstVisitYearsFromTrips` önce durağın varış tarihine bakıyor, yoksa seyahatin başlangıcını kullanıyor. **Açık:** yılbaşını aşan seyahat için bir test eklenebilir. | Önemli (kontrol) |
 | 5 | **Vize bilgisi** | Vize konuma değil, pasaporta ve gidilen ülkeye bağlı. Pasaport ülkesi ile yaşanan ülke farklı olabilir. Bilgi kesin bir garanti gibi gösterilmemeli. | Ertelenmiş "Pasaportum" ayarı bu sorunu çözmek için planlandı. **Açık:** pasaport ayarı; metinlerde "resmi kaynaktan doğrula" uyarısının her yerde olup olmadığı. | Önemli |
+
+### Kararlar (ürün sahibi, 2026-12-10)
+
+| # | Karar | Yapılacak |
+|---|---|---|
+| 1 | **Bildir ve geri getir.** Alan bazında birleştirme şimdilik yok (ADR 0034 geçerli). | Başka cihazdaki daha yeni bir değişiklik bu cihazdakini geçerse, bu cihazdaki sürüm saklanır ve gösterilir: "Bu seyahat başka bir cihazda daha yeni değiştirildi; bu cihazdaki değişikliğin kaydedilmedi. [Bu cihazdakini kullan]". Eşitlemeden sonra "Geri al"ın testi. ADR 0034'e ek. |
+| 2 | **Açıkça anlat.** Belgeler cihazda kalmaya devam eder. | Belgeler kartında: başka cihazda görünmez, telefon kaybolursa belgeler de gider, önemli belgelerin kopyasını sakla. Her belgede görünür bir "İndir" (web) ya da "Paylaş" (telefon). |
+| 3 | **Böyle kalsın.** Bugünkü uyarılar, `noindex` ve "tarih/not girmez" kuralı yeterli. | İptal edilebilir ya da süreli kısa link yol haritasına yazılır (hesap ister, premium olabilir). |
+| 4 | **Kod doğru.** Yıl durağın tarihinden hesaplanıyor. | Yılbaşını aşan seyahat ile işareti kaldırılıp yeniden eklenen ülke için testler. |
+| 5 | **"Pasaportum" ayarı.** | Ayarlar'da pasaport ülkesi seçilir; başlangıç değeri konum ve dilden tahmin edilir. Türk pasaportu notları yalnızca pasaport Türkiye ise görünür. Başka bir pasaportta "Bu pasaport için vize notumuz yok; resmî kaynaktan bak" yazar. Her vize satırında "bilgi amaçlıdır, resmî kaynaktan doğrula" uyarısı olur. Web ve telefonda aynı. |
+
+**Senaryolardaki açık sorular (ürün sahibi, 2026-12-10):**
+- **Çakışan seyahatler:** uyarı verilir ama engellenmez; onay da sorulmaz.
+- **Süresi geçmiş iptal:** kırmızımsı "İptal süresi geçti · N gün önce".
+- **Yeniden eklenen ülkenin yılı:** saklanmaz. "Geri al" yılı da getirir; sonradan eklenirse yıl tarihli seyahatten gelir, yoksa boş kalır.
+
+**Kalite turunun sırası:**
+1. Bu kararlar ve elle deneme senaryoları (`docs/testing/manual-scenarios.md`).
+2. Eşitleme bildirimi.
+3. Belgeler metni ve indirme ya da paylaşma.
+4. Pasaportum.
+5. Sınır durumları: testler, çakışan seyahat uyarısı, süresi geçmiş iptal.
+6. Senaryoları birlikte deneme.
 
 ## 2. Eksik olabilecek hata ve sınır durumları
 
@@ -55,6 +78,6 @@ Senaryo dokümanını büyütmek yerine üçe ayırmak:
 
 1. **Ürün gereksinimleri:** ne ve neden? Vizyon, hedef kullanıcı, problemler, kapsam, öncelikler. Bugün `SPEC.md`, `ARCHITECTURE.md` ve faz spec'lerine dağılmış durumda.
 2. **Senaryolar ve iş kuralları:** şu durumda ne olur? İş kuralları, istisnalar, web ve mobil farkları. Bugün `docs/scenarios.md` ve `docs/parity/mobile-web.md`.
-3. **Test ve kabul kriterleri:** doğru çalışıyor mu? Test senaryoları, beklenen sonuçlar, hata durumları, kabul kriterleri, regresyon testleri. Henüz yok; kalite turunda yazılacak.
+3. **Test ve kabul kriterleri:** doğru çalışıyor mu? Test senaryoları, beklenen sonuçlar, hata durumları, kabul kriterleri, regresyon testleri. İlk sürümü: `docs/testing/manual-scenarios.md` (2026-12-10).
 
 **Süreç kuralı:** bir iş kuralı değiştiğinde senaryo dokümanı, ilgili ADR ve testler aynı PR içinde güncellenir. Böylece kod ile ürün kararı zamanla birbirinden kopmaz. Bu kural bugün senaryolar için uygulanıyor; ADR ve testlerle birlikte zorunlu hale getirilecek.
