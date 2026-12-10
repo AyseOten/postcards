@@ -86,4 +86,4 @@ Each step is a small PR.
 
 - Realtime (seeing a change without a tab switch).
 - Syncing preferences.
-- Conflict merging inside a record (two people editing different fields of the same trip): the newest whole record wins.
+- Conflict merging inside a record (two people editing different fields of the same trip): the newest whole record wins. Since 2026-12-10 the losing change is kept and shown, with "Bu cihazdakini kullan" (ADR 0034 amendment).

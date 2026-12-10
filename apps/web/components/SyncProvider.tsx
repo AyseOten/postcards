@@ -11,9 +11,16 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { hasUploaded, SyncEngine, type AccountRepository, type SyncResult } from '@postcards/data';
+import {
+  hasUploaded,
+  SyncEngine,
+  type AccountRepository,
+  type SyncConflict,
+  type SyncResult,
+} from '@postcards/data';
 import { notifyDataChanged } from '@postcards/app';
 import { uploadToAccount } from '../lib/first-upload';
+import { SyncConflicts } from './SyncConflicts';
 import { accountRepository, accountTables, localStores, syncOutbox } from '../lib/repositories';
 
 export type SyncPhase = 'off' | 'syncing' | 'synced' | 'offline' | 'failed';
@@ -40,6 +47,10 @@ export const SYNC_DELAY_MS = 3000;
 interface Engine {
   sync(): Promise<SyncResult>;
   lastSynced(): string | undefined;
+  /** This device's changes a newer one overtook (2026-12-10); optional for test engines. */
+  conflicts?(): SyncConflict[];
+  keepMine?(id: string): Promise<boolean>;
+  dismissConflict?(id: string): void;
 }
 
 /**
@@ -87,6 +98,12 @@ export function SyncProvider({
     );
   }, []);
   const run = useRef<() => void>(() => undefined);
+  const engineRef = useRef<Engine | undefined>(undefined);
+  const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
+  const readConflicts = useCallback(
+    () => startTransition(() => setConflicts(engineRef.current?.conflicts?.() ?? [])),
+    [],
+  );
   // Fixed for the provider's life (props only in tests).
   const [deps] = useState(() => ({ engineFor, uploaded, upload, outbox }));
 
@@ -105,11 +122,15 @@ export function SyncProvider({
   useEffect(() => {
     if (!userId) {
       run.current = () => undefined;
+      engineRef.current = undefined;
       setState({ phase: 'off' });
+      readConflicts();
       return;
     }
     const engine = deps.engineFor(userId);
     if (!engine) return;
+    engineRef.current = engine;
+    readConflicts();
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -129,6 +150,7 @@ export function SyncProvider({
           if (!active) return;
           setState({ phase: 'synced', lastAt: engine.lastSynced() });
           if (result.received > 0) notifyDataChanged();
+          readConflicts();
         },
         () => {
           if (!active) return;
@@ -159,10 +181,33 @@ export function SyncProvider({
       window.removeEventListener('offline', offline);
       stop();
     };
-  }, [userId, deps, setState]);
+  }, [userId, deps, setState, readConflicts]);
 
   const syncNow = useCallback(() => run.current(), []);
+  /** "Bu cihazdakini kullan": this device's version comes back and goes to the account. */
+  const keepMine = useCallback(
+    async (id: string) => {
+      if (await engineRef.current?.keepMine?.(id)) {
+        notifyDataChanged();
+        run.current();
+      }
+      readConflicts();
+    },
+    [readConflicts],
+  );
+  const dismiss = useCallback(
+    (id: string) => {
+      engineRef.current?.dismissConflict?.(id);
+      readConflicts();
+    },
+    [readConflicts],
+  );
   // The same object while nothing changed, so pages under the provider are not updated for nothing.
   const value = useMemo(() => ({ state, syncNow }), [state, syncNow]);
-  return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
+  return (
+    <SyncContext.Provider value={value}>
+      {children}
+      <SyncConflicts conflicts={conflicts} onKeep={keepMine} onDismiss={dismiss} />
+    </SyncContext.Provider>
+  );
 }

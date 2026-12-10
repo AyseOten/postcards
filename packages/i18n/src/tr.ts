@@ -66,6 +66,20 @@ export const tr = {
     offline: 'Çevrimdışı · sonra gönderilecek',
     syncFailed: 'Eşitlenemedi',
     lastSync: 'Son eşitleme: {time}',
+    /** A change here overtaken by a newer one from another device (2026-12-10, ADR 0034 amendment). */
+    conflictChanged:
+      '{item} başka bir cihazda daha yeni değiştirildi; bu cihazdaki değişikliğin kaydedilmedi.',
+    conflictRemoved: '{item} başka bir cihazda silindi; bu cihazdaki değişikliğin kaydedilmedi.',
+    conflictUnremoved:
+      'Bu cihazda sildiğin {item} başka bir cihazda daha sonra değiştirildi, bu yüzden geri geldi.',
+    keepMine: 'Bu cihazdakini kullan',
+    removeAgain: 'Yine de sil',
+    conflictOk: 'Tamam',
+    itemTrip: '“{title}” seyahati',
+    itemMemory: 'Bir anın',
+    itemMark: '{country} işaretin',
+    itemRating: '{country} puanın',
+    itemList: '{country} listen',
     onDevice: 'Bu cihazda',
     viaGoogle: 'Google ile bağlı · Verilerin güvende',
     viaApple: 'Apple ile bağlı · Verilerin güvende',
@@ -916,7 +930,8 @@ export const tr = {
     clearDate: 'Temizle',
     /** Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10). */
     suggestionsTitle: 'Haritandaki ülkeler',
-    suggestionsHint: 'Gittiğin bu ülkeler henüz bir seyahatte değil. Tarih ya da anı eklersen seyahatin olur.',
+    suggestionsHint:
+      'Gittiğin bu ülkeler henüz bir seyahatte değil. Tarih ya da anı eklersen seyahatin olur.',
     suggestionText: '{country} için tarih ya da anı ekle; seyahat olarak kaydedilsin.',
     suggestionDates: 'Tarih ekle',
     /** Deleting a trip deletes the memories written in it (2026-12-10). */
@@ -995,7 +1010,8 @@ export const tr = {
     /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
     placesTitle: 'Yerler & alınacaklar',
     placesMeta: '{count} kayıt · {places}',
-    placesEmpty: 'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
+    placesEmpty:
+      'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
     placesOpen: '{country} listelerini aç',
     legendFlight: 'Uçuş',
     legendGround: 'Tren / Kara',

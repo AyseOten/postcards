@@ -48,7 +48,7 @@ function Version() {
 }
 
 async function show(
-  engine: ReturnType<typeof fakeEngine>,
+  engine: ReturnType<typeof fakeEngine> & Partial<Record<string, unknown>>,
   box = outbox(),
   uploaded = () => true,
   firstUpload: (userId: string) => Promise<unknown> = () => new Promise(() => undefined),
@@ -122,6 +122,42 @@ describe('Ongoing sync on every page (Phase 4 sync spec §4–5)', () => {
       await jest.advanceTimersByTimeAsync(10);
     });
     expect(engine.sync).toHaveBeenCalledTimes(3);
+  });
+
+  it('tells when a newer change from another device overtook this one, and brings it back on request', async () => {
+    let conflicts = [
+      {
+        id: 'c1',
+        table: 'trips' as const,
+        key: 't1',
+        at: '2026-12-10T14:30:00.000Z',
+        theirs: 'changed' as const,
+        mine: { op: 'upsert' as const, record: { id: 't1', title: 'Roma' } },
+      },
+    ];
+    const engine = {
+      ...fakeEngine(),
+      conflicts: () => conflicts,
+      keepMine: jest.fn(async () => {
+        conflicts = [];
+        return true;
+      }),
+      dismissConflict: jest.fn(),
+    };
+    await show(engine);
+    expect(
+      screen.getByText(
+        '“Roma” seyahati başka bir cihazda daha yeni değiştirildi; bu cihazdaki değişikliğin kaydedilmedi.',
+      ),
+    ).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.account.keepMine }));
+    });
+    expect(engine.keepMine).toHaveBeenCalledWith('c1');
+    // Brought back: pages refresh, it is sent, and the notice goes.
+    expect(screen.getByTestId('version')).toHaveTextContent('1');
+    expect(engine.sync).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: m.account.keepMine })).not.toBeInTheDocument();
   });
 
   it('says when it could not sync, and tries again on a tap', async () => {

@@ -90,4 +90,10 @@ export {
   type WeatherRepository,
 } from './weather-repository';
 export { OUTBOX_STORAGE_KEY, SyncOutbox, withOutbox, type OutboxEntry } from './sync-outbox';
-export { SYNC_CURSOR_KEY, SyncEngine, type SyncResult } from './sync-engine';
+export {
+  SYNC_CONFLICTS_KEY,
+  SYNC_CURSOR_KEY,
+  SyncEngine,
+  type SyncConflict,
+  type SyncResult,
+} from './sync-engine';

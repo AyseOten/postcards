@@ -60,6 +60,21 @@ export const en: Messages = {
     offline: 'Offline · will send later',
     syncFailed: 'Could not sync',
     lastSync: 'Last synced: {time}',
+    /** A change here overtaken by a newer one from another device (2026-12-10, ADR 0034 amendment). */
+    conflictChanged:
+      '{item} was changed more recently on another device; your change on this device was not saved.',
+    conflictRemoved:
+      '{item} was deleted on another device; your change on this device was not saved.',
+    conflictUnremoved:
+      '{item}, which you deleted on this device, was changed later on another device, so it came back.',
+    keepMine: 'Use this device’s version',
+    removeAgain: 'Delete it anyway',
+    conflictOk: 'OK',
+    itemTrip: 'The trip “{title}”',
+    itemMemory: 'A memory',
+    itemMark: 'Your mark for {country}',
+    itemRating: 'Your rating for {country}',
+    itemList: 'Your list for {country}',
     onDevice: 'On this device',
     viaGoogle: 'Connected with Google · Your data is safe',
     viaApple: 'Connected with Apple · Your data is safe',
@@ -903,7 +918,8 @@ export const en: Messages = {
     clearDate: 'Clear',
     /** Countries you have been to that are in no trip yet (ADR 0032, revised 2026-12-10). */
     suggestionsTitle: 'Countries on your map',
-    suggestionsHint: 'You have been to these countries but they are in no trip yet. Add dates or a memory to make one.',
+    suggestionsHint:
+      'You have been to these countries but they are in no trip yet. Add dates or a memory to make one.',
     suggestionText: 'Add dates or a memory for {country} to save it as a trip.',
     suggestionDates: 'Add dates',
     /** Deleting a trip deletes the memories written in it (2026-12-10). */
@@ -982,7 +998,8 @@ export const en: Messages = {
     /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
     placesTitle: 'Places & things to buy',
     placesMeta: '{count} items · {places}',
-    placesEmpty: 'No lists for these countries yet. Add places to see, eat and buy on a country page.',
+    placesEmpty:
+      'No lists for these countries yet. Add places to see, eat and buy on a country page.',
     placesOpen: 'Open the lists for {country}',
     legendFlight: 'Flight',
     legendGround: 'Train / road',

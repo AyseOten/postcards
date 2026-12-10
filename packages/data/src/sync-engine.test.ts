@@ -154,6 +154,84 @@ describe('SyncEngine (Phase 4 sync spec §4, ADR 0034)', () => {
     expect((await laptop.raw.trips.list())[0]?.title).toBe('Yeni');
     expect(laptop.outbox.size()).toBe(0);
     expect(account.tables.get('trips')?.[0]).toMatchObject({ title: 'Yeni' });
+    // Not silently (2026-12-10): the laptop keeps its own version and tells the user.
+    expect(laptop.engine.conflicts()).toEqual([
+      expect.objectContaining({
+        table: 'trips',
+        key: 't1',
+        theirs: 'changed',
+        mine: { op: 'upsert', record: expect.objectContaining({ title: 'Eski' }) },
+      }),
+    ]);
+    expect(phone.engine.conflicts()).toEqual([]);
+  });
+
+  it('brings this device’s overtaken version back on "Bu cihazdakini kullan", for every device', async () => {
+    const account = fakeAccount();
+    const phone = device(account);
+    const laptop = device(account);
+    await laptop.ui.trips.upsert(trip('t1', 'Harcamalarım'));
+    await phone.ui.trips.upsert(trip('t1', 'Hazırlık listem'));
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    const [lost] = laptop.engine.conflicts();
+    if (!lost) throw new Error('no conflict');
+    expect(await laptop.engine.keepMine(lost.id)).toBe(true);
+    expect(laptop.engine.conflicts()).toEqual([]);
+    expect((await laptop.raw.trips.list())[0]?.title).toBe('Harcamalarım');
+    await laptop.engine.sync();
+    await phone.engine.sync();
+    expect((await phone.raw.trips.list())[0]?.title).toBe('Harcamalarım');
+  });
+
+  it('tells when this device removed a record that another device changed later, and can remove it again', async () => {
+    const account = fakeAccount();
+    const phone = device(account);
+    const laptop = device(account);
+    await phone.ui.trips.upsert(trip('t1', 'Roma'));
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    await laptop.ui.trips.remove('t1'); // earlier, offline
+    await phone.ui.trips.upsert(trip('t1', 'Roma (yeni)')); // later
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    expect((await laptop.raw.trips.list())[0]?.title).toBe('Roma (yeni)');
+    const [lost] = laptop.engine.conflicts();
+    expect(lost).toMatchObject({ theirs: 'changed', mine: { op: 'remove' } });
+    await laptop.engine.keepMine(lost?.id ?? '');
+    expect(await laptop.raw.trips.list()).toEqual([]);
+    await laptop.engine.sync();
+    await phone.engine.sync();
+    expect(await phone.raw.trips.list()).toEqual([]);
+  });
+
+  it('says nothing when the same change arrived from the other device', async () => {
+    const account = fakeAccount();
+    const phone = device(account);
+    const laptop = device(account);
+    await laptop.ui.marks.upsert(mark('FR', 'visited'));
+    await phone.ui.marks.upsert(mark('FR', 'visited'));
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    expect(laptop.engine.conflicts()).toEqual([]);
+  });
+
+  it('brings a record back everywhere when it is restored after its deletion was synced (undo)', async () => {
+    const account = fakeAccount();
+    const phone = device(account);
+    const laptop = device(account);
+    await phone.ui.trips.upsert(trip('t1', 'Lizbon'));
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    await phone.ui.trips.remove('t1');
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    expect(await laptop.raw.trips.list()).toEqual([]);
+    // "Geri al" after the deletion had already gone to the account.
+    await phone.ui.trips.upsert(trip('t1', 'Lizbon'));
+    await phone.engine.sync();
+    await laptop.engine.sync();
+    expect((await laptop.raw.trips.list())[0]?.title).toBe('Lizbon');
   });
 
   it('loses nothing when offline, and sends it on the next sync', async () => {

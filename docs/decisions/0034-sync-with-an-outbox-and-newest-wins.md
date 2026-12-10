@@ -24,3 +24,18 @@ Since Phase 4 the device's data goes to the account once, at the first sign-in (
 - A field changed on one device and another field of the same record changed on a second device before syncing: the later whole record wins and the earlier change is lost. This is rare for one person, and it is written in the spec.
 - Tombstones accumulate; a later job can remove those older than 90 days.
 - One new migration: the `synced_at` column (with an index per user) and a trigger that sets it to `now()` on insert and update, on the five synced tables. It must be run in the Supabase SQL Editor before the sync engine PR is merged, as with #150.
+
+## Amendment (2026-12-10, quality round, product owner)
+"The newest record wins" stays, but a loss is never silent any more.
+- **Keep the loser.** When a pull finds that a newer change from another device overtook a change still waiting on this device, the engine keeps this device's version as a **conflict**: the record as saved here, or as it was when removed here.
+- **No false alarms.** No conflict is kept when the same data arrived; times are ignored, since a mark keeps its change time in `createdAt`.
+- **The notice.** The web shows one notice at a time:
+  - "“Roma” seyahati başka bir cihazda daha yeni değiştirildi; bu cihazdaki değişikliğin kaydedilmedi."
+  - If the record was removed there: "… başka bir cihazda silindi …".
+  - If it was removed here and changed there later: "Bu cihazda sildiğin … geri geldi."
+- **Choices.**
+  - **"Bu cihazdakini kullan"** (or "Yine de sil") writes this device's version back as the newest change, and the next sync sends it.
+  - **"Tamam"** keeps the newer version.
+- **Where conflicts live.** They are kept in `postcards.sync.conflicts.v1`, one per record, for the signed-in user only.
+- **Alternatives.** Field-level merging (e.g. checklist items and expenses of one trip merged by item) was offered and not chosen for now: much more code for a rare case. It can come later on top of this.
+- **Phone.** The phone gets the notice with sign-in (mobile step 6).
