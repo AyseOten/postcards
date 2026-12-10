@@ -217,3 +217,21 @@ export function gestureScaleLimits(view: View, world: Size, box: number): [numbe
   const zoom = zoomOf(view, world, box);
   return [MIN_ZOOM / zoom, MAX_ZOOM / zoom];
 }
+
+/**
+ * The same transform for a platform that scales around the box's centre (React Native): the
+ * translation that makes centre-based scaling put every map point where `gesture` says. Marked
+ * as a worklet so the phone can run it on its UI thread; elsewhere the marker is a plain string.
+ */
+export function centredTransform(
+  gesture: GestureTransform,
+  box: Size,
+): { translateX: number; translateY: number; scale: number } {
+  'worklet';
+  const { scale, translateX, translateY } = gesture;
+  return {
+    translateX: translateX - (box.width / 2) * (1 - scale),
+    translateY: translateY - (box.height / 2) * (1 - scale),
+    scale,
+  };
+}

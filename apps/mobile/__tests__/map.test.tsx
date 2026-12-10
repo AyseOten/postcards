@@ -165,4 +165,18 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     // it went back to the start).
     expect(width() / before).toBeCloseTo(0.5, 1);
   });
+
+  it('does not select the country under a finger during or right after a pinch', async () => {
+    await show();
+    const pinch = createGestureController('map-pinch');
+    await act(async () => {
+      pinch.begin({ focalX: 100, focalY: 100, scale: 1 });
+      pinch.activate({ focalX: 100, focalY: 100, scale: 1 });
+      pinch.update({ focalX: 100, focalY: 100, scale: 1.5 });
+    });
+    await tapCountry('BR');
+    await act(async () => pinch.end({ focalX: 100, focalY: 100, scale: 1.5 }));
+    await tapCountry('BR');
+    expect(screen.queryByRole('header', { name: 'Brezilya' })).toBeNull();
+  });
 });
