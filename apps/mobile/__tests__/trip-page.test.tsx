@@ -485,7 +485,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     ).toBeOnTheScreen();
     // Said plainly, and a copy can be kept elsewhere from the phone's share sheet (2026-12-10).
     expect(screen.getByText(/bu cihaz kaybolursa onlar da gider/)).toBeOnTheScreen();
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: 'e-Bilet TK 293.pdf için seçenekler' })),
     );
