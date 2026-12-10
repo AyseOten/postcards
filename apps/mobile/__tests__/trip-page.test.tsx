@@ -245,7 +245,11 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await act(async () =>
       fireEvent.changeText(screen.getByLabelText(m.trips.flightNumber), 'tk 1861'),
     );
+    // As on the web: terminal and gate.
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.flight.terminal), '1'));
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.flight.gate), 'B12'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    expect(screen.getByText(/Terminal 1 · Kapı B12/)).toBeOnTheScreen();
 
     let trip = (await stores.trips.list()).find((t) => t.id === 'rt');
     expect(trip?.stops).toEqual([expect.objectContaining({ countryCode: 'IT', place: 'Roma' })]);
@@ -253,6 +257,15 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       expect.objectContaining({ from: 'IST', to: 'FCO', flightNumber: 'TK1861' }),
     ]);
     expect(screen.getByText('Roma')).toBeOnTheScreen();
+
+    // A past trip's unmarked country: marking says so, and undo takes back only that.
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.trips.markAction })),
+    );
+    expect(screen.getByText('1 ülke haritaya eklendi')).toBeOnTheScreen();
+    expect((await stores.marks.list()).some((x) => x.countryCode === 'IT')).toBe(true);
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.map.undo })));
+    expect((await stores.marks.list()).some((x) => x.countryCode === 'IT')).toBe(false);
 
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.spending}`) })),
@@ -266,6 +279,43 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(trip?.expenses).toEqual([
       expect.objectContaining({ amount: 45.5, currency: 'EUR', category: 'food' }),
     ]);
+  });
+
+  it('refuses a flight from an airport to itself, as on the web', async () => {
+    await seed({ id: 'sa', title: 'Aynı', start: day(-20), end: day(-10), stops: [] });
+    await open('/trip/sa');
+    await screen.findByRole('header', { name: 'Aynı' });
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addFlight}` })),
+    );
+    for (const label of [m.trips.from, m.trips.to]) {
+      await act(async () => fireEvent.changeText(screen.getByLabelText(label), 'IST'));
+      await act(async () =>
+        fireEvent.press(first(screen.getAllByRole('button', { name: /^IST · / }))),
+      );
+    }
+    expect(screen.getByText(m.trips.sameAirport)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: m.trips.save })).toBeDisabled();
+  });
+
+  it('invites a memory on a dated trip with none, and names the country to choose', async () => {
+    await seed({
+      id: 'mi',
+      title: 'Balkanlar',
+      start: day(-40),
+      end: day(-30),
+      stops: [
+        { id: 'a', countryCode: 'RS' },
+        { id: 'b', countryCode: 'BA' },
+      ],
+    });
+    await open('/trip/mi');
+    await screen.findByRole('header', { name: 'Balkanlar' });
+    expect(screen.getByText(m.trips.memoriesInvite)).toBeOnTheScreen();
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: `+ ${m.memories.add}` })),
+    );
+    expect(screen.getByText(m.trips.memoryCountry)).toBeOnTheScreen();
   });
 
   it('adds a document from the files app, refuses one too big, and opens it', async () => {

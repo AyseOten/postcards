@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { newId, notifyDataChanged, useMarks, useMemories, useTrips } from '@postcards/app';
+import { money, newId, notifyDataChanged, useMarks, useMemories, useTrips } from '@postcards/app';
 import { retireAutoTripsOnce } from '@postcards/data';
 import {
   autoTrip,
   getPlaceName,
+  searchMarkable,
+  totalIn,
+  tripCountries,
+  tripDays,
+  type Country,
   localDay,
   memoriesOfTrip,
   newTrip,
@@ -22,7 +27,11 @@ import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
 import { documents, storage, stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
+import { useMoney } from '../../src/money';
 import { TripCard } from '../../src/trips/TripCard';
+import { YearRecap } from '../../src/trips/YearRecap';
+import { RangeCalendar } from '../../src/ui/RangeCalendar';
+import { SearchField } from '../../src/ui/SearchField';
 
 type Filter = 'all' | 'upcoming' | 'undated' | 'past';
 const FILTERS: readonly Filter[] = ['all', 'upcoming', 'undated', 'past'];
@@ -71,6 +80,15 @@ export default function TripsTab() {
   }, [tripIds]);
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState('');
+  // As on the web: a first stop and dates may be given right away.
+  const [country, setCountry] = useState<CountryCode>();
+  const [dates, setDates] = useState<{ start?: string; end?: string }>({});
+  const { home, rates } = useMoney();
+  /** A past trip's spending in the home currency, for its card; private, never shared. */
+  const spent = (trip: Trip) =>
+    trip.expenses.length
+      ? money(locale, totalIn(trip.expenses, home, rates).total, home)
+      : undefined;
 
   const today = localDay(new Date());
   const sorted = useMemo(() => sortTrips(trips, today), [trips, today]);
@@ -92,12 +110,32 @@ export default function TripsTab() {
   };
   const shows = (f: Filter) => filter === 'all' || filter === f;
 
+  const past = years.flatMap(([, list]) => list);
+  const summary = [
+    `${past.length} ${messages.trips.summaryTrips.toLocaleLowerCase(locale)}`,
+    `${new Set(past.flatMap(tripCountries)).size} ${messages.trips.summaryCountries.toLocaleLowerCase(locale)}`,
+    `${past.reduce((sum, t) => sum + (tripDays(t) ?? 0), 0)} ${messages.trips.summaryDays.toLocaleLowerCase(locale)}`,
+  ].join(' · ');
+  const canCreate = Boolean(title.trim() || country);
   async function create() {
-    const result = newTrip(newId(), { title: title.trim(), stops: [] }, new Date());
+    const result = newTrip(
+      newId(),
+      {
+        title: title.trim() || (country ? name(country) : ''),
+        ...(dates.start ? { start: dates.start } : {}),
+        ...(dates.end ? { end: dates.end } : {}),
+        stops: country ? [{ id: newId(), countryCode: country }] : [],
+      },
+      new Date(),
+    );
     if (!result.ok) return;
     if (await save(result.trip)) {
       setTitle('');
+      setCountry(undefined);
+      setDates({});
       setCreating(false);
+      // As on the web: the new trip opens.
+      router.push(`/trip/${result.trip.id}`);
     }
   }
 
@@ -114,7 +152,10 @@ export default function TripsTab() {
       key={trip.id}
       trip={trip}
       today={today}
-      memories={tripStatus(trip, today) === 'past' ? memoriesOfTrip(trip, memories).length : 0}
+      memories={
+        tripStatus(trip, today) === 'past' ? memoriesOfTrip(trip, memories, trips).length : 0
+      }
+      {...(tripStatus(trip, today) === 'past' ? { spent: spent(trip) } : {})}
     />
   );
 
@@ -148,10 +189,19 @@ export default function TripsTab() {
             placeholderTextColor={colors.textPlaceholder}
             accessibilityLabel={messages.trips.name}
             autoFocus
-            returnKeyType="done"
-            onSubmitEditing={() => void create()}
+            returnKeyType="next"
             style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
           />
+          <SearchField<Country>
+            label={messages.trips.firstStop}
+            placeholder={messages.trips.countryPlaceholder}
+            chosen={country ? name(country) : undefined}
+            search={searchMarkable}
+            keyOf={(c) => c.code}
+            labelOf={(c) => c.name[locale]}
+            onChoose={(c) => setCountry(c.code)}
+          />
+          <RangeCalendar start={dates.start} end={dates.end} onChange={setDates} />
           <View style={styles.formButtons}>
             <Pressable
               accessibilityRole="button"
@@ -162,12 +212,12 @@ export default function TripsTab() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: !title.trim() }}
-              disabled={!title.trim()}
+              accessibilityState={{ disabled: !canCreate }}
+              disabled={!canCreate}
               onPress={() => void create()}
               style={[
                 styles.primary,
-                { backgroundColor: colors.primary, opacity: title.trim() ? 1 : 0.5 },
+                { backgroundColor: colors.primary, opacity: canCreate ? 1 : 0.5 },
               ]}
             >
               <Text style={[styles.label, { color: colors.onPrimary }]}>
@@ -231,6 +281,7 @@ export default function TripsTab() {
         </View>
       ) : null}
 
+      {shows('past') && years.length ? heading(messages.trips.past, summary) : null}
       {shows('past')
         ? years.map(([year, list]) => (
             <View key={year} style={styles.section}>
@@ -239,11 +290,13 @@ export default function TripsTab() {
                   style={[styles.sectionTitle, { color: colors.accentText }]}
                   accessibilityRole="header"
                 >
-                  {format(messages.trips.pastYear, { year })}
+                  {/* The year alone under "Geçmiş seyahatler", as on the web. */}
+                  {year}
                 </Text>
                 <View style={[styles.rule, { backgroundColor: colors.border }]} />
               </View>
               {list.map(card)}
+              <YearRecap year={year} trips={list} today={today} />
             </View>
           ))
         : null}

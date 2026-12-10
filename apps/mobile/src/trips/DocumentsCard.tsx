@@ -3,7 +3,7 @@ import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import type { TripDocument } from '@postcards/core';
+import { DOCUMENTS_MAX_BYTES, type TripDocument } from '@postcards/core';
 import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import type { PhoneAddResult, PickedPhoneFile } from '../documents';
@@ -25,12 +25,22 @@ export function DocumentsCard({
   tripId: string;
   onRemoved: (text: string, undo: () => void) => void;
 }) {
-  const { messages } = useI18n();
+  const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const t = messages.documents;
   const [list, setList] = useState<TripDocument[]>([]);
   const [problem, setProblem] = useState<string>();
-  const reload = useCallback(() => void documents.list(tripId).then(setList), [tripId]);
+  const [used, setUsed] = useState(0);
+  const reload = useCallback(() => {
+    void documents.list(tripId).then(setList);
+    void documents.usage().then(setUsed);
+  }, [tripId]);
+  const size = (bytes: number) =>
+    bytes < 1024 * 1024
+      ? format(t.kb, { count: Math.max(1, Math.round(bytes / 1024)).toLocaleString(locale) })
+      : format(t.mb, {
+          count: (bytes / (1024 * 1024)).toLocaleString(locale, { maximumFractionDigits: 1 }),
+        });
   useEffect(reload, [reload]);
 
   const say = (result: PhoneAddResult, name: string) => {
@@ -39,7 +49,12 @@ export function DocumentsCard({
   };
   const addPicked = async (picked: PickedPhoneFile | undefined) => {
     if (!picked) return;
-    say(await documents.add(tripId, picked), picked.name);
+    try {
+      say(await documents.add(tripId, picked), picked.name);
+    } catch {
+      // The phone refused to copy it (storage full…): say so, as on the web.
+      setProblem(t.saveFailed);
+    }
     reload();
   };
   const fromCamera = async () => {
@@ -167,6 +182,10 @@ export function DocumentsCard({
       <View style={styles.row}>
         <Text style={[styles.small, styles.note, { color: colors.textMuted }]}>
           {t.privateNote}
+          {/* The space used, once it starts to matter (half the device's share), as on the web. */}
+          {used >= DOCUMENTS_MAX_BYTES / 2
+            ? ` · ${format(t.usage, { used: size(used), max: size(DOCUMENTS_MAX_BYTES) })}`
+            : ''}
         </Text>
         <Button label={t.add} onPress={add} />
       </View>

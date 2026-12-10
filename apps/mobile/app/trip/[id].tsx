@@ -49,7 +49,7 @@ export default function TripScreen() {
   const { colors } = useTheme();
   const { trips, loaded, save, remove } = useTrips(stores.trips, stores.marks);
   const { memories, save: saveMemory, remove: removeMemory } = useMemories(stores.postcards);
-  const { marks, setStatus } = useMarks(stores.marks);
+  const { marks, setStatus, remove: unmark } = useMarks(stores.marks);
   const [editingDates, setEditingDates] = useState(edit === 'dates');
   const [undo, setUndo] = useState<{ text: string; run: () => void }>();
   const clearUndo = useCallback(() => setUndo(undefined), []);
@@ -207,7 +207,16 @@ export default function TripScreen() {
               label={messages.trips.markAction}
               kind="primary"
               onPress={() => {
-                for (const code of toMark) void setStatus(code, 'visited');
+                const added = toMark;
+                for (const code of added) void setStatus(code, 'visited');
+                // As on the web: "N ülke işaretlendi", and undo removes only these.
+                setUndo({
+                  text: format(messages.trips.marked, { count: added.length }),
+                  run: () => {
+                    setUndo(undefined);
+                    for (const code of added) void unmark(code);
+                  },
+                });
               }}
             />
           </View>
