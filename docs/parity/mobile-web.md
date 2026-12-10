@@ -119,3 +119,14 @@ Durumlar:
 | Verilerimi indir (hesapsız: bu cihazdakiler) | ✅ (bu PR; JSON dosyası paylaşma menüsüyle) |
 | Google veya Apple ile giriş, eşitleme, hesabı silme | ⏳ Giriş adımı: Google iOS istemcisi ve Apple ile girişin açılması ürün sahibinin hesaplarında yapılacak (Phase 6 spec §9) |
 | Gizlilik ve kullanım koşulları bağlantıları | ⏳ Giriş adımıyla birlikte |
+
+## Arkadaşlar
+
+| Web'de | Telefonda |
+|---|---|
+| "Senin haritan": arkadaşın göreceği sayılar | ✅ (bu PR) |
+| Takma ad (20 karakter), gizlilik notu, "Link oluştur" | ✅ (bu PR) |
+| Linki kopyala ve paylaş | ✅ (bu PR; paylaşma menüsü) |
+| "Nasıl çalışır?" | ✅ (bu PR) |
+| Ülkesi olmayanlara "Önce haritada … işaretle" | ✅ (bu PR) |
+| Karşılaştırma linkini açınca karşılaştırma sayfası | ⏳ Linkler şimdilik web'de açılıyor; uygulama içinde açılması (deep link) sonraki adım |
