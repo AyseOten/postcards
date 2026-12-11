@@ -5,7 +5,6 @@ import { getMessages } from '@postcards/i18n';
 import { MARKS_STORAGE_KEY } from '@postcards/data';
 import MapTab from '../app/(tabs)/index';
 import { I18nProvider } from '../src/i18n';
-import { UNDO_MS } from '../src/map/UndoToast';
 
 const mockItems = new Map<string, string>();
 jest.mock('expo-sqlite/kv-store', () => ({
@@ -69,7 +68,7 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     expect(screen.queryByText(/Gittim 1 · Yaşadım 1/)).toBeNull();
   });
 
-  it('asks first: a tap selects a country, a status marks it, "Geri al" undoes it', async () => {
+  it('asks first: a tap selects a country and a status marks it', async () => {
     await show();
     expect(screen.getByText(m.map.hintTouch)).toBeOnTheScreen();
     await tapCountry('FR');
@@ -84,17 +83,12 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       fireEvent.press(screen.getByRole('button', { name: m.status.visited }));
     });
     expect(stored('FR')).toBe('visited');
-    // A new country is celebrated in the bar, as on the web: "Fransa · Gittim · 3. ülke!".
-    expect(screen.getByText(/^Fransa · Gittim · \d+\. ülke!$/)).toBeOnTheScreen();
 
     // Been there: the first-visit year can be chosen right here.
     await act(async () => fireEvent.press(screen.getByRole('button', { name: '2024' })));
     expect(year('FR')).toBe(2024);
-
-    await act(async () => {
-      fireEvent.press(screen.getByRole('button', { name: m.map.undo }));
-    });
-    expect(stored('FR')).toBeUndefined();
+    // No "Geri al" bar on the map (owner, 2026-12-11).
+    expect(screen.queryByRole('button', { name: m.map.undo })).toBeNull();
   });
 
   it('removes the mark when the chosen status is tapped again, and the bar goes away', async () => {
@@ -107,11 +101,11 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       expect(stored('JP')).toBe('lived');
       await act(async () => fireEvent.press(lived()));
       expect(stored('JP')).toBeUndefined();
-      expect(screen.getByText('Japonya kaldırıldı')).toBeOnTheScreen();
-      await act(async () => {
-        jest.advanceTimersByTime(UNDO_MS);
-      });
       expect(screen.queryByText('Japonya kaldırıldı')).toBeNull();
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
     } finally {
       jest.useRealTimers();
     }
@@ -140,7 +134,7 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     // Fake timers and the whole map: slow when every suite runs at once.
   }, 15_000);
 
-  it('closes the card soon after İstiyorum, and "Geri al" stays (2026-12-11)', async () => {
+  it('closes the card soon after İstiyorum, with no "Geri al" bar (2026-12-11)', async () => {
     jest.useFakeTimers();
     try {
       await show();
@@ -153,7 +147,25 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
         jest.advanceTimersByTime(1000);
       });
       expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
-      expect(screen.getByRole('button', { name: m.map.undo })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: m.map.undo })).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('closes the card after Gittim without waiting for a year (2026-12-11)', async () => {
+    jest.useFakeTimers();
+    try {
+      await show();
+      await tapCountry('NO');
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: m.status.visited }));
+      });
+      expect(stored('NO')).toBe('visited');
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
     } finally {
       jest.useRealTimers();
     }
@@ -183,7 +195,6 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       fireEvent.press(screen.getByRole('button', { name: 'Peru: Gittim' }));
     });
     expect(stored('PE')).toBe('visited');
-    expect(screen.getByText(/^Peru · Gittim · \d+\. ülke!$/)).toBeOnTheScreen();
   });
 
   it('opens a continent to its countries, and leaves out continents with no marks', async () => {
@@ -259,7 +270,8 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     );
     await show();
     const fill = (code: string) => screen.getByTestId(`country-${code}`).props.fill;
-    const land = fill('FR');
+    // A country no other test marks (FR stays marked now that there is no "Geri al").
+    const land = fill('ES');
     const lived = await screen.findByRole('button', {
       name: new RegExp(`^${m.status.lived} [1-9]`),
     });

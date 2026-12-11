@@ -6,7 +6,6 @@ import { continentBox, getMapLabels, type CountryCode } from '@postcards/core';
 import { Screen } from '../../src/Screen';
 import { CountryList, type Filter } from '../../src/map/CountryList';
 import { MapCard } from '../../src/map/MapCard';
-import { UndoToast } from '../../src/map/UndoToast';
 import { ThisYear } from '../../src/map/ThisYear';
 import { TravelStats } from '../../src/map/TravelStats';
 import { useMarking } from '../../src/map/useMarking';
@@ -23,7 +22,8 @@ const LABELS = new Map(getMapLabels().map((l) => [l.code, l]));
 export default function MapTab() {
   const marking = useMarks(stores.marks);
   const { marks, byCode, saveFailed, saveDetails } = marking;
-  const { undo, choose, undoLast, clear } = useMarking(marking);
+  // No "Geri al" bar on the map (owner, 2026-12-11: too busy); tapping the status again undoes.
+  const { choose } = useMarking(marking);
   const [selected, setSelected] = useState<CountryCode>();
   const [filter, setFilter] = useState<Filter>('all');
   const map = useRef<WorldMapHandle>(null);
@@ -75,17 +75,10 @@ export default function MapTab() {
           onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
         />
       </Screen>
-      {/* "Geri al" floats above the tab bar, like a snackbar, wherever the page is scrolled. */}
-      {undo ? (
-        <View style={styles.snackbar} pointerEvents="box-none">
-          <UndoToast message={undo.text} onDone={clear} onUndo={undoLast} />
-        </View>
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  snackbar: { position: 'absolute', left: 16, right: 16, bottom: 12 },
 });

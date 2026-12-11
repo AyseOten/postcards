@@ -65,7 +65,7 @@ interface Props {
  * buttons and the legend, then the selected country with its three statuses, then "Sadece
  * gezdiklerim". A tap on a country only selects it; a status is chosen with a second tap
  * (2026-12-06: "önce sor", after accidental marks on phones). Tapping the chosen status again
- * removes the mark; every change can be undone for five seconds (ADR 0009).
+ * removes the mark (2026-12-11: no "Geri al" bar on the map, the owner found it busy).
  */
 export function MapCard({
   byCode,
@@ -130,9 +130,10 @@ export function MapCard({
   }, [closing, onSelect]);
   useEffect(() => setClosing(false), [selected]);
   const choose = (code: CountryCode, status: MarkStatus) => {
-    const removing = byCode.get(code)?.status === status;
     onChoose(code, status);
-    if (removing || status === 'wishlist') setClosing(true);
+    // Every choice closes the card after a moment; the year waits for later (owner, 2026-12-11:
+    // "yıl seçmeden gitmiyor"). Tapping the country again shows the year row.
+    setClosing(true);
   };
 
   const button = (label: string, glyph: string, onPress: () => void) => (
