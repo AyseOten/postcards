@@ -18,7 +18,6 @@ import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { StatusIcon } from '../StatusIcon';
-import { UndoToast } from './UndoToast';
 import { useStatusNames } from './useMarking';
 import { storage } from '../repositories';
 import { WorldMap, type MapGesture, type WorldMapHandle } from './WorldMap';
@@ -50,10 +49,6 @@ interface Props {
   onSelect: (code: CountryCode | undefined) => void;
   /** A status for a country; the chosen one again removes the mark (see `useMarking`). */
   onChoose: (code: CountryCode, status: MarkStatus) => void;
-  /** The last change, while it can be undone. */
-  undo: { text: string } | undefined;
-  onUndo: () => void;
-  onUndoDone: () => void;
   saveFailed: boolean;
   /** Lets the list move the map (continents, search results). */
   mapRef: RefObject<WorldMapHandle | null>;
@@ -77,9 +72,6 @@ export function MapCard({
   selected,
   onSelect,
   onChoose,
-  undo,
-  onUndo,
-  onUndoDone,
   saveFailed,
   mapRef: map,
   gesture,
@@ -122,6 +114,26 @@ export function MapCard({
     return () => clearTimeout(timer);
   }, [saved, onSelect]);
   useEffect(() => setSaved(undefined), [selected]);
+  /**
+   * A choice that needs nothing more (İstiyorum, or a removal) closes the card after a short
+   * moment to see it; "Geri al" floats at the bottom (2026-12-11, the owner: "1-2 sn'de gitsin").
+   * Gittim and Yaşadım stay open for the year, then close once it is picked.
+   */
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (!closing) return;
+    const timer = setTimeout(() => {
+      setClosing(false);
+      onSelect(undefined);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [closing, onSelect]);
+  useEffect(() => setClosing(false), [selected]);
+  const choose = (code: CountryCode, status: MarkStatus) => {
+    const removing = byCode.get(code)?.status === status;
+    onChoose(code, status);
+    if (removing || status === 'wishlist') setClosing(true);
+  };
 
   const button = (label: string, glyph: string, onPress: () => void) => (
     <Pressable
@@ -283,7 +295,7 @@ export function MapCard({
                       key={s}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
-                      onPress={() => onChoose(selected, s)}
+                      onPress={() => choose(selected, s)}
                       style={[
                         styles.status,
                         {
@@ -357,11 +369,7 @@ export function MapCard({
                     </Text>
                   ) : null}
                 </View>
-              ) : (
-                <Text style={[styles.small, { color: colors.textMuted }]}>
-                  {messages.map.panelHint}
-                </Text>
-              )}
+              ) : null}
               {/* As on the web's country card: the country's own page in Keşfet. */}
               <Link href={`/country/${selected}`} asChild>
                 <Pressable accessibilityRole="link" style={styles.pageLink}>
@@ -380,7 +388,6 @@ export function MapCard({
           {messages.map.saveError}
         </Text>
       ) : null}
-      {undo ? <UndoToast message={undo.text} onDone={onUndoDone} onUndo={onUndo} /> : null}
     </View>
   );
 }

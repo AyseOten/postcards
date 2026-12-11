@@ -21,9 +21,6 @@ function Card() {
       selected={undefined}
       onSelect={() => undefined}
       onChoose={() => undefined}
-      undo={undefined}
-      onUndo={() => undefined}
-      onUndoDone={() => undefined}
       saveFailed={false}
       mapRef={createRef<WorldMapHandle>()}
       gesture={gesture}
