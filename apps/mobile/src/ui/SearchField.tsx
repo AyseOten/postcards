@@ -30,7 +30,7 @@ export function SearchField<T>({
   const results = query.trim() ? search(query).slice(0, 6) : [];
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -71,6 +71,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: nativeSpacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  label: nativeTextStyles.labelMd,
+  // The same small muted label as the add sheets' fields (2026-12-11).
+  label: nativeTextStyles.labelSm,
   body: nativeTextStyles.bodyMd,
 });

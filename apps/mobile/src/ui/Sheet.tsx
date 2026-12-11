@@ -21,7 +21,18 @@ import { Icon, type IconName } from './Icon';
  * (2026-12-11): a handle, the title with a round close button, the fields, and one action row.
  * Tapping outside or the close button closes it. Every add form on the phone uses it.
  */
-export function Sheet({
+export function Sheet(props: {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  actions?: ReactNode;
+}) {
+  // Nothing is mounted while closed, so a page can keep its sheet in place cheaply.
+  return props.visible ? <SheetBody {...props} /> : null;
+}
+
+function SheetBody({
   visible,
   title,
   onClose,

@@ -18,10 +18,17 @@ import { nativeRadii, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { stores } from '../repositories';
 import { useTheme } from '../theme';
-import { Icon } from '../ui/Icon';
+import { Icon, type IconName } from '../ui/Icon';
+import { ChoiceGrid, Sheet, SheetActions } from '../ui/Sheet';
 
 type PlaceKind = Exclude<ListKind, 'route'>;
 const KINDS: readonly PlaceKind[] = ['see', 'eat', 'buy'];
+/** The same icons as the country page's lists. */
+const KIND_ICON: Record<PlaceKind, IconName> = {
+  see: 'museum',
+  eat: 'restaurant',
+  buy: 'shopping-bag',
+};
 
 const shadow = {
   shadowOpacity: 0.05,
@@ -72,11 +79,17 @@ export function PlacesPage({ countries }: { countries: readonly CountryCode[] })
     shadow,
     { backgroundColor: colors.surface, shadowColor: colors.primary },
   ];
+  /** The country switcher when the trip has several countries. */
   const chip = (on: boolean) => [
     styles.chip,
     { backgroundColor: on ? colors.surfaceMuted : colors.background },
   ];
-  const showForm = adding || items.length === 0;
+  /** Saves the typed item and closes the sheet. */
+  const submit = async () => {
+    if (!(await add(kind, { name: text }))) return;
+    setText('');
+    setAdding(false);
+  };
 
   return (
     <>
@@ -186,91 +199,72 @@ export function PlacesPage({ countries }: { countries: readonly CountryCode[] })
           </View>
         ) : null}
 
-        {showForm ? (
-          <>
+        {quick.length ? (
+          <View style={[styles.quick, { borderTopColor: colors.border }]}>
+            <Text style={[styles.small, { color: colors.textMuted }]}>
+              {messages.trips.listQuick}
+            </Text>
             <View style={styles.chips}>
-              {KINDS.map((k) => (
+              {quick.map((s) => (
                 <Pressable
-                  key={k}
+                  key={`${s.kind}-${s.name}`}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: k === kind }}
-                  onPress={() => setKind(k)}
-                  style={chip(k === kind)}
+                  accessibilityLabel={format(messages.curated.addItem, { item: s.name })}
+                  onPress={() => void add(s.kind, { name: s.name })}
+                  style={[styles.chip, { backgroundColor: colors.background }]}
                 >
-                  <Text
-                    style={[
-                      styles.small,
-                      { color: k === kind ? colors.accentText : colors.textMuted },
-                    ]}
-                  >
-                    {messages.lists.kinds[k]}
-                  </Text>
+                  <Icon name="add" size={13} color={colors.accentText} />
+                  <Text style={[styles.small, { color: colors.accentText }]}>{s.name}</Text>
                 </Pressable>
               ))}
             </View>
-            <View style={styles.form}>
-              <TextInput
-                value={text}
-                onChangeText={setText}
-                placeholder={messages.lists.placeholder[kind]}
-                placeholderTextColor={colors.textPlaceholder}
-                accessibilityLabel={format(messages.trips.listAdd, { country: name })}
-                returnKeyType="done"
-                onSubmitEditing={() =>
-                  void add(kind, { name: text }).then((ok) => ok && setText(''))
-                }
-                style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={messages.curated.add}
-                disabled={!text.trim()}
-                onPress={() => void add(kind, { name: text }).then((ok) => ok && setText(''))}
-                style={[
-                  styles.primary,
-                  { backgroundColor: colors.primary, opacity: text.trim() ? 1 : 0.5 },
-                ]}
-              >
-                <Icon name="add" size={16} color={colors.onPrimary} />
-                <Text style={[styles.label, { color: colors.onPrimary }]}>
-                  {messages.curated.add}
-                </Text>
-              </Pressable>
-            </View>
-            {quick.length ? (
-              <View style={[styles.quick, { borderTopColor: colors.border }]}>
-                <Text style={[styles.small, { color: colors.textMuted }]}>
-                  {messages.trips.listQuick}
-                </Text>
-                <View style={styles.chips}>
-                  {quick.map((s) => (
-                    <Pressable
-                      key={`${s.kind}-${s.name}`}
-                      accessibilityRole="button"
-                      accessibilityLabel={format(messages.curated.addItem, { item: s.name })}
-                      onPress={() => void add(s.kind, { name: s.name })}
-                      style={[styles.chip, { backgroundColor: colors.background }]}
-                    >
-                      <Icon name="add" size={13} color={colors.accentText} />
-                      <Text style={[styles.small, { color: colors.accentText }]}>{s.name}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-          </>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setAdding(true)}
-            style={[styles.wide, { backgroundColor: colors.primary }]}
-          >
-            <Icon name="add" size={16} color={colors.onPrimary} />
-            <Text style={[styles.label, { color: colors.onPrimary }]}>
-              {format(messages.trips.listAdd, { country: name })}
-            </Text>
-          </Pressable>
-        )}
+          </View>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setAdding(true)}
+          style={[styles.wide, { backgroundColor: colors.primary }]}
+        >
+          <Icon name="add" size={16} color={colors.onPrimary} />
+          <Text style={[styles.label, { color: colors.onPrimary }]}>
+            {format(messages.trips.listAdd, { country: name })}
+          </Text>
+        </Pressable>
+        {/* The add sheet from the Stitch "Harcama ekle" design (owner, 2026-12-11). */}
+        <Sheet
+          visible={adding}
+          title={format(messages.trips.listAdd, { country: name })}
+          onClose={() => setAdding(false)}
+          actions={
+            <SheetActions
+              cancelLabel={messages.trips.cancel}
+              onCancel={() => setAdding(false)}
+              saveLabel={messages.curated.add}
+              onSave={() => submit()}
+              disabled={!text.trim()}
+            />
+          }
+        >
+          <ChoiceGrid
+            label={messages.lists.title}
+            options={KINDS}
+            value={kind}
+            onChange={setKind}
+            labelOf={(k) => messages.lists.kinds[k]}
+            iconOf={(k) => KIND_ICON[k]}
+          />
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            autoFocus
+            placeholder={messages.lists.placeholder[kind]}
+            placeholderTextColor={colors.textPlaceholder}
+            accessibilityLabel={format(messages.trips.listAdd, { country: name })}
+            returnKeyType="done"
+            onSubmitEditing={() => void submit()}
+            style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+          />
+        </Sheet>
       </View>
     </>
   );
