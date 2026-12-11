@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   editPostcard,
   getPlaceName,
@@ -25,6 +25,7 @@ import { showMenu } from '../ui/ActionMenu';
 import { KEYBOARD_DONE, KeyboardDone } from '../ui/KeyboardDone';
 import { MonthField } from '../ui/MonthField';
 import { Icon } from '../ui/Icon';
+import { ChoiceGrid, Sheet, SheetActions, SheetLabel } from '../ui/Sheet';
 
 /**
  * "Anılar" on the phone's trip page (the owner's Stitch design; memories are written in trips,
@@ -81,50 +82,34 @@ export function MemoriesCard({
   const body = (
     <>
       {adding && chosen ? (
-        <View style={styles.form}>
-          {countries.length > 1 ? (
-            <Text style={[styles.small, { color: colors.textMuted }]}>
-              {messages.trips.memoryCountry}
-            </Text>
-          ) : null}
-          {countries.length > 1 ? (
-            <View style={styles.chips}>
-              {countries.map((code) => (
-                <Pressable
-                  key={code}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: code === chosen }}
-                  onPress={() => setCountry(code)}
-                  style={[
-                    styles.chip,
-                    { backgroundColor: code === chosen ? colors.primary : colors.background },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.small,
-                      { color: code === chosen ? colors.onPrimary : colors.text },
-                    ]}
-                  >
-                    {name(code)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-          <MemoryForm
-            title={messages.memories.formTitle}
-            initial={{ text: '', ...(start ? { date: start.slice(0, 7) } : {}) }}
-            onCancel={() => setAdding(false)}
-            onSubmit={async (input) => {
-              const result = newPostcard(newId(), chosen, input, new Date(), tripId);
-              if (!result.ok) return result.errors;
-              if (!(await onSave(result.postcard))) return ['save-failed'];
-              setAdding(false);
-              return undefined;
-            }}
-          />
-        </View>
+        <MemoryForm
+          before={
+            countries.length > 1 ? (
+              <>
+                <SheetLabel>{messages.trips.memoryCountry}</SheetLabel>
+                <ChoiceGrid
+                  label={messages.trips.memoryCountry}
+                  options={countries}
+                  value={chosen}
+                  onChange={setCountry}
+                  labelOf={name}
+                  iconOf={() => 'place'}
+                  columns={2}
+                />
+              </>
+            ) : undefined
+          }
+          title={messages.memories.formTitle}
+          initial={{ text: '', ...(start ? { date: start.slice(0, 7) } : {}) }}
+          onCancel={() => setAdding(false)}
+          onSubmit={async (input) => {
+            const result = newPostcard(newId(), chosen, input, new Date(), tripId);
+            if (!result.ok) return result.errors;
+            if (!(await onSave(result.postcard))) return ['save-failed'];
+            setAdding(false);
+            return undefined;
+          }}
+        />
       ) : null}
 
       {memories.length === 0 && !adding ? (
@@ -241,8 +226,11 @@ function MemoryForm({
   initial,
   onCancel,
   onSubmit,
+  before,
 }: {
   title: string;
+  /** Fields above the form (the country, when the trip has several). */
+  before?: ReactNode;
   initial: { text: string; date?: string; companions?: string; places?: string };
   onCancel: () => void;
   onSubmit: (input: PostcardInput) => Promise<readonly FormError[] | undefined>;
@@ -282,10 +270,28 @@ function MemoryForm({
   const input = [styles.input, { backgroundColor: colors.background, color: colors.text }];
 
   return (
-    <View style={styles.form} accessibilityLabel={title}>
-      <Text style={[styles.label, { color: colors.accentText }]} accessibilityRole="header">
-        {title}
-      </Text>
+    <Sheet
+      visible
+      title={title}
+      onClose={onCancel}
+      actions={
+        <SheetActions
+          cancelLabel={messages.memories.cancel}
+          onCancel={onCancel}
+          saveLabel={messages.memories.save}
+          disabled={!text.trim()}
+          onSave={() =>
+            onSubmit({
+              text,
+              ...(date ? { date } : {}),
+              ...(companions.trim() ? { companions } : {}),
+              ...(places.trim() ? { places } : {}),
+            }).then((result) => setErrors(result ?? []))
+          }
+        />
+      }
+    >
+      {before}
       <MonthField
         label={messages.memories.when}
         value={date}
@@ -325,23 +331,7 @@ function MemoryForm({
           {message(errors[0] as FormError)}
         </Text>
       ) : null}
-      <View style={styles.buttons}>
-        <Button label={messages.memories.cancel} onPress={onCancel} />
-        <Button
-          label={messages.memories.save}
-          kind="primary"
-          disabled={!text.trim()}
-          onPress={() =>
-            onSubmit({
-              text,
-              ...(date ? { date } : {}),
-              ...(companions.trim() ? { companions } : {}),
-              ...(places.trim() ? { places } : {}),
-            }).then((result) => setErrors(result ?? []))
-          }
-        />
-      </View>
-    </View>
+    </Sheet>
   );
 }
 

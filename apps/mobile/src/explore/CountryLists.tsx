@@ -17,6 +17,7 @@ import { nativeRadii, nativeTextStyles, nativeWeight } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { stores } from '../repositories';
 import { useTheme } from '../theme';
+import { ChoiceGrid, Sheet, SheetActions } from '../ui/Sheet';
 import { Icon, type IconName } from '../ui/Icon';
 
 /** "Sensō-ji" and "Senso-ji", "Fushimi Inari Taisha" and "Fushimi Inari": the same place. */
@@ -69,6 +70,14 @@ export function CountryLists({ code }: { code: CountryCode }) {
     return result.ok && (await save(result.list));
   };
 
+  /** Saves the typed item, opens its box and closes the sheet. */
+  const submit = async () => {
+    if (!(await add(kind, { name: text }))) return;
+    setText('');
+    setOpen(kind);
+    setAdding(false);
+  };
+
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, shadowColor: colors.primary }]}>
       <View style={styles.head}>
@@ -83,7 +92,7 @@ export function CountryLists({ code }: { code: CountryCode }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={format(messages.lists.addTo, { country: name })}
-          onPress={() => setAdding((v) => !v)}
+          onPress={() => setAdding(true)}
           style={[styles.addButton, { backgroundColor: colors.surfaceMuted }]}
         >
           <Icon name="add" size={16} color={colors.accentText} />
@@ -92,63 +101,40 @@ export function CountryLists({ code }: { code: CountryCode }) {
       </View>
 
       {adding ? (
-        <View style={styles.form}>
-          <View style={styles.chips}>
-            {KINDS.map((k) => (
-              <Pressable
-                key={k}
-                accessibilityRole="button"
-                accessibilityState={{ selected: k === kind }}
-                onPress={() => setKind(k)}
-                style={[
-                  styles.chip,
-                  { backgroundColor: k === kind ? colors.surfaceMuted : colors.background },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.small,
-                    { color: k === kind ? colors.accentText : colors.textMuted },
-                  ]}
-                >
-                  {messages.lists.kinds[k]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.inputRow}>
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              autoFocus
-              placeholder={messages.lists.placeholder[kind]}
-              placeholderTextColor={colors.textPlaceholder}
-              returnKeyType="done"
-              onSubmitEditing={() => void add(kind, { name: text }).then((ok) => ok && setText(''))}
-              style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
-            />
-            <Pressable
-              accessibilityRole="button"
+        // The add sheet from the Stitch "Harcama ekle" design (owner, 2026-12-11).
+        <Sheet
+          visible
+          title={format(messages.lists.addTo, { country: name })}
+          onClose={() => setAdding(false)}
+          actions={
+            <SheetActions
+              cancelLabel={messages.trips.cancel}
+              onCancel={() => setAdding(false)}
+              saveLabel={messages.curated.add}
+              onSave={() => submit()}
               disabled={!text.trim()}
-              onPress={() =>
-                void add(kind, { name: text }).then((ok) => {
-                  if (ok) {
-                    setText('');
-                    setOpen(kind);
-                  }
-                })
-              }
-              style={[
-                styles.primary,
-                { backgroundColor: colors.primary, opacity: text.trim() ? 1 : 0.5 },
-              ]}
-            >
-              <Text style={[styles.label, { color: colors.onPrimary }]}>
-                {messages.curated.add}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+            />
+          }
+        >
+          <ChoiceGrid
+            label={messages.lists.title}
+            options={KINDS}
+            value={kind}
+            onChange={setKind}
+            labelOf={(k) => messages.lists.kinds[k]}
+            iconOf={(k) => ICON[k]}
+          />
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            autoFocus
+            placeholder={messages.lists.placeholder[kind]}
+            placeholderTextColor={colors.textPlaceholder}
+            returnKeyType="done"
+            onSubmitEditing={() => void submit()}
+            style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+          />
+        </Sheet>
       ) : null}
 
       {KINDS.map((k) => {

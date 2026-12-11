@@ -28,11 +28,22 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { DateField, DateRangeField } from '../ui/DateField';
 import { SearchField } from '../ui/SearchField';
+import type { IconName } from '../ui/Icon';
+import { ChoiceGrid, Sheet, SheetActions, SheetLabel } from '../ui/Sheet';
 import { TimeField } from '../ui/TimeField';
 import { showMenu } from '../ui/ActionMenu';
 
 type Editing = { kind: 'stop'; id?: string } | { kind: 'flight'; id?: string } | undefined;
 
+/** How the traveller came, as icon tiles in the stop sheet (2026-12-11). */
+const TRANSPORT_ICON: Record<TransportKind, IconName> = {
+  flight: 'flight',
+  train: 'train',
+  car: 'directions-car',
+  bus: 'directions-bus',
+  boat: 'directions-boat',
+  other: 'more-horiz',
+};
 /**
  * "Rota" on the phone (the owner's Stitch design): stops numbered in order and each dated flight
  * before the stop it arrives at (`tripRoute`, shared with the web). Stops and flights are added,
@@ -306,9 +317,19 @@ function StopForm({
     else setError(messages.trips.saveFailed);
   };
   return (
-    <View
-      style={styles.form}
-      accessibilityLabel={initial ? messages.trips.edit : messages.trips.addStop}
+    <Sheet
+      visible
+      title={initial ? messages.trips.editStop : messages.trips.addStop}
+      onClose={onCancel}
+      actions={
+        <SheetActions
+          cancelLabel={messages.trips.cancel}
+          onCancel={onCancel}
+          saveLabel={messages.trips.save}
+          onSave={() => submit()}
+          disabled={!country}
+        />
+      }
     >
       <SearchField<Country>
         label={messages.trips.country}
@@ -339,40 +360,21 @@ function StopForm({
         }}
         clearLabel={messages.trips.clearDate}
       />
-      <Text style={[styles.label, { color: colors.text }]}>{messages.trips.transport}</Text>
-      <View style={styles.chips}>
-        {TRANSPORT_KINDS.map((kind) => {
-          const on = kind === transport;
-          return (
-            <Pressable
-              key={kind}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              onPress={() => setTransport(on ? undefined : kind)}
-              style={[styles.chip, { backgroundColor: on ? colors.primary : colors.background }]}
-            >
-              <Text style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}>
-                {messages.trips.transports[kind]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SheetLabel>{messages.trips.transport}</SheetLabel>
+      <ChoiceGrid
+        label={messages.trips.transport}
+        options={TRANSPORT_KINDS}
+        value={transport}
+        onChange={(kind) => setTransport(kind === transport ? undefined : kind)}
+        labelOf={(kind) => messages.trips.transports[kind]}
+        iconOf={(kind) => TRANSPORT_ICON[kind]}
+      />
       {error ? (
         <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
           {error}
         </Text>
       ) : null}
-      <View style={styles.buttons}>
-        <Button label={messages.trips.cancel} onPress={onCancel} />
-        <Button
-          label={messages.trips.save}
-          kind="primary"
-          disabled={!country}
-          onPress={() => submit()}
-        />
-      </View>
-    </View>
+    </Sheet>
   );
 }
 
@@ -435,9 +437,19 @@ function FlightForm({
     else setError(messages.trips.saveFailed);
   };
   return (
-    <View
-      style={styles.form}
-      accessibilityLabel={initial ? messages.trips.edit : messages.trips.addFlight}
+    <Sheet
+      visible
+      title={initial ? messages.trips.edit : messages.trips.addFlight}
+      onClose={onCancel}
+      actions={
+        <SheetActions
+          cancelLabel={messages.trips.cancel}
+          onCancel={onCancel}
+          saveLabel={messages.trips.save}
+          onSave={() => submit()}
+          disabled={!from || !to || same}
+        />
+      }
     >
       <SearchField<Airport>
         label={messages.trips.from}
@@ -538,16 +550,7 @@ function FlightForm({
           {error}
         </Text>
       ) : null}
-      <View style={styles.buttons}>
-        <Button label={messages.trips.cancel} onPress={onCancel} />
-        <Button
-          label={messages.trips.save}
-          kind="primary"
-          disabled={!from || !to || same}
-          onPress={() => submit()}
-        />
-      </View>
-    </View>
+    </Sheet>
   );
 }
 

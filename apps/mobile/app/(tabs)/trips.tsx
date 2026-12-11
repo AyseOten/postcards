@@ -34,6 +34,7 @@ import { Icon, type IconName } from '../../src/ui/Icon';
 import { DateRangeField } from '../../src/ui/DateField';
 import { SearchField } from '../../src/ui/SearchField';
 import { showMenu } from '../../src/ui/ActionMenu';
+import { Sheet, SheetActions, SheetLabel } from '../../src/ui/Sheet';
 
 type Filter = 'all' | 'upcoming' | 'undated' | 'past';
 const FILTERS: readonly Filter[] = ['all', 'upcoming', 'undated', 'past'];
@@ -253,53 +254,50 @@ export default function TripsTab() {
         ) : null}
       </View>
 
-      {creating ? (
-        <View style={[styles.form, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.label, { color: colors.text }]}>{messages.trips.name}</Text>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            placeholder={messages.trips.namePlaceholder}
-            placeholderTextColor={colors.textPlaceholder}
-            accessibilityLabel={messages.trips.name}
-            autoFocus
-            returnKeyType="next"
-            style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+      {/* The add sheet from the Stitch "Harcama ekle" design (owner, 2026-12-11). */}
+      <Sheet
+        visible={creating}
+        title={messages.trips.new}
+        onClose={() => setCreating(false)}
+        actions={
+          <SheetActions
+            cancelLabel={messages.trips.cancel}
+            onCancel={() => setCreating(false)}
+            saveLabel={messages.trips.create}
+            onSave={() => create()}
+            disabled={!canCreate}
           />
-          <SearchField<Country>
-            label={messages.trips.firstStop}
-            placeholder={messages.trips.countryPlaceholder}
-            chosen={country ? name(country) : undefined}
-            search={searchMarkable}
-            keyOf={(c) => c.code}
-            labelOf={(c) => c.name[locale]}
-            onChoose={(c) => setCountry(c.code)}
-          />
-          <DateRangeField
-            startLabel={messages.trips.start}
-            endLabel={messages.trips.end}
-            start={dates.start}
-            end={dates.end}
-            onChange={setDates}
-            clearLabel={messages.trips.clearDate}
-          />
-          <View style={styles.formButtons}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setCreating(false)}
-              style={[styles.secondary, { backgroundColor: colors.surfaceMuted }]}
-            >
-              <Text style={[styles.label, { color: colors.text }]}>{messages.trips.cancel}</Text>
-            </Pressable>
-            <Button
-              label={messages.trips.create}
-              kind="primary"
-              disabled={!canCreate}
-              onPress={() => create()}
-            />
-          </View>
-        </View>
-      ) : null}
+        }
+      >
+        <SheetLabel>{messages.trips.name}</SheetLabel>
+        <TextInput
+          value={title}
+          onChangeText={setTitle}
+          placeholder={messages.trips.namePlaceholder}
+          placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={messages.trips.name}
+          autoFocus
+          returnKeyType="next"
+          style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+        />
+        <SearchField<Country>
+          label={messages.trips.firstStop}
+          placeholder={messages.trips.countryPlaceholder}
+          chosen={country ? name(country) : undefined}
+          search={searchMarkable}
+          keyOf={(c) => c.code}
+          labelOf={(c) => c.name[locale]}
+          onChoose={(c) => setCountry(c.code)}
+        />
+        <DateRangeField
+          startLabel={messages.trips.start}
+          endLabel={messages.trips.end}
+          start={dates.start}
+          end={dates.end}
+          onChange={setDates}
+          clearLabel={messages.trips.clearDate}
+        />
+      </Sheet>
 
       {loaded && trips.length === 0 && suggestions.length === 0 && !creating ? (
         // What a trip gives and one clear start, as on the web (2026-12-10 feedback).

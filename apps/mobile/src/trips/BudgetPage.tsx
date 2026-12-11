@@ -14,17 +14,10 @@ import { useI18n } from '../i18n';
 import { useMoney } from '../money';
 import { useTheme } from '../theme';
 import { showMenu } from '../ui/ActionMenu';
-import { Icon, type IconName } from '../ui/Icon';
-import { ExpenseForm } from './SpendingCard';
+import { Icon } from '../ui/Icon';
+import { EXPENSE_ICON, ExpenseSheet } from './ExpenseSheet';
 
-const ICON: Record<ExpenseCategory, IconName> = {
-  stay: 'hotel',
-  transport: 'train',
-  food: 'ramen-dining',
-  shopping: 'shopping-bag',
-  activity: 'confirmation-number',
-  other: 'more-horiz',
-};
+const ICON = EXPENSE_ICON;
 
 const shadow = {
   shadowOpacity: 0.05,
@@ -96,11 +89,10 @@ export function BudgetPage({
   };
   const tint = (category: ExpenseCategory) =>
     category === 'other' ? colors.background : `${ink[category]}22`;
-  const options = useMemo(
-    () => [
-      ...new Set([...currencies, home, 'EUR', 'USD', ...Object.keys(rates?.perEuro ?? {}).sort()]),
-    ],
-    [currencies, home, rates],
+  /** The sheet's segmented row: the trip's currencies, home, EUR and USD (Stitch design). */
+  const sheetCurrencies = useMemo(
+    () => [...new Set([...currencies, home, 'EUR', 'USD'])],
+    [currencies, home],
   );
   const day = (date?: string) =>
     date
@@ -190,22 +182,13 @@ export function BudgetPage({
         </View>
       </View>
 
-      {adding ? (
-        <View
-          style={[
-            styles.card,
-            shadow,
-            { backgroundColor: colors.surface, shadowColor: colors.primary },
-          ]}
-        >
-          <ExpenseForm
-            options={options}
-            initialCurrency={currencies[0] ?? home}
-            onCancel={() => setAdding(false)}
-            onAdd={(expense) => onChange([...expenses, expense])}
-          />
-        </View>
-      ) : null}
+      <ExpenseSheet
+        visible={adding}
+        currencies={sheetCurrencies}
+        initialCurrency={currencies[0] ?? home}
+        onClose={() => setAdding(false)}
+        onAdd={(expense) => onChange([...expenses, expense])}
+      />
 
       {shown.length ? (
         <View
