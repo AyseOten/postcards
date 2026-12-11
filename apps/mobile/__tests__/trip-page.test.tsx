@@ -386,7 +386,13 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       fireEvent.press(await screen.findByRole('button', { name: m.trips.addExpense })),
     );
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.amount), '45,50'));
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    // The sheet from the Stitch design: a category tile and "Harcamayı kaydet" (2026-12-11).
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.trips.categories.food })),
+    );
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.trips.saveExpense })),
+    );
     trip = (await stores.trips.list()).find((t) => t.id === 'rt');
     expect(trip?.expenses).toEqual([
       expect.objectContaining({ amount: 45.5, currency: 'EUR', category: 'food' }),

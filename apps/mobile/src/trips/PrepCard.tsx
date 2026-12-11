@@ -20,9 +20,18 @@ import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { MoreButton } from '../ui/MoreButton';
+import type { IconName } from '../ui/Icon';
+import { ChoiceGrid, Sheet, SheetActions, SheetLabel } from '../ui/Sheet';
 import { DateField } from '../ui/DateField';
 import { showMenu } from '../ui/ActionMenu';
 
+/** The checklist groups as icon tiles in the add sheet (2026-12-11). */
+const PREP_ICON: Record<(typeof CHECKLIST_CATEGORIES)[number], IconName> = {
+  documents: 'description',
+  transport: 'directions-transit',
+  money: 'payments',
+  other: 'more-horiz',
+};
 /**
  * "Hazırlık" on the phone (Phase 3.5 spec §5.2, the owner's Stitch design): progress in the
  * header, the items by group, a suggested list to start from, the user's own items, a due date
@@ -195,71 +204,64 @@ export function PrepCard({
         );
       })}
 
-      {adding ? (
-        <View style={styles.form}>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            placeholder={t.placeholder}
-            placeholderTextColor={colors.textPlaceholder}
-            accessibilityLabel={t.itemLabel}
-            autoFocus
-            maxLength={CHECKLIST_TEXT_MAX_LENGTH}
-            onSubmitEditing={() => void add()}
-            style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+      <Sheet
+        visible={adding}
+        title={t.sheetTitle}
+        onClose={() => setAdding(false)}
+        actions={
+          <SheetActions
+            cancelLabel={messages.trips.cancel}
+            onCancel={() => setAdding(false)}
+            saveLabel={t.saveItem}
+            onSave={() => add()}
+            disabled={!text.trim()}
           />
-          <View style={styles.chips} accessibilityLabel={t.categoryLabel}>
-            {CHECKLIST_CATEGORIES.map((group) => (
-              <Pressable
-                key={group}
-                accessibilityRole="button"
-                accessibilityState={{ selected: group === category }}
-                onPress={() => setCategory(group)}
-                style={[
-                  styles.chip,
-                  { backgroundColor: group === category ? colors.primary : colors.background },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.small,
-                    { color: group === category ? colors.onPrimary : colors.text },
-                  ]}
-                >
-                  {t.categories[group]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.buttons}>
-            <Button label={messages.trips.cancel} onPress={() => setAdding(false)} />
-            <Button label={t.add} kind="primary" disabled={!text.trim()} onPress={() => add()} />
-          </View>
-        </View>
-      ) : (
-        <View style={styles.actions}>
-          {items.length === 0 ? (
-            <Button
-              label={t.addSuggested}
-              kind="primary"
-              onPress={() =>
-                save(
-                  SUGGESTED_CHECKLIST.map(({ key, category: group }) => ({
-                    id: newId(),
-                    text: t.suggested[key as keyof typeof t.suggested],
-                    done: false,
-                    category: group,
-                  })),
-                )
-              }
-            />
-          ) : null}
-          {items.length < CHECKLIST_MAX ? (
-            <Button label={t.addItem} onPress={() => setAdding(true)} />
-          ) : null}
-          {sources.length ? <Button label={t.copy} kind="text" onPress={copyFrom} /> : null}
-        </View>
-      )}
+        }
+      >
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          placeholder={t.placeholder}
+          placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={t.itemLabel}
+          autoFocus
+          maxLength={CHECKLIST_TEXT_MAX_LENGTH}
+          onSubmitEditing={() => void add()}
+          style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
+        />
+        <SheetLabel>{t.categoryLabel}</SheetLabel>
+        <ChoiceGrid
+          label={t.categoryLabel}
+          options={CHECKLIST_CATEGORIES}
+          value={category}
+          onChange={setCategory}
+          labelOf={(group) => t.categories[group]}
+          iconOf={(group) => PREP_ICON[group]}
+          columns={2}
+        />
+      </Sheet>
+      <View style={styles.actions}>
+        {items.length === 0 ? (
+          <Button
+            label={t.addSuggested}
+            kind="primary"
+            onPress={() =>
+              save(
+                SUGGESTED_CHECKLIST.map(({ key, category: group }) => ({
+                  id: newId(),
+                  text: t.suggested[key as keyof typeof t.suggested],
+                  done: false,
+                  category: group,
+                })),
+              )
+            }
+          />
+        ) : null}
+        {items.length < CHECKLIST_MAX ? (
+          <Button label={t.addItem} onPress={() => setAdding(true)} />
+        ) : null}
+        {sources.length ? <Button label={t.copy} kind="text" onPress={copyFrom} /> : null}
+      </View>
       <Text style={[styles.small, { color: colors.textMuted }]}>{t.visaNote}</Text>
     </Card>
   );
@@ -359,13 +361,6 @@ const styles = StyleSheet.create({
     minHeight: nativeMinTapSize,
     borderRadius: nativeRadii.md,
     paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs,
-  },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
-  chip: {
-    minHeight: nativeMinTapSize - nativeSpacing.sm,
-    justifyContent: 'center',
-    borderRadius: nativeRadii.full,
-    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
   },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: nativeSpacing.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.sm },

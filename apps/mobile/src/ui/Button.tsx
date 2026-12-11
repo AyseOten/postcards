@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useBusy } from '@postcards/app';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useTheme } from '../theme';
+import { Icon, type IconName } from './Icon';
 
 /**
  * The app's buttons (ADR 0029): one navy primary per area, soft secondary, quiet text. When the
@@ -14,12 +15,15 @@ export function Button({
   kind = 'secondary',
   disabled = false,
   accessibilityLabel,
+  icon,
 }: {
   label: string;
   onPress: () => unknown;
   kind?: 'primary' | 'secondary' | 'text' | 'danger';
   disabled?: boolean;
   accessibilityLabel?: string;
+  /** A small icon before the label (the sheets' save button has a check). */
+  icon?: IconName;
 }) {
   const { colors } = useTheme();
   const { busy, run, isBusy } = useBusy();
@@ -48,7 +52,11 @@ export function Button({
       ]}
     >
       <View style={styles.inner}>
-        {busy ? <ActivityIndicator size="small" color={look.color} /> : null}
+        {busy ? (
+          <ActivityIndicator size="small" color={look.color} />
+        ) : icon ? (
+          <Icon name={icon} size={17} color={look.color} />
+        ) : null}
         <Text style={[styles.label, { color: look.color }]}>{label}</Text>
       </View>
     </Pressable>
