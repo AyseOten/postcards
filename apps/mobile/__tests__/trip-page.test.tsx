@@ -7,6 +7,7 @@ import { localDay, newTrip, type Trip } from '@postcards/core';
 import { format, getMessages } from '@postcards/i18n';
 import TripsTab from '../app/(tabs)/trips';
 import TripScreen from '../app/trip/[id]';
+import TripSectionScreen from '../app/trip/section/[id]';
 import { I18nProvider } from '../src/i18n';
 import { stores } from '../src/repositories';
 
@@ -41,7 +42,12 @@ async function seed(input: Partial<Trip> & { id: string; title: string }) {
 
 async function open(url: string) {
   await renderRouter(
-    { _layout: Layout, 'trip/[id]': TripScreen, trips: TripsTab },
+    {
+      _layout: Layout,
+      'trip/[id]': TripScreen,
+      'trip/section/[id]': TripSectionScreen,
+      trips: TripsTab,
+    },
     { initialUrl: url },
   );
 }
@@ -91,10 +97,13 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     });
     await open('/trip/jp');
     expect(await screen.findByRole('header', { name: 'Sakura Zamanı Japonya' })).toBeOnTheScreen();
-    expect(screen.getByText(`✓ ${m.trips.done}`)).toBeOnTheScreen();
-    // The chosen stop's card (2026-12-10 design): its number, place and country.
-    expect(screen.getByRole('header', { name: '1 · Kyoto' })).toBeOnTheScreen();
-    expect(screen.getByRole('tab', { name: '1 · Kyoto' })).toBeOnTheScreen();
+    expect(screen.getByText(m.trips.done)).toBeOnTheScreen();
+    // The 2026-12-11 layout: summaries, and "Yolculuk" with the stop; memories on their page.
+    expect(screen.getByRole('button', { name: /^Kyoto/ })).toBeOnTheScreen();
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.memories}`) })),
+    );
+    expect(screen).toHavePathname('/trip/section/jp');
 
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.memories.add}` })),

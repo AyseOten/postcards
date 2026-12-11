@@ -599,6 +599,7 @@ export const en: Messages = {
   },
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
+    addShort: 'Add tickets & QR',
     title: 'Documents',
     subtitle: 'Kept on this device only · ready offline',
     add: '+ Add a document',
@@ -1024,6 +1025,11 @@ export const en: Messages = {
     photoCredit: 'Photo: {author} · {licence}',
     /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
     placesTitle: 'Places & things to buy',
+    /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
+    journey: 'Journey',
+    seeOnMap: 'See on map',
+    spendingPrivateShort: 'On this device only',
+    placesBridge: 'Go to your list on the {country} page and tick it off',
     placesMeta: '{count} items · {places}',
     placesEmpty:
       'No lists for these countries yet. Add places to see, eat and buy on a country page.',

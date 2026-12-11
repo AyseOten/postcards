@@ -38,7 +38,12 @@ export type TripSection =
  * shows the same card as before, always open, with the same saving and undo.
  */
 export default function TripSectionScreen() {
-  const { id, s } = useLocalSearchParams<{ id: string; s: TripSection }>();
+  const { id, s, add, memory } = useLocalSearchParams<{
+    id: string;
+    s: TripSection;
+    add?: string;
+    memory?: string;
+  }>();
   const { messages } = useI18n();
   const { trips, save } = useTrips(stores.trips, stores.marks);
   const { memories, save: saveMemory, remove: removeMemory } = useMemories(stores.postcards);
@@ -124,7 +129,14 @@ export default function TripSectionScreen() {
       case 'documents':
         return <DocumentsCard tripId={trip.id} onRemoved={undoable} />;
       case 'route':
-        return <RouteCard trip={trip} addStop={0} onChange={change} onRemoved={undoable} />;
+        return (
+          <RouteCard
+            trip={trip}
+            addStop={add === 'stop' ? 1 : 0}
+            onChange={change}
+            onRemoved={undoable}
+          />
+        );
       case 'memories':
         return (
           <MemoriesCard
@@ -133,7 +145,7 @@ export default function TripSectionScreen() {
             start={tripSpan(trip).start}
             upcoming={status === 'upcoming'}
             memories={memoriesOfTrip(trip, memories, trips)}
-            initiallyAdding={false}
+            initiallyAdding={memory === 'new'}
             onSave={saveMemory}
             onRemove={removeMemoryWithUndo}
           />

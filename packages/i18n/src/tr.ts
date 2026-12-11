@@ -610,6 +610,7 @@ export const tr = {
   },
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
+    addShort: 'Bilet & QR ekle',
     title: 'Belgeler',
     subtitle: 'Yalnızca bu cihazda saklanır · çevrimdışı hazır',
     add: '+ Belge ekle',
@@ -1037,6 +1038,11 @@ export const tr = {
     photoCredit: 'Foto: {author} · {licence}',
     /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
     placesTitle: 'Yerler & alınacaklar',
+    /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
+    journey: 'Yolculuk',
+    seeOnMap: 'Haritada gör',
+    spendingPrivateShort: 'Yalnızca bu cihazda',
+    placesBridge: '{country} sayfasındaki listene git ve buradan işaretle',
     placesMeta: '{count} kayıt · {places}',
     placesEmpty:
       'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
