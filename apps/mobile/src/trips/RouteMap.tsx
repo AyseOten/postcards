@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
 import { getMapShapes, getPlaceName, type CountryCode, type Trip } from '@postcards/core';
 import { flightKm, tripRouteMap } from '@postcards/core/airports';
@@ -62,7 +62,10 @@ export function RouteMap({
   const { messages, locale } = useI18n();
   const theme = useTheme();
   const { colors } = theme;
-  const map = useMemo(() => tripRouteMap(trip), [trip]);
+  const { width: windowWidth } = useWindowDimensions();
+  // The frame takes the box's shape, so a full-screen map shows the whole route (2026-12-11).
+  const ratio = cover ? windowWidth / Math.max(cover.height, 1) : 16 / 9;
+  const map = useMemo(() => tripRouteMap(trip, ratio), [trip, ratio]);
   if (!map) return null;
 
   const countries = [...new Set<CountryCode>(trip.stops.map((s) => s.countryCode))];

@@ -62,6 +62,19 @@ describe('the route map on a trip page (Phase 3 spec §5.5)', () => {
     expect(Number(control?.[2])).toBeLessThan(Math.min(ist?.y ?? 0, hnd?.y ?? 0));
   });
 
+  it('keeps both ends of a long flight in a tall phone screen (2026-12-11)', () => {
+    const ratio = 390 / 844;
+    const map = tripRouteMap(trip({ flights: [{ id: 'f', from: 'IST', to: 'NRT' }] }), ratio);
+    const [x, y, w, h] = box(map?.viewBox ?? '');
+    expect(w / h).toBeCloseTo(ratio, 1);
+    for (const airport of map?.airports ?? []) {
+      expect(airport.x).toBeGreaterThan(x);
+      expect(airport.x).toBeLessThan(x + w);
+      expect(airport.y).toBeGreaterThan(y);
+      expect(airport.y).toBeLessThan(y + h);
+    }
+  });
+
   it('frames the route inside the world map, wider than tall', () => {
     const { width: mapWidth, height: mapHeight } = getMapViewBox();
     for (const t of [
