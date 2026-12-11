@@ -19,36 +19,16 @@ export const COVER_OVERLAP = nativeSpacing.lg;
 export function TripCover({
   trip,
   height,
-  menuLabel,
-  onBack,
-  onMenu,
   onAddStop,
 }: {
   trip: Trip;
   height: number;
-  menuLabel: string;
-  onBack: () => void;
-  onMenu: () => void;
   onAddStop: () => void;
 }) {
   const { messages } = useI18n();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const hasMap = Boolean(tripRouteMap(trip));
-  const round = (label: string, glyph: string, onPress: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={6}
-      style={[styles.round, { backgroundColor: colors.surface }]}
-    >
-      <Text style={[styles.glyph, { color: colors.accentText }]} accessible={false}>
-        {glyph}
-      </Text>
-    </Pressable>
-  );
-
   return (
     <View style={{ height: height + insets.top, backgroundColor: colors.mapOcean }}>
       {hasMap ? (
@@ -71,10 +51,48 @@ export function TripCover({
           <Button label={`+ ${messages.trips.addStop}`} kind="primary" onPress={onAddStop} />
         </View>
       )}
-      <View style={[styles.controls, { top: insets.top + nativeSpacing.sm }]}>
-        {round(messages.trips.backToTrips, '←', onBack)}
-        {round(menuLabel, '⋯', onMenu)}
-      </View>
+    </View>
+  );
+}
+
+/**
+ * The round back and ⋯ buttons. Drawn by the page above its scrolling content, so they stay on
+ * screen however far down the page is read (2026-12-11: the owner had to scroll back up to leave;
+ * the trip page has no tab bar).
+ */
+export function CoverControls({
+  menuLabel,
+  onBack,
+  onMenu,
+}: {
+  menuLabel: string;
+  onBack: () => void;
+  onMenu: () => void;
+}) {
+  const { messages } = useI18n();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const round = (label: string, glyph: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={6}
+      style={[styles.round, { backgroundColor: colors.surface }]}
+    >
+      <Text style={[styles.glyph, { color: colors.accentText }]} accessible={false}>
+        {glyph}
+      </Text>
+    </Pressable>
+  );
+
+  return (
+    <View
+      style={[styles.controls, { top: insets.top + nativeSpacing.sm }]}
+      pointerEvents="box-none"
+    >
+      {round(messages.trips.backToTrips, '←', onBack)}
+      {round(menuLabel, '⋯', onMenu)}
     </View>
   );
 }
@@ -94,6 +112,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     opacity: 0.95,
+    // Seen over the map and over the cards below it.
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 3,
   },
   glyph: nativeTextStyles.titleMd,
   empty: {

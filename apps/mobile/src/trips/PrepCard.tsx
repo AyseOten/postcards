@@ -19,6 +19,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { MoreButton } from '../ui/MoreButton';
 import { DateField } from '../ui/DateField';
 import { showMenu } from '../ui/ActionMenu';
 
@@ -183,16 +184,10 @@ export function PrepCard({
                       ) : null}
                     </View>
                   </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={format(t.edit, { item: item.text })}
+                  <MoreButton
+                    label={format(t.edit, { item: item.text })}
                     onPress={() => menu(item)}
-                    hitSlop={8}
-                  >
-                    <Text style={[styles.body, { color: colors.textMuted }]} accessible={false}>
-                      ⋯
-                    </Text>
-                  </Pressable>
+                  />
                 </View>
               );
             })}

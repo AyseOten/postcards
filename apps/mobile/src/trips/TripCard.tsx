@@ -1,10 +1,9 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { formatDateRange, tripCountdown } from '@postcards/app';
 import {
+  flagEmoji,
   getPlaceName,
-  tripAirports,
   tripCountries,
   tripDays,
   tripSpan,
@@ -41,10 +40,6 @@ export function TripCard({
   const { start, end } = tripSpan(trip);
   const days = tripDays(trip);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
-  const airports = tripAirports(trip);
-  const route = airports.length
-    ? airports.join(' → ')
-    : trip.stops.map((s) => s.place ?? name(s.countryCode)).join(' → ');
   const countdown = tripCountdown(messages, trip, today);
   const past = status === 'past';
   const undated = status === 'undated';
@@ -53,13 +48,6 @@ export function TripCard({
     !undated && days ? format(messages.trips.days, { count: days }) : undefined,
     memories ? format(messages.trips.memoriesCount, { count: memories }) : undefined,
     spent,
-  ].filter(Boolean);
-  const strip = [
-    route || undefined,
-    trip.stops.length ? format(messages.trips.stopsCount, { count: trip.stops.length }) : undefined,
-    !undated && trip.flights.length
-      ? format(messages.trips.flightsCount, { count: trip.flights.length })
-      : undefined,
   ].filter(Boolean);
   const codes = tripCountries(trip);
 
@@ -96,45 +84,16 @@ export function TripCard({
           </View>
           {codes.length ? (
             <View style={styles.codes}>
+              {/* Flags, not "MV" in a box (2026-12-11, the owner). */}
               {codes.slice(0, 3).map((code) => (
-                <Text
-                  key={code}
-                  style={[
-                    styles.code,
-                    { backgroundColor: colors.background, color: colors.accentText },
-                  ]}
-                  accessibilityLabel={name(code)}
-                >
-                  {code}
+                <Text key={code} style={styles.flag} accessibilityLabel={name(code)}>
+                  {flagEmoji(code) ?? code}
                 </Text>
               ))}
             </View>
           ) : null}
         </View>
-        {!past && strip.length ? (
-          <View style={[styles.strip, { backgroundColor: colors.mapOcean }]}>
-            <Text
-              style={[styles.small, styles.stripText, { color: colors.accentText }]}
-              numberOfLines={1}
-            >
-              {strip.join(' · ')}
-            </Text>
-            {!undated ? (
-              <Svg width={56} height={16} viewBox="0 0 64 18" accessible={false}>
-                <Path
-                  d="M5,13 Q32,2 59,13"
-                  fill="none"
-                  stroke={theme.status.wishlist.mapStroke}
-                  strokeWidth={1.8}
-                  strokeDasharray="3 3"
-                  strokeLinecap="round"
-                />
-                <Circle cx={5} cy={13} r={2.2} fill={colors.accentText} />
-                <Circle cx={59} cy={13} r={2.2} fill={theme.status.wishlist.mapStroke} />
-              </Svg>
-            ) : null}
-          </View>
-        ) : null}
+        {/* No route strip under each trip (2026-12-11: the owner found it busy). */}
       </Pressable>
     </Link>
   );
@@ -165,14 +124,9 @@ const styles = StyleSheet.create({
   title: nativeTextStyles.titleMd,
   body: nativeTextStyles.bodyMd,
   small: nativeTextStyles.labelSm,
-  codes: { flexDirection: 'row', gap: nativeSpacing.xs },
-  code: {
-    ...nativeTextStyles.labelSm,
-    borderRadius: nativeRadii.sm,
-    paddingHorizontal: nativeSpacing.xs + nativeSpacing.xs / 2,
-    paddingVertical: nativeSpacing.xs / 2,
-    overflow: 'hidden',
-  },
+  // On top, not stretched down the card's height.
+  codes: { flexDirection: 'row', gap: 2, alignSelf: 'flex-start' },
+  flag: { fontSize: 22, lineHeight: 28 },
   strip: {
     flexDirection: 'row',
     alignItems: 'center',

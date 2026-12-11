@@ -34,7 +34,7 @@ import { addToCalendar } from '../../src/trips/calendar';
 import { RouteMap } from '../../src/trips/RouteMap';
 import { StopCard, StopTabs } from '../../src/trips/StopCard';
 import { TripPlaces } from '../../src/trips/TripPlaces';
-import { COVER_OVERLAP, TripCover } from '../../src/trips/TripCover';
+import { COVER_OVERLAP, CoverControls, TripCover } from '../../src/trips/TripCover';
 import { showMenu } from '../../src/ui/ActionMenu';
 import { DocumentsCard } from '../../src/trips/DocumentsCard';
 import { WeatherCard } from '../../src/trips/WeatherCard';
@@ -192,14 +192,7 @@ export default function TripScreen() {
         // Dragging the page down closes the keyboard (2026-12-11).
         keyboardDismissMode="interactive"
       >
-        <TripCover
-          trip={trip}
-          height={coverHeight}
-          menuLabel={format(messages.trips.actions, { item: trip.title })}
-          onBack={back}
-          onMenu={menu}
-          onAddStop={askForStop}
-        />
+        <TripCover trip={trip} height={coverHeight} onAddStop={askForStop} />
         <View
           style={[styles.sheet, { backgroundColor: colors.background, marginTop: -COVER_OVERLAP }]}
         >
@@ -386,6 +379,11 @@ export default function TripScreen() {
           ) : null}
         </View>
       </ScrollView>
+      <CoverControls
+        menuLabel={format(messages.trips.actions, { item: trip.title })}
+        onBack={back}
+        onMenu={menu}
+      />
       {hasMap ? (
         <ViewToggle map={false} onMap={() => setFullMap(true)} bottom={insets.bottom} />
       ) : null}
