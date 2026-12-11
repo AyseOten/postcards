@@ -209,7 +209,7 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(screen.getByText('14C')).toBeOnTheScreen();
     expect(screen.getByText('XK7P2Q')).toBeOnTheScreen();
     // The airline from the flight number, with a link to its site (2026-12-11).
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     expect(screen.getByText('Turkish Airlines')).toBeOnTheScreen();
     await act(async () =>
       fireEvent.press(
