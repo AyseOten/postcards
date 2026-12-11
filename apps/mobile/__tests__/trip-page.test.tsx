@@ -204,8 +204,12 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     });
     const alert = jest.spyOn(Alert, 'alert');
     await open('/trips');
-    await act(async () => fireEvent.press(await screen.findByRole('button', { name: 'Almanya' })));
-    await pressAlert(alert, m.trips.suggestionDates);
+    // The marked country is a "Tarihsiz" card with "Tarih ekle" (2026-12-11 design).
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: `Almanya: ${m.trips.suggestionDates}` }),
+      ),
+    );
     const made = (await stores.trips.list()).find((t) => t.title === 'Almanya');
     expect(made?.stops).toEqual([expect.objectContaining({ countryCode: 'DE' })]);
     expect(screen).toHavePathname(`/trip/${made?.id}`);

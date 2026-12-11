@@ -3,7 +3,6 @@ import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 import { formatDateRange, formatShortRange } from '@postcards/app';
 import {
   getPlaceName,
-  siteUrl,
   stopArrivals,
   type CountryCode,
   type Trip,
@@ -13,6 +12,7 @@ import { cardPhoto, getCountryFacts } from '@postcards/core/facts';
 import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
+import { photoSource } from '../photos';
 import { useTheme } from '../theme';
 
 /**
@@ -117,7 +117,7 @@ export function StopCard({
       {src && photo ? (
         <View style={styles.photoBox}>
           <Image
-            source={{ uri: src.startsWith('/') ? siteUrl(src) : src }}
+            source={photoSource(src)}
             style={styles.photo}
             resizeMode="cover"
             accessibilityIgnoresInvertColors

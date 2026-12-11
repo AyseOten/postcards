@@ -42,6 +42,10 @@ function Pages() {
         options={{ title: '', headerBackTitle: messages.stampDetail.back }}
       />
       <Stack.Screen
+        name="trip/section/[id]"
+        options={{ title: '', headerBackTitle: messages.trips.back }}
+      />
+      <Stack.Screen
         name="trip/[id]"
         // The trip page draws its own back button on the map cover (2026-12-10 design).
         options={{ headerShown: false, title: '', headerBackTitle: messages.trips.back }}

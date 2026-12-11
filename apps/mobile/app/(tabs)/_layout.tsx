@@ -1,8 +1,7 @@
 import { Tabs } from 'expo-router';
-import { BRAND } from '@postcards/core';
-import { nativeFontFamily, nativeTextStyles } from '@postcards/tokens';
+import { nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../../src/i18n';
-import { SettingsButton } from '../../src/SettingsButton';
+import { HeaderActions, HeaderBrand } from '../../src/AppHeader';
 import { TabIcon } from '../../src/TabIcon';
 import { TAB_ROUTES } from '../../src/tabs';
 import { useTheme } from '../../src/theme';
@@ -13,15 +12,16 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.surface },
-        // The brand font in the header too (2026-12-11).
-        headerTitleStyle: { fontFamily: nativeFontFamily['700'] },
-        headerTintColor: colors.text,
-        headerRight: () => <SettingsButton />,
+        // The design's header: on the page colour, no line; brand left, three squares right.
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerTitle: '',
+        headerLeft: () => <HeaderBrand />,
+        headerRight: () => <HeaderActions />,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
         tabBarActiveTintColor: colors.accentText,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: nativeTextStyles.labelMd,
+        tabBarLabelStyle: nativeTextStyles.labelSm,
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
@@ -31,8 +31,6 @@ export default function TabsLayout() {
           name={name}
           options={{
             title: messages.nav[tab],
-            // The Harita tab is the home screen: its header shows the app's name (Stitch design).
-            headerTitle: name === 'index' ? BRAND.name : messages.nav[tab],
             // React Navigation's default label adds English words ("tab, 2 of 5"); the state is
             // already announced, so the name alone is right in every language.
             tabBarAccessibilityLabel: messages.nav[tab],

@@ -47,7 +47,7 @@ describe('Mobile skeleton (Phase 6 spec §8 step 1)', () => {
     }
     await fireEvent.press(screen.getByRole('button', { name: m.nav.passport }));
     expect(screen).toHavePathname('/passport');
-    expect(await screen.findByRole('heading', { name: m.nav.passport })).toBeOnTheScreen();
+    expect(await screen.findByText(m.passport.title.toLocaleUpperCase('tr'))).toBeOnTheScreen();
   });
 
   it('speaks English on an English phone and opens Ayarlar from the gear', async () => {

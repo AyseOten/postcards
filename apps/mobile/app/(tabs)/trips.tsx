@@ -5,6 +5,7 @@ import { money, newId, notifyDataChanged, useMarks, useMemories, useTrips } from
 import { retireAutoTripsOnce } from '@postcards/data';
 import {
   autoTrip,
+  flagEmoji,
   getPlaceName,
   searchMarkable,
   totalIn,
@@ -14,6 +15,7 @@ import {
   newTrip,
   pastTripsByYear,
   sortTrips,
+  tripCountries,
   tripStatus,
   tripSuggestions,
   type CountryCode,
@@ -28,6 +30,7 @@ import { useTheme } from '../../src/theme';
 import { useMoney } from '../../src/money';
 import { TripCard } from '../../src/trips/TripCard';
 import { Button } from '../../src/ui/Button';
+import { Icon, type IconName } from '../../src/ui/Icon';
 import { DateRangeField } from '../../src/ui/DateField';
 import { SearchField } from '../../src/ui/SearchField';
 import { showMenu } from '../../src/ui/ActionMenu';
@@ -42,7 +45,8 @@ const FILTERS: readonly Filter[] = ['all', 'upcoming', 'undated', 'past'];
  */
 export default function TripsTab() {
   const { messages, locale } = useI18n();
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const { trips, loaded, save } = useTrips(stores.trips, stores.marks);
   const { marks } = useMarks(stores.marks);
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
@@ -132,13 +136,75 @@ export default function TripsTab() {
     }
   }
 
-  const heading = (text: string, meta?: string) => (
+  /** A section title as in the design: an icon, the title, a count or a rule on the right. */
+  const heading = (
+    text: string,
+    meta?: string,
+    icon?: { name: IconName; color: string },
+    rule = false,
+  ) => (
     <View style={styles.sectionHead}>
-      <Text style={[styles.sectionTitle, { color: colors.accentText }]} accessibilityRole="header">
-        {text}
-      </Text>
+      <View style={styles.sectionTitleRow}>
+        {icon ? <Icon name={icon.name} size={17} color={icon.color} /> : null}
+        <Text
+          style={[styles.sectionTitle, { color: colors.accentText }]}
+          accessibilityRole="header"
+        >
+          {text}
+        </Text>
+      </View>
+      {rule ? <View style={[styles.rule, { backgroundColor: colors.border }]} /> : null}
       {meta ? <Text style={[styles.small, { color: colors.textMuted }]}>{meta}</Text> : null}
     </View>
+  );
+  /** "Tarihsiz": an undated trip or a marked country, with "Tarih ekle" (2026-12-11 design). */
+  const undatedCard = (
+    key: string,
+    code: CountryCode | undefined,
+    title: string,
+    stops: number,
+    onOpen: () => void,
+    onDates: () => void,
+  ) => (
+    <Pressable
+      key={key}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${messages.trips.datesNone}`}
+      onPress={onOpen}
+      style={[styles.undated, { backgroundColor: colors.surface, shadowColor: colors.primary }]}
+    >
+      <View style={styles.undatedTop}>
+        <View style={styles.headText}>
+          <Text style={[styles.cardTitle, { color: colors.accentText }]}>{title}</Text>
+          <Text style={[styles.body, { color: colors.textMuted }]}>{messages.trips.datesNone}</Text>
+        </View>
+        {code ? <Text style={styles.bigFlag}>{flagEmoji(code) ?? code}</Text> : null}
+      </View>
+      <View style={styles.undatedBottom}>
+        <Text
+          style={[
+            styles.small,
+            styles.stopChip,
+            { color: colors.accentText, backgroundColor: colors.mapOcean },
+          ]}
+        >
+          {[code ? name(code) : undefined, format(messages.trips.stopsCount, { count: stops })]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${title}: ${messages.trips.suggestionDates}`}
+          onPress={onDates}
+          style={[styles.dateButton, { backgroundColor: colors.surfaceMuted }]}
+        >
+          <Icon name="calendar-today" size={14} color={colors.accentText} />
+          <Text style={[styles.small, { color: colors.accentText }]}>
+            {messages.trips.suggestionDates}
+          </Text>
+        </Pressable>
+      </View>
+    </Pressable>
   );
   const card = (trip: Trip) => (
     <TripCard
@@ -159,15 +225,23 @@ export default function TripsTab() {
           <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
             {messages.trips.title}
           </Text>
-          <Text style={[styles.small, { color: colors.textMuted }]}>{messages.trips.intro}</Text>
+          {trips.length ? (
+            <Text style={[styles.body, { color: colors.textMuted }]}>
+              {`${trips.length} ${messages.trips.summaryTrips.toLocaleLowerCase(locale)} · ${
+                new Set(trips.flatMap(tripCountries)).size
+              } ${messages.trips.summaryCountries.toLocaleLowerCase(locale)}`}
+            </Text>
+          ) : null}
         </View>
         {!creating ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={messages.trips.new}
             onPress={() => setCreating(true)}
             style={[styles.primary, { backgroundColor: colors.primary }]}
           >
-            <Text style={[styles.label, { color: colors.onPrimary }]}>+ {messages.trips.new}</Text>
+            <Icon name="add" size={16} color={colors.onPrimary} />
+            <Text style={[styles.label, { color: colors.onPrimary }]}>{messages.trips.new}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -257,9 +331,16 @@ export default function TripsTab() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
                 onPress={() => setFilter(f)}
-                style={[styles.filter, { backgroundColor: on ? colors.primary : colors.surface }]}
+                style={[
+                  styles.filter,
+                  {
+                    backgroundColor: on ? colors.surfaceMuted : colors.surface,
+                    shadowColor: colors.primary,
+                    shadowOpacity: on ? 0 : 0.04,
+                  },
+                ]}
               >
-                <Text style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}>
+                <Text style={[styles.small, { color: on ? colors.accentText : colors.textMuted }]}>
                   {label[f]} {count[f]}
                 </Text>
               </Pressable>
@@ -273,80 +354,84 @@ export default function TripsTab() {
           {heading(
             messages.trips.upcoming,
             format(messages.trips.planCount, { count: ahead.length }),
+            { name: 'flight-takeoff', color: theme.status.wishlist.mapStroke },
           )}
           {ahead.map(card)}
         </View>
       ) : null}
 
-      {shows('undated') && undated.length > 0 ? (
+      {shows('undated') && undated.length + suggestions.length > 0 ? (
         <View style={styles.section}>
           {heading(
             messages.trips.undated,
-            format(messages.trips.tripCount, { count: undated.length }),
+            format(messages.explore.count, {
+              count: new Set([
+                ...undated.flatMap(tripCountries),
+                ...suggestions.map((m) => m.countryCode),
+              ]).size,
+            }),
           )}
           <Text style={[styles.small, { color: colors.textMuted }]}>
             {messages.trips.undatedHint}
           </Text>
-          {undated.map(card)}
+          {undated.map((trip) =>
+            undatedCard(
+              trip.id,
+              tripCountries(trip)[0],
+              trip.title,
+              trip.stops.length,
+              () => router.push(`/trip/${trip.id}`),
+              () => router.push(`/trip/${trip.id}?edit=dates`),
+            ),
+          )}
+          {suggestions.map((mark) =>
+            undatedCard(
+              mark.countryCode,
+              mark.countryCode,
+              name(mark.countryCode),
+              1,
+              () => askSuggestion(mark.countryCode),
+              () => void fromSuggestion(mark.countryCode, 'dates'),
+            ),
+          )}
         </View>
       ) : null}
 
-      {shows('past') && years.length ? heading(messages.trips.past) : null}
       {shows('past')
         ? years.map(([year, list]) => (
             <View key={year} style={styles.section}>
-              <View style={styles.yearHead}>
-                <Text
-                  style={[styles.sectionTitle, { color: colors.accentText }]}
-                  accessibilityRole="header"
-                >
-                  {/* The year alone under "Geçmiş seyahatler", as on the web. */}
-                  {year}
-                </Text>
-                <View style={[styles.rule, { backgroundColor: colors.border }]} />
-              </View>
+              {heading(
+                `${label.past} · ${year}`,
+                undefined,
+                { name: 'history', color: theme.status.visited.mapStroke },
+                true,
+              )}
               {list.map(card)}
               {/* Year summaries left the list (2026-12-11: too busy); Travel Replay later. */}
             </View>
           ))
         : null}
-      {suggestions.length > 0 ? (
-        <View style={styles.section}>
-          {heading(`${messages.trips.suggestionsTitle} · ${suggestions.length}`)}
-          <Text style={[styles.small, { color: colors.textMuted }]}>
-            {messages.trips.suggestionsHint}
-          </Text>
-          <View style={styles.filters}>
-            {suggestions.map((mark) => (
-              <Pressable
-                key={mark.countryCode}
-                accessibilityRole="button"
-                onPress={() => askSuggestion(mark.countryCode)}
-                style={[styles.filter, { backgroundColor: colors.surface }]}
-              >
-                <Text style={[styles.label, { color: colors.text }]}>{name(mark.countryCode)}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: nativeSpacing.sm },
+  head: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
   headText: { flex: 1, gap: nativeSpacing.xs / 2 },
-  title: nativeTextStyles.headlineSm,
+  title: nativeTextStyles.headlineLg,
+  cardTitle: nativeTextStyles.titleMd,
   sectionTitle: nativeTextStyles.titleMd,
   body: nativeTextStyles.bodyMd,
   label: nativeTextStyles.labelMd,
   small: nativeTextStyles.labelSm,
+  // The design's single navy action: 36 high, 10 radius, an add icon.
   primary: {
-    minHeight: nativeMinTapSize - nativeSpacing.sm,
-    justifyContent: 'center',
-    borderRadius: nativeRadii.base,
-    paddingHorizontal: nativeSpacing.md - nativeSpacing.xs / 2,
+    height: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.xs,
+    borderRadius: 10,
+    paddingHorizontal: 14,
   },
   secondary: {
     minHeight: nativeMinTapSize - nativeSpacing.sm,
@@ -371,18 +456,53 @@ const styles = StyleSheet.create({
   },
   formButtons: { flexDirection: 'row', justifyContent: 'flex-end', gap: nativeSpacing.sm },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.xs + nativeSpacing.xs / 2 },
+  // Soft chips (2026-12-11 design): the chosen one tinted, the others white with a faint shadow.
   filter: {
-    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    height: 32,
     justifyContent: 'center',
     borderRadius: nativeRadii.full,
-    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
+    paddingHorizontal: 12,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
   },
   section: { gap: nativeSpacing.sm + nativeSpacing.xs / 2 },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  yearHead: {
+  sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: nativeSpacing.sm + nativeSpacing.xs / 2,
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  undated: {
+    borderRadius: 20,
+    padding: nativeSpacing.md,
+    gap: 12,
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  undatedTop: { flexDirection: 'row', alignItems: 'flex-start', gap: nativeSpacing.sm },
+  undatedBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: nativeSpacing.sm,
+  },
+  bigFlag: { fontSize: 22, lineHeight: 26 },
+  stopChip: {
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    overflow: 'hidden',
+  },
+  dateButton: {
+    height: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.xs,
+    borderRadius: nativeRadii.sm,
+    paddingHorizontal: 12,
   },
   rule: { flex: 1, height: StyleSheet.hairlineWidth },
 });

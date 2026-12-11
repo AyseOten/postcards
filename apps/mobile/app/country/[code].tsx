@@ -29,6 +29,7 @@ import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '
 import { Screen } from '../../src/Screen';
 import { StatusIcon } from '../../src/StatusIcon';
 import { useI18n } from '../../src/i18n';
+import { photoSource } from '../../src/photos';
 import { useMoney } from '../../src/money';
 import { stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
@@ -141,7 +142,7 @@ export default function CountryScreen() {
         {facts.photo ? (
           <View>
             <Image
-              source={{ uri: facts.photo.url }}
+              source={photoSource(facts.photo.url)}
               style={[styles.photo, { backgroundColor: colors.surfaceMuted }]}
               accessibilityIgnoresInvertColors
             />
