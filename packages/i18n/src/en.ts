@@ -162,6 +162,9 @@ export const en: Messages = {
     title: 'Compare with a friend',
     yourMap: 'Your map',
     yourMapHint: 'This is what your friend sees when they open the link.',
+    yourMapShort: 'Shown in the link',
+    sharedMapChip: 'Shared map',
+    nicknamePlaceholder: 'e.g. Sam',
     sideBySide: 'Side by side',
     rows: {
       countries: 'Countries',
