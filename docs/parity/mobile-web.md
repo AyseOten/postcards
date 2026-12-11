@@ -149,3 +149,5 @@ farklar bilerek açık; web'e taşınacağı zaman ürün sahibi söyler.
 | Harcama penceresinde para birimi seçici yalnızca seyahatin para birimleri + ana para birimi + EUR + USD | Tüm kurlar | #235 |
 | Havayolu: uçuş numarasından tanınır (TK → Turkish Airlines), yazarken öneri; biniş kartında "… sitesine git" | Serbest metin, bağlantı yok | #237 |
 | Tam ekran rota haritası ekranın şekline göre çerçevelenir (`tripRouteMap(trip, ratio)`) | 16:9 (web'de sorun yok) | #236 |
+| Geçmiş seyahatte Hazırlık kutusu, listede madde varsa duruyor ("neler götürmüşüm") | Yalnızca yaklaşan/devam eden seyahatte | bu PR |
+| Seyahat sayfasında "Durak ekle" / "Rezervasyon ekle" pencereyi aynı sayfada açıyor | — | #243 |

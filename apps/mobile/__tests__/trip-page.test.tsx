@@ -552,6 +552,29 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(screen.getByLabelText('IST → LIS, 09:20, 12:15, TK1759')).toBeOnTheScreen();
   });
 
+  it('keeps Hazırlık on a past trip that has a list, to see what was packed (2026-12-11)', async () => {
+    await seed({
+      id: 'pp',
+      title: 'Geçen yaz',
+      start: day(-40),
+      end: day(-30),
+      stops: [{ id: 's', countryCode: 'GR' }],
+      checklist: [{ id: 'c', text: 'Güneş kremi', done: true, category: 'other' }],
+    });
+    await open('/trip/pp');
+    expect(await screen.findByRole('button', { name: new RegExp(m.prep.title) })).toBeOnTheScreen();
+    await seed({
+      id: 'pe',
+      title: 'Boş liste',
+      start: day(-40),
+      end: day(-30),
+      stops: [{ id: 's', countryCode: 'GR' }],
+    });
+    await open('/trip/pe');
+    await screen.findByRole('header', { name: 'Boş liste' });
+    expect(screen.queryByRole('button', { name: new RegExp(m.prep.title) })).toBeNull();
+  });
+
   it('asks for the first stop when the trip has none', async () => {
     await seed({ id: 'ns', title: 'Sonbahar Kaçamağı', start: day(60), end: day(67), stops: [] });
     await open('/trip/ns');
