@@ -41,7 +41,7 @@ Android sonraya kaldı.
 | H5 | İki parmakla bir ülkenin üstünde yakınlaştır, sonra sürükle | Harita parmakların arasında kalır, kaymaz, donmaz | — | |
 | H6 | Listede "Yaşadım" filtresi | Haritada yalnızca o ülkeler renkli; lejant da süzülür | | |
 | H7 | "Sadece gördüklerim" | İstiyorum gizlenir; Gittim ve Yaşadım tek renk | | |
-| H8 | Listede ara ("mald") ve sonuca dokun | Harita o ülkeye gider | | |
+| H8 | Listede ara ("mald", "arjantin") ve sonuca dokun; sonra arama kutusunu temizle | Harita o ülkeye gider, ülke lacivert çizgiyle vurgulanır, komşuların adları okunur; kutu temizlenince harita eski haline döner | | |
 | H9 | Gittiğin bir ülkede ilk ziyaret yılını seç | Kaydedilir; "Bu yıl" kartı güncellenir | | |
 | H10 | Kıtayı aç | Ülkeleri açılır, harita o kıtaya gider, sayfa kaymaz | | |
 | H11 | "Bu yıl"daki bayrağa dokun | Ülke sayfası açılır | | — (Keşfet gelince) |
@@ -118,7 +118,7 @@ Android sonraya kaldı.
 
 | # | Senaryo | Beklenen | W | i |
 |---|---|---|---|---|
-| Y1 | Dil, tema, ana para birimi | Değişir ve kalır | | — (Ayarlar sonra) |
+| Y1 | Dil, tema (Açık / Koyu / Cihaza göre), ana para birimi | Değişir ve kalır; "Cihaza göre" cihazın açık/koyu ayarını izler | | — (Ayarlar sonra) |
 | Y2 | Google ile giriş; ilk girişte veriler hesaba | "N ülke, N seyahat ve N anı hesabına eklendi" | | — |
 | Y3 | İkinci cihazda (ya da tarayıcıda) aynı hesapla giriş | Ülkeler, seyahatler ve anılar gelir; belgeler gelmez (açıklaması var mı?) | | — |
 | Y4 | İki cihazda aynı seyahati değiştir, biri çevrimdışıyken (önce o değiştirsin) | Çevrimdışı olan bağlanınca: "“…” seyahati başka bir cihazda daha yeni değiştirildi…" bildirimi. "Bu cihazdakini kullan" bu cihazdakini geri getirip iki cihaza da yollar; "Tamam" yenisini bırakır (#208). | | — |

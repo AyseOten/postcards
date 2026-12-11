@@ -75,7 +75,9 @@ describe('Seyahatler tab (Phase 3 spec §5.1)', () => {
     const repository = tripsRepo();
     render(<TripsView repository={repository} marks={marksRepo()} />);
     await act(async () => {});
-    fireEvent.click(screen.getByRole('button', { name: m.trips.new }));
+    // With no trips the empty page offers "Yeni seyahat" too (2026-12-10); the header's is first.
+    expect(screen.getByText(m.trips.emptyHint)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: m.trips.new })[0] as HTMLElement);
     const form = screen.getByRole('form', { name: m.trips.newTitle });
     fireEvent.change(within(form).getByRole('combobox', { name: m.trips.firstStop }), {
       target: { value: 'japon' },
@@ -390,7 +392,7 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     );
 
     const places = screen.getByRole('region', { name: m.trips.placesTitle });
-    expect(places).toHaveTextContent(m.lists.kinds.see);
+    expect(places).toHaveTextContent(m.lists.sections.see);
     expect(within(places).getByText('Belém')).toBeInTheDocument();
     expect(within(places).getByRole('link', { name: /^Portekiz listelerini aç/ })).toHaveAttribute(
       'href',

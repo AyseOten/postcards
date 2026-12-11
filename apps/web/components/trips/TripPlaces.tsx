@@ -17,18 +17,12 @@ import {
 import { format } from '@postcards/i18n';
 import { BusyForm } from '../BusyForm';
 import { Flag } from '../Flag';
+import { KindIcon } from '../lists/KindIcon';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './TripPlaces.module.css';
 
 type PlaceKind = Exclude<ListKind, 'route'>;
 const KINDS: readonly PlaceKind[] = ['see', 'eat', 'buy'];
-
-/** Outline icons per kind (2026-12-10 web design): a museum, a fork and knife, a shopping bag. */
-const ICONS: Record<PlaceKind, string> = {
-  see: 'M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10h20L12 3z',
-  eat: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 4-3 7h3v11',
-  buy: 'M6 8h12l-1 13H7zM9 8V6a3 3 0 0 1 6 0v2',
-};
 
 /**
  * "Yerler & alınacaklar" on a trip (the owner's 2026-12-10 web design): the Gezilecekler,
@@ -162,12 +156,8 @@ export function TripPlaces({
               <li key={group.kind}>
                 <details className={styles.kind}>
                   <summary className={styles.summary}>
-                    <span className={styles.icon} data-kind={group.kind} aria-hidden="true">
-                      <svg viewBox="0 0 24 24" focusable="false">
-                        <path d={ICONS[group.kind]} />
-                      </svg>
-                    </span>
-                    <span className={styles.kindName}>{messages.lists.kinds[group.kind]}</span>
+                    <KindIcon kind={group.kind} />
+                    <span className={styles.kindName}>{messages.lists.sections[group.kind]}</span>
                     <span className={styles.count}>
                       {open < group.items.length
                         ? `${open}/${group.items.length}`

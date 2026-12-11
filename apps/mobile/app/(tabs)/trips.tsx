@@ -223,11 +223,29 @@ export default function TripsTab() {
       ) : null}
 
       {loaded && trips.length === 0 && suggestions.length === 0 && !creating ? (
-        <View style={[styles.form, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.sectionTitle, { color: colors.accentText }]}>
+        // What a trip gives and one clear start, as on the web (2026-12-10 feedback).
+        <View style={[styles.empty, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.sectionTitle, styles.center, { color: colors.accentText }]}>
             {messages.trips.emptyTitle}
           </Text>
-          <Text style={[styles.body, { color: colors.textMuted }]}>{messages.trips.emptyText}</Text>
+          <Text style={[styles.body, styles.center, { color: colors.textMuted }]}>
+            {messages.trips.emptyText}
+          </Text>
+          <View style={styles.features}>
+            {messages.trips.emptyFeatures.map((feature) => (
+              <Text key={feature} style={[styles.body, { color: colors.text }]}>
+                ✓ {feature}
+              </Text>
+            ))}
+          </View>
+          <Button
+            label={`+ ${messages.trips.new}`}
+            kind="primary"
+            onPress={() => setCreating(true)}
+          />
+          <Text style={[styles.small, styles.center, { color: colors.textMuted }]}>
+            {messages.trips.emptyHint}
+          </Text>
         </View>
       ) : null}
 
@@ -339,6 +357,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: nativeSpacing.md - nativeSpacing.xs / 2,
   },
   form: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
+  empty: {
+    alignItems: 'center',
+    borderRadius: nativeRadii.xl,
+    padding: nativeSpacing.lg,
+    gap: nativeSpacing.sm,
+  },
+  features: { alignSelf: 'stretch', gap: nativeSpacing.xs },
+  center: { textAlign: 'center' },
   input: {
     ...nativeTextStyles.bodyMd,
     minHeight: nativeMinTapSize,

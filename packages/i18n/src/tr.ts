@@ -342,6 +342,12 @@ export const tr = {
   lists: {
     suggested: 'Önerilenler',
     title: 'Listelerin',
+    /** The kinds as rows with icons (2026-12-10 design); "kinds" stays for links and cards. */
+    sections: {
+      see: 'Müzeler & görülecek yerler',
+      eat: 'Restoranlar & kafeler',
+      buy: 'Alışveriş & alınacaklar',
+    },
     kinds: {
       buy: 'Alınacaklar',
       eat: 'Yenecekler',
@@ -877,8 +883,15 @@ export const tr = {
     undated: 'Tarihsiz',
     undatedHint:
       'Henüz tarihi olmayan seyahatlerin. Tarih ekle, zaman çizelgene girsin ve ilk ziyaret yılın güncellensin.',
-    emptyTitle: 'Henüz seyahat yok',
-    emptyText: 'İlk seyahatini ekle: nereye, ne zaman, hangi duraklarla.',
+    emptyTitle: 'İlk seyahatini ekle',
+    emptyText: 'Nereye, ne zaman, hangi duraklarla; gerisini sayfası toplar.',
+    /** What a trip gives, on the empty Seyahatlerim (2026-12-10 feedback: it looked empty). */
+    emptyFeatures: [
+      'Rota haritası, duraklar ve uçuşlar',
+      'Hazırlık listesi, rezervasyonlar, belgeler ve hava durumu',
+      'Anılar, harcamalar ve yıl özeti',
+    ],
+    emptyHint: 'Haritada "Gittim" dediğin ülkeler burada öneri olarak çıkar; bir dokunuşla seyahate dönüşür.',
     suggest: 'Son gittiğin yer {country} bir seyahat olarak eklensin mi?',
     suggestAdd: 'Ekle',
     countdown: '{count} gün kaldı',
@@ -1140,7 +1153,8 @@ export const tr = {
   },
   theme: {
     label: 'Tema',
-    system: 'Otomatik',
+    /** Follows the device's light or dark setting (2026-12-10: "Otomatik" was read as "by the time of day"). */
+    system: 'Cihaza göre',
     light: 'Açık',
     dark: 'Koyu',
     toDark: 'Gece moduna geç',

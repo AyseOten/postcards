@@ -278,10 +278,12 @@
    through to the real shape underneath. */
 .canvas :global([data-raised]) {
   pointer-events: none;
-  stroke: var(--color-surface);
+  /* A clear outline in the primary colour reads as "chosen"; white looked like a cut-out
+     (2026-12-10). */
+  stroke: var(--color-primary);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 2px 2.5px color-mix(in srgb, var(--color-primary) 45%, transparent));
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-primary) 30%, transparent));
 }
 
 @media (prefers-reduced-motion: no-preference) {

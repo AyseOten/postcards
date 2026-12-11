@@ -7,7 +7,7 @@ test.describe('Trips (Phase 3 spec §5.1, §5.2)', () => {
   }) => {
     await page.goto('/tr/trips');
     await page.locator('[data-loaded]').waitFor();
-    await page.getByRole('button', { name: 'Yeni seyahat' }).click();
+    await page.getByRole('button', { name: 'Yeni seyahat' }).first().click();
     await page.getByRole('textbox', { name: 'Seyahatin adı' }).fill('Japonya baharı');
     await page.getByRole('combobox', { name: 'İlk durak (ülke)' }).fill('japon');
     await page.getByRole('option', { name: /Japonya/ }).dispatchEvent('pointerdown');

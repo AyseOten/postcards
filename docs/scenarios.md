@@ -40,7 +40,8 @@ Web ile telefonun birebir listesi: `docs/parity/mobile-web.md`.
 | + / − / ⌂ | Yakınlaştırır / uzaklaştırır / Türkiye merkezli başlangıca döner. |
 | "Sadece gördüklerim" açık | İstiyorum renkleri gizlenir; Gittim ve Yaşadım tek renk; lejantta "Gördüklerim" yazar. |
 | Listede durum filtresi (Gittim / Yaşadım / İstiyorum) | Haritada da yalnızca o durumdaki ülkeler renkli kalır; lejant da süzülür. "Tümü" hepsini geri getirir. Web ve mobil aynı. |
-| Aramaya 3 harf yazıldı (web) | Harita en iyi eşleşen ülkeye gider. Küre açıksa o ziyaret için düz haritaya geçer; kayıtlı görünüm değişmez. |
+| Aramaya 3 harf yazıldı (web) | Harita en iyi eşleşen ülkeye gider; ülke lacivert çizgiyle vurgulanır, adlar üstte kalır. Küre açıksa o ziyaret için düz haritaya geçer; kayıtlı görünüm değişmez. |
+| Arama kutusu temizlendi (web) | Harita başlangıç görünümüne döner, vurgu kalkar; aramadan önce küre açıksa küreye döner. |
 | Arama (mobil) | Liste süzülür; satıra dokununca harita o ülkeye yakınlaşır ve sayfa yukarı kayar. |
 | Kıta satırı açıldı | Ülkeleri listelenir ve harita o kıtaya gider; sayfa kaymaz. |
 | Listede bir durum düğmesine dokunuldu | Haritadaki gibi işaretler; ikinci dokunuş kaldırır. |

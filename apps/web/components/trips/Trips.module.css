@@ -1835,3 +1835,69 @@ a.recapFlag::after {
   padding-block-start: var(--space-sm);
   border-block-start: 1px solid var(--color-border);
 }
+
+/* The empty Seyahatlerim (2026-12-10): what a trip gives, and one clear start. */
+.emptyTrips {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-level1);
+  text-align: center;
+}
+
+.emptyTrips .primary {
+  justify-self: center;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--status-visited-chip-background);
+  color: var(--status-visited-chip-text);
+}
+
+.emptyIcon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.emptyFeatures {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.emptyFeatures li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text);
+  font-size: var(--text-body-md-font-size);
+}
+
+.emptyFeatures li::before {
+  content: '✓';
+  color: var(--status-visited-chip-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.emptyHint {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+}

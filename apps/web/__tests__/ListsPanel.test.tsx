@@ -77,9 +77,10 @@ describe('lists on the country page (Phase 2 spec §5.3)', () => {
 
   it('shows one list at a time, with counts on the switches', async () => {
     setup([buy(['Matcha', 'Yuzu'])]);
-    expect(screen.getByRole('button', { name: /Alınacaklar/ })).toHaveTextContent('2');
-    fireEvent.click(screen.getByRole('button', { name: 'Yenecekler' }));
-    expect(screen.getByRole('button', { name: 'Yenecekler' })).toHaveAttribute(
+    // Rows with icons and the design's names (2026-12-10).
+    expect(screen.getByRole('button', { name: /^Alışveriş & alınacaklar/ })).toHaveTextContent('2');
+    fireEvent.click(screen.getByRole('button', { name: m.lists.sections.eat }));
+    expect(screen.getByRole('button', { name: m.lists.sections.eat })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
