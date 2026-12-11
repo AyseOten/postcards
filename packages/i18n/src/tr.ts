@@ -26,6 +26,10 @@ export const tr = {
     /** Accessible name of a place on the map, e.g. "Japonya, Gittim". */
     placeLabel: '{place}, {status}',
     panelHint: 'Bir durum seç; seçili olana tekrar dokunursan kaldırılır.',
+    /** After a year is picked on the phone's country card, before it closes (2026-12-11). */
+    yearSaved: '{year} kaydedildi',
+    yearCleared: 'Yıl kaldırıldı',
+    closeCard: 'Kartı kapat',
     change: 'Değiştir',
     hintMouse: 'Bir ülkeye tıkla, durumunu seç',
     hintTouch: 'Bir ülkeye dokun, durumunu seç',
@@ -975,6 +979,11 @@ export const tr = {
     /** After "Tarihleri güncelle" (2026-12-10: pressing it seemed to do nothing). */
     datesUpdated: 'Seyahatin tarihleri {range} oldu.',
     datesNone: 'Tarih yok',
+    /** The phone's calendar says what the next tap picks (2026-12-11). */
+    pickStart: 'Başlangıç gününü seç',
+    pickEnd: 'Bitiş gününü seç',
+    /** Closes the number keyboard, which has no return key on iPhone (2026-12-11). */
+    keyboardDone: 'Bitti',
     endBeforeStart: 'Dönüş, gidişten önce olamaz.',
     flights: 'Uçuşlar',
     noFlights: 'Henüz uçuş yok.',

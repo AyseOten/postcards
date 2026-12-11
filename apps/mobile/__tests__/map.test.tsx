@@ -117,6 +117,35 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     }
   });
 
+  it('says a picked year is saved and closes the country card (2026-12-11)', async () => {
+    jest.useFakeTimers();
+    try {
+      await show();
+      await tapCountry('IS');
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: m.status.visited }));
+      });
+      const year = new Date().getFullYear() - 2;
+      const [pick] = screen.getAllByRole('button', { name: String(year) });
+      if (!pick) throw new Error('no year button');
+      await act(async () => fireEvent.press(pick));
+      expect(screen.getByText(`✓ ${year} kaydedildi`)).toBeOnTheScreen();
+      await act(async () => {
+        jest.advanceTimersByTime(1500);
+      });
+      expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('closes the country card with ✕', async () => {
+    await show();
+    await tapCountry('NO');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.map.closeCard })));
+    expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
+  });
+
   it('says a territory cannot be marked', async () => {
     await show();
     await tapCountry('GL');

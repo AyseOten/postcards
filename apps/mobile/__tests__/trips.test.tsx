@@ -67,15 +67,12 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
     expect(screen.getByRole('header', { name: m.trips.undated })).toBeOnTheScreen();
     expect(screen.getByText('Türkiye')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: m.trips.past })).toBeOnTheScreen();
-    // As on the web: "1 seyahat · 1 ülke · 8 gün yolda" under the past trips.
-    expect(screen.getByText('1 seyahat · 1 ülke · 8 gün yolda')).toBeOnTheScreen();
+    // No summary lines in the list any more (2026-12-11: too busy).
+    expect(screen.queryByText('1 seyahat · 1 ülke · 8 gün yolda')).toBeNull();
     const year = String(new Date(`${day(-90)}T00:00:00`).getFullYear());
     expect(screen.getByRole('header', { name: year })).toBeOnTheScreen();
-    // The year's recap, with the flag opening that year's trip there.
-    expect(screen.getByLabelText(`${year} özeti`)).toBeOnTheScreen();
-    expect(
-      screen.getByRole('link', { name: 'Portekiz: Lizbon & Porto seyahatini aç' }),
-    ).toBeOnTheScreen();
+    // The year's recap left the list (2026-12-11).
+    expect(screen.queryByLabelText(`${year} özeti`)).toBeNull();
     expect(screen.getByText(`✓ ${m.trips.done}`)).toBeOnTheScreen();
   });
 
@@ -114,6 +111,9 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
       fireEvent.changeText(screen.getByLabelText(m.trips.firstStop), 'Avustur'),
     );
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Avusturya/ })));
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.start}: `) })),
+    );
     const days = screen.getAllByRole('button', { name: /^\d{1,2} \S+ \d{4}$/ });
     await act(async () => fireEvent.press(days.at(-3) as never));
     await act(async () => fireEvent.press(days.at(-1) as never));

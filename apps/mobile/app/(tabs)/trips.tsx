@@ -8,8 +8,6 @@ import {
   getPlaceName,
   searchMarkable,
   totalIn,
-  tripCountries,
-  tripDays,
   type Country,
   localDay,
   memoriesOfTrip,
@@ -29,9 +27,8 @@ import { documents, storage, stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
 import { useMoney } from '../../src/money';
 import { TripCard } from '../../src/trips/TripCard';
-import { YearRecap } from '../../src/trips/YearRecap';
 import { Button } from '../../src/ui/Button';
-import { RangeCalendar } from '../../src/ui/RangeCalendar';
+import { DateRangeField } from '../../src/ui/DateField';
 import { SearchField } from '../../src/ui/SearchField';
 import { showMenu } from '../../src/ui/ActionMenu';
 
@@ -112,12 +109,6 @@ export default function TripsTab() {
   };
   const shows = (f: Filter) => filter === 'all' || filter === f;
 
-  const past = years.flatMap(([, list]) => list);
-  const summary = [
-    `${past.length} ${messages.trips.summaryTrips.toLocaleLowerCase(locale)}`,
-    `${new Set(past.flatMap(tripCountries)).size} ${messages.trips.summaryCountries.toLocaleLowerCase(locale)}`,
-    `${past.reduce((sum, t) => sum + (tripDays(t) ?? 0), 0)} ${messages.trips.summaryDays.toLocaleLowerCase(locale)}`,
-  ].join(' · ');
   const canCreate = Boolean(title.trim() || country);
   async function create() {
     const result = newTrip(
@@ -203,7 +194,14 @@ export default function TripsTab() {
             labelOf={(c) => c.name[locale]}
             onChoose={(c) => setCountry(c.code)}
           />
-          <RangeCalendar start={dates.start} end={dates.end} onChange={setDates} />
+          <DateRangeField
+            startLabel={messages.trips.start}
+            endLabel={messages.trips.end}
+            start={dates.start}
+            end={dates.end}
+            onChange={setDates}
+            clearLabel={messages.trips.clearDate}
+          />
           <View style={styles.formButtons}>
             <Pressable
               accessibilityRole="button"
@@ -293,7 +291,7 @@ export default function TripsTab() {
         </View>
       ) : null}
 
-      {shows('past') && years.length ? heading(messages.trips.past, summary) : null}
+      {shows('past') && years.length ? heading(messages.trips.past) : null}
       {shows('past')
         ? years.map(([year, list]) => (
             <View key={year} style={styles.section}>
@@ -308,7 +306,7 @@ export default function TripsTab() {
                 <View style={[styles.rule, { backgroundColor: colors.border }]} />
               </View>
               {list.map(card)}
-              <YearRecap year={year} trips={list} today={today} />
+              {/* Year summaries left the list (2026-12-11: too busy); Travel Replay later. */}
             </View>
           ))
         : null}
