@@ -67,13 +67,16 @@ export function PlacesPage({ countries }: { countries: readonly CountryCode[] })
     const result = addItem(list, input, newId(), now);
     return result.ok && (await save(result.list));
   };
-  const quick = KINDS.flatMap(
-    (k) =>
+  // Grouped by list, so it is clear where a suggestion goes (owner, 2026-12-11).
+  const quick = KINDS.map((k) => ({
+    kind: k,
+    picks: (
       getCuratedLists(country)
         .find((c) => c.kind === k)
-        ?.items.map((item) => ({ kind: k, name: item.name[locale] }))
-        .filter((s) => !items.some((i) => isSameItemName(i.item.name, s.name))) ?? [],
-  ).slice(0, 6);
+        ?.items.map((item) => item.name[locale])
+        .filter((n) => !items.some((i) => isSameItemName(i.item.name, n))) ?? []
+    ).slice(0, 3),
+  })).filter((g) => g.picks.length > 0);
   const card = [
     styles.card,
     shadow,
@@ -204,20 +207,30 @@ export function PlacesPage({ countries }: { countries: readonly CountryCode[] })
             <Text style={[styles.small, { color: colors.textMuted }]}>
               {messages.trips.listQuick}
             </Text>
-            <View style={styles.chips}>
-              {quick.map((s) => (
-                <Pressable
-                  key={`${s.kind}-${s.name}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={format(messages.curated.addItem, { item: s.name })}
-                  onPress={() => void add(s.kind, { name: s.name })}
-                  style={[styles.chip, { backgroundColor: colors.background }]}
-                >
-                  <Icon name="add" size={13} color={colors.accentText} />
-                  <Text style={[styles.small, { color: colors.accentText }]}>{s.name}</Text>
-                </Pressable>
-              ))}
-            </View>
+            {quick.map((group) => (
+              <View key={group.kind} style={styles.quickGroup}>
+                <View style={styles.quickHead}>
+                  <Icon name={KIND_ICON[group.kind]} size={14} color={colors.textMuted} />
+                  <Text style={[styles.small, { color: colors.textMuted }]}>
+                    {messages.lists.kinds[group.kind]}
+                  </Text>
+                </View>
+                <View style={styles.chips}>
+                  {group.picks.map((pick) => (
+                    <Pressable
+                      key={pick}
+                      accessibilityRole="button"
+                      accessibilityLabel={format(messages.curated.addItem, { item: pick })}
+                      onPress={() => void add(group.kind, { name: pick })}
+                      style={[styles.chip, { backgroundColor: colors.background }]}
+                    >
+                      <Icon name="add" size={13} color={colors.accentText} />
+                      <Text style={[styles.small, { color: colors.accentText }]}>{pick}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ))}
           </View>
         ) : null}
         <Pressable
@@ -272,6 +285,8 @@ export function PlacesPage({ countries }: { countries: readonly CountryCode[] })
 }
 
 const styles = StyleSheet.create({
+  quickGroup: { gap: 6 },
+  quickHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   card: { borderRadius: 20, padding: 16, gap: 12 },
   banner: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   bannerIcon: {

@@ -168,6 +168,9 @@ export const tr = {
     /** Your own summary on the Friends tab: what the friend will see. */
     yourMap: 'Senin haritan',
     yourMapHint: 'Arkadaşın linki açınca bunları görecek.',
+    yourMapShort: 'Linkte görünür',
+    sharedMapChip: 'Ortak harita',
+    nicknamePlaceholder: 'ör. Elif',
     /** Side by side on a compare page (2026-12-07). */
     sideBySide: 'Yan yana',
     rows: {
