@@ -11,6 +11,7 @@ import {
   type TripStop,
 } from '@postcards/core';
 import { flightKm, getAirport } from '@postcards/core/airports';
+import { airlineOf } from '@postcards/core';
 import { getCountryFacts } from '@postcards/core/facts';
 import { format } from '@postcards/i18n';
 import { nativeRadii, nativeTextStyles } from '@postcards/tokens';
@@ -81,6 +82,8 @@ export function FlightDetail({ flight }: { flight: Flight }) {
   const day = useDay();
   const city = (code: string) => getAirport(code)?.city ?? code;
   const km = flightKm(flight.from, flight.to);
+  // The airline from its name or the flight number (TK → Turkish Airlines), with its site.
+  const airline = airlineOf(flight);
   const cells = [
     flight.terminal ? [messages.flight.terminal, flight.terminal] : undefined,
     flight.gate ? [messages.flight.gate, flight.gate] : undefined,
@@ -103,9 +106,12 @@ export function FlightDetail({ flight }: { flight: Flight }) {
             </View>
             <View>
               <Text style={[styles.label, { color: colors.onPrimary }]}>
-                {flight.airline ?? flight.flightNumber ?? messages.trips.boardingPass}
+                {flight.airline ??
+                  airline?.name ??
+                  flight.flightNumber ??
+                  messages.trips.boardingPass}
               </Text>
-              {flight.flightNumber && flight.airline ? (
+              {flight.flightNumber && (flight.airline ?? airline) ? (
                 <Text style={[styles.small, styles.dim, { color: colors.onPrimary }]}>
                   {flight.flightNumber}
                 </Text>
@@ -184,6 +190,18 @@ export function FlightDetail({ flight }: { flight: Flight }) {
           </Text>
         </View>
       </View>
+      {airline ? (
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => void Linking.openURL(airline.url)}
+          style={[styles.siteLink, { backgroundColor: colors.surfaceMuted }]}
+        >
+          <Icon name="open-in-new" size={16} color={colors.accentText} />
+          <Text style={[styles.label, { color: colors.accentText }]}>
+            {format(messages.flight.airlineSite, { airline: airline.name })}
+          </Text>
+        </Pressable>
+      ) : null}
       <Text style={[styles.small, styles.center, { color: colors.textMuted }]}>
         {messages.trips.flightsPrivate}
       </Text>
@@ -501,6 +519,14 @@ export function BookingDetail({ booking, today }: { booking: Reservation; today:
 }
 
 const styles = StyleSheet.create({
+  siteLink: {
+    minHeight: 44,
+    borderRadius: nativeRadii.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   card: { borderRadius: 20, padding: 16, gap: 10 },
   pass: { borderRadius: 20, overflow: 'hidden' },
   band: {

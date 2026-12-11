@@ -1,4 +1,4 @@
-import { ActionSheetIOS, Alert, Share, type AlertButton } from 'react-native';
+import { ActionSheetIOS, Alert, Linking, Share, type AlertButton } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Slot } from 'expo-router';
@@ -184,6 +184,7 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
           to: 'NRT',
           date: day(10),
           departTime: '01:55',
+          flightNumber: 'TK52',
           seat: '14C',
           pnr: 'XK7P2Q',
         },
@@ -207,6 +208,18 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     // Seat and the booking code from the flight form (2026-12-11).
     expect(screen.getByText('14C')).toBeOnTheScreen();
     expect(screen.getByText('XK7P2Q')).toBeOnTheScreen();
+    // The airline from the flight number, with a link to its site (2026-12-11).
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    expect(screen.getByText('Turkish Airlines')).toBeOnTheScreen();
+    await act(async () =>
+      fireEvent.press(
+        screen.getByRole('link', {
+          name: format(m.flight.airlineSite, { airline: 'Turkish Airlines' }),
+        }),
+      ),
+    );
+    expect(openURL).toHaveBeenCalledWith('https://www.turkishairlines.com');
+    openURL.mockRestore();
     await open('/trip/yd');
     await act(async () =>
       fireEvent.press(await screen.findByRole('button', { name: /^Park Hotel Tokyo/ })),

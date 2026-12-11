@@ -591,6 +591,7 @@ export const en: Messages = {
     detailsFor: '{route} details',
     airline: 'Airline',
     airlinePlaceholder: 'e.g. Turkish Airlines',
+    airlineSite: 'Open the {airline} site',
     departTime: 'Departure time',
     arriveTime: 'Arrival time',
     terminal: 'Terminal',
