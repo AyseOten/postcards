@@ -425,21 +425,24 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       stops: [{ id: 's', countryCode: 'PT', place: 'Lizbon' }],
     });
     await open('/trip/section/pl?s=places');
-    await act(async () =>
-      fireEvent.press(
-        await screen.findByRole('button', { name: new RegExp(`^${m.lists.sections.see}`) }),
-      ),
-    );
-    expect(screen.getByText(/Belém$/)).toBeOnTheScreen();
+    // The country's list, shared with its page in Keşfet (2026-12-11 design).
+    expect(await screen.findByText('Portekiz listesiyle ortak')).toBeOnTheScreen();
+    expect(screen.getByText('1 öğe · 0 tamamlandı')).toBeOnTheScreen();
     // Ticked here, the same list as on the country page.
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Belém' })));
     const saved = (await stores.lists.list()).find((l) => l.id === 'pt-see');
     expect(saved?.items[0]?.done).toBe(true);
-    // Added on the country page only, as on the web (owner, 2026-12-11): no add box here.
-    expect(screen.queryByRole('button', { name: `+ ${m.trips.placesAdd}` })).toBeNull();
-    expect(
-      screen.getByRole('link', { name: new RegExp(`^Portekiz listelerine ekle`) }),
-    ).toBeOnTheScreen();
+    // And added here too, without leaving the page (Stitch, approved 2026-12-11).
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: 'Portekiz listesine ekle' })),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.lists.kinds.eat })));
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText('Portekiz listesine ekle'), 'Pastel de nata'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.curated.add })));
+    const eat = (await stores.lists.list()).find((l) => l.countryCode === 'PT' && l.kind === 'eat');
+    expect(eat?.items.map((i) => i.name)).toContain('Pastel de nata');
   });
 
   it('shows the dated flights as boarding passes in Rezervasyonlar, as on the web', async () => {

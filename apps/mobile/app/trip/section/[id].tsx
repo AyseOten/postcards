@@ -26,7 +26,7 @@ import { PrepCard } from '../../../src/trips/PrepCard';
 import { ReservationsCard } from '../../../src/trips/ReservationsCard';
 import { RouteCard } from '../../../src/trips/RouteCard';
 import { BudgetPage } from '../../../src/trips/BudgetPage';
-import { TripPlaces } from '../../../src/trips/TripPlaces';
+import { PlacesPage } from '../../../src/trips/PlacesPage';
 import { WeatherCard } from '../../../src/trips/WeatherCard';
 import { CardOnOwnPage } from '../../../src/ui/Card';
 import { Icon } from '../../../src/ui/Icon';
@@ -161,7 +161,7 @@ export default function TripSectionScreen() {
           />
         );
       case 'places':
-        return <TripPlaces countries={tripCountries(trip)} />;
+        return <PlacesPage countries={tripCountries(trip)} />;
       case 'weather':
         return <WeatherCard trip={trip} today={today} />;
       default:

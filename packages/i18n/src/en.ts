@@ -1028,6 +1028,14 @@ export const en: Messages = {
     placesTitle: 'Places & things to buy',
     /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
     journey: 'Journey',
+    /** The trip's "Places & to buy" page (2026-12-11 design). */
+    listShared: 'Shared with your {country} list',
+    listSharedText: 'Whatever you add or tick here also shows on the {country} page in Explore.',
+    listCount: '{count} items · {done} done',
+    listEmpty: 'Nothing here yet',
+    listGoTo: 'Go to the {country} page',
+    listAdd: 'Add to your {country} list',
+    listQuick: 'Quick suggestions',
     spendingTotal: 'Total spent · {count} items',
     seeOnMap: 'See on map',
     spendingPrivateShort: 'On this device only',

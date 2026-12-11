@@ -1,4 +1,5 @@
 import type { Postcard } from '../postcards';
+import type { TravelList } from '../lists';
 import { localDay, type Trip } from '../trips';
 
 /** Ids of the demo trip's records, so it can be found and removed again. */
@@ -161,4 +162,30 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
     },
   ];
   return { trip, memories };
+}
+
+/** The demo's Japan lists (the design's three items), shared with the Japan page in Keşfet. */
+export function demoJapanLists(now: Date): TravelList[] {
+  const at = now.toISOString();
+  return [
+    {
+      id: 'demo-jp-see',
+      countryCode: 'JP',
+      kind: 'see',
+      items: [
+        { id: 'demo-l1', name: 'Sensō-ji Tapınağı', note: 'Tokyo', done: true },
+        { id: 'demo-l2', name: 'Fushimi Inari Taisha', note: 'Kyoto', done: false },
+      ],
+      createdAt: at,
+      updatedAt: at,
+    },
+    {
+      id: 'demo-jp-buy',
+      countryCode: 'JP',
+      kind: 'buy',
+      items: [{ id: 'demo-l3', name: 'Uji matcha ve seramik fincan', note: 'Kyoto', done: false }],
+      createdAt: at,
+      updatedAt: at,
+    },
+  ];
 }

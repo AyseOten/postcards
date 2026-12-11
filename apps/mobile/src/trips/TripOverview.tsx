@@ -571,7 +571,7 @@ export function PlacesBridge({ trip }: { trip: Trip }) {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => (only ? router.push(`/country/${only}`) : openSection(trip.id, 'places'))}
+      onPress={() => openSection(trip.id, 'places')}
       style={[
         styles.card,
         styles.bridge,
