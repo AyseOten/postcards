@@ -1,8 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Link } from 'expo-router';
 import {
-  FIRST_VISIT_YEAR_MIN,
   flagEmoji,
   getMapShapes,
   getMarkable,
@@ -56,8 +55,6 @@ interface Props {
   gesture: MapGesture;
   /** The list's status filter: only these countries are coloured on the map. */
   only?: MarkStatus;
-  /** First-visit year of a been-there country, as in the web's country detail (SPEC.md §5.2). */
-  onSetYear: (code: CountryCode, year: number | undefined) => void;
 }
 
 /**
@@ -76,7 +73,6 @@ export function MapCard({
   mapRef: map,
   gesture,
   only,
-  onSetYear,
 }: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -98,26 +94,10 @@ export function MapCard({
   const shape = selected ? KINDS.get(selected) : undefined;
   const mark = selected ? byCode.get(selected) : undefined;
   const continent = selected ? getMarkable(selected)?.continent : undefined;
-  const beenThere = mark?.status === 'visited' || mark?.status === 'lived';
-  const thisYear = new Date().getFullYear();
-  const years: number[] = [];
-  for (let y = thisYear; y >= FIRST_VISIT_YEAR_MIN; y -= 1) years.push(y);
-  /** "✓ 2024 kaydedildi" after a year is picked; the card then closes (2026-12-11, the owner). */
-  const [saved, setSaved] = useState<string>();
   const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (!saved) return;
-    const timer = setTimeout(() => {
-      setSaved(undefined);
-      onSelect(undefined);
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [saved, onSelect]);
-  useEffect(() => setSaved(undefined), [selected]);
   /**
-   * A choice that needs nothing more (İstiyorum, or a removal) closes the card after a short
-   * moment to see it; "Geri al" floats at the bottom (2026-12-11, the owner: "1-2 sn'de gitsin").
-   * Gittim and Yaşadım stay open for the year, then close once it is picked.
+   * Every choice closes the card after a short moment to see it (2026-12-11, the owner: "1-2
+   * sn'de gitsin", "yıl seçmeden gitmiyor").
    */
   const [closing, setClosing] = useState(false);
   useEffect(() => {
@@ -322,55 +302,8 @@ export function MapCard({
                   );
                 })}
               </View>
-              {beenThere ? (
-                <View style={styles.yearRow}>
-                  <Text style={[styles.small, { color: colors.textMuted }]}>
-                    {messages.detail.year}
-                  </Text>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.years}
-                  >
-                    {[undefined, ...years].map((y) => {
-                      const on = mark?.firstVisitYear === y;
-                      return (
-                        <Pressable
-                          key={y ?? 'none'}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: on }}
-                          onPress={() => {
-                            onSetYear(selected, y);
-                            setSaved(
-                              y
-                                ? format(messages.map.yearSaved, { year: y })
-                                : messages.map.yearCleared,
-                            );
-                          }}
-                          style={[
-                            styles.year,
-                            { backgroundColor: on ? colors.primary : colors.surface },
-                          ]}
-                        >
-                          <Text
-                            style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}
-                          >
-                            {y ?? messages.detail.yearNone}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </ScrollView>
-                  {saved ? (
-                    <Text
-                      style={[styles.label, { color: theme.status.visited.chipText }]}
-                      accessibilityRole="alert"
-                    >
-                      ✓ {saved}
-                    </Text>
-                  ) : null}
-                </View>
-              ) : null}
+              {/* No year here for now (owner, 2026-12-11): the card closes right after a
+                  choice, so a year row would feel missed. "Bu yıl" and the country page keep it. */}
               {/* As on the web's country card: the country's own page in Keşfet. */}
               <Link href={`/country/${selected}`} asChild>
                 <Pressable accessibilityRole="link" style={styles.pageLink}>

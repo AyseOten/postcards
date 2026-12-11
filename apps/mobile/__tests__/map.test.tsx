@@ -24,15 +24,6 @@ const stored = (code: string) =>
     }[]
   ).find((mark) => mark.countryCode === code)?.status;
 
-/** The stored first-visit year of one country. */
-const year = (code: string) =>
-  (
-    JSON.parse(mockItems.get(MARKS_STORAGE_KEY) ?? '[]') as {
-      countryCode: string;
-      firstVisitYear?: number;
-    }[]
-  ).find((mark) => mark.countryCode === code)?.firstVisitYear;
-
 async function show() {
   await render(
     <GestureHandlerRootView>
@@ -84,9 +75,8 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     });
     expect(stored('FR')).toBe('visited');
 
-    // Been there: the first-visit year can be chosen right here.
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: '2024' })));
-    expect(year('FR')).toBe(2024);
+    // No year row on the card for now (owner, 2026-12-11); "Bu yıl" and the country page keep it.
+    expect(screen.queryByRole('button', { name: '2024' })).toBeNull();
     // No "Geri al" bar on the map (owner, 2026-12-11).
     expect(screen.queryByRole('button', { name: m.map.undo })).toBeNull();
   });
@@ -110,29 +100,6 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
       jest.useRealTimers();
     }
   });
-
-  it('says a picked year is saved and closes the country card (2026-12-11)', async () => {
-    jest.useFakeTimers();
-    try {
-      await show();
-      await tapCountry('IS');
-      await act(async () => {
-        fireEvent.press(screen.getByRole('button', { name: m.status.visited }));
-      });
-      const year = new Date().getFullYear() - 2;
-      const [pick] = screen.getAllByRole('button', { name: String(year) });
-      if (!pick) throw new Error('no year button');
-      await act(async () => fireEvent.press(pick));
-      expect(screen.getByText(`✓ ${year} kaydedildi`)).toBeOnTheScreen();
-      await act(async () => {
-        jest.advanceTimersByTime(1500);
-      });
-      expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
-    } finally {
-      jest.useRealTimers();
-    }
-    // Fake timers and the whole map: slow when every suite runs at once.
-  }, 15_000);
 
   it('closes the card soon after İstiyorum, with no "Geri al" bar (2026-12-11)', async () => {
     jest.useFakeTimers();

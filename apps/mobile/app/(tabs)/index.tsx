@@ -54,8 +54,7 @@ export default function MapTab() {
           mapRef={map}
           gesture={gesture}
           only={filter === 'all' ? undefined : filter}
-          onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
-        />
+          />
         <CountryList
           marks={marks}
           byCode={byCode}
