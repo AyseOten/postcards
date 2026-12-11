@@ -610,6 +610,7 @@ export const tr = {
   },
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
+    pageTitle: 'Biletler ve QR kodları',
     addShort: 'Bilet & QR ekle',
     title: 'Belgeler',
     subtitle: 'Yalnızca bu cihazda saklanır · çevrimdışı hazır',

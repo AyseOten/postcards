@@ -599,6 +599,7 @@ export const en: Messages = {
   },
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
+    pageTitle: 'Tickets and QR codes',
     addShort: 'Add tickets & QR',
     title: 'Documents',
     subtitle: 'Kept on this device only · ready offline',

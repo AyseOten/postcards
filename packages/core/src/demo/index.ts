@@ -145,6 +145,7 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
       countryCode: 'JP',
       text: "İlk akşam Shinjuku Omoide Yokocho'da ramen molası ve Shibuya Sky gün batımı.",
       places: 'Tokyo',
+      companions: ['Elif', 'Can'],
       tripId: DEMO_TRIP_ID,
       createdAt: at,
       updatedAt: at,
