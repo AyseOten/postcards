@@ -147,6 +147,7 @@ export function DocumentsCard({
 
   return (
     <Card
+      icon="documents"
       title={t.title}
       collapsible
       summary={list.length ? format(t.filesCount, { count: list.length }) : t.empty}

@@ -406,6 +406,34 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(saved?.items.map((i) => i.name)).toEqual(['Pastel de nata']);
   });
 
+  it('shows the dated flights as boarding passes in Rezervasyonlar, as on the web', async () => {
+    await seed({
+      id: 'bp',
+      title: 'Lizbon uçuşu',
+      start: day(5),
+      end: day(9),
+      stops: [{ id: 's', countryCode: 'PT', place: 'Lizbon' }],
+      flights: [
+        {
+          id: 'f',
+          from: 'IST',
+          to: 'LIS',
+          date: day(5),
+          flightNumber: 'TK1759',
+          departTime: '09:20',
+          arriveTime: '12:15',
+        },
+      ],
+    });
+    await open('/trip/bp');
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.reservations.title}`) }),
+      ),
+    );
+    expect(screen.getByLabelText('IST → LIS, 09:20, 12:15, TK1759')).toBeOnTheScreen();
+  });
+
   it('asks for the first stop when the trip has none', async () => {
     await seed({ id: 'ns', title: 'Sonbahar Kaçamağı', start: day(60), end: day(67), stops: [] });
     await open('/trip/ns');
