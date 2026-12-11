@@ -108,3 +108,14 @@ Durumlar:
 | Senin puanların: 1–5, aynı puana basınca silinir, "N başlık daha" | ✅ (bu PR) |
 | Anıların · Seyahatlerinden, seyahatine bağlantı | ✅ (bu PR) |
 | Haritadaki ülke kartında "Ülke sayfası ›" | ✅ (bu PR) |
+
+## Ayarlar
+
+| Web'de | Telefonda |
+|---|---|
+| Dil: Türkçe / English | ✅ (bu PR; telefonda seçim saklanıyor, seçilmezse cihazın dili) |
+| Ana para birimi | ✅ (bu PR; TRY, EUR, USD, GBP ve "…" ile diğerleri) |
+| Tema: Açık / Koyu / Cihaza göre | ✅ (bu PR; iOS menüleri ve durum çubuğu da uyuyor) |
+| Verilerimi indir (hesapsız: bu cihazdakiler) | ✅ (bu PR; JSON dosyası paylaşma menüsüyle) |
+| Google veya Apple ile giriş, eşitleme, hesabı silme | ⏳ Giriş adımı: Google iOS istemcisi ve Apple ile girişin açılması ürün sahibinin hesaplarında yapılacak (Phase 6 spec §9) |
+| Gizlilik ve kullanım koşulları bağlantıları | ⏳ Giriş adımıyla birlikte |

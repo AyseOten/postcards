@@ -23,6 +23,8 @@ function fakeRepository(initial: ThemePreference = 'system') {
     setHomeCurrency: async () => {},
     getInviteSnoozedUntil: async () => undefined,
     setInviteSnoozedUntil: async () => {},
+    getLanguage: async () => undefined,
+    setLanguage: async () => {},
   };
   return repository;
 }

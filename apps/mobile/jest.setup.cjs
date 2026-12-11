@@ -24,6 +24,12 @@ jest.mock('expo-file-system', () => {
     delete() {
       files.delete(this.uri);
     }
+    create() {
+      files.set(this.uri, '');
+    }
+    write(text) {
+      files.set(this.uri, text);
+    }
     async preview() {}
   }
   class Directory {
@@ -38,7 +44,7 @@ jest.mock('expo-file-system', () => {
       return [...files.keys()].filter((k) => k.startsWith(`${this.uri}/`)).map((k) => new File(k));
     }
   }
-  return { File, Directory, Paths: { document: { uri: 'file://documents' } }, __files: files };
+  return { File, Directory, Paths: { document: { uri: 'file://documents' }, cache: { uri: 'file://cache' } }, __files: files };
 });
 jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
