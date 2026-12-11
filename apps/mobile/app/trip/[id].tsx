@@ -433,7 +433,11 @@ function ViewToggle({
     <View
       style={[
         styles.toggle,
-        { backgroundColor: colors.surface, bottom: bottom + nativeSpacing.sm },
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          bottom: bottom + nativeSpacing.sm,
+        },
       ]}
     >
       {side(messages.trips.mapView, map, onMap)}
@@ -467,6 +471,13 @@ const styles = StyleSheet.create({
     borderRadius: nativeRadii.full,
     padding: nativeSpacing.xs / 2,
     gap: nativeSpacing.xs / 2,
+    // Floats over the white cards: an edge and a shadow (2026-12-11: it looked broken).
+    borderWidth: StyleSheet.hairlineWidth,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
   },
   toggleSide: {
     minHeight: nativeMinTapSize - nativeSpacing.sm,
