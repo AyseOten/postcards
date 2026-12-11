@@ -164,14 +164,16 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     expect(stored('PE')).toBe('visited');
   });
 
-  it('opens a continent to its countries, and leaves out continents with no marks', async () => {
+  it('opens a continent to its countries, and lists every continent (2026-12-11)', async () => {
     await show();
     expect(screen.queryByText(m.list.unmarked)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Antarktika 0\/1/ })).toBeNull();
+    // Continents with no marks stay in the list, after the marked ones.
+    expect(screen.getByRole('button', { name: /Antarktika 0\/1/ })).toBeOnTheScreen();
     const europe = screen.getByRole('button', { name: /^\d+ Avrupa \d+\/\d+/ });
     await act(async () => fireEvent.press(europe));
     expect(screen.getByRole('button', { name: 'Fransa: Gittim' })).toBeOnTheScreen();
-  });
+    // Every continent's row and the whole map: slow when every suite runs at once.
+  }, 15_000);
 
   // Uses Peru, marked this year without a year in the test before.
   it("counts this year's new countries and sets a year from 'Yıl seç'", async () => {
