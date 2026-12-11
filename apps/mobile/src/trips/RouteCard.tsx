@@ -285,7 +285,7 @@ export function RouteCard({
 }
 
 /** A stop: its country (searched), place, dates and how the traveller came. */
-function StopForm({
+export function StopForm({
   initial,
   onCancel,
   onSave,
