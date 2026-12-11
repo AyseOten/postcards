@@ -391,19 +391,13 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect(screen.getByText(/Belém$/)).toBeOnTheScreen();
     // Ticked here, the same list as on the country page.
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Belém' })));
-    let saved = (await stores.lists.list()).find((l) => l.id === 'pt-see');
+    const saved = (await stores.lists.list()).find((l) => l.id === 'pt-see');
     expect(saved?.items[0]?.done).toBe(true);
-    // "+ Ekle" adds to the chosen stop's country.
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.placesAdd}` })),
-    );
-    await act(async () =>
-      fireEvent.changeText(screen.getByLabelText(m.trips.placesName), 'Pastel de nata'),
-    );
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.lists.kinds.eat })));
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.placesAdd })));
-    saved = (await stores.lists.list()).find((l) => l.countryCode === 'PT' && l.kind === 'eat');
-    expect(saved?.items.map((i) => i.name)).toEqual(['Pastel de nata']);
+    // Added on the country page only, as on the web (owner, 2026-12-11): no add box here.
+    expect(screen.queryByRole('button', { name: `+ ${m.trips.placesAdd}` })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: new RegExp(`^Portekiz listelerine ekle`) }),
+    ).toBeOnTheScreen();
   });
 
   it('shows the dated flights as boarding passes in Rezervasyonlar, as on the web', async () => {

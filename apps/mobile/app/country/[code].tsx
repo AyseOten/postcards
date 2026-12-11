@@ -10,12 +10,14 @@ import {
   getCuratedTips,
   getMarkable,
   getPlaceName,
+  getSchengenVisaStats,
   getVisaTip,
   isSchengen,
   MARK_STATUSES,
   postcardsForCountry,
   RATING_CATEGORIES,
   RATING_SCORES,
+  SCHENGEN_VISA_STATS_SOURCE,
   tripOfMemory,
   visitYear,
   type CountryCode,
@@ -35,6 +37,9 @@ import { Card } from '../../src/ui/Card';
 
 /** The Turkish foreign ministry's consular site, with visa rules by country (as on the web). */
 const VISA_INFO_URL = 'https://www.konsolosluk.gov.tr/';
+/** The EU Delegation to Türkiye on the visa cascade for Turkish citizens (as on the web). */
+const CASCADE_INFO_URL =
+  'https://www.eeas.europa.eu/delegations/t%C3%BCrkiye/more-favourable-visa-rules-turkish-citizens-applying-schengen-visas_en';
 /** Rating categories shown before "N başlık daha", as on the web. */
 const FIRST_SHOWN = 4;
 
@@ -66,6 +71,10 @@ export default function CountryScreen() {
   const countryMemories = postcardsForCountry(memories, code);
   const forTurkey = locale === 'tr';
   const visa = forTurkey ? getVisaTip(code) : undefined;
+  /** Schengen numbers and the cascade are for Turkish passports, as on the web. */
+  const schengen = forTurkey ? getSchengenVisaStats(code) : undefined;
+  const percent = (value: number) =>
+    new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value);
   const tips = getCuratedTips(code);
   const lastChecked = tips
     .map((t) => t.checked)
@@ -252,6 +261,36 @@ export default function CountryScreen() {
                   </>,
                 )
               : null}
+          {schengen
+            ? factRow(
+                format(messages.facts.schengen, { year: schengen.year }),
+                <>
+                  <Text style={[styles.label, { color: colors.text }]}>
+                    {format(messages.facts.schengenStats, {
+                      share: percent(schengen.multipleEntryShare),
+                      refusal: percent(schengen.refusalRate),
+                    })}
+                  </Text>
+                  {link(
+                    format(messages.facts.schengenApplied, {
+                      count: schengen.applied.toLocaleString(locale),
+                    }),
+                    SCHENGEN_VISA_STATS_SOURCE.url,
+                  )}
+                </>,
+              )
+            : null}
+          {forTurkey && isSchengen(code)
+            ? factRow(
+                messages.facts.cascade,
+                <>
+                  <Text style={[styles.label, { color: colors.text }]}>
+                    {messages.facts.cascadeShort}
+                  </Text>
+                  {link(messages.curated.source, CASCADE_INFO_URL)}
+                </>,
+              )
+            : null}
         </View>
       )}
 
@@ -274,7 +313,7 @@ export default function CountryScreen() {
       ) : null}
 
       {/* Lists: the same rows as the trip's "Yerler & alınacaklar"; added and ticked here. */}
-      <TripPlaces countries={[code]} country={code} title={messages.lists.title} />
+      <TripPlaces countries={[code]} country={code} title={messages.lists.title} editable />
 
       {/* Ratings */}
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
