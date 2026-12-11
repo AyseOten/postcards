@@ -602,6 +602,7 @@ export const tr = {
     detailsFor: '{route} ayrıntıları',
     airline: 'Havayolu',
     airlinePlaceholder: 'ör. Türk Hava Yolları',
+    airlineSite: '{airline} sitesine git',
     departTime: 'Kalkış saati',
     arriveTime: 'Varış saati',
     terminal: 'Terminal',

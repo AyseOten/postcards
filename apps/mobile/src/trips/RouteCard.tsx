@@ -18,6 +18,9 @@ import {
   GATE_MAX_LENGTH,
   PNR_MAX_LENGTH,
   SEAT_MAX_LENGTH,
+  AIRLINES,
+  airlineOfFlightNumber,
+  searchAirlines,
 } from '@postcards/core';
 import { flightKm, getAirport, searchAirports, type Airport } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
@@ -411,6 +414,10 @@ function FlightForm({
     const airport = code ? getAirport(code) : undefined;
     return airport ? `${airport.code} · ${airport.city}` : code;
   };
+  const detected = airline.trim() ? undefined : airlineOfFlightNumber(flightNumber);
+  const airlineHits = AIRLINES.some((a) => a.name === airline.trim())
+    ? []
+    : searchAirlines(airline, 3);
   const input = [styles.input, { backgroundColor: colors.background, color: colors.text }];
   const submit = async () => {
     if (!from || !to || same) return;
@@ -425,7 +432,10 @@ function FlightForm({
       to,
       ...(date ? { date } : { date: undefined }),
       ...(number ? { flightNumber: number } : { flightNumber: undefined }),
-      ...(airline.trim() ? { airline: airline.trim() } : { airline: undefined }),
+      // An empty airline is taken from the flight number when we know it (TK → Turkish Airlines).
+      ...(airline.trim() || detected
+        ? { airline: airline.trim() || detected?.name }
+        : { airline: undefined }),
       ...(departTime ? { departTime } : { departTime: undefined }),
       ...(arriveTime ? { arriveTime } : { arriveTime: undefined }),
       ...(terminal.trim() ? { terminal: terminal.trim() } : { terminal: undefined }),
@@ -487,11 +497,23 @@ function FlightForm({
       <TextInput
         value={airline}
         onChangeText={setAirline}
-        placeholder={messages.flight.airlinePlaceholder}
-        placeholderTextColor={colors.textPlaceholder}
+        placeholder={detected?.name ?? messages.flight.airlinePlaceholder}
+        placeholderTextColor={detected ? colors.text : colors.textPlaceholder}
         accessibilityLabel={messages.flight.airline}
         style={input}
       />
+      {airlineHits.map((hit) => (
+        // Pick a known airline (owner, 2026-12-11); its site shows on the boarding pass.
+        <Pressable
+          key={hit.code}
+          accessibilityRole="button"
+          onPress={() => setAirline(hit.name)}
+          style={[styles.hit, { borderColor: colors.border }]}
+        >
+          <Text style={[styles.hitCode, { color: colors.textMuted }]}>{hit.code}</Text>
+          <Text style={[styles.hitName, { color: colors.text }]}>{hit.name}</Text>
+        </Pressable>
+      ))}
       <View style={styles.times}>
         <TextInput
           value={terminal}
@@ -555,6 +577,16 @@ function FlightForm({
 }
 
 const styles = StyleSheet.create({
+  hit: {
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  hitCode: { ...nativeTextStyles.labelMd, width: 24 },
+  hitName: nativeTextStyles.bodyMd,
   row: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm + nativeSpacing.xs },
   badge: {
     width: nativeSpacing.lg + nativeSpacing.xs,

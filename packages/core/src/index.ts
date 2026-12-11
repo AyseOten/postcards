@@ -26,3 +26,4 @@ export * from './account';
 export * from './replay';
 export * from './places';
 export * from './demo';
+export * from './airlines';
