@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { BRAND } from '@postcards/core';
-import { nativeTextStyles } from '@postcards/tokens';
+import { nativeFontFamily, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../../src/i18n';
 import { SettingsButton } from '../../src/SettingsButton';
 import { TabIcon } from '../../src/TabIcon';
@@ -14,6 +14,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: colors.surface },
+        // The brand font in the header too (2026-12-11).
+        headerTitleStyle: { fontFamily: nativeFontFamily['700'] },
         headerTintColor: colors.text,
         headerRight: () => <SettingsButton />,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },

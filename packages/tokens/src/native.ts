@@ -25,6 +25,31 @@ export interface NativeTextStyle {
   fontWeight: '400' | '500' | '600' | '700' | '800';
   /** In points: CSS "em" times the font size. */
   letterSpacing: number;
+  /** The brand font file for this weight (see nativeFontFamily). */
+  fontFamily: string;
+}
+
+type NativeWeight = NativeTextStyle['fontWeight'];
+
+/**
+ * Plus Jakarta Sans on the phone, one registered name per weight (2026-12-11: the phone used the
+ * system font; the owner's designs use this one). React Native cannot pick a weight inside a
+ * custom font family, so each weight is its own file; the app loads them under these names.
+ */
+export const nativeFontFamily: Record<NativeWeight, string> = {
+  '400': 'PlusJakartaSans-400',
+  '500': 'PlusJakartaSans-500',
+  '600': 'PlusJakartaSans-600',
+  '700': 'PlusJakartaSans-700',
+  '800': 'PlusJakartaSans-800',
+};
+
+/** A weight with its font file, for styles that set their own weight. */
+export function nativeWeight(weight: NativeWeight): {
+  fontWeight: NativeWeight;
+  fontFamily: string;
+} {
+  return { fontWeight: weight, fontFamily: nativeFontFamily[weight] };
 }
 
 function nativeText(style: TextStyle): NativeTextStyle {
@@ -35,6 +60,7 @@ function nativeText(style: TextStyle): NativeTextStyle {
     lineHeight: px(style.lineHeight),
     fontWeight: style.fontWeight as NativeTextStyle['fontWeight'],
     letterSpacing: Math.round(em * fontSize * 100) / 100,
+    fontFamily: nativeFontFamily[style.fontWeight as NativeWeight],
   };
 }
 

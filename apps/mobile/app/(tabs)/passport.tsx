@@ -16,7 +16,13 @@ import {
   type CountryCode,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import {
+  nativeMinTapSize,
+  nativeRadii,
+  nativeSpacing,
+  nativeTextStyles,
+  nativeWeight,
+} from '@postcards/tokens';
 import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
 import { Stamp } from '../../src/passport/Stamp';
@@ -412,7 +418,7 @@ const styles = StyleSheet.create({
   coverTitle: { ...nativeTextStyles.labelMd, letterSpacing: 2 },
   titleStamp: {
     ...nativeTextStyles.labelMd,
-    fontWeight: '700',
+    ...nativeWeight('700'),
     letterSpacing: 1,
     borderWidth: 1,
     borderRadius: nativeRadii.md,
@@ -422,7 +428,7 @@ const styles = StyleSheet.create({
   },
   coverNumbers: { flexDirection: 'row', gap: nativeSpacing.lg },
   coverNumber: { alignItems: 'center' },
-  coverValue: { ...nativeTextStyles.headlineSm, fontWeight: '700' },
+  coverValue: { ...nativeTextStyles.headlineSm, ...nativeWeight('700') },
   coverLabel: { ...nativeTextStyles.labelSm, opacity: 0.85 },
   card: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
   heading: nativeTextStyles.titleMd,

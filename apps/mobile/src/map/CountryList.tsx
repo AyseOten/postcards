@@ -14,7 +14,13 @@ import {
   type MarkStatus,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import {
+  nativeMinTapSize,
+  nativeRadii,
+  nativeSpacing,
+  nativeTextStyles,
+  nativeWeight,
+} from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { StatusIcon } from '../StatusIcon';
@@ -290,7 +296,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  continentName: { ...nativeTextStyles.bodyMd, fontWeight: '500', flex: 1 },
+  continentName: { ...nativeTextStyles.bodyMd, ...nativeWeight('500'), flex: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

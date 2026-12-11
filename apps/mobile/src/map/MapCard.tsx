@@ -112,6 +112,7 @@ export function MapCard({
   for (let y = thisYear; y >= FIRST_VISIT_YEAR_MIN; y -= 1) years.push(y);
   /** "✓ 2024 kaydedildi" after a year is picked; the card then closes (2026-12-11, the owner). */
   const [saved, setSaved] = useState<string>();
+  const [touched, setTouched] = useState(false);
   useEffect(() => {
     if (!saved) return;
     const timer = setTimeout(() => {
@@ -146,7 +147,12 @@ export function MapCard({
           selected={selected}
           beenOnly={beenOnly}
           only={only}
-          onSelect={onSelect}
+          onSelect={(code) => {
+            // The first-step banner goes as soon as the map is touched (2026-12-11, the owner).
+            setTouched(true);
+            if (tip) closeTip();
+            onSelect(code);
+          }}
           label={messages.map.label}
           // The card's inner width: the page margins and the card padding on each side.
           initialSize={{
@@ -160,7 +166,7 @@ export function MapCard({
           {button(messages.map.zoomReset, '⌂', () => map.current?.reset())}
         </View>
         {/* First visit only: how the map works, then never again (2026-12-10, like an intro). */}
-        {byCode.size === 0 ? (
+        {byCode.size === 0 && !touched ? (
           // Until the first mark (SPEC.md §5.16), as on the web: a friendly first step.
           <View style={[styles.tip, { backgroundColor: colors.primary }]} accessibilityRole="text">
             <Text style={[styles.label, styles.tipText, { color: colors.onPrimary }]}>
