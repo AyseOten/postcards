@@ -285,7 +285,7 @@ export function RouteCard({
 }
 
 /** A stop: its country (searched), place, dates and how the traveller came. */
-function StopForm({
+export function StopForm({
   initial,
   onCancel,
   onSave,
@@ -389,7 +389,7 @@ function StopForm({
 }
 
 /** A flight: airports (searched), date, number, airline and local times (Phase 3.5 spec §5.6). */
-function FlightForm({
+export function FlightForm({
   initial,
   onCancel,
   onSave,

@@ -352,16 +352,23 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
 
   it('adds a stop and a flight to the route, and spending', async () => {
     await seed({ id: 'rt', title: 'Akdeniz', start: day(-20), end: day(-10), stops: [] });
-    // A trip with no stops: the overview asks for one, and its button opens the Rota page.
+    // A trip with no stops: the overview asks for one, and its sheet opens right there
+    // (owner, 2026-12-11: adding must not take you to another page).
     await open('/trip/rt');
     await act(async () =>
       fireEvent.press(await screen.findByRole('button', { name: m.trips.firstStopAction })),
     );
-    expect(screen).toHavePathname('/trip/section/rt');
+    expect(screen).toHavePathname('/trip/rt');
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.country), 'İtal'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'İtalya' })));
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.place), 'Roma'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    expect(screen).toHavePathname('/trip/rt');
+    expect((await stores.trips.list()).find((t) => t.id === 'rt')?.stops).toEqual([
+      expect.objectContaining({ countryCode: 'IT', place: 'Roma' }),
+    ]);
+
+    await open('/trip/section/rt?s=route');
 
     await act(async () =>
       fireEvent.press(await screen.findByRole('button', { name: `+ ${m.trips.addFlight}` })),
@@ -553,8 +560,58 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: m.trips.firstStopAction })),
     );
-    // The Rota card opened its stop form.
+    // The stop sheet opened on the trip page itself.
     expect(screen.getByLabelText(m.trips.country)).toBeOnTheScreen();
+    expect(screen).toHavePathname('/trip/ns');
+  });
+
+  it('adds a flight from "Yolculuk" without leaving the trip page (2026-12-11)', async () => {
+    await seed({
+      id: 'fl',
+      title: 'Roma',
+      start: day(30),
+      end: day(34),
+      stops: [{ id: 's', countryCode: 'IT' }],
+    });
+    await open('/trip/fl');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: m.trips.addFlight })),
+    );
+    expect(screen).toHavePathname('/trip/fl');
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.from), 'IST'));
+    await act(async () =>
+      fireEvent.press(first(screen.getAllByRole('button', { name: /^IST · / }))),
+    );
+    await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.to), 'FCO'));
+    await act(async () =>
+      fireEvent.press(first(screen.getAllByRole('button', { name: /^FCO · / }))),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    expect(screen).toHavePathname('/trip/fl');
+    const saved = (await stores.trips.list()).find((t) => t.id === 'fl');
+    expect(saved?.flights).toEqual([expect.objectContaining({ from: 'IST', to: 'FCO' })]);
+  });
+
+  it('adds a booking from "Yolculuk" without leaving the trip page (2026-12-11)', async () => {
+    await seed({
+      id: 'bk',
+      title: 'Lizbon',
+      start: day(30),
+      end: day(34),
+      stops: [{ id: 's', countryCode: 'PT' }],
+    });
+    await open('/trip/bk');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: m.reservations.add })),
+    );
+    expect(screen).toHavePathname('/trip/bk');
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText(m.reservations.name), 'Hotel Avenida'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
+    expect(screen).toHavePathname('/trip/bk');
+    const saved = (await stores.trips.list()).find((t) => t.id === 'bk');
+    expect(saved?.reservations?.map((r) => r.name)).toEqual(['Hotel Avenida']);
   });
 
   it('refuses a flight from an airport to itself, as on the web', async () => {

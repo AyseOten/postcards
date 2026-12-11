@@ -20,6 +20,8 @@ import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '
 import { tripRouteMap } from '@postcards/core/airports';
 import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
+import { FlightForm, StopForm } from '../../src/trips/RouteCard';
+import { ReservationForm } from '../../src/trips/ReservationsCard';
 import { UndoToast } from '../../src/map/UndoToast';
 import { stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
@@ -66,6 +68,8 @@ export default function TripScreen() {
   // About 40% of the screen, as in the design; never less than a useful map.
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const [fullMap, setFullMap] = useState(false);
+  /** A stop or a booking added in a sheet right on this page (owner, 2026-12-11). */
+  const [adding, setAdding] = useState<'stop' | 'flight' | 'booking'>();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/trips'));
 
   // "Anı ekle" from elsewhere (?memory=new) opens the memories page with its form (2026-12-11).
@@ -233,7 +237,7 @@ export default function TripScreen() {
                 <Button
                   label={messages.trips.firstStopAction}
                   kind="primary"
-                  onPress={() => openSection(trip.id, 'route', '&add=stop')}
+                  onPress={() => setAdding('stop')}
                 />
               </View>
             </View>
@@ -247,7 +251,13 @@ export default function TripScreen() {
               ' · ',
             )}
           />
-          <JourneyList trip={trip} {...(hasMap ? { onMap: () => setFullMap(true) } : {})} />
+          <JourneyList
+            trip={trip}
+            {...(hasMap ? { onMap: () => setFullMap(true) } : {})}
+            onAddStop={() => setAdding('stop')}
+            onAddFlight={() => setAdding('flight')}
+            onAddBooking={() => setAdding('booking')}
+          />
           <PlacesBridge trip={trip} />
           {undo ? (
             <View style={styles.toast}>
@@ -261,6 +271,27 @@ export default function TripScreen() {
         onBack={back}
         onMenu={menu}
       />
+      {adding === 'stop' ? (
+        <StopForm
+          onCancel={() => setAdding(undefined)}
+          onSave={(next) => change({ stops: [...trip.stops, next] })}
+          onDone={() => setAdding(undefined)}
+        />
+      ) : adding === 'flight' ? (
+        <FlightForm
+          onCancel={() => setAdding(undefined)}
+          onSave={(next) => change({ flights: [...trip.flights, next] })}
+          onDone={() => setAdding(undefined)}
+        />
+      ) : adding === 'booking' ? (
+        <ReservationForm
+          title={messages.reservations.add}
+          stops={trip.stops}
+          onCancel={() => setAdding(undefined)}
+          onSave={(next) => change({ reservations: [...(trip.reservations ?? []), next] })}
+          onDone={() => setAdding(undefined)}
+        />
+      ) : null}
       <Modal
         visible={fullMap}
         animationType="fade"

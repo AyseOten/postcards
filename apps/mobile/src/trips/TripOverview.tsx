@@ -436,7 +436,20 @@ function JourneyRow({
  * "Yolculuk" (design): the flights, stops, hotels and trains in the order they happen, with
  * "Haritada gör", and "Durak ekle" (navy) and "Rezervasyon ekle" under them.
  */
-export function JourneyList({ trip, onMap }: { trip: Trip; onMap?: () => void }) {
+export function JourneyList({
+  trip,
+  onMap,
+  onAddStop,
+  onAddFlight,
+  onAddBooking,
+}: {
+  trip: Trip;
+  onMap?: () => void;
+  /** Opens the add sheet right here instead of going to another page (owner, 2026-12-11). */
+  onAddStop?: () => void;
+  onAddFlight?: () => void;
+  onAddBooking?: () => void;
+}) {
   const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const range = (a?: string, b?: string) => formatDateRange(locale, a, b);
@@ -546,7 +559,7 @@ export function JourneyList({ trip, onMap }: { trip: Trip; onMap?: () => void })
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => openSection(trip.id, 'route', '&add=stop')}
+          onPress={onAddStop ?? (() => openSection(trip.id, 'route', '&add=stop'))}
           style={[styles.button, { backgroundColor: colors.primary }]}
         >
           <Icon name="add" size={16} color={colors.onPrimary} />
@@ -556,7 +569,17 @@ export function JourneyList({ trip, onMap }: { trip: Trip; onMap?: () => void })
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          onPress={() => openSection(trip.id, 'bookings')}
+          onPress={onAddFlight ?? (() => openSection(trip.id, 'route'))}
+          style={[styles.button, { backgroundColor: colors.surfaceMuted }]}
+        >
+          <Icon name="add" size={16} color={colors.accentText} />
+          <Text style={[styles.labelLg, { color: colors.accentText }]}>
+            {messages.trips.addFlight}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAddBooking ?? (() => openSection(trip.id, 'bookings'))}
           style={[styles.button, { backgroundColor: colors.surfaceMuted }]}
         >
           <Icon name="add" size={16} color={colors.accentText} />
@@ -679,7 +702,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actions: { flexDirection: 'row', gap: 8, paddingTop: 4 },
+  // Three buttons: they wrap to a second line on a narrow phone.
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
   button: {
     height: 36,
     flexDirection: 'row',

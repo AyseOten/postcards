@@ -243,7 +243,7 @@ export function ReservationsCard({
 }
 
 /** A reservation's fields; the dates with the phone's picker. */
-function ReservationForm({
+export function ReservationForm({
   title,
   initial,
   stops,
