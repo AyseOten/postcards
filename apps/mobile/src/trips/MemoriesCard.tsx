@@ -24,6 +24,7 @@ import { MoreButton } from '../ui/MoreButton';
 import { showMenu } from '../ui/ActionMenu';
 import { KEYBOARD_DONE, KeyboardDone } from '../ui/KeyboardDone';
 import { MonthField } from '../ui/MonthField';
+import { Icon } from '../ui/Icon';
 
 /**
  * "Anılar" on the phone's trip page (the owner's Stitch design; memories are written in trips,
@@ -178,10 +179,18 @@ export function MemoriesCard({
               />
             </View>
             <Text style={[styles.body, { color: colors.text }]}>{memory.text}</Text>
+            {/* Who was there, seen without opening the memory (owner, 2026-12-11). */}
             {memory.companions?.length ? (
-              <Text style={[styles.small, { color: colors.textMuted }]}>
-                {messages.memories.with}: {memory.companions.join(', ')}
-              </Text>
+              <View
+                style={styles.people}
+                accessible
+                accessibilityLabel={`${messages.memories.with}: ${memory.companions.join(', ')}`}
+              >
+                <Icon name="group" size={15} color={colors.textMuted} />
+                <Text style={[styles.small, { color: colors.textMuted }]}>
+                  {memory.companions.join(', ')}
+                </Text>
+              </View>
             ) : null}
           </View>
         ),
@@ -337,6 +346,7 @@ function MemoryForm({
 }
 
 const styles = StyleSheet.create({
+  people: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   form: { gap: nativeSpacing.sm },
   embedded: {
     gap: nativeSpacing.sm,

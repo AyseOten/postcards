@@ -52,6 +52,10 @@ export interface Flight {
   arriveTime?: string;
   terminal?: string;
   gate?: string;
+  /** "14C", entered by hand for the boarding pass (2026-12-11). */
+  seat?: string;
+  /** The booking code (PNR), letters and digits, upper case. Never shared. */
+  pnr?: string;
 }
 
 /** Phase 3.5 spec §4: the preparation checklist's groups. */
@@ -144,6 +148,8 @@ export const RESERVATION_CONFIRMATION_MAX_LENGTH = 40;
 export const RESERVATION_NOTE_MAX_LENGTH = 200;
 export const AIRLINE_MAX_LENGTH = 40;
 export const GATE_MAX_LENGTH = 10;
+export const SEAT_MAX_LENGTH = 5;
+export const PNR_MAX_LENGTH = 8;
 
 export type TripError =
   | 'not-an-object'
@@ -241,6 +247,10 @@ function checkFlight(raw: unknown): Flight | undefined {
   const gate = line(f.gate);
   if (length(airline) > AIRLINE_MAX_LENGTH) return undefined;
   if (length(terminal) > GATE_MAX_LENGTH || length(gate) > GATE_MAX_LENGTH) return undefined;
+  const seat = line(f.seat).toUpperCase().replace(/\s/g, '');
+  const pnr = line(f.pnr).toUpperCase().replace(/\s/g, '');
+  if (length(seat) > SEAT_MAX_LENGTH) return undefined;
+  if (pnr && (length(pnr) > PNR_MAX_LENGTH || !/^[A-Z0-9]+$/.test(pnr))) return undefined;
   const departTime = optionalTime(f.departTime);
   const arriveTime = optionalTime(f.arriveTime);
   if (departTime === null || arriveTime === null) return undefined;
@@ -255,6 +265,8 @@ function checkFlight(raw: unknown): Flight | undefined {
     ...(arriveTime ? { arriveTime } : {}),
     ...(terminal ? { terminal } : {}),
     ...(gate ? { gate } : {}),
+    ...(seat ? { seat } : {}),
+    ...(pnr ? { pnr } : {}),
   };
 }
 

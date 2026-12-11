@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,11 +11,8 @@ import {
   localDay,
   memoriesOfTrip,
   memoriesWrittenIn,
-  tripCountries,
-  tripSpan,
   tripCalendarEvents,
   tripStatus,
-  type Postcard,
   type Trip,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
@@ -26,22 +23,20 @@ import { useI18n } from '../../src/i18n';
 import { UndoToast } from '../../src/map/UndoToast';
 import { stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
-import { MemoriesCard } from '../../src/trips/MemoriesCard';
-import { PrepCard } from '../../src/trips/PrepCard';
-import { ReservationsCard } from '../../src/trips/ReservationsCard';
-import { SpendingCard } from '../../src/trips/SpendingCard';
 import { addToCalendar } from '../../src/trips/calendar';
 import { RouteMap } from '../../src/trips/RouteMap';
-import { StopCard, StopTabs } from '../../src/trips/StopCard';
-import { TripPlaces } from '../../src/trips/TripPlaces';
-import { COVER_OVERLAP, CoverControls, TripCover } from '../../src/trips/TripCover';
+import { CoverControls } from '../../src/trips/TripCover';
+import {
+  JourneyList,
+  OverviewTiles,
+  openSection,
+  PlacesBridge,
+  TripHero,
+  WeatherStrip,
+} from '../../src/trips/TripOverview';
 import { showMenu } from '../../src/ui/ActionMenu';
-import { DocumentsCard } from '../../src/trips/DocumentsCard';
-import { WeatherCard } from '../../src/trips/WeatherCard';
-import { getCountryFacts } from '@postcards/core/facts';
 import { useMarks } from '@postcards/app';
 import { Button } from '../../src/ui/Button';
-import { RouteCard } from '../../src/trips/RouteCard';
 import { TripHeader } from '../../src/trips/TripHeader';
 
 /**
@@ -69,14 +64,16 @@ export default function TripScreen() {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   // About 40% of the screen, as in the design; never less than a useful map.
-  const coverHeight = Math.max(220, Math.round(windowHeight * 0.4));
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [routeY, setRouteY] = useState(0);
-  const [addStop, setAddStop] = useState(0);
-  const [chosenStop, setChosenStop] = useState<string>();
   const [fullMap, setFullMap] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/trips'));
 
+  // "Anı ekle" from elsewhere (?memory=new) opens the memories page with its form (2026-12-11).
+  useEffect(() => {
+    if (memory === 'new' && trips.some((t) => t.id === id)) {
+      openSection(id, 'memories', '&memory=new');
+    }
+  }, [memory, id, trips]);
   if (!loaded) return <Screen />;
   if (!trip) {
     return (
@@ -93,7 +90,6 @@ export default function TripScreen() {
   const today = localDay(new Date());
   const status = tripStatus(trip, today);
   // Hazırlık and Rezervasyonlar while the trip is ahead or going on, as on the web.
-  const preparing = status === 'upcoming' || status === 'ongoing';
   // A trip that has begun asks to mark its countries "Gittim" on the map, as on the web.
   const toMark = status === 'past' || status === 'ongoing' ? countriesToMark(trip, marks) : [];
   const name = (code: string) => getPlaceName(code)?.[locale] ?? code;
@@ -138,17 +134,6 @@ export default function TripScreen() {
       ],
     );
   };
-  const removeOne = (postcard: Postcard) =>
-    void removeMemory(postcard.id).then((ok) => {
-      if (ok)
-        setUndo({
-          text: messages.memories.removed,
-          run: () => {
-            setUndo(undefined);
-            void saveMemory(postcard);
-          },
-        });
-    });
 
   const menu = () =>
     showMenu(trip.title, undefined, [
@@ -168,17 +153,7 @@ export default function TripScreen() {
       { text: messages.trips.deleteTrip, style: 'destructive', onPress: deleteTrip },
       { text: messages.trips.cancel, style: 'cancel' },
     ]);
-  /** "+ Durak ekle" anywhere: the Rota card opens its stop form, and the page scrolls to it. */
-  const askForStop = () => {
-    setAddStop((n) => n + 1);
-    const sheetTop = coverHeight + insets.top - COVER_OVERLAP;
-    page.current?.scrollTo({ y: sheetTop + routeY - nativeSpacing.md, animated: true });
-  };
-  const selectedIndex = Math.max(
-    0,
-    trip.stops.findIndex((s) => s.id === chosenStop),
-  );
-  const stop = trip.stops[selectedIndex];
+
   const tripMemories = memoriesOfTrip(trip, memories, trips);
   const hasMap = Boolean(tripRouteMap(trip));
 
@@ -190,14 +165,13 @@ export default function TripScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + nativeMinTapSize * 2 }}
         keyboardShouldPersistTaps="handled"
       >
-        <TripCover trip={trip} height={coverHeight} onAddStop={askForStop} />
-        <View
-          style={[styles.sheet, { backgroundColor: colors.background, marginTop: -COVER_OVERLAP }]}
-        >
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+        <TripHero trip={trip} today={today} />
+        {/* The approved 2026-12-11 layout: summaries here, each part on its own page. */}
+        <View style={styles.sheet}>
           <TripHeader
             trip={trip}
             today={today}
+            hideIntro
             editingDates={editingDates}
             onEditDates={setEditingDates}
             onSaveDates={(dates) =>
@@ -247,29 +221,7 @@ export default function TripScreen() {
               </View>
             </View>
           ) : null}
-          {stop ? (
-            <>
-              <StopTabs
-                trip={trip}
-                selected={stop.id}
-                onSelect={setChosenStop}
-                onAdd={askForStop}
-              />
-              <StopCard key={stop.id} trip={trip} stop={stop} index={selectedIndex}>
-                <MemoriesCard
-                  embedded
-                  tripId={trip.id}
-                  countries={[stop.countryCode]}
-                  start={tripSpan(trip).start}
-                  upcoming={status === 'upcoming'}
-                  memories={tripMemories.filter((m) => m.countryCode === stop.countryCode)}
-                  initiallyAdding={memory === 'new' && selectedIndex === 0}
-                  onSave={saveMemory}
-                  onRemove={removeOne}
-                />
-              </StopCard>
-            </>
-          ) : (
+          {trip.stops.length === 0 ? (
             <View style={[styles.mark, { backgroundColor: colors.surface }]}>
               <Text style={[styles.title, { color: colors.accentText }]}>
                 {messages.trips.firstStopTitle}
@@ -281,95 +233,22 @@ export default function TripScreen() {
                 <Button
                   label={messages.trips.firstStopAction}
                   kind="primary"
-                  onPress={askForStop}
+                  onPress={() => openSection(trip.id, 'route', '&add=stop')}
                 />
               </View>
             </View>
-          )}
-          <TripPlaces
-            countries={tripCountries(trip)}
-            {...(stop ? { country: stop.countryCode } : {})}
-          />
-          <View onLayout={(event) => setRouteY(event.nativeEvent.layout.y)}>
-            <RouteCard
-              trip={trip}
-              addStop={addStop}
-              onChange={change}
-              onRemoved={(text, run) =>
-                setUndo({
-                  text,
-                  run: () => {
-                    setUndo(undefined);
-                    run();
-                  },
-                })
-              }
-            />
-          </View>
-          {preparing ? (
-            <>
-              <PrepCard
-                items={trip.checklist ?? []}
-                otherTrips={trips.filter((t) => t.id !== trip.id)}
-                onChange={(checklist) => change({ checklist })}
-                onRemoved={(before, item) =>
-                  setUndo({
-                    text: format(messages.prep.removed, { item }),
-                    run: () => {
-                      setUndo(undefined);
-                      void change({ checklist: before });
-                    },
-                  })
-                }
-              />
-              <ReservationsCard
-                reservations={trip.reservations ?? []}
-                stops={trip.stops}
-                flights={trip.flights}
-                onChange={(reservations) => change({ reservations })}
-                onRemoved={(before, name) =>
-                  setUndo({
-                    text: format(messages.reservations.removed, { name }),
-                    run: () => {
-                      setUndo(undefined);
-                      void change({ reservations: before });
-                    },
-                  })
-                }
-              />
-            </>
           ) : null}
-          <SpendingCard
-            expenses={trip.expenses}
-            currencies={[
-              ...new Set(
-                tripCountries(trip).flatMap((code) => getCountryFacts(code).currencies ?? []),
-              ),
-            ]}
-            onChange={(expenses) => change({ expenses })}
-            onRemoved={(text, run) =>
-              setUndo({
-                text,
-                run: () => {
-                  setUndo(undefined);
-                  run();
-                },
-              })
-            }
+          <WeatherStrip trip={trip} today={today} />
+          <OverviewTiles
+            trip={trip}
+            today={today}
+            memories={tripMemories.length}
+            memoryPlaces={[...new Set(tripMemories.map((m) => m.places).filter(Boolean))].join(
+              ' · ',
+            )}
           />
-          {preparing ? <WeatherCard trip={trip} today={today} /> : null}
-          <DocumentsCard
-            tripId={trip.id}
-            onRemoved={(text, run) =>
-              setUndo({
-                text,
-                run: () => {
-                  setUndo(undefined);
-                  run();
-                },
-              })
-            }
-          />
+          <JourneyList trip={trip} {...(hasMap ? { onMap: () => setFullMap(true) } : {})} />
+          <PlacesBridge trip={trip} />
           {undo ? (
             <View style={styles.toast}>
               <UndoToast message={undo.text} onUndo={undo.run} onDone={clearUndo} />
@@ -382,9 +261,6 @@ export default function TripScreen() {
         onBack={back}
         onMenu={menu}
       />
-      {hasMap ? (
-        <ViewToggle map={false} onMap={() => setFullMap(true)} bottom={insets.bottom} />
-      ) : null}
       <Modal
         visible={fullMap}
         animationType="fade"
@@ -452,11 +328,18 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   left: { flexDirection: 'row' },
   sheet: {
-    borderTopStartRadius: nativeRadii.xl,
-    borderTopEndRadius: nativeRadii.xl,
     paddingHorizontal: nativeSpacing.marginMobile,
-    paddingTop: nativeSpacing.sm,
-    gap: nativeSpacing.sm + nativeSpacing.xs,
+    paddingTop: nativeSpacing.md,
+    gap: 12,
+  },
+  links: {
+    borderRadius: 20,
+    paddingHorizontal: nativeSpacing.md,
+    paddingVertical: nativeSpacing.xs,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
   handle: {
     alignSelf: 'center',

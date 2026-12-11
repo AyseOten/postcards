@@ -191,7 +191,6 @@ export default function ExploreTab() {
       }
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
       initialNumToRender={12}

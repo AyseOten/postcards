@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { useBusy } from '@postcards/app';
 import { Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -12,7 +12,8 @@ import { useI18n } from '../i18n';
 import { documents } from '../repositories';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, CardOnOwnPage } from '../ui/Card';
+import { Icon } from '../ui/Icon';
 import { MoreButton } from '../ui/MoreButton';
 import { showMenu } from '../ui/ActionMenu';
 
@@ -31,6 +32,7 @@ export function DocumentsCard({
   const { messages, locale } = useI18n();
   const { colors } = useTheme();
   const t = messages.documents;
+  const ownPage = useContext(CardOnOwnPage);
   const [list, setList] = useState<TripDocument[]>([]);
   const [problem, setProblem] = useState<string>();
   const [used, setUsed] = useState(0);
@@ -146,6 +148,94 @@ export function DocumentsCard({
       { text: messages.trips.cancel, style: 'cancel' },
     ]);
 
+  // On its own page (2026-12-11 design): one card with one "Belge ekle", and the note under it.
+  if (ownPage)
+    return (
+      <>
+        <View
+          style={[styles.page, { backgroundColor: colors.surface, shadowColor: colors.primary }]}
+        >
+          <View style={styles.pageHead}>
+            <View style={[styles.pageIcon, { backgroundColor: colors.surfaceMuted }]}>
+              <Icon name="folder-open" size={20} color={colors.accentText} />
+            </View>
+            <View style={styles.pageText}>
+              <Text style={[styles.pageTitle, { color: colors.accentText }]}>{t.pageTitle}</Text>
+              <Text style={[styles.pageBody, { color: colors.textMuted }]}>{t.empty}</Text>
+            </View>
+          </View>
+          <View style={styles.grid}>
+            {list.map((document) => {
+              const image = document.type.startsWith('image/') && !document.type.includes('hei');
+              const uri = image ? documents.uri(document.id) : undefined;
+              return (
+                <Pressable
+                  key={document.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={format(t.openLabel, { name: document.name })}
+                  onPress={() => open(document)}
+                  onLongPress={() => menu(document)}
+                  // Shows the tap at once (2026-12-11: "seçtiğim anlaşılmadı").
+                  style={({ pressed }) => [
+                    styles.tile,
+                    {
+                      backgroundColor: pressed ? colors.surfaceMuted : colors.background,
+                      borderColor: pressed ? colors.primary : 'transparent',
+                    },
+                  ]}
+                >
+                  {uri ? (
+                    <Image source={{ uri }} style={styles.thumb} accessible={false} />
+                  ) : (
+                    <View
+                      style={[styles.thumb, styles.icon, { backgroundColor: colors.surfaceMuted }]}
+                    >
+                      <Text style={[styles.small, { color: colors.accentText }]}>
+                        {document.type === 'application/pdf' ? 'PDF' : 'IMG'}
+                      </Text>
+                    </View>
+                  )}
+                  <Text style={[styles.small, { color: colors.accentText }]} numberOfLines={2}>
+                    {document.name}
+                  </Text>
+                  <MoreButton
+                    label={format(messages.trips.actions, { item: document.name })}
+                    onPress={() => menu(document)}
+                    style={styles.more}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+          {problem ? (
+            <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
+              {problem}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ busy, disabled: busy }}
+            disabled={busy}
+            onPress={add}
+            style={[
+              styles.pagePrimary,
+              { backgroundColor: colors.primary, opacity: busy ? 0.6 : 1 },
+            ]}
+          >
+            <Icon name="upload-file" size={16} color={colors.onPrimary} />
+            <Text style={[styles.label, { color: colors.onPrimary }]}>
+              {busy ? t.adding : t.add.replace(/^\+\s*/, '')}
+            </Text>
+          </Pressable>
+        </View>
+        <View style={[styles.pageNote, { backgroundColor: colors.surface }]}>
+          <Icon name="smartphone" size={16} color={colors.textMuted} />
+          <Text style={[styles.small, styles.pageText, { color: colors.textMuted }]}>
+            {t.privateNote}
+          </Text>
+        </View>
+      </>
+    );
   return (
     <Card
       icon="documents"
@@ -223,6 +313,43 @@ export function DocumentsCard({
 }
 
 const styles = StyleSheet.create({
+  label: nativeTextStyles.labelMd,
+  page: {
+    borderRadius: 20,
+    padding: 16,
+    gap: 14,
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  pageHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  pageIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pageText: { flex: 1, gap: 4 },
+  pageTitle: nativeTextStyles.titleMd,
+  pageBody: nativeTextStyles.bodyMd,
+  pagePrimary: {
+    height: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 10,
+  },
+  pageNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.sm },
   more: { position: 'absolute', top: 0, right: 0 },
   tile: {

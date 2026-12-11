@@ -21,7 +21,7 @@ import { Card } from '../ui/Card';
 type Load = { state: 'loading' } | { state: 'ready'; steps: ForecastStep[] } | { state: 'failed' };
 
 /** The cache when fresh, else the web's /api/weather (MET Norway behind it), else the stale cache. */
-async function loadForecast(
+export async function loadForecast(
   lat: number,
   lon: number,
   now: Date,

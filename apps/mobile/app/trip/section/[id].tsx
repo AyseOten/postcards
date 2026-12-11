@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemories, useTrips } from '@postcards/app';
 import {
   editTrip,
+  getPlaceName,
   localDay,
   memoriesOfTrip,
   tripCountries,
@@ -14,7 +15,7 @@ import {
 } from '@postcards/core';
 import { getCountryFacts } from '@postcards/core/facts';
 import { format } from '@postcards/i18n';
-import { nativeSpacing } from '@postcards/tokens';
+import { nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { Screen } from '../../../src/Screen';
 import { useI18n } from '../../../src/i18n';
 import { UndoToast } from '../../../src/map/UndoToast';
@@ -24,13 +25,15 @@ import { MemoriesCard } from '../../../src/trips/MemoriesCard';
 import { PrepCard } from '../../../src/trips/PrepCard';
 import { ReservationsCard } from '../../../src/trips/ReservationsCard';
 import { RouteCard } from '../../../src/trips/RouteCard';
-import { SpendingCard } from '../../../src/trips/SpendingCard';
-import { TripPlaces } from '../../../src/trips/TripPlaces';
+import { BudgetPage } from '../../../src/trips/BudgetPage';
+import { PlacesPage } from '../../../src/trips/PlacesPage';
+import { BookingDetail, FlightDetail, StopDetail } from '../../../src/trips/Details';
+import { openSection, type TripSection } from '../../../src/trips/TripOverview';
+import { showMenu } from '../../../src/ui/ActionMenu';
 import { WeatherCard } from '../../../src/trips/WeatherCard';
 import { CardOnOwnPage } from '../../../src/ui/Card';
-
-export type TripSection =
-  'budget' | 'prep' | 'bookings' | 'documents' | 'route' | 'memories' | 'places' | 'weather';
+import { Icon } from '../../../src/ui/Icon';
+import { useTheme } from '../../../src/theme';
 
 /**
  * One part of a trip on its own page (owner, 2026-12-11: the trip page shows summaries, and
@@ -38,8 +41,15 @@ export type TripSection =
  * shows the same card as before, always open, with the same saving and undo.
  */
 export default function TripSectionScreen() {
-  const { id, s } = useLocalSearchParams<{ id: string; s: TripSection }>();
-  const { messages } = useI18n();
+  const { id, s, add, memory, item } = useLocalSearchParams<{
+    id: string;
+    s: TripSection;
+    add?: string;
+    memory?: string;
+    item?: string;
+  }>();
+  const { messages, locale } = useI18n();
+  const { colors } = useTheme();
   const { trips, save } = useTrips(stores.trips, stores.marks);
   const { memories, save: saveMemory, remove: removeMemory } = useMemories(stores.postcards);
   const [undo, setUndo] = useState<{ text: string; run: () => void }>();
@@ -48,6 +58,12 @@ export default function TripSectionScreen() {
   if (!trip) return <Screen />;
 
   const today = localDay(new Date());
+  const countries = tripCountries(trip);
+  /** Where "‹" goes back to: the country's name for a one-country trip, else the trip's title. */
+  const back =
+    countries.length === 1 && countries[0]
+      ? (getPlaceName(countries[0])?.[locale] ?? trip.title)
+      : trip.title;
   const status = tripStatus(trip, today);
   const change = async (changes: Partial<Trip>) => {
     const result = editTrip(trip, changes, new Date());
@@ -75,13 +91,58 @@ export default function TripSectionScreen() {
     memories: messages.trips.memories,
     places: messages.trips.placesTitle,
     weather: messages.weather.title,
+    flight: '',
+    stop: '',
+    booking: '',
   };
+  const flight = s === 'flight' ? trip.flights.find((f) => f.id === item) : undefined;
+  const stop = s === 'stop' ? trip.stops.find((x) => x.id === item) : undefined;
+  const booking =
+    s === 'booking' ? (trip.reservations ?? []).find((r) => r.id === item) : undefined;
+  const pageTitle = flight
+    ? `${flight.from} → ${flight.to}`
+    : stop
+      ? (stop.place ?? getPlaceName(stop.countryCode)?.[locale] ?? stop.countryCode)
+      : booking
+        ? booking.name
+        : s
+          ? titles[s]
+          : trip.title;
+  /** ⋯ on a flight or a booking (designs): Düzenle opens its list page; Sil asks nothing, undo. */
+  const itemMenu =
+    flight || booking
+      ? () =>
+          showMenu(pageTitle, undefined, [
+            {
+              text: messages.trips.edit,
+              onPress: () => openSection(trip.id, flight ? 'route' : 'bookings'),
+            },
+            {
+              text: messages.trips.remove,
+              style: 'destructive',
+              onPress: () => {
+                const before = flight ? trip.flights : (trip.reservations ?? []);
+                void change(
+                  flight
+                    ? { flights: trip.flights.filter((f) => f.id !== flight.id) }
+                    : {
+                        reservations: (trip.reservations ?? []).filter((r) => r.id !== booking?.id),
+                      },
+                ).then((ok) => {
+                  if (ok) router.back();
+                  void before;
+                });
+              },
+            },
+            { text: messages.trips.cancel, style: 'cancel' },
+          ])
+      : undefined;
 
   const body = (() => {
     switch (s) {
       case 'budget':
         return (
-          <SpendingCard
+          <BudgetPage
             expenses={trip.expenses}
             currencies={[
               ...new Set(
@@ -124,7 +185,14 @@ export default function TripSectionScreen() {
       case 'documents':
         return <DocumentsCard tripId={trip.id} onRemoved={undoable} />;
       case 'route':
-        return <RouteCard trip={trip} addStop={0} onChange={change} onRemoved={undoable} />;
+        return (
+          <RouteCard
+            trip={trip}
+            addStop={add === 'stop' ? 1 : 0}
+            onChange={change}
+            onRemoved={undoable}
+          />
+        );
       case 'memories':
         return (
           <MemoriesCard
@@ -133,15 +201,32 @@ export default function TripSectionScreen() {
             start={tripSpan(trip).start}
             upcoming={status === 'upcoming'}
             memories={memoriesOfTrip(trip, memories, trips)}
-            initiallyAdding={false}
+            initiallyAdding={memory === 'new'}
             onSave={saveMemory}
             onRemove={removeMemoryWithUndo}
           />
         );
       case 'places':
-        return <TripPlaces countries={tripCountries(trip)} />;
+        return <PlacesPage countries={tripCountries(trip)} />;
       case 'weather':
         return <WeatherCard trip={trip} today={today} />;
+      case 'flight':
+        return flight ? <FlightDetail flight={flight} /> : null;
+      case 'stop':
+        return stop ? (
+          <StopDetail
+            trip={trip}
+            stop={stop}
+            memories={memoriesOfTrip(trip, memories, trips).filter(
+              (m) =>
+                m.countryCode === stop.countryCode &&
+                (!m.places || !stop.place || m.places === stop.place),
+            )}
+            onAddMemory={() => openSection(trip.id, 'memories', '&memory=new')}
+          />
+        ) : null;
+      case 'booking':
+        return booking ? <BookingDetail booking={booking} today={today} /> : null;
       default:
         return null;
     }
@@ -149,7 +234,40 @@ export default function TripSectionScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: s ? titles[s] : trip.title }} />
+      {/* The design's sub-page header: "‹ Japonya" as a pill, the page's name in the middle. */}
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={back}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace(`/trip/${trip.id}`))}
+          style={[styles.back, { backgroundColor: colors.surface, shadowColor: colors.primary }]}
+        >
+          <Icon name="chevron-left" size={16} color={colors.accentText} />
+          <Text style={[styles.backText, { color: colors.accentText }]} numberOfLines={1}>
+            {back}
+          </Text>
+        </Pressable>
+        <Text
+          style={[styles.title, { color: colors.accentText }]}
+          accessibilityRole="header"
+          numberOfLines={1}
+        >
+          {pageTitle}
+        </Text>
+        {itemMenu ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={format(messages.trips.actions, { item: pageTitle })}
+            onPress={itemMenu}
+            style={[styles.more, { backgroundColor: colors.surface, shadowColor: colors.primary }]}
+          >
+            <Icon name="more-horiz" size={18} color={colors.accentText} />
+          </Pressable>
+        ) : (
+          <View style={styles.side} />
+        )}
+      </View>
       <CardOnOwnPage.Provider value>{body}</CardOnOwnPage.Provider>
       {undo ? (
         <View style={styles.toast}>
@@ -160,7 +278,37 @@ export default function TripSectionScreen() {
   );
 }
 
-const styles = StyleSheet.create({ toast: { marginTop: nativeSpacing.sm } });
+const styles = StyleSheet.create({
+  toast: { marginTop: nativeSpacing.sm },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  back: {
+    height: 36,
+    maxWidth: 140,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  backText: nativeTextStyles.labelMd,
+  title: { ...nativeTextStyles.titleMd, flex: 1, textAlign: 'center' },
+  side: { width: 36 },
+  more: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+});
 
 /** A crash on this screen shows the friendly crash page instead of a red screen. */
 export { CrashScreen as ErrorBoundary } from '../../../src/CrashScreen';

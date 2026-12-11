@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { checkedMonth, money, useMarks, useMemories, useRatings, useTrips } from '@postcards/app';
 import {
@@ -122,6 +123,13 @@ export default function CountryScreen() {
     }
     return undefined;
   };
+  const rateDate = rates
+    ? new Date(`${rates.date}T12:00:00Z`).toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      })
+    : undefined;
   /** "JPY (¥)": the code with its sign, from the money format. */
   const currencyName = (c: string) => {
     const sign = money(locale, 0, c, 0).replace(/[\d\s.,]/g, '');
@@ -211,7 +219,11 @@ export default function CountryScreen() {
               resizeMode="cover"
               accessibilityIgnoresInvertColors
             />
-            <View style={styles.shade} />
+            <LinearGradient
+              colors={['transparent', 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.55)']}
+              locations={[0, 0.5, 1]}
+              style={StyleSheet.absoluteFill}
+            />
             <Pressable
               accessibilityRole="link"
               onPress={() => facts.photo && void Linking.openURL(facts.photo.page)}
@@ -304,6 +316,9 @@ export default function CountryScreen() {
                     {facts.currencies.map(rateLine).filter(Boolean).length ? (
                       <Text style={[styles.small, { color: colors.textMuted }]}>
                         {facts.currencies.map(rateLine).filter(Boolean).join(', ')}
+                        {rateDate
+                          ? ` · ${format(messages.facts.rateNote, { date: rateDate })}`
+                          : ''}
                       </Text>
                     ) : null}
                   </>,
@@ -582,14 +597,7 @@ const styles = StyleSheet.create({
   hero: { borderRadius: 20, overflow: 'hidden' },
   photoWrap: { height: 192 },
   photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  shade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '45%',
-    backgroundColor: 'rgba(0,0,0,0.28)',
-  },
+
   credit: { position: 'absolute', right: 12, bottom: 10, maxWidth: '80%' },
   creditText: { ...nativeTextStyles.labelSm, color: 'rgba(255,255,255,0.9)' },
   heroBody: { padding: 16, gap: 12 },

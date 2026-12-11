@@ -37,7 +37,10 @@ export function TripPlaces({
   country,
   title,
   editable = false,
+  open: alwaysOpen = false,
 }: {
+  /** Shown open, not as a card that opens (the country page, 2026-12-11). */
+  open?: boolean;
   countries: readonly CountryCode[];
   /** The card's title; the country page calls it "Listelerin". */
   title?: string;
@@ -99,7 +102,7 @@ export function TripPlaces({
   return (
     <Card
       title={title ?? messages.trips.placesTitle}
-      collapsible
+      collapsible={!alwaysOpen}
       summary={
         total
           ? format(messages.trips.placesMeta, {

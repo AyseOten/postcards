@@ -51,11 +51,22 @@ export function Card({
 }) {
   const theme = useTheme();
   const { colors } = theme;
-  if (useContext(CardOnOwnPage)) collapsible = false;
+  const ownPage = useContext(CardOnOwnPage);
+  if (ownPage) collapsible = false;
   const [openState, setOpen] = useState(!collapsible || initiallyOpen);
   const open = openState || forceOpen;
   const tinted = icon === 'checklist' || icon === 'weather';
-  const head = (
+  // On its own page the page's header already names it: only the summary and the right part.
+  const head = ownPage ? (
+    summary || right ? (
+      <View style={styles.head}>
+        <Text style={[styles.summary, styles.headText, { color: colors.textMuted }]}>
+          {summary}
+        </Text>
+        {right}
+      </View>
+    ) : null
+  ) : (
     <View style={styles.head}>
       {icon ? (
         <View
