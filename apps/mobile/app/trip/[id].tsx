@@ -189,8 +189,6 @@ export default function TripScreen() {
         style={styles.fill}
         contentContainerStyle={{ paddingBottom: insets.bottom + nativeMinTapSize * 2 }}
         keyboardShouldPersistTaps="handled"
-        // Dragging the page down closes the keyboard (2026-12-11).
-        keyboardDismissMode="interactive"
       >
         <TripCover trip={trip} height={coverHeight} onAddStop={askForStop} />
         <View

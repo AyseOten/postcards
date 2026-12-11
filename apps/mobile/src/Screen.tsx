@@ -28,8 +28,6 @@ export function Screen({
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
-      // Dragging the page down closes the keyboard (2026-12-11).
-      keyboardDismissMode="interactive"
     >
       {children}
     </ScrollView>
