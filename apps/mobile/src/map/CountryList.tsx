@@ -47,7 +47,7 @@ interface Props {
 /**
  * Search, status filters and the continents under the map (SPEC.md §5.3, the owner's Stitch
  * design for mobile). Everything on the map can be done here too, which is also the path for
- * screen readers. With "Tümü", continents with marks come first and the rest wait in one box.
+ * screen readers. With "Tümü", continents with marks come first, then the others.
  */
 export function CountryList({
   marks,
@@ -79,9 +79,13 @@ export function CountryList({
     getMarkableByContinent(continent).some((c) => byCode.has(c.code));
   const visitedIn = (continent: Continent) =>
     progress.find((p) => p.continent === continent)?.visited ?? 0;
+  // Every continent shows (owner, 2026-12-11: "kıtalar eksik"); with "Tümü", the ones with marks
+  // come first, most visited on top, then the rest in the usual order with "0/44".
   const ordered =
     filter === 'all'
-      ? CONTINENTS.filter(markedIn).sort((a, b) => visitedIn(b) - visitedIn(a))
+      ? [...CONTINENTS].sort(
+          (a, b) => Number(markedIn(b)) - Number(markedIn(a)) || visitedIn(b) - visitedIn(a),
+        )
       : [...CONTINENTS];
 
   const toggle = (continent: Continent) => {
@@ -220,8 +224,6 @@ export function CountryList({
           <Text style={[styles.body, { color: colors.textMuted }]}>{messages.list.noResults}</Text>
         )
       ) : (
-        // Only continents with marks (owner, 2026-12-11: "Henüz işaretlenmeyenler" was crowded);
-        // others are a search away.
         <View>{ordered.map(group)}</View>
       )}
     </View>
