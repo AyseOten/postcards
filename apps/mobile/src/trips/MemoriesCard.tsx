@@ -21,6 +21,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { MoreButton } from '../ui/MoreButton';
 import { showMenu } from '../ui/ActionMenu';
 
 /**
@@ -168,18 +169,12 @@ export function MemoriesCard({
               <Text style={[styles.small, { color: colors.textMuted }]}>
                 {[when(memory.date), memory.places ?? name(memory.countryCode)].join(' · ')}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={format(messages.memories.actions, {
+              <MoreButton
+                label={format(messages.memories.actions, {
                   memory: when(memory.date),
                 })}
                 onPress={() => menu(memory)}
-                hitSlop={8}
-              >
-                <Text style={[styles.body, { color: colors.textMuted }]} accessible={false}>
-                  ⋯
-                </Text>
-              </Pressable>
+              />
             </View>
             <Text style={[styles.body, { color: colors.text }]}>{memory.text}</Text>
             {memory.companions?.length ? (

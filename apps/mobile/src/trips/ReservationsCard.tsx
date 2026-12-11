@@ -22,6 +22,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { MoreButton } from '../ui/MoreButton';
 import { DateField } from '../ui/DateField';
 import { TimeField } from '../ui/TimeField';
 import { showMenu } from '../ui/ActionMenu';
@@ -159,16 +160,10 @@ export function ReservationsCard({
                   </Text>
                 ) : null}
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={format(messages.trips.actions, { item: r.name })}
+              <MoreButton
+                label={format(messages.trips.actions, { item: r.name })}
                 onPress={() => menu(r)}
-                hitSlop={8}
-              >
-                <Text style={[styles.body, { color: colors.textMuted }]} accessible={false}>
-                  ⋯
-                </Text>
-              </Pressable>
+              />
             </View>
             {r.confirmation ? (
               <Pressable

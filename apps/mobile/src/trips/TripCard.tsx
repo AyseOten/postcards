@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { formatDateRange, tripCountdown } from '@postcards/app';
 import {
+  flagEmoji,
   getPlaceName,
   tripAirports,
   tripCountries,
@@ -96,16 +97,10 @@ export function TripCard({
           </View>
           {codes.length ? (
             <View style={styles.codes}>
+              {/* Flags, not "MV" in a box (2026-12-11, the owner). */}
               {codes.slice(0, 3).map((code) => (
-                <Text
-                  key={code}
-                  style={[
-                    styles.code,
-                    { backgroundColor: colors.background, color: colors.accentText },
-                  ]}
-                  accessibilityLabel={name(code)}
-                >
-                  {code}
+                <Text key={code} style={styles.flag} accessibilityLabel={name(code)}>
+                  {flagEmoji(code) ?? code}
                 </Text>
               ))}
             </View>
@@ -165,14 +160,9 @@ const styles = StyleSheet.create({
   title: nativeTextStyles.titleMd,
   body: nativeTextStyles.bodyMd,
   small: nativeTextStyles.labelSm,
-  codes: { flexDirection: 'row', gap: nativeSpacing.xs },
-  code: {
-    ...nativeTextStyles.labelSm,
-    borderRadius: nativeRadii.sm,
-    paddingHorizontal: nativeSpacing.xs + nativeSpacing.xs / 2,
-    paddingVertical: nativeSpacing.xs / 2,
-    overflow: 'hidden',
-  },
+  // On top, not stretched down the card's height.
+  codes: { flexDirection: 'row', gap: 2, alignSelf: 'flex-start' },
+  flag: { fontSize: 22, lineHeight: 28 },
   strip: {
     flexDirection: 'row',
     alignItems: 'center',

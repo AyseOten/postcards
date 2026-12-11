@@ -13,6 +13,7 @@ import { documents } from '../repositories';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { MoreButton } from '../ui/MoreButton';
 import { showMenu } from '../ui/ActionMenu';
 
 /**
@@ -163,7 +164,14 @@ export function DocumentsCard({
               accessibilityLabel={format(t.openLabel, { name: document.name })}
               onPress={() => open(document)}
               onLongPress={() => menu(document)}
-              style={[styles.tile, { backgroundColor: colors.background }]}
+              // Shows the tap at once (2026-12-11: "seçtiğim anlaşılmadı").
+              style={({ pressed }) => [
+                styles.tile,
+                {
+                  backgroundColor: pressed ? colors.surfaceMuted : colors.background,
+                  borderColor: pressed ? colors.primary : 'transparent',
+                },
+              ]}
             >
               {uri ? (
                 <Image source={{ uri }} style={styles.thumb} accessible={false} />
@@ -177,16 +185,11 @@ export function DocumentsCard({
               <Text style={[styles.small, { color: colors.accentText }]} numberOfLines={2}>
                 {document.name}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={format(messages.trips.actions, { item: document.name })}
+              <MoreButton
+                label={format(messages.trips.actions, { item: document.name })}
                 onPress={() => menu(document)}
-                hitSlop={8}
-              >
-                <Text style={[styles.small, { color: colors.textMuted }]} accessible={false}>
-                  ⋯
-                </Text>
-              </Pressable>
+                style={styles.more}
+              />
             </Pressable>
           );
         })}
@@ -221,7 +224,9 @@ export function DocumentsCard({
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.sm },
+  more: { position: 'absolute', top: 0, right: 0 },
   tile: {
+    borderWidth: 1.5,
     width: '31%',
     minHeight: nativeMinTapSize * 2,
     alignItems: 'center',

@@ -4,7 +4,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Slot } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { localDay, newTrip, type Trip } from '@postcards/core';
-import { getMessages } from '@postcards/i18n';
+import { format, getMessages } from '@postcards/i18n';
 import TripsTab from '../app/(tabs)/trips';
 import TripScreen from '../app/trip/[id]';
 import { I18nProvider } from '../src/i18n';
@@ -120,6 +120,33 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     // Saving wrote the range without crashing (2026-12-10: the phone lacks formatRange).
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
     expect(await screen.findByText(/11\D{0,8}[–-]\s?14/)).toBeOnTheScreen();
+  });
+
+  it('deletes an undated memory from its ⋯ menu (2026-12-11)', async () => {
+    await seed({ id: 'nd', title: 'Tarihsiz Fas', stops: [{ id: 's', countryCode: 'MA' }] });
+    const at = new Date().toISOString();
+    await stores.postcards.upsert({
+      id: 'nd-m',
+      countryCode: 'MA',
+      text: 'Çarşıda kaybolduk',
+      tripId: 'nd',
+      createdAt: at,
+      updatedAt: at,
+    });
+    const alert = jest.spyOn(Alert, 'alert');
+    await open('/trip/nd');
+    await screen.findByText('Çarşıda kaybolduk');
+    await act(async () =>
+      fireEvent.press(
+        screen.getByRole('button', {
+          name: format(m.memories.actions, { memory: m.memories.undated }),
+        }),
+      ),
+    );
+    await pressAlert(alert, m.memories.remove);
+    expect((await stores.postcards.list()).some((p) => p.id === 'nd-m')).toBe(false);
+    expect(screen.queryByText('Çarşıda kaybolduk')).toBeNull();
+    alert.mockRestore();
   });
 
   it('asks before deleting a trip with memories, and undo brings both back', async () => {
