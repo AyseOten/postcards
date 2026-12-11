@@ -1,10 +1,12 @@
 import { useRef, useState, type ComponentRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import type { ScrollView } from 'react-native-gesture-handler';
 import { useMarks } from '@postcards/app';
 import { continentBox, getMapLabels, type CountryCode } from '@postcards/core';
 import { Screen } from '../../src/Screen';
 import { CountryList, type Filter } from '../../src/map/CountryList';
 import { MapCard } from '../../src/map/MapCard';
+import { UndoToast } from '../../src/map/UndoToast';
 import { ThisYear } from '../../src/map/ThisYear';
 import { TravelStats } from '../../src/map/TravelStats';
 import { useMarking } from '../../src/map/useMarking';
@@ -40,40 +42,50 @@ export default function MapTab() {
   };
 
   return (
-    <Screen ref={page} waitFor={gesture.gesture}>
-      <TravelStats marks={marks} />
-      <MapCard
-        byCode={byCode}
-        selected={selected}
-        onSelect={setSelected}
-        onChoose={choose}
-        undo={undo}
-        onUndo={undoLast}
-        onUndoDone={clear}
-        saveFailed={saveFailed}
-        mapRef={map}
-        gesture={gesture}
-        only={filter === 'all' ? undefined : filter}
-        onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
-      />
-      <CountryList
-        marks={marks}
-        byCode={byCode}
-        selected={selected}
-        onSelect={selectFromList}
-        onChoose={choose}
-        filter={filter}
-        onFilter={setFilter}
-        onContinent={(continent) => {
-          const box = continentBox(continent);
-          // The map moves, but the page stays on the list (2026-12-10, the owner).
-          if (box) map.current?.focus(box);
-        }}
-      />
-      <ThisYear
-        marks={marks}
-        onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
-      />
-    </Screen>
+    <View style={styles.page}>
+      <Screen ref={page} waitFor={gesture.gesture}>
+        <TravelStats marks={marks} />
+        <MapCard
+          byCode={byCode}
+          selected={selected}
+          onSelect={setSelected}
+          onChoose={choose}
+          saveFailed={saveFailed}
+          mapRef={map}
+          gesture={gesture}
+          only={filter === 'all' ? undefined : filter}
+          onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
+        />
+        <CountryList
+          marks={marks}
+          byCode={byCode}
+          selected={selected}
+          onSelect={selectFromList}
+          onChoose={choose}
+          filter={filter}
+          onFilter={setFilter}
+          onContinent={(continent) => {
+            const box = continentBox(continent);
+            // The map moves, but the page stays on the list (2026-12-10, the owner).
+            if (box) map.current?.focus(box);
+          }}
+        />
+        <ThisYear
+          marks={marks}
+          onSetYear={(code, year) => void saveDetails(code, { firstVisitYear: year })}
+        />
+      </Screen>
+      {/* "Geri al" floats above the tab bar, like a snackbar, wherever the page is scrolled. */}
+      {undo ? (
+        <View style={styles.snackbar} pointerEvents="box-none">
+          <UndoToast message={undo.text} onDone={clear} onUndo={undoLast} />
+        </View>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  snackbar: { position: 'absolute', left: 16, right: 16, bottom: 12 },
+});

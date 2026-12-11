@@ -140,6 +140,25 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     // Fake timers and the whole map: slow when every suite runs at once.
   }, 15_000);
 
+  it('closes the card soon after İstiyorum, and "Geri al" stays (2026-12-11)', async () => {
+    jest.useFakeTimers();
+    try {
+      await show();
+      await tapCountry('CD');
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: m.status.wishlistShort }));
+      });
+      expect(stored('CD')).toBe('wishlist');
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByRole('button', { name: m.map.closeCard })).toBeNull();
+      expect(screen.getByRole('button', { name: m.map.undo })).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('closes the country card with ✕', async () => {
     await show();
     await tapCountry('NO');
