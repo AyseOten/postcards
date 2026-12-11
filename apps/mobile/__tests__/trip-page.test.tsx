@@ -169,6 +169,44 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     alert.mockRestore();
   });
 
+  it('opens a flight and a booking from "Yolculuk" on their own pages (2026-12-11 designs)', async () => {
+    const Clipboard = jest.requireMock('expo-clipboard') as { setStringAsync: jest.Mock };
+    await seed({
+      id: 'yd',
+      title: 'Tokyo',
+      start: day(10),
+      end: day(14),
+      stops: [{ id: 's', countryCode: 'JP', place: 'Tokyo', arrival: day(10), departure: day(14) }],
+      flights: [{ id: 'f', from: 'IST', to: 'NRT', date: day(10), departTime: '01:55' }],
+      reservations: [
+        {
+          id: 'h',
+          kind: 'hotel',
+          name: 'Park Hotel Tokyo',
+          checkIn: day(10),
+          checkOut: day(14),
+          confirmation: 'JP-849201',
+        },
+      ],
+    });
+    await open('/trip/yd');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: /^IST → NRT/ })),
+    );
+    expect(await screen.findByText(m.trips.boardingPass.toLocaleUpperCase('tr'))).toBeOnTheScreen();
+    await open('/trip/yd');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: /^Park Hotel Tokyo/ })),
+    );
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: 'Onay kodunu kopyala: JP-849201' }),
+      ),
+    );
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('JP-849201');
+    expect(await screen.findByText(m.reservations.copied)).toBeOnTheScreen();
+  });
+
   it('asks before deleting a trip with memories, and undo brings both back', async () => {
     await seed({
       id: 'pt',

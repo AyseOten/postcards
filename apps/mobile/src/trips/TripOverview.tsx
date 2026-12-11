@@ -30,7 +30,17 @@ import { loadForecast } from './WeatherCard';
 
 /** Which part of the trip a tile or row opens (app/trip/section/[id]). */
 export type TripSection =
-  'budget' | 'prep' | 'bookings' | 'documents' | 'route' | 'memories' | 'places' | 'weather';
+  | 'budget'
+  | 'prep'
+  | 'bookings'
+  | 'documents'
+  | 'route'
+  | 'memories'
+  | 'places'
+  | 'weather'
+  | 'flight'
+  | 'stop'
+  | 'booking';
 
 export function openSection(tripId: string, section: TripSection, extra = '') {
   router.push(`/trip/section/${tripId}?s=${section}${extra}`);
@@ -452,7 +462,7 @@ export function JourneyList({ trip, onMap }: { trip: Trip; onMap?: () => void })
         icon: i === trip.flights.length - 1 && i > 0 ? 'flight-land' : 'flight-takeoff',
         title: `${f.from} → ${f.to}`,
         sub: [range(f.date), f.flightNumber, f.departTime].filter(Boolean).join(' · '),
-        onPress: () => openSection(trip.id, 'route'),
+        onPress: () => openSection(trip.id, 'flight', `&item=${f.id}`),
       },
     }),
   );
@@ -468,7 +478,7 @@ export function JourneyList({ trip, onMap }: { trip: Trip; onMap?: () => void })
           [range(s.arrival, s.departure), nights(s.arrival, s.departure)]
             .filter(Boolean)
             .join(' · ') || messages.trips.datesNone,
-        onPress: () => openSection(trip.id, 'route'),
+        onPress: () => openSection(trip.id, 'stop', `&item=${s.id}`),
       },
     }),
   );
@@ -498,7 +508,7 @@ export function JourneyList({ trip, onMap }: { trip: Trip; onMap?: () => void })
         ]
           .filter(Boolean)
           .join(' · '),
-        onPress: () => openSection(trip.id, 'bookings'),
+        onPress: () => openSection(trip.id, 'booking', `&item=${r.id}`),
       },
     });
   });

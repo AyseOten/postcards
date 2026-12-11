@@ -124,7 +124,7 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
         checkOut: day(3),
         checkOutTime: '11:00',
         confirmation: 'JP-849201',
-        cancelBy: day(-1),
+        cancelBy: day(2),
       },
       {
         id: 'demo-train',

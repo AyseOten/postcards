@@ -1041,6 +1041,13 @@ export const tr = {
     placesTitle: 'Yerler & alınacaklar',
     /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
     journey: 'Yolculuk',
+    /** The detail pages behind "Yolculuk" (2026-12-11 designs). */
+    boardingPass: 'Biniş kartı',
+    stopNumber: '{n}. durak',
+    arrivedBy: '{how} geldin · {route}',
+    stay: 'Konaklama',
+    editStop: 'Durağı düzenle',
+    flightsPrivate: 'Uçuşlar hiçbir paylaşım linkine girmez.',
     /** The trip's "Yerler & alınacaklar" page (2026-12-11 design). */
     listShared: '{country} listesiyle ortak',
     listSharedText: 'Burada eklediğin ve işaretlediğin her şey Keşfet’teki {country} sayfasında da görünür.',
