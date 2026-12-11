@@ -440,12 +440,14 @@ export function JourneyList({
   trip,
   onMap,
   onAddStop,
+  onAddFlight,
   onAddBooking,
 }: {
   trip: Trip;
   onMap?: () => void;
   /** Opens the add sheet right here instead of going to another page (owner, 2026-12-11). */
   onAddStop?: () => void;
+  onAddFlight?: () => void;
   onAddBooking?: () => void;
 }) {
   const { messages, locale } = useI18n();
@@ -563,6 +565,16 @@ export function JourneyList({
           <Icon name="add" size={16} color={colors.onPrimary} />
           <Text style={[styles.labelLg, { color: colors.onPrimary }]}>
             {messages.trips.addStop}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onAddFlight ?? (() => openSection(trip.id, 'route'))}
+          style={[styles.button, { backgroundColor: colors.surfaceMuted }]}
+        >
+          <Icon name="add" size={16} color={colors.accentText} />
+          <Text style={[styles.labelLg, { color: colors.accentText }]}>
+            {messages.trips.addFlight}
           </Text>
         </Pressable>
         <Pressable
@@ -690,7 +702,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actions: { flexDirection: 'row', gap: 8, paddingTop: 4 },
+  // Three buttons: they wrap to a second line on a narrow phone.
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
   button: {
     height: 36,
     flexDirection: 'row',
