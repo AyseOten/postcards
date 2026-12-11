@@ -66,8 +66,12 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }) {
   };
 }
 
-/** The route map for a trip, or undefined when it has nothing to place on the map. */
-export function tripRouteMap(trip: Trip): RouteMap | undefined {
+/**
+ * The route map for a trip, or undefined when it has nothing to place on the map. `ratio` is the
+ * box's width / height: a tall phone screen gets a tall frame, so the whole route shows instead
+ * of a crop of its middle (2026-12-11: IST → NRT showed only Central Asia).
+ */
+export function tripRouteMap(trip: Trip, ratio = 16 / 9): RouteMap | undefined {
   const stops = trip.stops.flatMap((stop, i) => {
     const p = placeOf(stop.countryCode);
     return p ? [{ code: stop.countryCode, x: p.x, y: p.y, n: i + 1 }] : [];
@@ -101,7 +105,7 @@ export function tripRouteMap(trip: Trip): RouteMap | undefined {
   const points = [...stops, ...airports.values(), ...controls];
   if (points.length === 0) return undefined;
 
-  // Frame: the route's box with room around it, at least a region's size, about 16:9.
+  // Frame: the route's box with room around it, at least a region's size, in the box's shape.
   const { height: mapHeight } = getMapViewBox();
   let minX = Math.min(...points.map((p) => p.x));
   let maxX = Math.max(...points.map((p) => p.x));
@@ -114,15 +118,19 @@ export function tripRouteMap(trip: Trip): RouteMap | undefined {
   maxY += pad;
   let width = Math.max(maxX - minX, 120);
   let height = Math.max(maxY - minY, 60);
-  const ratio = 16 / 9;
   if (width / height < ratio) width = height * ratio;
   else height = width / ratio;
   width = Math.min(width, MAP_WIDTH);
-  height = Math.min(height, mapHeight);
+  // A wide frame stays within the map; a tall one may reach past it (ocean above and below)
+  // rather than cut the route's ends.
+  if (ratio >= 1) height = Math.min(height, mapHeight);
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const x = Math.min(Math.max(cx - width / 2, 0), MAP_WIDTH - width);
-  const y = Math.min(Math.max(cy - height / 2, 0), mapHeight - height);
+  const y =
+    height > mapHeight
+      ? (mapHeight - height) / 2
+      : Math.min(Math.max(cy - height / 2, 0), mapHeight - height);
   const r = (n: number) => Math.round(n * 10) / 10;
 
   return {
