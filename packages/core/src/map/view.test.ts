@@ -102,6 +102,17 @@ describe('focusing a searched country (2026-12-08)', () => {
     expect(zoomOf(view, world, ratio)).toBeCloseTo(FOCUS_MAX_ZOOM);
   });
 
+  it('comes close to a small country like North Macedonia, deeper than the old 8× (2026-12-11)', () => {
+    // About 4.5° of 360° wide: ~12.5 units of the 1000-unit world.
+    const mk = { x: 560, y: 140, width: 12.5, height: 8 };
+    const view = fitView(mk, world, ratio);
+    expect(zoomOf(view, world, ratio)).toBeGreaterThan(8);
+    expect(view.x).toBeLessThanOrEqual(mk.x);
+    expect(view.x + view.width).toBeGreaterThanOrEqual(mk.x + mk.width);
+    expect(view.y).toBeLessThanOrEqual(mk.y);
+    expect(view.y + view.height).toBeGreaterThanOrEqual(mk.y + mk.height);
+  });
+
   it('stays inside the world near an edge', () => {
     const view = fitView({ x: 0, y: 0, width: 10, height: 10 }, world, ratio);
     expect(view.x).toBeGreaterThanOrEqual(0);

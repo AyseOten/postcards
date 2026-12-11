@@ -152,7 +152,7 @@ export function toViewBox(view: View): string {
 }
 
 /** Zoom used for a searched country: close enough to see it, never deeper than this. */
-export const FOCUS_MAX_ZOOM = 8;
+export const FOCUS_MAX_ZOOM = 16;
 
 /**
  * A view that shows `bounds` (a country's box in map units) with room around it, as large as
