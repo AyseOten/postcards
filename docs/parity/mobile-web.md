@@ -28,7 +28,7 @@ Durumlar:
 | Üst özet: ülke, dünya yüzdesi, kıta | ✅ (#197'de birimleriyle) |
 | "Bu yıl" kartı ve "Yıl seç" | ✅ |
 | "Bu yıl"daki bayrağa dokununca ülke sayfası | ⏳ Keşfet ve ülke sayfası adımı |
-| Ülke detayında pul | ⏳ Pasaport adımı (pul bileşeni orada yapılacak) |
+| Ülke detayında pul | ⏳ Keşfet ve ülke sayfası adımı (pul bileşeni `src/passport/Stamp.tsx` hazır) |
 | Ülke detayında "Anıların" ve "Ülke sayfasını aç" bağlantıları | ⏳ Keşfet ve ülke sayfası adımı |
 | Büyük kutlamalar (10. ülke, kıta tamamlandı) | ⏳ Kutlama tasarımı bekleniyor |
 | Küre görünümü | ⏳ Telefon küre tasarımı bekleniyor |
@@ -75,3 +75,18 @@ Durumlar:
 | Telefonun motorunda olmayan Intl özellikleri lint ile yakalanır | ✅ (bu PR) |
 | Tarih ve saat seçicileri uygulamanın dilinde | ✅ (#197) |
 | "⋯" menülerinde bütün seçenekler (Android'de uyarı penceresi en fazla 3 düğme gösteriyordu) | ✅ (iOS'ta sistemin alttan menüsü, Android'de bizim alttan menümüz) |
+
+## Pasaport
+
+| Web'de | Telefonda |
+|---|---|
+| Kapak: gezgin unvanı, ülke, dünya yüzdesi, kıta | ✅ (bu PR) |
+| Sayılarla: en çok gezilen kıta, son eklenen, yaşadığın ülke, hayal listesi | ✅ (bu PR) |
+| Pullar: kazanılanlar ve kilitliler, kıta filtresi, "Tüm damgaları göster" | ✅ (bu PR) |
+| Koleksiyonlar: son tamamlanan ve en yakın iki tanesi, "Tüm koleksiyonlar", eksik kıtalar | ✅ (bu PR) |
+| Favorilerin (puanlardan) | ✅ (bu PR) |
+| Pul detayı: ‹ › ile diğer pullar, durum, ilk ziyaret yılı, seyahat ve anı sayısı, kilitli pul notu | ✅ (bu PR) |
+| Pul detayında "Ülke sayfasına git" | ⏳ Keşfet ve ülke sayfası adımı |
+| Pasaportu paylaşma kartı | ⏳ Paylaşma adımı (telefonda resim üretmek gerekiyor) |
+| Pulun üstünde ülkenin kendi dilindeki adı ("ITALIA") | ➖ Telefonun motorunda (Hermes) bu dil verisi yok; büyük harfle Türkçe ad yazıyor |
+| Kutup Dairesi notu (Antarktika) | ⏳ Keşfet ve ülke sayfası adımında eklenecek |
