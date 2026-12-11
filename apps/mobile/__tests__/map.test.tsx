@@ -166,10 +166,10 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     expect(screen.getByText(/^Peru · Gittim · \d+\. ülke!$/)).toBeOnTheScreen();
   });
 
-  it('opens a continent to its countries, and keeps unmarked continents in one box', async () => {
+  it('opens a continent to its countries, and leaves out continents with no marks', async () => {
     await show();
-    expect(screen.getByText(m.list.unmarked)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /^Antarktika 0\/1$/ })).toBeOnTheScreen();
+    expect(screen.queryByText(m.list.unmarked)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Antarktika 0\/1/ })).toBeNull();
     const europe = screen.getByRole('button', { name: /^\d+ Avrupa \d+\/\d+/ });
     await act(async () => fireEvent.press(europe));
     expect(screen.getByRole('button', { name: 'Fransa: Gittim' })).toBeOnTheScreen();
