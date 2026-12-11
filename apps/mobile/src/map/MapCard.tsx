@@ -1,5 +1,6 @@
 import { useState, type RefObject } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Link } from 'expo-router';
 import {
   FIRST_VISIT_YEAR_MIN,
   flagEmoji,
@@ -320,6 +321,14 @@ export function MapCard({
                   {messages.map.panelHint}
                 </Text>
               )}
+              {/* As on the web's country card: the country's own page in Keşfet. */}
+              <Link href={`/country/${selected}`} asChild>
+                <Pressable accessibilityRole="link" style={styles.pageLink}>
+                  <Text style={[styles.label, { color: colors.accentText }]}>
+                    {messages.countryPage.open} ›
+                  </Text>
+                </Pressable>
+              </Link>
             </>
           )}
         </View>
@@ -336,6 +345,7 @@ export function MapCard({
 }
 
 const styles = StyleSheet.create({
+  pageLink: { minHeight: nativeMinTapSize, justifyContent: 'center', alignSelf: 'flex-start' },
   card: {
     borderRadius: nativeRadii.xl,
     padding: CARD_PADDING,

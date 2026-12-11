@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
 import {
   FIRST_VISIT_YEAR_MIN,
   flagEmoji,
@@ -75,14 +76,15 @@ export function ThisYear({
             </Text>
           </View>
           <View style={styles.codes}>
+            {/* A flag opens the country page, as on the web. */}
             {shown.map((code) => (
-              <Text
-                key={code}
-                style={[chip, styles.small, { color: colors.accentText }]}
-                accessibilityLabel={name(code)}
-              >
-                {flagEmoji(code) ?? code}
-              </Text>
+              <Link key={code} href={`/country/${code}`} asChild>
+                <Pressable accessibilityRole="link" accessibilityLabel={name(code)} hitSlop={4}>
+                  <Text style={[chip, styles.small, { color: colors.accentText }]}>
+                    {flagEmoji(code) ?? code}
+                  </Text>
+                </Pressable>
+              </Link>
             ))}
             {hidden > 0 ? (
               <Text
