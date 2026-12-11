@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   editPostcard,
   getPlaceName,
@@ -23,6 +22,8 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { MoreButton } from '../ui/MoreButton';
 import { showMenu } from '../ui/ActionMenu';
+import { KEYBOARD_DONE, KeyboardDone } from '../ui/KeyboardDone';
+import { MonthField } from '../ui/MonthField';
 
 /**
  * "Anılar" on the phone's trip page (the owner's Stitch design; memories are written in trips,
@@ -243,7 +244,6 @@ function MemoryForm({
   const [date, setDate] = useState(initial.date);
   const [companions, setCompanions] = useState(initial.companions ?? '');
   const [places, setPlaces] = useState(initial.places ?? '');
-  const [picking, setPicking] = useState(false);
   const [errors, setErrors] = useState<readonly FormError[]>([]);
   const monthLabel =
     date && date.length >= 7
@@ -277,31 +277,13 @@ function MemoryForm({
       <Text style={[styles.label, { color: colors.accentText }]} accessibilityRole="header">
         {title}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${messages.memories.when}: ${monthLabel}`}
-        onPress={() => setPicking((v) => !v)}
-        style={input}
-      >
-        <Text style={[styles.body, { color: colors.text }]}>
-          {messages.memories.when}: {monthLabel}
-        </Text>
-      </Pressable>
-      {picking ? (
-        <DateTimePicker
-          locale={locale}
-          value={date ? new Date(`${date.slice(0, 7)}-15T12:00:00`) : new Date()}
-          mode="date"
-          maximumDate={new Date()}
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          onChange={(event, picked) => {
-            if (Platform.OS !== 'ios') setPicking(false);
-            if (event.type === 'set' && picked) {
-              setDate(`${picked.getFullYear()}-${String(picked.getMonth() + 1).padStart(2, '0')}`);
-            }
-          }}
-        />
-      ) : null}
+      <MonthField
+        label={messages.memories.when}
+        value={date}
+        shown={monthLabel}
+        noMonth={messages.memories.noMonth}
+        onChange={setDate}
+      />
       <TextInput
         value={text}
         onChangeText={setText}
@@ -309,6 +291,7 @@ function MemoryForm({
         placeholderTextColor={colors.textPlaceholder}
         accessibilityLabel={messages.memories.text}
         multiline
+        inputAccessoryViewID={KEYBOARD_DONE}
         style={[...input, styles.multiline]}
       />
       <TextInput
@@ -327,6 +310,7 @@ function MemoryForm({
         accessibilityLabel={messages.memories.places}
         style={input}
       />
+      <KeyboardDone />
       {errors.length ? (
         <Text style={[styles.small, { color: colors.dangerText }]} accessibilityRole="alert">
           {message(errors[0] as FormError)}
