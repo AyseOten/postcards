@@ -101,10 +101,12 @@ Durumlar:
 | Karttan durum seçme; aynı duruma basınca kaldırma | ✅ (bu PR, menüden) |
 | Ülke sayfası: fotoğraf ve kaynak, durum düğmeleri, ilk ziyaret yılı | ✅ (bu PR) |
 | Kısaca: para birimi ve günlük kur, Türk pasaportu için vize ve resmî kaynak | ✅ (bu PR; para biriminin uzun adı yok, Hermes'te `Intl.DisplayNames` yok) |
-| Kısaca: Schengen başvuru istatistikleri ve kademeli vize | ⏳ Pasaportum adımıyla birlikte |
+| Kısaca: Schengen başvuru istatistikleri ve kademeli vize | ✅ (Türkçe kullananlara, web'deki gibi) |
 | Bilmen gerekenler | ✅ (bu PR, açılır kart) |
 | Listelerin: ikonlu satırlar, işaretleme, ekleme | ✅ (bu PR, seyahat kartıyla aynı bileşen) |
-| Listelerde "Önerilenler" ve rota listeleri | ⏳ Öneriler adımı |
+| Listelerde "Önerilenler" | ✅ (ülke sayfasında, açılan her türün altında) |
+| Rota listeleri | ⏳ Sonraki adım |
+| Seyahat kartında listeler: yalnızca işaretleme ve "… listelerine ekle ve düzenle ›" | ✅ (ekleme yalnızca ülke sayfasında, web'deki gibi) |
 | Senin puanların: 1–5, aynı puana basınca silinir, "N başlık daha" | ✅ (bu PR) |
 | Anıların · Seyahatlerinden, seyahatine bağlantı | ✅ (bu PR) |
 | Haritadaki ülke kartında "Ülke sayfası ›" | ✅ (bu PR) |

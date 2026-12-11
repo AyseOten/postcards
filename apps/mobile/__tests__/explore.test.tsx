@@ -137,4 +137,30 @@ describe('Country page on the phone', () => {
     );
     expect((await stores.ratings.list())[0]?.scores.food).toBe(5);
   });
+
+  it('adds to a list on the country page, from Postcards suggestions too', async () => {
+    await open('/country/PT');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${m.lists.title}`) })),
+    );
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.sections.buy}`) })),
+    );
+    await act(async () =>
+      fireEvent.press(screen.getByLabelText(format(m.curated.addItem, { item: 'Porto şarabı' }))),
+    );
+    const saved = (await stores.lists.list()).find(
+      (l) => l.countryCode === 'PT' && l.kind === 'buy',
+    );
+    expect(saved?.items.map((i) => i.name)).toContain('Porto şarabı');
+    // Added once: the suggestion leaves the chips.
+    expect(screen.queryByLabelText(format(m.curated.addItem, { item: 'Porto şarabı' }))).toBeNull();
+    expect(screen.getByRole('button', { name: `+ ${m.trips.placesAdd}` })).toBeOnTheScreen();
+  });
+
+  it('shows the Schengen numbers and the visa cascade for a Turkish reader', async () => {
+    await open('/country/DE');
+    expect(await screen.findByText(m.facts.cascadeShort)).toBeOnTheScreen();
+    expect(screen.getByText(/çok girişli/)).toBeOnTheScreen();
+  });
 });

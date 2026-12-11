@@ -56,7 +56,9 @@ describe('Ayarlar on the phone (Phase 6 spec §4)', () => {
       status: 'visited',
       createdAt: '2026-01-01T00:00:00Z',
     });
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
     await show();
     await act(async () =>
       fireEvent.press(await screen.findByRole('button', { name: tr.account.exportData })),

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Link } from 'expo-router';
 import { newId, useLists } from '@postcards/app';
 import {
   addItem,
   findList,
+  getCuratedLists,
+  isSameItemName,
   flagEmoji,
   getPlaceName,
   newList,
@@ -24,18 +27,22 @@ type PlaceKind = Exclude<ListKind, 'route'>;
 const KINDS: readonly PlaceKind[] = ['see', 'eat', 'buy'];
 
 /**
- * "Yerler & alınacaklar" on a trip, as on the web (2026-12-10): the Gezilecekler, Yenecekler and
- * Alınacaklar lists of the trip's countries; each kind opens to its items. They are edited on the
- * country page (on the phone when Keşfet comes).
+ * The Gezilecekler, Yenecekler and Alınacaklar lists, as icon rows that open to their items
+ * (2026-12-10 design). On a trip ("Yerler & alınacaklar") items are only ticked, and each country
+ * links to its page; they are added on the country page only, as on the web (owner, 2026-12-11).
+ * On the country page (`editable`) every kind is shown, with "+ Ekle" and Postcards' suggestions.
  */
 export function TripPlaces({
   countries,
   country,
   title,
+  editable = false,
 }: {
   countries: readonly CountryCode[];
   /** The card's title; the country page calls it "Listelerin". */
   title?: string;
+  /** The country page: adding and suggestions. A trip only ticks and links there. */
+  editable?: boolean;
   /** The chosen stop's country: "+ Ekle" adds to its lists. */
   country?: CountryCode;
 }) {
@@ -53,16 +60,37 @@ export function TripPlaces({
     const list = findList(lists, code, of);
     if (list) void save(toggleDone(list, itemId, new Date()));
   };
-  const add = async () => {
-    if (!target || !text.trim()) return;
+  const addTo = async (of: PlaceKind, item: { name: string; note?: string }) => {
+    if (!target) return false;
     const now = new Date();
     const list =
-      findList(lists, target, kind) ?? newList({ id: newId(), countryCode: target, kind }, now);
-    const result = addItem(list, { name: text }, newId(), now);
-    if (result.ok && (await save(result.list))) setText('');
+      findList(lists, target, of) ?? newList({ id: newId(), countryCode: target, kind: of }, now);
+    const result = addItem(list, item, newId(), now);
+    return result.ok && (await save(result.list));
+  };
+  const add = async () => {
+    if (text.trim() && (await addTo(kind, { name: text }))) setText('');
+  };
+  /** Postcards' picks for a kind, minus what is in the list already (as on the web). */
+  const suggestions = (of: PlaceKind) => {
+    if (!editable || !target) return [];
+    const list = findList(lists, target, of);
+    return (
+      getCuratedLists(target)
+        .find((c) => c.kind === of)
+        ?.items.map((item) => ({
+          name: item.name[locale],
+          ...(item.note ? { note: item.note[locale] } : {}),
+        }))
+        .filter((item) => !list?.items.some((i) => isSameItemName(i.name, item.name))) ?? []
+    );
   };
   const name = (code: CountryCode) => getPlaceName(code)?.[locale] ?? code;
-  const groups = tripPlaces(lists, countries);
+  const found = tripPlaces(lists, countries);
+  // The country page shows all three kinds, so an empty one can still be opened and filled.
+  const groups = editable
+    ? KINDS.map((k) => found.find((g) => g.kind === k) ?? { kind: k, items: [] })
+    : found;
   const total = groups.reduce((sum, g) => sum + g.items.length, 0);
   const withLists = countries.filter((code) =>
     groups.some((g) => g.items.some((i) => i.countryCode === code)),
@@ -82,8 +110,10 @@ export function TripPlaces({
       }
     >
       {/* Said plainly (2026-12-10): these are the country's lists, not a list of this trip. */}
-      <Text style={[styles.small, { color: colors.textMuted }]}>{messages.trips.placesHint}</Text>
-      {adding && target ? (
+      {editable ? null : (
+        <Text style={[styles.small, { color: colors.textMuted }]}>{messages.trips.placesHint}</Text>
+      )}
+      {!editable ? null : adding && target ? (
         <View style={styles.form}>
           <TextInput
             value={text}
@@ -133,7 +163,7 @@ export function TripPlaces({
           <Button label={`+ ${messages.trips.placesAdd}`} onPress={() => setAdding(true)} />
         </View>
       ) : null}
-      {groups.length === 0 ? (
+      {groups.length === 0 && !editable ? (
         <Text style={[styles.small, { color: colors.textMuted }]}>
           {messages.trips.placesEmpty}
         </Text>
@@ -191,10 +221,44 @@ export function TripPlaces({
                     </Pressable>
                   ))
                 : null}
+              {shown && suggestions(group.kind).length ? (
+                <View style={styles.suggestions}>
+                  <Text style={[styles.small, { color: colors.textMuted }]}>
+                    {messages.lists.suggested}
+                  </Text>
+                  <View style={styles.chips}>
+                    {suggestions(group.kind).map((item) => (
+                      <Pressable
+                        key={item.name}
+                        accessibilityRole="button"
+                        accessibilityLabel={format(messages.curated.addItem, { item: item.name })}
+                        onPress={() => void addTo(group.kind, item)}
+                        style={[styles.chip, { backgroundColor: colors.background }]}
+                      >
+                        <Text style={[styles.small, { color: colors.accentText }]}>
+                          + {item.name}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
             </View>
           );
         })
       )}
+      {/* On a trip: added and edited on each country's page (as on the web). */}
+      {editable
+        ? null
+        : countries.map((code) => (
+            <Link key={code} href={`/country/${code}`} asChild>
+              <Pressable accessibilityRole="link" style={styles.pageLink}>
+                <Text style={[styles.small, styles.underline, { color: colors.accentText }]}>
+                  {format(messages.trips.placesOpen, { country: name(code) })} ›
+                </Text>
+              </Pressable>
+            </Link>
+          ))}
     </Card>
   );
 }
@@ -236,4 +300,7 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: nativeSpacing.sm },
   left: { flexDirection: 'row' },
   done: { textDecorationLine: 'line-through' },
+  suggestions: { gap: nativeSpacing.xs, paddingStart: nativeSpacing.xl + nativeSpacing.sm },
+  pageLink: { minHeight: nativeMinTapSize - nativeSpacing.sm, justifyContent: 'center' },
+  underline: { textDecorationLine: 'underline' },
 });
