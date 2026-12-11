@@ -3,7 +3,6 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   forecastDays,
   hoursAhead,
-  siteUrl,
   summarizeForecast,
   weatherPlace,
   type ForecastStep,
@@ -15,6 +14,7 @@ import { format } from '@postcards/i18n';
 import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { weather } from '../repositories';
+import { apiUrl } from '../api';
 import { useTheme } from '../theme';
 import { Card } from '../ui/Card';
 
@@ -30,7 +30,7 @@ export async function loadForecast(
   if (cached && now.getTime() - Date.parse(cached.at) < WEATHER_FRESH_MS) return cached.steps;
   try {
     const response = await fetch(
-      siteUrl(`/api/weather?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`),
+      apiUrl(`/api/weather?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`),
     );
     if (!response.ok) throw new Error(String(response.status));
     const { steps } = (await response.json()) as { steps: ForecastStep[] };
