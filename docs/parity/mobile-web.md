@@ -132,3 +132,20 @@ Durumlar:
 | "Nasıl çalışır?" | ✅ (bu PR) |
 | Ülkesi olmayanlara "Önce haritada … işaretle" | ✅ (bu PR) |
 | Karşılaştırma linkini açınca karşılaştırma sayfası | ⏳ Linkler şimdilik web'de açılıyor; uygulama içinde açılması (deep link) sonraki adım |
+
+## Yalnızca telefonda olanlar (web'e sonra, ürün sahibi yönlendirecek)
+
+Ürün sahibinin kararı (2026-12-11): "webtekilere şimdilik dokunmayalım, farkları not edelim". Bu
+farklar bilerek açık; web'e taşınacağı zaman ürün sahibi söyler.
+
+| Telefonda | Web'de bugün | PR |
+|---|---|---|
+| Haritada "Henüz işaretlenmeyenler" kutusu yok | Liste altında duruyor | #229 |
+| Harita kartı her seçimden sonra kapanıyor; yıl beklenmiyor | Detay açık kalıyor | #238 |
+| Haritada "Geri al" çubuğu ve "N. ülke!" kutlaması yok | İkisi de var | #238 |
+| Seyahatler: "Tarihsiz" en altta, dokununca açılan bölüm | Listede yerinde | #232 |
+| Harcama satırlarında ikonlar kategori renginde | — | #233 |
+| Ekleme formları alttan açılan pencere: ikonlu kategori kutucukları (yuvarlak chip yok), Vazgeç + ✓ Kaydet (harcama, hazırlık, durak, uçuş, rezervasyon, ülke listeleri) | Sayfa içi form, chip'ler | #235 |
+| Harcama penceresinde para birimi seçici yalnızca seyahatin para birimleri + ana para birimi + EUR + USD | Tüm kurlar | #235 |
+| Havayolu: uçuş numarasından tanınır (TK → Turkish Airlines), yazarken öneri; biniş kartında "… sitesine git" | Serbest metin, bağlantı yok | #237 |
+| Tam ekran rota haritası ekranın şekline göre çerçevelenir (`tripRouteMap(trip, ratio)`) | 16:9 (web'de sorun yok) | #236 |
