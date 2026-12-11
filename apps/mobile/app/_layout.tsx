@@ -3,6 +3,15 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
+import {
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
+} from '@expo-google-fonts/plus-jakarta-sans';
+import { nativeFontFamily } from '@postcards/tokens';
 import { AppLanguage, useI18n } from '../src/i18n';
 import { preferences } from '../src/repositories';
 import { applyThemePreference, useTheme } from '../src/theme';
@@ -15,6 +24,8 @@ function Pages() {
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.surface },
+        // The brand font in the header too (2026-12-11).
+        headerTitleStyle: { fontFamily: nativeFontFamily['700'] },
         headerTintColor: colors.text,
         contentStyle: { backgroundColor: colors.background },
         headerBackTitle: messages.settings.back,
@@ -40,10 +51,20 @@ function Pages() {
 }
 
 export default function RootLayout() {
+  // The brand font, one file per weight under the names the text styles use (2026-12-11).
+  const [fontsReady, fontError] = useFonts({
+    [nativeFontFamily['400']]: PlusJakartaSans_400Regular,
+    [nativeFontFamily['500']]: PlusJakartaSans_500Medium,
+    [nativeFontFamily['600']]: PlusJakartaSans_600SemiBold,
+    [nativeFontFamily['700']]: PlusJakartaSans_700Bold,
+    [nativeFontFamily['800']]: PlusJakartaSans_800ExtraBold,
+  });
   // The theme chosen in Ayarlar, applied before the first screens settle.
   useEffect(() => {
     void preferences.getTheme().then(applyThemePreference);
   }, []);
+  // A moment on the splash screen; if a font fails, the app still opens with the system font.
+  if (!fontsReady && !fontError) return null;
   return (
     // Native gestures (the map's drag and pinch) need this root (react-native-gesture-handler).
     <GestureHandlerRootView style={styles.root}>

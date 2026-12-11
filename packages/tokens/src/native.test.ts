@@ -1,4 +1,12 @@
-import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles, px } from './native';
+import {
+  nativeMinTapSize,
+  nativeRadii,
+  nativeSpacing,
+  nativeFontFamily,
+  nativeTextStyles,
+  nativeWeight,
+  px,
+} from './native';
 import { radii, spacing, textStyles } from './scale';
 
 describe('Native tokens (Phase 6 spec §3)', () => {
@@ -24,7 +32,15 @@ describe('Native tokens (Phase 6 spec §3)', () => {
       lineHeight: 48,
       fontWeight: '800',
       letterSpacing: -0.8,
+      fontFamily: 'PlusJakartaSans-800',
     });
     expect(nativeTextStyles.bodyMd.letterSpacing).toBe(0);
+  });
+
+  it('gives every text style the brand font file of its weight (2026-12-11)', () => {
+    for (const style of Object.values(nativeTextStyles)) {
+      expect(style.fontFamily).toBe(nativeFontFamily[style.fontWeight]);
+    }
+    expect(nativeWeight('700')).toEqual({ fontWeight: '700', fontFamily: 'PlusJakartaSans-700' });
   });
 });

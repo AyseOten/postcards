@@ -4,7 +4,7 @@ import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
 import { getMapShapes, getPlaceName, type CountryCode, type Trip } from '@postcards/core';
 import { flightKm, tripRouteMap } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
-import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { nativeRadii, nativeSpacing, nativeTextStyles, nativeWeight } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     ...nativeTextStyles.labelSm,
     position: 'absolute',
     bottom: nativeSpacing.sm,
-    fontWeight: '700',
+    ...nativeWeight('700'),
     borderRadius: nativeRadii.sm,
     overflow: 'hidden',
     paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,

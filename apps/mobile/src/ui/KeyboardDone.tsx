@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { nativeMinTapSize, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { nativeMinTapSize, nativeSpacing, nativeTextStyles, nativeWeight } from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 
@@ -51,5 +51,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: nativeSpacing.md,
   },
   button: { minHeight: nativeMinTapSize, justifyContent: 'center' },
-  text: { ...nativeTextStyles.labelMd, fontWeight: '700' },
+  text: { ...nativeTextStyles.labelMd, ...nativeWeight('700') },
 });

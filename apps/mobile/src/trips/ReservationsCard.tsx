@@ -17,7 +17,13 @@ import {
   type TripStop,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import {
+  nativeMinTapSize,
+  nativeRadii,
+  nativeSpacing,
+  nativeTextStyles,
+  nativeWeight,
+} from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
@@ -403,7 +409,7 @@ const styles = StyleSheet.create({
     borderRadius: nativeRadii.lg,
     padding: nativeSpacing.sm + nativeSpacing.xs,
   },
-  passCode: { ...nativeTextStyles.titleMd, fontWeight: '800' },
+  passCode: { ...nativeTextStyles.titleMd, ...nativeWeight('800') },
   passPlane: nativeTextStyles.titleMd,
   passMeta: { ...nativeTextStyles.labelSm, flex: 1, textAlign: 'right' },
   item: {

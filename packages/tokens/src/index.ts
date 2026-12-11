@@ -20,10 +20,12 @@ export {
   type TabIconKey,
 } from './icons';
 export {
+  nativeFontFamily,
   nativeMinTapSize,
   nativeRadii,
   nativeSpacing,
   nativeTextStyles,
+  nativeWeight,
   px,
   type NativeTextStyle,
 } from './native';

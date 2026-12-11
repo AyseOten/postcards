@@ -59,3 +59,13 @@ jest.mock('expo-document-picker', () => ({
 jest.mock('expo-calendar/legacy', () => ({
   createEventInCalendarAsync: jest.fn(async () => ({ action: 'saved' })),
 }));
+
+// The brand font files (2026-12-11): nothing to draw in tests, so they count as loaded.
+jest.mock('@expo-google-fonts/plus-jakarta-sans', () => ({
+  PlusJakartaSans_400Regular: 1,
+  PlusJakartaSans_500Medium: 1,
+  PlusJakartaSans_600SemiBold: 1,
+  PlusJakartaSans_700Bold: 1,
+  PlusJakartaSans_800ExtraBold: 1,
+}));
+jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));

@@ -7,6 +7,7 @@ import {
   nativeTextStyles,
   STAMP_INKS,
   type StampInkKey,
+  nativeWeight,
 } from '@postcards/tokens';
 import { StatusIcon } from '../StatusIcon';
 import { useTheme } from '../theme';
@@ -135,11 +136,16 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     alignItems: 'center',
   },
-  top: { ...nativeTextStyles.labelSm, fontWeight: '700', alignSelf: 'flex-start', maxWidth: '70%' },
+  top: {
+    ...nativeTextStyles.labelSm,
+    ...nativeWeight('700'),
+    alignSelf: 'flex-start',
+    maxWidth: '70%',
+  },
   picture: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  code: { fontWeight: '800' },
+  code: { ...nativeWeight('800') },
   waves: { letterSpacing: -1, opacity: 0.6 },
-  name: { ...nativeTextStyles.labelSm, fontWeight: '700' },
+  name: { ...nativeTextStyles.labelSm, ...nativeWeight('700') },
   postmark: {
     position: 'absolute',
     top: 4,
@@ -149,5 +155,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     transform: [{ rotate: '-12deg' }],
   },
-  mark: { fontWeight: '700' },
+  mark: { ...nativeWeight('700') },
 });
