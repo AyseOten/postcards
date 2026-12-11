@@ -44,23 +44,53 @@ export const GLOBE_HOME = { lon: 35, lat: 39 } as const;
 const GRATICULE = geoGraticule10();
 const SPHERE = { type: 'Sphere' } as const;
 
-function projectionFor(view: GlobeView) {
+function projectionFor(view: GlobeView, quick = false) {
   const radius = (Math.min(view.width, view.height) / 2) * 0.92 * view.zoom;
-  return geoOrthographic()
-    .rotate([-view.centre.lon, -view.centre.lat])
-    .scale(radius)
-    .translate([view.width / 2, view.height / 2])
-    .clipAngle(90)
-    .precision(0.5);
+  return (
+    geoOrthographic()
+      .rotate([-view.centre.lon, -view.centre.lat])
+      .scale(radius)
+      .translate([view.width / 2, view.height / 2])
+      .clipAngle(90)
+      // Quick frames (a finger turning the globe on a phone) skip the adaptive resampling, the
+      // slowest step; the full frame follows when the finger stops (2026-12-11).
+      .precision(quick ? 0 : 0.5)
+  );
+}
+
+type Shape = (typeof GLOBE_SHAPES)[number];
+let coarse: readonly Shape[] | undefined;
+/**
+ * The shapes with about one point in four kept (rings stay closed, small rings keep at least
+ * four points): enough while the globe is turning, a quarter of the work.
+ */
+function coarseShapes(): readonly Shape[] {
+  if (coarse) return coarse;
+  const thin = (ring: readonly (readonly number[])[]) => {
+    if (ring.length <= 16) return ring;
+    const kept = ring.filter((_, i) => i % 4 === 0);
+    kept.push(ring[ring.length - 1] as readonly number[]);
+    return kept;
+  };
+  coarse = GLOBE_SHAPES.map(
+    (shape) =>
+      ({
+        ...shape,
+        polygons: (shape.polygons as unknown as (readonly (readonly number[])[])[][]).map(
+          (polygon) => polygon.map(thin),
+        ),
+      }) as unknown as Shape,
+  );
+  return coarse;
 }
 
 /** SVG paths for the globe seen from `view`. Pure; runs on web, mobile and server. */
-export function projectGlobe(view: GlobeView): GlobeFrame {
-  const projection = projectionFor(view);
-  const path = geoPath(projection).digits(1);
+export function projectGlobe(view: GlobeView, options: { quick?: boolean } = {}): GlobeFrame {
+  const projection = projectionFor(view, options.quick);
+  const path = geoPath(projection).digits(options.quick ? 0 : 1);
   const centre: [number, number] = [view.centre.lon, view.centre.lat];
   const shapes: GlobeFrame['shapes'] = [];
-  for (const shape of GLOBE_SHAPES) {
+  for (const shape of options.quick ? coarseShapes() : GLOBE_SHAPES) {
     const d = path({
       type: 'MultiPolygon',
       coordinates: shape.polygons as unknown as number[][][][],
