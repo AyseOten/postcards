@@ -83,7 +83,6 @@ export function CountryList({
     filter === 'all'
       ? CONTINENTS.filter(markedIn).sort((a, b) => visitedIn(b) - visitedIn(a))
       : [...CONTINENTS];
-  const quiet = filter === 'all' ? CONTINENTS.filter((c) => !markedIn(c)) : [];
 
   const toggle = (continent: Continent) => {
     const next = new Set(open);
@@ -221,40 +220,9 @@ export function CountryList({
           <Text style={[styles.body, { color: colors.textMuted }]}>{messages.list.noResults}</Text>
         )
       ) : (
-        <>
-          <View>{ordered.map(group)}</View>
-          {quiet.length > 0 ? (
-            <View style={[styles.quiet, { backgroundColor: colors.background }]}>
-              <Text style={[styles.small, { color: colors.textMuted }]}>
-                {messages.list.unmarked}
-              </Text>
-              <View style={styles.quietChips}>
-                {quiet.map((continent) => {
-                  const p = progress.find((x) => x.continent === continent);
-                  return (
-                    <Pressable
-                      key={continent}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        setFilter('all');
-                        onContinent(continent);
-                      }}
-                      style={[styles.quietChip, { backgroundColor: colors.surface }]}
-                    >
-                      <Text style={[styles.small, { color: colors.text }]}>
-                        {messages.continents[continent]}{' '}
-                        {format(messages.list.progress, {
-                          visited: p?.visited ?? 0,
-                          total: p?.total ?? 0,
-                        })}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          ) : null}
-        </>
+        // Only continents with marks (owner, 2026-12-11: "Henüz işaretlenmeyenler" was crowded);
+        // others are a search away.
+        <View>{ordered.map(group)}</View>
       )}
     </View>
   );
@@ -314,17 +282,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quiet: {
-    borderRadius: nativeRadii.lg,
-    padding: nativeSpacing.sm + nativeSpacing.xs,
-    gap: nativeSpacing.sm,
-  },
-  quietChips: { flexDirection: 'row', flexWrap: 'wrap', gap: nativeSpacing.sm },
-  quietChip: {
-    borderRadius: nativeRadii.base,
-    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
-    paddingVertical: nativeSpacing.xs,
-  },
+
   body: nativeTextStyles.bodyMd,
   small: nativeTextStyles.labelSm,
 });
