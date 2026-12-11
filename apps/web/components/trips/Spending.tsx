@@ -16,6 +16,7 @@ import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import { money, useMoney } from '../useMoney';
 import { RowMenu } from './RowMenu';
+import { CardTitle } from './CardTitle';
 import styles from './Trips.module.css';
 import { BusyForm } from '../BusyForm';
 
@@ -82,9 +83,11 @@ export function Spending({
   return (
     <section className={styles.card2} aria-labelledby="trip-spending">
       <div className={styles.sectionHead}>
-        <h2 id="trip-spending" className={styles.sectionTitle}>
-          {messages.trips.spending}
-        </h2>
+        <CardTitle icon="payments">
+          <h2 id="trip-spending" className={styles.sectionTitle}>
+            {messages.trips.spending}
+          </h2>
+        </CardTitle>
         {expenses.length > 0 && (
           <p className={styles.spendTotal}>
             <span className={styles.visuallyHidden}>{messages.trips.total}: </span>

@@ -9,9 +9,10 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--color-border);
+  /* A border that shows on the dark map too (2026-12-10 review). */
+  border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   box-shadow: var(--elevation-level1);
   backdrop-filter: blur(6px);
 }

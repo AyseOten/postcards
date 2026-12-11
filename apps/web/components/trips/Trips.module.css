@@ -1761,11 +1761,8 @@ a.recapFlag::after {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
-  /* The map stays in view while the stops scroll. */
-  .tripAside {
-    position: sticky;
-    inset-block-start: calc(var(--space-xl) * 3);
-  }
+  /* Not sticky (2026-12-10 feedback): a side column taller than the window could not be
+     scrolled to its end. */
 }
 
 .mapCard {

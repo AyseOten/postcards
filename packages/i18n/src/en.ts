@@ -596,6 +596,7 @@ export const en: Messages = {
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
     title: 'Documents',
+    subtitle: 'Kept on this device only · ready offline',
     add: '+ Add a document',
     adding: 'Adding…',
     /** Where a document comes from on the phone (2026-12-10). */
@@ -959,6 +960,7 @@ export const en: Messages = {
     datesMismatch: 'The dates do not match the route',
     datesOutside: 'Stops and flights are on {range}.',
     datesUpdate: 'Update the dates',
+    datesUpdated: 'The trip now runs {range}.',
     datesNone: 'No dates',
     endBeforeStart: 'The end cannot be before the start.',
     flights: 'Flights',
@@ -1016,14 +1018,13 @@ export const en: Messages = {
     placesMeta: '{count} items · {places}',
     placesEmpty:
       'No lists for these countries yet. Add places to see, eat and buy on a country page.',
-    placesHint:
-      'Your country lists: what you tick or add here also shows on the country page. For things to do before the trip, use the checklist.',
+    placesHint: 'From your country lists: what you tick here is ticked on the country page too.',
     expensesShow: 'All {count} expenses',
     placesAdd: 'Add',
     placesName: 'What to add?',
     placesKind: 'List',
     placesCountry: 'Country',
-    placesOpen: 'Open the lists for {country}',
+    placesOpen: 'Add to and edit the lists for {country}',
     legendFlight: 'Flight',
     legendGround: 'Train / road',
     recapCountries: 'This year’s countries',

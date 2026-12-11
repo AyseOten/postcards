@@ -153,7 +153,18 @@
   font-weight: var(--font-weight-strong);
 }
 
-/* An add form opened beside the tabs takes the whole row. */
+/* An add form opened beside the tabs takes the whole row, alone (2026-12-10 feedback: the flight
+   form was squeezed next to a stretched "Durak ekle"). */
 .tabActions:has(form) {
+  display: block;
   flex-basis: 100%;
+}
+
+.tabActions:has(form) > button {
+  display: none;
+}
+
+/* The opened form keeps its rows to their content (2026-12-10: "Kaydet" stretched to 116 px). */
+.tabActions > form {
+  align-content: start;
 }

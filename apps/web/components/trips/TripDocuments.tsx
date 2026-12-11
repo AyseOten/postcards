@@ -6,6 +6,8 @@ import type { DocumentsRepository } from '@postcards/data';
 import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { useLocale, useMessages } from '../I18nProvider';
+import { RowMenu } from './RowMenu';
+import { CardTitle } from './CardTitle';
 import styles from './TripDocuments.module.css';
 
 /** Images the browser can show; HEIC is kept but only downloaded. */
@@ -161,9 +163,11 @@ export function TripDocuments({
   return (
     <section className={styles.card} aria-labelledby="trip-documents">
       <div className={styles.head}>
-        <h2 id="trip-documents" className={styles.title}>
-          {t.title}
-        </h2>
+        <CardTitle icon="documents" sub={t.subtitle}>
+          <h2 id="trip-documents" className={styles.title}>
+            {t.title}
+          </h2>
+        </CardTitle>
         {repository.available && documents.length < DOCUMENTS_PER_TRIP && (
           <>
             <input
@@ -224,19 +228,17 @@ export function TripDocuments({
                   </span>
                 </span>
               </button>
-              {/* Always in reach (2026-12-10): a copy can be kept elsewhere or moved to another
-                  device, since documents stay on this one. */}
-              <button
-                type="button"
-                className={styles.tileDownload}
-                aria-label={format(t.downloadLabel, { name: d.name })}
-                title={t.download}
-                onClick={() => void download(d)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
-              </button>
+              {/* ⋯ on every row (2026-12-10 design; removing was hidden in the viewer): download,
+                  to keep a copy elsewhere since documents stay here, and remove. */}
+              <span className={styles.tileMenu}>
+                <RowMenu
+                  label={format(messages.trips.actions, { item: d.name })}
+                  items={[
+                    { label: t.download, onSelect: () => void download(d) },
+                    { label: t.remove, danger: true, onSelect: () => void remove(d) },
+                  ]}
+                />
+              </span>
             </li>
           ))}
         </ul>

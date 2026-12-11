@@ -258,8 +258,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* In a row the download sits at the end, centred. */
-.grid .tileDownload {
+/* The row's ⋯ at its end, centred. */
+.tileMenu {
+  position: absolute;
   inset-block-start: 50%;
+  inset-inline-end: var(--space-xs);
   transform: translateY(-50%);
 }

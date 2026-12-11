@@ -362,7 +362,20 @@ export function TripPage({
           <button
             type="button"
             className={styles.dateWarningButton}
-            onClick={() => void change({ start: fit.start, end: fit.end })}
+            onClick={() => {
+              // Say what changed, with undo (2026-12-10: the warning just vanished).
+              const before = { start: trip.start, end: trip.end };
+              void change({ start: fit.start, end: fit.end }).then(
+                (ok) =>
+                  ok &&
+                  setUndo({
+                    text: format(messages.trips.datesUpdated, {
+                      range: range(fit.start, fit.end) ?? '',
+                    }),
+                    run: () => void change(before),
+                  }),
+              );
+            }}
           >
             {messages.trips.datesUpdate}
           </button>
@@ -576,6 +589,7 @@ export function TripPage({
             <TripReservations
               reservations={trip.reservations ?? []}
               stops={trip.stops}
+              flights={trip.flights}
               today={today}
               onChange={(reservations) => change({ reservations })}
               onRemoved={(before, text) =>

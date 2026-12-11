@@ -1,13 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
-import { newId } from '@postcards/app';
 import {
-  addItem,
   findList,
   getPlaceName,
-  newList,
   toggleDone,
   tripPlaces,
   type CountryCode,
@@ -15,14 +11,12 @@ import {
   type TravelList,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
-import { BusyForm } from '../BusyForm';
 import { Flag } from '../Flag';
 import { KindIcon } from '../lists/KindIcon';
 import { useLocale, useMessages } from '../I18nProvider';
 import styles from './TripPlaces.module.css';
 
 type PlaceKind = Exclude<ListKind, 'route'>;
-const KINDS: readonly PlaceKind[] = ['see', 'eat', 'buy'];
 
 /**
  * "Yerler & alınacaklar" on a trip (the owner's 2026-12-10 web design): the Gezilecekler,
@@ -33,12 +27,11 @@ const KINDS: readonly PlaceKind[] = ['see', 'eat', 'buy'];
 export function TripPlaces({
   lists,
   countries,
-  country: preferred,
   onSave,
 }: {
   lists: readonly TravelList[];
   countries: readonly CountryCode[];
-  /** The chosen stop's country: where "+ Ekle" adds first. */
+  /** The chosen stop's country (kept for the phone's add; the web adds on the country page). */
   country?: CountryCode;
   onSave: (list: TravelList) => Promise<boolean>;
 }) {
@@ -51,28 +44,6 @@ export function TripPlaces({
   const withLists = countries.filter((code) =>
     groups.some((g) => g.items.some((i) => i.countryCode === code)),
   );
-  const [adding, setAdding] = useState(false);
-  const [text, setText] = useState('');
-  const [kind, setKind] = useState<PlaceKind>('see');
-  // The user's choice in the form; otherwise the chosen stop's country, which follows the tabs.
-  const [code, setCode] = useState<CountryCode>();
-  const target =
-    code && countries.includes(code)
-      ? code
-      : preferred && countries.includes(preferred)
-        ? preferred
-        : countries[0];
-
-  async function add(event: FormEvent) {
-    event.preventDefault();
-    if (!target || !text.trim()) return;
-    const now = new Date();
-    const list =
-      findList(lists, target, kind) ?? newList({ id: newId(), countryCode: target, kind }, now);
-    const result = addItem(list, { name: text }, newId(), now);
-    if (result.ok && (await onSave(result.list))) setText('');
-  }
-
   function tick(countryCode: CountryCode, kindOf: PlaceKind, itemId: string) {
     const list = findList(lists, countryCode, kindOf);
     if (list) void onSave(toggleDone(list, itemId, new Date()));
@@ -93,58 +64,7 @@ export function TripPlaces({
           {/* Said plainly (2026-12-10): these are the country's lists, not a list of this trip. */}
           <span className={styles.meta}>{t.placesHint}</span>
         </div>
-        {countries.length > 0 && !adding && (
-          <button type="button" className={styles.add} onClick={() => setAdding(true)}>
-            + {t.placesAdd}
-          </button>
-        )}
       </div>
-
-      {adding && target && (
-        <BusyForm className={styles.form} onSubmit={add} aria-label={t.placesAdd}>
-          <input
-            className={styles.input}
-            value={text}
-            maxLength={80}
-            placeholder={messages.lists.placeholder[kind]}
-            aria-label={t.placesName}
-            autoFocus
-            onChange={(event) => setText(event.target.value)}
-          />
-          <select
-            className={styles.select}
-            value={kind}
-            aria-label={t.placesKind}
-            onChange={(event) => setKind(event.target.value as PlaceKind)}
-          >
-            {KINDS.map((k) => (
-              <option key={k} value={k}>
-                {messages.lists.kinds[k]}
-              </option>
-            ))}
-          </select>
-          {countries.length > 1 && (
-            <select
-              className={styles.select}
-              value={target}
-              aria-label={t.placesCountry}
-              onChange={(event) => setCode(event.target.value as CountryCode)}
-            >
-              {countries.map((c) => (
-                <option key={c} value={c}>
-                  {name(c)}
-                </option>
-              ))}
-            </select>
-          )}
-          <button type="submit" className={styles.save} disabled={!text.trim()}>
-            {t.placesAdd}
-          </button>
-          <button type="button" className={styles.cancel} onClick={() => setAdding(false)}>
-            {t.cancel}
-          </button>
-        </BusyForm>
-      )}
 
       {groups.length === 0 ? (
         <p className={styles.meta}>{t.placesEmpty}</p>

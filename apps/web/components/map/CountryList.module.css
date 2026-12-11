@@ -444,7 +444,7 @@
 .quietTitle {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-label-sm-font-size);
+  font-size: var(--text-label-md-font-size);
   font-weight: var(--font-weight-strong);
 }
 
@@ -461,7 +461,8 @@
   gap: 4px;
   min-height: 1.75rem;
   padding: 0 var(--space-sm);
-  border: 0;
+  /* A frame says it is a button (2026-12-10 review: the chips looked inactive). */
+  border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);

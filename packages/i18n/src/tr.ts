@@ -607,6 +607,7 @@ export const tr = {
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
     title: 'Belgeler',
+    subtitle: 'Yalnızca bu cihazda saklanır · çevrimdışı hazır',
     add: '+ Belge ekle',
     adding: 'Ekleniyor…',
     /** Where a document comes from on the phone (2026-12-10). */
@@ -971,6 +972,8 @@ export const tr = {
     datesMismatch: 'Tarihler rotayla uyuşmuyor',
     datesOutside: 'Duraklar ve uçuşlar {range} arasında.',
     datesUpdate: 'Tarihleri güncelle',
+    /** After "Tarihleri güncelle" (2026-12-10: pressing it seemed to do nothing). */
+    datesUpdated: 'Seyahatin tarihleri {range} oldu.',
     datesNone: 'Tarih yok',
     endBeforeStart: 'Dönüş, gidişten önce olamaz.',
     flights: 'Uçuşlar',
@@ -1028,14 +1031,13 @@ export const tr = {
     placesMeta: '{count} kayıt · {places}',
     placesEmpty:
       'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',
-    placesHint:
-      'Ülke listelerin: burada işaretlediklerin ve eklediklerin ülke sayfasında da görünür. Seyahatten önce yapılacaklar için Hazırlık listesini kullan.',
+    placesHint: 'Ülke listelerinden: burada işaretlediğin, ülke sayfasında da işaretli olur.',
     expensesShow: '{count} harcamanın tamamı',
     placesAdd: 'Ekle',
     placesName: 'Ne eklensin?',
     placesKind: 'Liste',
     placesCountry: 'Ülke',
-    placesOpen: '{country} listelerini aç',
+    placesOpen: '{country} listelerine ekle ve düzenle',
     legendFlight: 'Uçuş',
     legendGround: 'Tren / Kara',
     recapCountries: 'Bu yılın ülkeleri',

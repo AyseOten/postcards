@@ -292,3 +292,63 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* A flight as a boarding pass (2026-12-10 web design). */
+.passes {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pass {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.passEnd {
+  display: grid;
+}
+
+.passCode {
+  color: var(--color-accent-text);
+  font-size: var(--text-headline-sm-font-size);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.passTime {
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.passLine {
+  display: flex;
+  flex: 0 1 6rem;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--stamp-blush-ink);
+}
+
+.passLine::before,
+.passLine::after {
+  content: '';
+  flex: 1;
+  border-block-start: 1px dashed var(--color-border);
+}
+
+.passMeta {
+  display: grid;
+  margin-inline-start: auto;
+  color: var(--color-text);
+  font-size: var(--text-label-md-font-size);
+  font-weight: var(--font-weight-strong);
+  text-align: end;
+}

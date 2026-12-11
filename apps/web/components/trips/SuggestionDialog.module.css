@@ -1,0 +1,15 @@
+/* The suggestion dialog's actions (2026-12-10 feedback: "Vazgeç" came first and the main
+   choice sat alone on a second row). The two choices side by side, the main one first;
+   "Vazgeç" as a quiet line under them. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  width: 100%;
+  margin-block-start: var(--space-xs);
+}
+
+.cancel {
+  composes: ghost from '../ui/Button.module.css';
+  justify-self: center;
+}

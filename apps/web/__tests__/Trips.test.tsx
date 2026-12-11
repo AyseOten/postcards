@@ -394,10 +394,9 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     const places = screen.getByRole('region', { name: m.trips.placesTitle });
     expect(places).toHaveTextContent(m.lists.sections.see);
     expect(within(places).getByText('Belém')).toBeInTheDocument();
-    expect(within(places).getByRole('link', { name: /^Portekiz listelerini aç/ })).toHaveAttribute(
-      'href',
-      '/tr/explore/pt#lists',
-    );
+    expect(
+      within(places).getByRole('link', { name: /^Portekiz listelerine ekle/ }),
+    ).toHaveAttribute('href', '/tr/explore/pt#lists');
     // Ticked here, the same list as on the country page.
     await act(async () => {
       fireEvent.click(within(places).getByRole('checkbox', { name: /Belém/ }));
@@ -408,24 +407,8 @@ describe('a trip (Phase 3 spec §5.2)', () => {
         items: expect.arrayContaining([expect.objectContaining({ name: 'Belém', done: true })]),
       }),
     );
-    // "+ Ekle": to the chosen stop's country (İspanya), in the chosen list.
-    fireEvent.click(within(places).getByRole('button', { name: `+ ${m.trips.placesAdd}` }));
-    fireEvent.change(within(places).getByRole('textbox', { name: m.trips.placesName }), {
-      target: { value: 'Pintxos' },
-    });
-    fireEvent.change(within(places).getByRole('combobox', { name: m.trips.placesKind }), {
-      target: { value: 'eat' },
-    });
-    await act(async () => {
-      fireEvent.click(within(places).getByRole('button', { name: m.trips.placesAdd }));
-    });
-    expect(lists.upsert).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        countryCode: 'ES',
-        kind: 'eat',
-        items: [expect.objectContaining({ name: 'Pintxos', done: false })],
-      }),
-    );
+    // Adding happens on the country page only (2026-12-10: two add boxes were confusing).
+    expect(within(places).queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('shows the memories from its countries and dates', async () => {
@@ -503,6 +486,13 @@ describe('a trip (Phase 3 spec §5.2)', () => {
     });
     expect(repository.upsert).toHaveBeenLastCalledWith(
       expect.objectContaining({ start: day(12), end: day(14) }),
+    ); // It says what changed, and undo puts the old dates back (2026-12-10).
+    expect(screen.getByText(/^Seyahatin tarihleri .+ oldu\.$/)).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.map.undo }));
+    });
+    expect(repository.upsert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ start: day(2), end: day(4) }),
     );
   });
 

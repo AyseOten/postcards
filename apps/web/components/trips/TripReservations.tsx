@@ -10,6 +10,7 @@ import {
   RESERVATIONS_MAX,
   type Reservation,
   type ReservationKind,
+  type Flight,
   type TripStop,
 } from '@postcards/core';
 import { format } from '@postcards/i18n';
@@ -18,6 +19,7 @@ import { newId } from '@postcards/app';
 import { useLocale, useMessages } from '../I18nProvider';
 import { TimeField } from '../TimeField';
 import { RowMenu } from './RowMenu';
+import { CardTitle } from './CardTitle';
 import styles from './TripReservations.module.css';
 import { BusyForm } from '../BusyForm';
 
@@ -42,12 +44,15 @@ export function mapsLink(address: string) {
 export function TripReservations({
   reservations,
   stops,
+  flights = [],
   today,
   onChange,
   onRemoved,
 }: {
   reservations: readonly Reservation[];
   stops: readonly TripStop[];
+  /** The trip's flights, shown as boarding passes (edited in Rota). */
+  flights?: readonly Flight[];
   /** "YYYY-MM-DD" */
   today: string;
   onChange: (reservations: Reservation[]) => Promise<boolean>;
@@ -120,15 +125,49 @@ export function TripReservations({
   return (
     <section className={styles.card} aria-labelledby="trip-reservations">
       <div className={styles.head}>
-        <h2 id="trip-reservations" className={styles.title}>
-          {t.title}
-        </h2>
-        {reservations.length > 0 && (
-          <span className={styles.count}>
-            {format(messages.trips.reservationsCount, { count: reservations.length })}
-          </span>
-        )}
+        <CardTitle
+          icon="bookings"
+          sub={
+            reservations.length > 0
+              ? format(messages.trips.reservationsCount, { count: reservations.length })
+              : undefined
+          }
+        >
+          <h2 id="trip-reservations" className={styles.title}>
+            {t.title}
+          </h2>
+        </CardTitle>
       </div>
+
+      {/* The trip's dated flights as boarding passes (2026-12-10 web design); they are edited in
+          Rota. */}
+      {flights.filter((f) => f.date).length > 0 && (
+        <ul className={styles.passes}>
+          {flights
+            .filter((f) => f.date)
+            .map((f) => (
+              <li key={f.id} className={styles.pass}>
+                <span className={styles.passEnd}>
+                  <span className={styles.passCode}>{f.from}</span>
+                  {f.departTime && <span className={styles.passTime}>{f.departTime}</span>}
+                </span>
+                <span className={styles.passLine} aria-hidden="true">
+                  ✈
+                </span>
+                <span className={styles.passEnd}>
+                  <span className={styles.passCode}>{f.to}</span>
+                  {f.arriveTime && <span className={styles.passTime}>{f.arriveTime}</span>}
+                </span>
+                <span className={styles.passMeta}>
+                  {[f.flightNumber?.replace(/^([A-Z]+)(\d)/, '$1 $2'), f.date && day(f.date)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  {f.airline && <span className={styles.passTime}>{f.airline}</span>}
+                </span>
+              </li>
+            ))}
+        </ul>
+      )}
 
       {sorted.length === 0 && editing === undefined && <p className={styles.empty}>{t.empty}</p>}
 

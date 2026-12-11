@@ -100,7 +100,11 @@ describe('Belgeler on a trip (Phase 3.5 spec §5.4)', () => {
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined);
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Otel.pdf belgesini indir' }));
+      // The row's ⋯ menu (2026-12-10 design): İndir and Sil.
+      fireEvent.click(screen.getByRole('button', { name: 'Otel.pdf için seçenekler' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: m.documents.download }));
     });
     expect(file).toHaveBeenCalled();
     expect(click).toHaveBeenCalled();
