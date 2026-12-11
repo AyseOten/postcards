@@ -81,6 +81,14 @@ export function BudgetPage({
     activity: `${colors.textMuted}66`,
     other: colors.border,
   };
+  /** The row icons in their bar colours, on a light tint of it (owner, 2026-12-11). */
+  const ink: Record<ExpenseCategory, string> = {
+    ...color,
+    activity: colors.textMuted,
+    other: colors.textMuted,
+  };
+  const tint = (category: ExpenseCategory) =>
+    category === 'other' ? colors.background : `${ink[category]}22`;
   /** The sheet's segmented row: the trip's currencies, home, EUR and USD (Stitch design). */
   const sheetCurrencies = useMemo(
     () => [...new Set([...currencies, home, 'EUR', 'USD'])],
@@ -209,8 +217,8 @@ export function BudgetPage({
                     : null,
                 ]}
               >
-                <View style={[styles.rowIcon, { backgroundColor: colors.background }]}>
-                  <Icon name={ICON[expense.category]} size={16} color={colors.accentText} />
+                <View style={[styles.rowIcon, { backgroundColor: tint(expense.category) }]}>
+                  <Icon name={ICON[expense.category]} size={16} color={ink[expense.category]} />
                 </View>
                 <View style={styles.grow}>
                   <Text style={[styles.body, { color: colors.accentText }]} numberOfLines={1}>

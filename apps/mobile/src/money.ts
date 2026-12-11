@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { defaultHomeCurrency } from '@postcards/app';
-import { siteUrl, type Rates } from '@postcards/core';
+import type { Rates } from '@postcards/core';
+import { apiUrl } from './api';
 import { useI18n } from './i18n';
 import { preferences, rates as ratesRepo } from './repositories';
 
@@ -17,7 +18,7 @@ export function useMoney() {
     let active = true;
     void preferences.getHomeCurrency().then((code) => active && code && setHome(code));
     void ratesRepo.get().then((saved) => active && saved && setRates((r) => r ?? saved));
-    fetch(siteUrl('/api/rates'))
+    fetch(apiUrl('/api/rates'))
       .then((response) => (response.ok ? (response.json() as Promise<Rates>) : undefined))
       .then((fresh) => {
         if (!active || !fresh?.date || !fresh.perEuro) return;

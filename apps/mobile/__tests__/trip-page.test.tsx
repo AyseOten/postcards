@@ -264,7 +264,13 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     });
     const alert = jest.spyOn(Alert, 'alert');
     await open('/trips');
-    // The marked country is a "Tarihsiz" card with "Tarih ekle" (2026-12-11 design).
+    // The marked country is a "Tarihsiz" card with "Tarih ekle" (2026-12-11 design), in the
+    // section at the bottom that opens with a tap.
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.trips.undated}, `) }),
+      ),
+    );
     await act(async () =>
       fireEvent.press(
         await screen.findByRole('button', { name: `Almanya: ${m.trips.suggestionDates}` }),
