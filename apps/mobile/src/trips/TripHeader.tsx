@@ -18,6 +18,7 @@ import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens'
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
+import { Sheet, SheetActions } from '../ui/Sheet';
 import { DateRangeField } from '../ui/DateField';
 
 const TURKISH_CITY: Readonly<Record<string, string>> = { Istanbul: 'İstanbul', Izmir: 'İzmir' };
@@ -118,7 +119,19 @@ export function TripHeader({
       )}
 
       {editingDates ? (
-        <View style={styles.form}>
+        <Sheet
+          visible
+          title={messages.trips.addDates}
+          onClose={() => onEditDates(false)}
+          actions={
+            <SheetActions
+              cancelLabel={messages.trips.cancel}
+              onCancel={() => onEditDates(false)}
+              saveLabel={messages.trips.save}
+              onSave={() => onSaveDates(draft)}
+            />
+          }
+        >
           <DateRangeField
             startLabel={messages.trips.start}
             endLabel={messages.trips.end}
@@ -127,11 +140,7 @@ export function TripHeader({
             onChange={setDraft}
             clearLabel={messages.trips.clearDate}
           />
-          <View style={styles.buttons}>
-            <Button label={messages.trips.cancel} onPress={() => onEditDates(false)} />
-            <Button label={messages.trips.save} kind="primary" onPress={() => onSaveDates(draft)} />
-          </View>
-        </View>
+        </Sheet>
       ) : !start ? (
         <View style={styles.left}>
           <Button label={`+ ${messages.trips.addDates}`} onPress={() => onEditDates(true)} />

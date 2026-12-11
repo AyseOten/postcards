@@ -285,7 +285,30 @@ function ItemEditor({
   const [note, setNote] = useState(item.note ?? '');
   const input = [styles.input, { backgroundColor: colors.background, color: colors.text }];
   return (
-    <View style={styles.form} accessibilityLabel={format(t.editTitle, { item: item.text })}>
+    <Sheet
+      visible
+      title={format(t.editTitle, { item: item.text })}
+      onClose={onCancel}
+      actions={
+        <SheetActions
+          cancelLabel={messages.trips.cancel}
+          onCancel={onCancel}
+          saveLabel={messages.trips.save}
+          disabled={!text.trim()}
+          onSave={() => {
+            const { due: _due, note: _note, ...rest } = item;
+            void _due;
+            void _note;
+            return onSave({
+              ...rest,
+              text: text.trim(),
+              ...(due ? { due } : {}),
+              ...(note.trim() ? { note: note.trim() } : {}),
+            });
+          }}
+        />
+      }
+    >
       <TextInput
         value={text}
         onChangeText={setText}
@@ -306,26 +329,7 @@ function ItemEditor({
         accessibilityLabel={t.noteLabel}
         style={input}
       />
-      <View style={styles.buttons}>
-        <Button label={messages.trips.cancel} onPress={onCancel} />
-        <Button
-          label={messages.trips.save}
-          kind="primary"
-          disabled={!text.trim()}
-          onPress={() => {
-            const { due: _due, note: _note, ...rest } = item;
-            void _due;
-            void _note;
-            return onSave({
-              ...rest,
-              text: text.trim(),
-              ...(due ? { due } : {}),
-              ...(note.trim() ? { note: note.trim() } : {}),
-            });
-          }}
-        />
-      </View>
-    </View>
+    </Sheet>
   );
 }
 
