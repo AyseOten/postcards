@@ -22,7 +22,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
-import { DateField } from '../ui/DateField';
+import { DateField, DateRangeField } from '../ui/DateField';
 import { TimeField } from '../ui/TimeField';
 import { showMenu } from '../ui/ActionMenu';
 
@@ -334,16 +334,15 @@ function ReservationForm({
           ))}
         </View>
       ) : null}
-      <DateField
-        label={hotel ? t.checkIn : t.start}
-        value={checkIn}
-        onChange={setCheckIn}
-        clearLabel={messages.trips.clearDate}
-      />
-      <DateField
-        label={hotel ? t.checkOut : t.end}
-        value={checkOut}
-        onChange={setCheckOut}
+      <DateRangeField
+        startLabel={hotel ? t.checkIn : t.start}
+        endLabel={hotel ? t.checkOut : t.end}
+        start={checkIn}
+        end={checkOut}
+        onChange={(range) => {
+          setCheckIn(range.start);
+          setCheckOut(range.end);
+        }}
         clearLabel={messages.trips.clearDate}
       />
       <View style={styles.times}>

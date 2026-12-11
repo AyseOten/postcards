@@ -31,7 +31,7 @@ import { useMoney } from '../../src/money';
 import { TripCard } from '../../src/trips/TripCard';
 import { YearRecap } from '../../src/trips/YearRecap';
 import { Button } from '../../src/ui/Button';
-import { RangeCalendar } from '../../src/ui/RangeCalendar';
+import { DateRangeField } from '../../src/ui/DateField';
 import { SearchField } from '../../src/ui/SearchField';
 import { showMenu } from '../../src/ui/ActionMenu';
 
@@ -203,7 +203,14 @@ export default function TripsTab() {
             labelOf={(c) => c.name[locale]}
             onChoose={(c) => setCountry(c.code)}
           />
-          <RangeCalendar start={dates.start} end={dates.end} onChange={setDates} />
+          <DateRangeField
+            startLabel={messages.trips.start}
+            endLabel={messages.trips.end}
+            start={dates.start}
+            end={dates.end}
+            onChange={setDates}
+            clearLabel={messages.trips.clearDate}
+          />
           <View style={styles.formButtons}>
             <Pressable
               accessibilityRole="button"

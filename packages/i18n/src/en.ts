@@ -21,6 +21,10 @@ export const en: Messages = {
     unmarked: 'Not marked',
     placeLabel: '{place}, {status}',
     panelHint: 'Pick a status; tap the selected one again to remove it.',
+    /** After a year is picked on the phone's country card, before it closes (2026-12-11). */
+    yearSaved: '{year} saved',
+    yearCleared: 'Year removed',
+    closeCard: 'Close the card',
     change: 'Change',
     hintMouse: 'Click a country and pick its status',
     hintTouch: 'Tap a country and pick its status',
@@ -962,6 +966,11 @@ export const en: Messages = {
     datesUpdate: 'Update the dates',
     datesUpdated: 'The trip now runs {range}.',
     datesNone: 'No dates',
+    /** The phone's calendar says what the next tap picks (2026-12-11). */
+    pickStart: 'Pick the first day',
+    pickEnd: 'Pick the last day',
+    /** Closes the number keyboard, which has no return key on iPhone (2026-12-11). */
+    keyboardDone: 'Done',
     endBeforeStart: 'The end cannot be before the start.',
     flights: 'Flights',
     noFlights: 'No flights yet.',

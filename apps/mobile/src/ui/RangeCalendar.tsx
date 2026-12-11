@@ -7,6 +7,17 @@ import { useTheme } from '../theme';
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
+/** "Paz 22 Ara 2026": a day with its weekday, in the app's language (2026-12-11). */
+export function dayLabel(locale: string, day: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
 /**
  * One calendar for a trip's dates (2026-12-10, the owner: pick the start, then the end, with the
  * days between shown; the phone's picker opened again on today for the end, and in English).
@@ -17,12 +28,15 @@ export function RangeCalendar({
   start,
   end,
   onChange,
+  single = false,
 }: {
   start: string | undefined;
   end: string | undefined;
   onChange: (range: { start?: string; end?: string }) => void;
+  /** One day only: every tap picks it. */
+  single?: boolean;
 }) {
-  const { locale } = useI18n();
+  const { locale, messages } = useI18n();
   const { colors } = useTheme();
   const first = start ?? end;
   const today = new Date();
@@ -61,7 +75,7 @@ export function RangeCalendar({
       return { y: y + Math.floor(next / 12), m: ((next % 12) + 12) % 12 };
     });
   const tap = (day: string) => {
-    if (!start || (start && end)) onChange({ start: day });
+    if (single || !start || (start && end)) onChange({ start: day });
     else if (day < start) onChange({ start: day });
     else onChange({ start, end: day });
   };
@@ -91,6 +105,11 @@ export function RangeCalendar({
           <Text style={[styles.title, { color: colors.accentText }]}>›</Text>
         </Pressable>
       </View>
+      {single ? null : (
+        <Text style={[styles.hint, { color: colors.textMuted }]} accessibilityLiveRegion="polite">
+          {start && !end ? messages.trips.pickEnd : messages.trips.pickStart}
+        </Text>
+      )}
       <View style={styles.week}>
         {weekdays.map((w, i) => (
           <Text key={i} style={[styles.cellText, styles.cell, { color: colors.textMuted }]}>
@@ -146,4 +165,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cellText: { ...nativeTextStyles.bodyMd, textAlign: 'center' },
+  hint: { ...nativeTextStyles.labelSm, textAlign: 'center' },
 });

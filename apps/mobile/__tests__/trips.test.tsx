@@ -114,6 +114,9 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
       fireEvent.changeText(screen.getByLabelText(m.trips.firstStop), 'Avustur'),
     );
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Avusturya/ })));
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.start}: `) })),
+    );
     const days = screen.getAllByRole('button', { name: /^\d{1,2} \S+ \d{4}$/ });
     await act(async () => fireEvent.press(days.at(-3) as never));
     await act(async () => fireEvent.press(days.at(-1) as never));

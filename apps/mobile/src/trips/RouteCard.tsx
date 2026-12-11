@@ -24,7 +24,7 @@ import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
-import { DateField } from '../ui/DateField';
+import { DateField, DateRangeField } from '../ui/DateField';
 import { SearchField } from '../ui/SearchField';
 import { TimeField } from '../ui/TimeField';
 import { showMenu } from '../ui/ActionMenu';
@@ -326,16 +326,15 @@ function StopForm({
         maxLength={STOP_PLACE_MAX_LENGTH}
         style={[styles.input, { backgroundColor: colors.background, color: colors.text }]}
       />
-      <DateField
-        label={messages.trips.arrival}
-        value={arrival}
-        onChange={setArrival}
-        clearLabel={messages.trips.clearDate}
-      />
-      <DateField
-        label={messages.trips.departure}
-        value={departure}
-        onChange={setDeparture}
+      <DateRangeField
+        startLabel={messages.trips.arrival}
+        endLabel={messages.trips.departure}
+        start={arrival}
+        end={departure}
+        onChange={(range) => {
+          setArrival(range.start);
+          setDeparture(range.end);
+        }}
         clearLabel={messages.trips.clearDate}
       />
       <Text style={[styles.label, { color: colors.text }]}>{messages.trips.transport}</Text>
