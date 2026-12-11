@@ -140,11 +140,11 @@ describe('Country page on the phone', () => {
 
   it('adds to a list on the country page, from Postcards suggestions too', async () => {
     await open('/country/PT');
+    // The lists are open on the page; the kind boxes open with a tap.
     await act(async () =>
-      fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${m.lists.title}`) })),
-    );
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.sections.buy}`) })),
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.lists.sections.buy}`) }),
+      ),
     );
     await act(async () =>
       fireEvent.press(screen.getByLabelText(format(m.curated.addItem, { item: 'Porto şarabı' }))),
@@ -153,9 +153,20 @@ describe('Country page on the phone', () => {
       (l) => l.countryCode === 'PT' && l.kind === 'buy',
     );
     expect(saved?.items.map((i) => i.name)).toContain('Porto şarabı');
-    // Added once: the suggestion leaves the chips.
+    // Added once: the suggestion leaves the chips and the item shows in the box.
     expect(screen.queryByLabelText(format(m.curated.addItem, { item: 'Porto şarabı' }))).toBeNull();
-    expect(screen.getByRole('button', { name: `+ ${m.trips.placesAdd}` })).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Porto şarabı' })).toBeOnTheScreen();
+    // "Ekle" adds one of the user's own.
+    await act(async () =>
+      fireEvent.press(
+        screen.getByRole('button', { name: format(m.lists.addTo, { country: 'Portekiz' }) }),
+      ),
+    );
+    await act(async () =>
+      fireEvent.changeText(screen.getByPlaceholderText(m.lists.placeholder.see), 'Pastel de nata'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.curated.add })));
+    expect(await screen.findByRole('checkbox', { name: 'Pastel de nata' })).toBeOnTheScreen();
   });
 
   it('shows the Schengen numbers and the visa cascade for a Turkish reader', async () => {
