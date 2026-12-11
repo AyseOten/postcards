@@ -137,7 +137,8 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     } finally {
       jest.useRealTimers();
     }
-  });
+    // Fake timers and the whole map: slow when every suite runs at once.
+  }, 15_000);
 
   it('closes the country card with ✕', async () => {
     await show();

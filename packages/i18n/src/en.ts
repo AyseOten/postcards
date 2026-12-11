@@ -592,6 +592,9 @@ export const en: Messages = {
     arriveTime: 'Arrival time',
     terminal: 'Terminal',
     gate: 'Gate',
+    seat: 'Seat',
+    pnr: 'Booking code (PNR)',
+    pnrShort: 'PNR',
     terminalShort: 'Terminal {value}',
     gateShort: 'Gate {value}',
     localTimes: 'Times are local at each airport.',
@@ -599,6 +602,8 @@ export const en: Messages = {
   },
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
+    pageTitle: 'Tickets and QR codes',
+    addShort: 'Add tickets & QR',
     title: 'Documents',
     subtitle: 'Kept on this device only · ready offline',
     add: '+ Add a document',
@@ -884,7 +889,8 @@ export const en: Messages = {
       'A checklist, bookings, documents and the weather',
       'Memories, spending and a yearly recap',
     ],
-    emptyHint: 'Countries you mark "Visited" on the map show up here as suggestions; one tap turns them into a trip.',
+    emptyHint:
+      'Countries you mark "Visited" on the map show up here as suggestions; one tap turns them into a trip.',
     suggest: 'Add your last visit, {country}, as a trip?',
     suggestAdd: 'Add',
     countdown: '{count} days to go',
@@ -1024,6 +1030,27 @@ export const en: Messages = {
     photoCredit: 'Photo: {author} · {licence}',
     /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
     placesTitle: 'Places & things to buy',
+    /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
+    journey: 'Journey',
+    /** The detail pages behind "Journey" (2026-12-11 designs). */
+    boardingPass: 'Boarding pass',
+    stopNumber: 'Stop {n}',
+    arrivedBy: 'By {how} · {route}',
+    stay: 'Stay',
+    editStop: 'Edit the stop',
+    flightsPrivate: 'Flights never go into a share link.',
+    /** The trip's "Places & to buy" page (2026-12-11 design). */
+    listShared: 'Shared with your {country} list',
+    listSharedText: 'Whatever you add or tick here also shows on the {country} page in Explore.',
+    listCount: '{count} items · {done} done',
+    listEmpty: 'Nothing here yet',
+    listGoTo: 'Go to the {country} page',
+    listAdd: 'Add to your {country} list',
+    listQuick: 'Quick suggestions',
+    spendingTotal: 'Total spent · {count} items',
+    seeOnMap: 'See on map',
+    spendingPrivateShort: 'On this device only',
+    placesBridge: 'Go to your list on the {country} page and tick it off',
     placesMeta: '{count} items · {places}',
     placesEmpty:
       'No lists for these countries yet. Add places to see, eat and buy on a country page.',

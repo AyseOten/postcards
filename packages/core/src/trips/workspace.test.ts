@@ -63,6 +63,21 @@ describe('trip workspace data (Phase 3.5 spec §4)', () => {
     );
   });
 
+  it('keeps the seat and the booking code (PNR) of a flight, upper case', () => {
+    const check = checkTrip({
+      ...base,
+      flights: [{ id: 'f', from: 'IST', to: 'NRT', seat: ' 14c ', pnr: 'xk 7p2q' }],
+    });
+    expect(check.ok && check.trip.flights[0]).toEqual(
+      expect.objectContaining({ seat: '14C', pnr: 'XK7P2Q' }),
+    );
+    const bad = (f: Record<string, string>) =>
+      checkTrip({ ...base, flights: [{ id: 'f', from: 'IST', to: 'NRT', ...f }] }).ok;
+    expect(bad({ pnr: 'AB-12' })).toBe(false);
+    expect(bad({ pnr: 'ABCDEFGHI' })).toBe(false);
+    expect(bad({ seat: '123456' })).toBe(false);
+  });
+
   it('leaves old trips as they were: no empty checklist or reservations are added', () => {
     const check = checkTrip(base);
     expect(check.ok && 'checklist' in check.trip).toBe(false);

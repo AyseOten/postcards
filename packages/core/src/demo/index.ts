@@ -1,4 +1,5 @@
 import type { Postcard } from '../postcards';
+import type { TravelList } from '../lists';
 import { localDay, type Trip } from '../trips';
 
 /** Ids of the demo trip's records, so it can be found and removed again. */
@@ -54,41 +55,51 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
         departTime: '01:55',
         arriveTime: '19:20',
         terminal: 'Dış',
+        seat: '14C',
+        pnr: 'XK7P2Q',
       },
       { id: 'demo-back', from: 'NRT', to: 'IST', date: day(8), flightNumber: 'TK4848' },
     ],
     expenses: [
       {
         id: 'demo-e1',
-        amount: 30000,
+        amount: 96000,
         currency: 'JPY',
-        category: 'food',
-        note: 'Kobe',
+        category: 'stay',
+        note: 'Park Hotel Tokyo',
         date: day(1),
       },
       {
         id: 'demo-e2',
-        amount: 70000,
+        amount: 28400,
         currency: 'JPY',
-        category: 'shopping',
-        note: 'Alışveriş',
-        date: day(2),
+        category: 'transport',
+        note: 'Shinkansen (Tokyo → Kyoto)',
+        date: day(3),
       },
       {
         id: 'demo-e3',
-        amount: 50000,
+        amount: 15000,
         currency: 'JPY',
-        category: 'activity',
-        note: 'Aktivite',
-        date: day(2),
+        category: 'transport',
+        note: 'Suica dijital kart yükleme',
+        date: day(1),
       },
       {
         id: 'demo-e4',
-        amount: 20000,
+        amount: 18600,
         currency: 'JPY',
-        category: 'transport',
-        note: 'Uçak',
+        category: 'food',
+        note: 'Shinjuku akşam yemeği',
         date: day(1),
+      },
+      {
+        id: 'demo-e5',
+        amount: 12000,
+        currency: 'JPY',
+        category: 'activity',
+        note: 'Shibuya Sky giriş bileti',
+        date: day(2),
       },
     ],
     checklist: [
@@ -115,7 +126,7 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
         checkOut: day(3),
         checkOutTime: '11:00',
         confirmation: 'JP-849201',
-        cancelBy: day(-1),
+        cancelBy: day(2),
       },
       {
         id: 'demo-train',
@@ -137,6 +148,7 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
       countryCode: 'JP',
       text: "İlk akşam Shinjuku Omoide Yokocho'da ramen molası ve Shibuya Sky gün batımı.",
       places: 'Tokyo',
+      companions: ['Elif', 'Can'],
       tripId: DEMO_TRIP_ID,
       createdAt: at,
       updatedAt: at,
@@ -152,4 +164,30 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
     },
   ];
   return { trip, memories };
+}
+
+/** The demo's Japan lists (the design's three items), shared with the Japan page in Keşfet. */
+export function demoJapanLists(now: Date): TravelList[] {
+  const at = now.toISOString();
+  return [
+    {
+      id: 'demo-jp-see',
+      countryCode: 'JP',
+      kind: 'see',
+      items: [
+        { id: 'demo-l1', name: 'Sensō-ji Tapınağı', note: 'Tokyo', done: true },
+        { id: 'demo-l2', name: 'Fushimi Inari Taisha', note: 'Kyoto', done: false },
+      ],
+      createdAt: at,
+      updatedAt: at,
+    },
+    {
+      id: 'demo-jp-buy',
+      countryCode: 'JP',
+      kind: 'buy',
+      items: [{ id: 'demo-l3', name: 'Uji matcha ve seramik fincan', note: 'Kyoto', done: false }],
+      createdAt: at,
+      updatedAt: at,
+    },
+  ];
 }

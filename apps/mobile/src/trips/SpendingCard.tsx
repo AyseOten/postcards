@@ -191,7 +191,7 @@ export function SpendingCard({
 }
 
 /** Amount, currency, category and an optional note; stays open for the next one. */
-function ExpenseForm({
+export function ExpenseForm({
   options,
   initialCurrency,
   onAdd,

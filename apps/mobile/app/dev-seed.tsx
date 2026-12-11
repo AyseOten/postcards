@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Redirect, router } from 'expo-router';
-import { demoJapanTrip } from '@postcards/core';
+import { demoJapanLists, demoJapanTrip } from '@postcards/core';
 import { stores } from '../src/repositories';
 import { Screen } from '../src/Screen';
 
@@ -15,6 +15,7 @@ export default function DevSeed() {
     void (async () => {
       await stores.trips.upsert(trip);
       for (const memory of memories) await stores.postcards.upsert(memory);
+      for (const list of demoJapanLists(new Date())) await stores.lists.upsert(list);
       router.replace(`/trip/${trip.id}`);
     })();
   }, []);
