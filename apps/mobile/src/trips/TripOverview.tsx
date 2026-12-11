@@ -319,7 +319,9 @@ export function OverviewTiles({
   const checklist = trip.checklist ?? [];
   const done = checklist.filter((i) => i.done).length;
   const status = tripStatus(trip, today);
-  const preparing = status === 'upcoming' || status === 'ongoing';
+  // Before and during the trip it is the to-do list; afterwards it stays when it has items, to
+  // look back at what was packed (owner, 2026-12-11: "neler götürmüşüm diye bakar").
+  const preparing = status === 'upcoming' || status === 'ongoing' || checklist.length > 0;
   const neutral = { background: colors.surfaceMuted, color: colors.accentText };
   return (
     <View style={styles.grid}>
