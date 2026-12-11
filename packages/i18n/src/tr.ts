@@ -1040,6 +1040,7 @@ export const tr = {
     placesTitle: 'Yerler & alınacaklar',
     /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
     journey: 'Yolculuk',
+    spendingTotal: 'Toplam harcama · {count} kalem',
     seeOnMap: 'Haritada gör',
     spendingPrivateShort: 'Yalnızca bu cihazda',
     placesBridge: '{country} sayfasındaki listene git ve buradan işaretle',

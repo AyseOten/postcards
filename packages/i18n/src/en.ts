@@ -1027,6 +1027,7 @@ export const en: Messages = {
     placesTitle: 'Places & things to buy',
     /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
     journey: 'Journey',
+    spendingTotal: 'Total spent · {count} items',
     seeOnMap: 'See on map',
     spendingPrivateShort: 'On this device only',
     placesBridge: 'Go to your list on the {country} page and tick it off',
