@@ -1,6 +1,6 @@
-import { Children, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { Children, useContext, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 import { nativeSpacing } from '@postcards/tokens';
 import type { MapGesture } from './map/WorldMap';
@@ -27,7 +27,8 @@ export function Screen({
   stickyHeader?: boolean;
 }) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  // The context, not the hook: pages rendered without a provider (tests) get no inset.
+  const top = useContext(SafeAreaInsetsContext)?.top ?? 0;
   // Sticky: the header band starts under the status bar and stays there; the page then handles
   // the top inset itself instead of the scroll view.
   const [first, ...rest] = Children.toArray(children);
@@ -38,7 +39,7 @@ export function Screen({
           key="sticky-header"
           style={{
             backgroundColor: colors.background,
-            paddingTop: insets.top + nativeSpacing.xs,
+            paddingTop: top + nativeSpacing.xs,
             marginTop: -nativeSpacing.marginMobile,
           }}
         >
