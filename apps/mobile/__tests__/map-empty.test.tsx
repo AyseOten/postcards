@@ -24,7 +24,6 @@ function Card() {
       saveFailed={false}
       mapRef={createRef<WorldMapHandle>()}
       gesture={gesture}
-      onSetYear={() => undefined}
     />
   );
 }
