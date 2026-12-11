@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { checkedMonth, money, useMarks, useMemories, useRatings, useTrips } from '@postcards/app';
 import {
   averageScore,
@@ -22,19 +23,19 @@ import {
   visitYear,
   type CountryCode,
   type MarkStatus,
+  type TipTopic,
 } from '@postcards/core';
 import { getCountryFacts } from '@postcards/core/facts';
 import { format } from '@postcards/i18n';
-import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { nativeRadii, nativeTextStyles, nativeWeight } from '@postcards/tokens';
+import { CountryLists } from '../../src/explore/CountryLists';
 import { Screen } from '../../src/Screen';
-import { StatusIcon } from '../../src/StatusIcon';
 import { useI18n } from '../../src/i18n';
-import { photoSource } from '../../src/photos';
 import { useMoney } from '../../src/money';
+import { photoSource } from '../../src/photos';
 import { stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
-import { TripPlaces } from '../../src/trips/TripPlaces';
-import { Card } from '../../src/ui/Card';
+import { Icon, type IconName } from '../../src/ui/Icon';
 
 /** The Turkish foreign ministry's consular site, with visa rules by country (as on the web). */
 const VISA_INFO_URL = 'https://www.konsolosluk.gov.tr/';
@@ -44,11 +45,36 @@ const CASCADE_INFO_URL =
 /** Rating categories shown before "N başlık daha", as on the web. */
 const FIRST_SHOWN = 4;
 
+const TIP_ICON: Record<TipTopic, IconName> = {
+  visa: 'verified-user',
+  season: 'wb-sunny',
+  laws: 'gavel',
+  money: 'payments',
+  dress: 'checkroom',
+  tickets: 'confirmation-number',
+  transport: 'directions-transit',
+  customs: 'temple-buddhist',
+};
+
+const STATUS_ICON: Record<MarkStatus, IconName> = {
+  visited: 'check',
+  lived: 'home',
+  wishlist: 'star',
+};
+
+const shadow = {
+  shadowOpacity: 0.05,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 2 },
+  elevation: 1,
+} as const;
+
 /**
- * A country's own page on the phone (the owner's Stitch "Keşfet ülke detayı"; logic 1:1 with the
- * web's CountryPage): the photo, the status, "Kısaca" (currency with today's rate, the visa for a
- * Turkish passport), "Bilmen gerekenler", the user's ratings, memories from their trips and
- * their lists.
+ * A country's own page, as in the owner's Stitch Keşfet design (light and dark, 2026-12-11):
+ * "‹ Geri" and the name; the photo card with the flag, the continent and year, and the three
+ * statuses; "Kısaca" with icons; "Bilmen gerekenler" with an icon per topic; "Listelerin";
+ * "Senin puanların" with one filled circle per row; "Anıların" from trips. Logic 1:1 with the
+ * web's CountryPage.
  */
 export default function CountryScreen() {
   const { code: raw } = useLocalSearchParams<{ code: string }>();
@@ -76,8 +102,8 @@ export default function CountryScreen() {
   const schengen = forTurkey ? getSchengenVisaStats(code) : undefined;
   const percent = (value: number) =>
     new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(value);
-  const tips = getCuratedTips(code);
-  const lastChecked = tips
+  const tips = getCuratedTips(code).filter((t) => t.topic !== 'visa');
+  const lastChecked = getCuratedTips(code)
     .map((t) => t.checked)
     .sort()
     .at(-1);
@@ -86,7 +112,6 @@ export default function CountryScreen() {
     lived: messages.status.lived,
     wishlist: messages.status.wishlistShort,
   };
-
   /** "1 $ = 51,04 ₺": the smallest round amount worth at least 1 at home, as on the web. */
   const rateLine = (currency: string) => {
     if (!rates || currency === home) return undefined;
@@ -105,6 +130,11 @@ export default function CountryScreen() {
         timeZone: 'UTC',
       })
     : undefined;
+  /** "JPY (¥)": the code with its sign, from the money format. */
+  const currencyName = (c: string) => {
+    const sign = money(locale, 0, c, 0).replace(/[\d\s.,]/g, '');
+    return sign && sign !== c ? `${c} (${sign})` : c;
+  };
   const memoryWhen = (date?: string) => {
     if (!date) return undefined;
     const [year, month] = date.split('-').map(Number);
@@ -113,38 +143,86 @@ export default function CountryScreen() {
       new Date(Date.UTC(year ?? 2026, month - 1, 15)),
     );
   };
-
   function choose(status: MarkStatus) {
     if (mark?.status === status) void remove(code);
     else void setStatus(code, status);
   }
-
   const average = rating ? averageScore(rating) : undefined;
   const shownCategories = allRatings ? RATING_CATEGORIES : RATING_CATEGORIES.slice(0, FIRST_SHOWN);
-  const factRow = (title: string, body: ReactNode) => (
-    <View style={[styles.fact, styles.factCell, { backgroundColor: colors.background }]}>
-      <Text style={[styles.small, { color: colors.textMuted }]}>{title}</Text>
-      {body}
-    </View>
-  );
+  const card = [
+    styles.card,
+    shadow,
+    { backgroundColor: colors.surface, shadowColor: colors.primary },
+  ];
   const link = (text: string, url: string) => (
     <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(url)}>
       <Text style={[styles.small, styles.link, { color: colors.accentText }]}>{text} ↗</Text>
     </Pressable>
   );
+  const fact = (icon: IconName, title: string, body: ReactNode) => (
+    <View style={[styles.fact, { backgroundColor: colors.background }]}>
+      <View style={styles.factHead}>
+        <Icon name={icon} size={15} color={colors.textMuted} />
+        <Text style={[styles.small, styles.grow, { color: colors.textMuted }]}>{title}</Text>
+      </View>
+      {body}
+    </View>
+  );
+  const tipTint = [
+    { background: theme.status.wishlist.chipBackground, color: theme.status.wishlist.mapStroke },
+    { background: theme.status.visited.chipBackground, color: theme.status.visited.mapStroke },
+    { background: colors.surfaceMuted, color: colors.accentText },
+  ];
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: name }} />
+      {/* The design's header: "‹ Geri" as a pill, the country's name in the middle. */}
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={styles.header}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={messages.countryPage.back}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/explore'))}
+          style={[
+            styles.back,
+            shadow,
+            { backgroundColor: colors.surface, shadowColor: colors.primary },
+          ]}
+        >
+          <Icon name="chevron-left" size={18} color={colors.accentText} />
+          <Text style={[styles.label, { color: colors.accentText }]}>
+            {messages.countryPage.back}
+          </Text>
+        </Pressable>
+        <Text
+          style={[styles.title, styles.headerTitle, { color: colors.accentText }]}
+          numberOfLines={1}
+        >
+          {name}
+        </Text>
+        <View style={styles.side} />
+      </View>
 
-      {/* Hero */}
-      <View style={[styles.hero, { backgroundColor: colors.surface }]}>
+      {/* Photo card */}
+      <View
+        style={[
+          styles.hero,
+          shadow,
+          { backgroundColor: colors.surface, shadowColor: colors.primary },
+        ]}
+      >
         {facts.photo ? (
-          <View>
+          <View style={styles.photoWrap}>
             <Image
               source={photoSource(facts.photo.url)}
-              style={[styles.photo, { backgroundColor: colors.surfaceMuted }]}
+              style={styles.photo}
+              resizeMode="cover"
               accessibilityIgnoresInvertColors
+            />
+            <LinearGradient
+              colors={['transparent', 'rgba(0,0,0,0.1)', 'rgba(0,0,0,0.55)']}
+              locations={[0, 0.5, 1]}
+              style={StyleSheet.absoluteFill}
             />
             <Pressable
               accessibilityRole="link"
@@ -161,18 +239,26 @@ export default function CountryScreen() {
           </View>
         ) : null}
         <View style={styles.heroBody}>
-          <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
-            {flagEmoji(code)} {name}
-          </Text>
-          <Text style={[styles.small, { color: colors.textMuted }]}>
-            {[
-              continent && messages.continents[continent],
-              isSchengen(code) ? messages.explore.schengen : undefined,
-              beenThere && mark ? visitYear(mark) : undefined,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
+          <View style={styles.nameRow}>
+            <Text style={styles.flag}>{flagEmoji(code)}</Text>
+            <View>
+              <Text
+                style={[styles.headline, { color: colors.accentText }]}
+                accessibilityRole="header"
+              >
+                {name}
+              </Text>
+              <Text style={[styles.small, { color: colors.textMuted }]}>
+                {[
+                  continent && messages.continents[continent],
+                  isSchengen(code) ? messages.explore.schengen : undefined,
+                  beenThere && mark ? visitYear(mark) : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+          </View>
           <View style={styles.statuses}>
             {MARK_STATUSES.map((option) => {
               const on = mark?.status === option;
@@ -185,22 +271,16 @@ export default function CountryScreen() {
                   onPress={() => choose(option)}
                   style={[
                     styles.status,
-                    {
-                      backgroundColor: on ? theme.status[option].chipBackground : colors.background,
-                      borderColor: on ? theme.status[option].chipText : 'transparent',
-                    },
+                    { backgroundColor: on ? colors.primary : colors.surfaceMuted },
                   ]}
                 >
-                  <StatusIcon
-                    status={option}
-                    color={on ? theme.status[option].chipText : colors.textMuted}
+                  <Icon
+                    name={STATUS_ICON[option]}
                     size={16}
+                    color={on ? colors.onPrimary : colors.accentText}
                   />
                   <Text
-                    style={[
-                      styles.label,
-                      { color: on ? theme.status[option].chipText : colors.text },
-                    ]}
+                    style={[styles.label, { color: on ? colors.onPrimary : colors.accentText }]}
                   >
                     {label[option]}
                   </Text>
@@ -212,10 +292,10 @@ export default function CountryScreen() {
       </View>
 
       {/* Kısaca */}
-      {(facts.currencies?.length || forTurkey) && (
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      {facts.currencies?.length || forTurkey ? (
+        <View style={card}>
           <View style={styles.headRow}>
-            <Text style={[styles.heading, { color: colors.accentText }]} accessibilityRole="header">
+            <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
               {messages.facts.title}
             </Text>
             {lastChecked ? (
@@ -224,41 +304,44 @@ export default function CountryScreen() {
               </Text>
             ) : null}
           </View>
-          {/* Two by two, side by side (owner, 2026-12-11). */}
           <View style={styles.factGrid}>
             {facts.currencies?.length
-              ? factRow(
+              ? fact(
+                  'payments',
                   messages.facts.currency,
                   <>
-                    <Text style={[styles.label, { color: colors.text }]}>
-                      {facts.currencies
-                        .map((c) => [c, rateLine(c)].filter(Boolean).join(' · '))
-                        .join(', ')}
+                    <Text style={[styles.title, { color: colors.accentText }]}>
+                      {facts.currencies.map(currencyName).join(', ')}
                     </Text>
-                    {rateDate && facts.currencies.some((c) => rateLine(c)) ? (
+                    {facts.currencies.map(rateLine).filter(Boolean).length ? (
                       <Text style={[styles.small, { color: colors.textMuted }]}>
-                        {format(messages.facts.rateNote, { date: rateDate })}
+                        {facts.currencies.map(rateLine).filter(Boolean).join(', ')}
+                        {rateDate
+                          ? ` · ${format(messages.facts.rateNote, { date: rateDate })}`
+                          : ''}
                       </Text>
                     ) : null}
                   </>,
                 )
               : null}
             {visa?.summary
-              ? factRow(
+              ? fact(
+                  'verified-user',
                   messages.facts.visa,
                   <>
-                    <Text style={[styles.label, { color: colors.text }]}>
+                    <Text style={[styles.label, { color: colors.accentText }]}>
                       {visa.summary[locale]}
                     </Text>
                     {visa.link ? link(messages.curated.source, visa.link) : null}
                   </>,
                 )
               : forTurkey
-                ? factRow(
+                ? fact(
+                    'verified-user',
                     messages.facts.visa,
                     <>
                       {isSchengen(code) ? (
-                        <Text style={[styles.label, { color: colors.text }]}>
+                        <Text style={[styles.label, { color: colors.accentText }]}>
                           {messages.facts.schengenVisa}
                         </Text>
                       ) : null}
@@ -267,10 +350,11 @@ export default function CountryScreen() {
                   )
                 : null}
             {schengen
-              ? factRow(
+              ? fact(
+                  'bar-chart',
                   format(messages.facts.schengen, { year: schengen.year }),
                   <>
-                    <Text style={[styles.label, { color: colors.text }]}>
+                    <Text style={[styles.label, { color: colors.accentText }]}>
                       {format(messages.facts.schengenStats, {
                         share: percent(schengen.multipleEntryShare),
                         refusal: percent(schengen.refusalRate),
@@ -286,10 +370,11 @@ export default function CountryScreen() {
                 )
               : null}
             {forTurkey && isSchengen(code)
-              ? factRow(
+              ? fact(
+                  'trending-up',
                   messages.facts.cascade,
                   <>
-                    <Text style={[styles.label, { color: colors.text }]}>
+                    <Text style={[styles.label, { color: colors.accentText }]}>
                       {messages.facts.cascadeShort}
                     </Text>
                     {link(messages.curated.source, CASCADE_INFO_URL)}
@@ -298,40 +383,61 @@ export default function CountryScreen() {
               : null}
           </View>
         </View>
-      )}
-
-      {/* Bilmen gerekenler */}
-      {tips.some((t) => t.topic !== 'visa') ? (
-        <Card title={messages.curated.tipsTitle}>
-          {tips
-            .filter((t) => t.topic !== 'visa')
-            .map((tip, index) => (
-              <View key={index} style={styles.tip}>
-                <Text style={[styles.label, { color: colors.text }]}>
-                  {messages.curated.topics[tip.topic]}
-                  {tip.passport ? ` · ${messages.curated.forPassport}` : ''}
-                </Text>
-                <Text style={[styles.body, { color: colors.textMuted }]}>{tip.text[locale]}</Text>
-                {tip.link ? link(messages.curated.source, tip.link) : null}
-              </View>
-            ))}
-        </Card>
       ) : null}
 
-      {/* Lists: the same rows as the trip's "Yerler & alınacaklar"; added and ticked here. */}
-      <TripPlaces countries={[code]} country={code} title={messages.lists.title} editable open />
+      {/* Bilmen gerekenler */}
+      {tips.length ? (
+        <View style={card}>
+          <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
+            {messages.curated.tipsTitle}
+          </Text>
+          {tips.map((tip, i) => {
+            const tint = tipTint[i % tipTint.length];
+            return (
+              <View
+                key={`${tip.topic}-${i}`}
+                style={[
+                  styles.tip,
+                  i < tips.length - 1
+                    ? {
+                        borderBottomWidth: StyleSheet.hairlineWidth,
+                        borderBottomColor: colors.border,
+                      }
+                    : null,
+                ]}
+              >
+                <View style={[styles.tipIcon, { backgroundColor: tint?.background }]}>
+                  <Icon
+                    name={TIP_ICON[tip.topic]}
+                    size={17}
+                    color={tint?.color ?? colors.accentText}
+                  />
+                </View>
+                <View style={styles.grow}>
+                  <Text style={[styles.label, { color: colors.accentText }]}>
+                    {messages.curated.topics[tip.topic]}
+                    {tip.passport ? ` · ${messages.curated.forPassport}` : ''}
+                  </Text>
+                  <Text style={[styles.body, { color: colors.textMuted }]}>{tip.text[locale]}</Text>
+                  {tip.link ? link(messages.curated.source, tip.link) : null}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
 
-      {/* Ratings */}
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      <CountryLists code={code} />
+
+      {/* Senin puanların: one filled circle per row, as in the design. */}
+      <View style={card}>
         <View style={styles.headRow}>
-          <Text style={[styles.heading, { color: colors.accentText }]} accessibilityRole="header">
+          <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
             {messages.ratings.title}
           </Text>
           {average !== undefined ? (
-            <Text style={[styles.small, { color: colors.accentText }]}>
-              {format(messages.ratings.average, {
-                value: average.toLocaleString(locale, { maximumFractionDigits: 1 }),
-              })}
+            <Text style={[styles.small, { color: colors.textMuted }]}>
+              {average.toLocaleString(locale, { maximumFractionDigits: 1 })} / 5
             </Text>
           ) : null}
         </View>
@@ -350,26 +456,26 @@ export default function CountryScreen() {
                       : format(messages.ratings.groupEmpty, { category: categoryName })
                   }
                 >
-                  <Text style={[styles.label, styles.grow, { color: colors.text }]}>
+                  <Text style={[styles.body, styles.grow, { color: colors.accentText }]}>
                     {categoryName}
                   </Text>
                   {RATING_SCORES.map((score) => {
-                    const on = current !== undefined && score <= current;
+                    const on = current === score;
                     return (
                       <Pressable
                         key={score}
                         accessibilityRole="button"
                         accessibilityLabel={`${categoryName}: ${format(messages.ratings.score, { score })}`}
-                        accessibilityState={{ selected: current === score }}
+                        accessibilityState={{ selected: on }}
                         onPress={() => void tap(code, category, score)}
                         style={[
                           styles.score,
-                          { backgroundColor: on ? colors.primary : colors.background },
+                          { backgroundColor: on ? colors.primary : colors.surfaceMuted },
                         ]}
                       >
                         <Text
                           style={[
-                            styles.small,
+                            styles.label,
                             { color: on ? colors.onPrimary : colors.textMuted },
                           ]}
                         >
@@ -381,7 +487,11 @@ export default function CountryScreen() {
                 </View>
               );
             })}
-            <Pressable accessibilityRole="button" onPress={() => setAllRatings((v) => !v)}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAllRatings((v) => !v)}
+              style={styles.more}
+            >
               <Text style={[styles.label, { color: colors.accentText }]}>
                 {allRatings
                   ? messages.ratings.less
@@ -389,11 +499,18 @@ export default function CountryScreen() {
                       count: RATING_CATEGORIES.length - FIRST_SHOWN,
                     })}
               </Text>
+              <Icon
+                name={allRatings ? 'expand-less' : 'expand-more'}
+                size={16}
+                color={colors.accentText}
+              />
             </Pressable>
           </>
         ) : (
           <View style={[styles.fact, { backgroundColor: colors.background }]}>
-            <Text style={[styles.label, { color: colors.text }]}>{messages.ratings.locked}</Text>
+            <Text style={[styles.label, { color: colors.accentText }]}>
+              {messages.ratings.locked}
+            </Text>
             <Text style={[styles.small, { color: colors.textMuted }]}>
               {messages.ratings.lockedHint}
             </Text>
@@ -401,11 +518,11 @@ export default function CountryScreen() {
         )}
       </View>
 
-      {/* Memories, written in trips (2026-12-10): shown here with their trip. */}
+      {/* Anıların, written in trips (2026-12-10): each with its trip, opening it. */}
       {beenThere || countryMemories.length ? (
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+        <View style={card}>
           <View style={styles.headRow}>
-            <Text style={[styles.heading, { color: colors.accentText }]} accessibilityRole="header">
+            <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
               {messages.memories.title}
             </Text>
             <Text style={[styles.small, { color: colors.textMuted }]}>
@@ -415,32 +532,40 @@ export default function CountryScreen() {
           {countryMemories.length ? (
             countryMemories.map((memory) => {
               const trip = tripOfMemory(memory, trips);
-              const body = (
-                <View style={[styles.memory, { backgroundColor: colors.background }]}>
-                  <Text style={[styles.small, { color: colors.textMuted }]}>
-                    {[memoryWhen(memory.date), trip?.title].filter(Boolean).join(' · ')}
-                  </Text>
-                  <Text style={[styles.body, { color: colors.text }]} numberOfLines={4}>
+              return (
+                <Pressable
+                  key={memory.id}
+                  accessibilityRole={trip ? 'link' : undefined}
+                  accessibilityHint={
+                    trip ? format(messages.memories.fromTrip, { trip: trip.title }) : undefined
+                  }
+                  disabled={!trip}
+                  onPress={() => trip && router.push(`/trip/${trip.id}`)}
+                  style={[styles.memory, { backgroundColor: colors.background }]}
+                >
+                  <View style={styles.headRow}>
+                    <Text
+                      style={[styles.label, styles.grow, { color: colors.accentText }]}
+                      numberOfLines={1}
+                    >
+                      {trip?.title ?? memory.places ?? name}
+                    </Text>
+                    <Text style={[styles.small, { color: colors.textMuted }]}>
+                      {memoryWhen(memory.date) ?? ''}
+                    </Text>
+                  </View>
+                  <Text style={[styles.body, { color: colors.textMuted }]} numberOfLines={4}>
                     {memory.text}
                   </Text>
-                  {memory.companions?.length || memory.places ? (
-                    <Text style={[styles.small, { color: colors.textMuted }]}>
-                      {[memory.companions?.join(', '), memory.places].filter(Boolean).join(' · ')}
-                    </Text>
+                  {memory.companions?.length ? (
+                    <View style={styles.factHead}>
+                      <Icon name="group" size={14} color={colors.textMuted} />
+                      <Text style={[styles.small, { color: colors.textMuted }]}>
+                        {memory.companions.join(', ')}
+                      </Text>
+                    </View>
                   ) : null}
-                </View>
-              );
-              return trip ? (
-                <Link key={memory.id} href={`/trip/${trip.id}`} asChild>
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityHint={format(messages.memories.fromTrip, { trip: trip.title })}
-                  >
-                    {body}
-                  </Pressable>
-                </Link>
-              ) : (
-                <View key={memory.id}>{body}</View>
+                </Pressable>
               );
             })
           ) : (
@@ -458,60 +583,76 @@ export default function CountryScreen() {
 export { CrashScreen as ErrorBoundary } from '../../src/CrashScreen';
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: nativeRadii.xl, overflow: 'hidden' },
-  // An explicit height: a bundled photo otherwise draws at its own size (2026-12-11).
-  photo: { width: '100%', height: 200 },
-  factGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  credit: {
-    position: 'absolute',
-    right: nativeSpacing.sm,
-    bottom: nativeSpacing.sm,
-    maxWidth: '80%',
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    borderRadius: nativeRadii.sm,
-    paddingHorizontal: nativeSpacing.xs,
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  back: {
+    height: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    borderRadius: 18,
+    paddingHorizontal: 12,
   },
-  creditText: { ...nativeTextStyles.labelSm, color: '#fff' },
-  heroBody: { padding: nativeSpacing.md, gap: nativeSpacing.xs },
-  title: nativeTextStyles.headlineSm,
-  statuses: { flexDirection: 'row', gap: nativeSpacing.xs, marginTop: nativeSpacing.sm },
+  headerTitle: { flex: 1, textAlign: 'center' },
+  side: { width: 64 },
+  hero: { borderRadius: 20, overflow: 'hidden' },
+  photoWrap: { height: 192 },
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+
+  credit: { position: 'absolute', right: 12, bottom: 10, maxWidth: '80%' },
+  creditText: { ...nativeTextStyles.labelSm, color: 'rgba(255,255,255,0.9)' },
+  heroBody: { padding: 16, gap: 12 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  flag: { fontSize: 28, lineHeight: 32 },
+  statuses: { flexDirection: 'row', gap: 8 },
   status: {
     flex: 1,
+    height: 36,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    minHeight: nativeMinTapSize,
-    borderRadius: nativeRadii.md,
-    borderWidth: 1,
+    gap: 6,
+    borderRadius: 12,
   },
-  card: { borderRadius: nativeRadii.xl, padding: nativeSpacing.md, gap: nativeSpacing.sm },
-  heading: nativeTextStyles.titleMd,
+  card: { borderRadius: 20, padding: 16, gap: 12 },
   headRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: nativeSpacing.sm,
+    gap: 8,
   },
-  factCell: { flexBasis: '46%', flexGrow: 1 },
-  fact: {
-    borderRadius: nativeRadii.md,
-    padding: nativeSpacing.sm + nativeSpacing.xs,
-    gap: 2,
+  factGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  fact: { flexBasis: '46%', flexGrow: 1, borderRadius: 12, padding: 12, gap: 4 },
+  factHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tip: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingBottom: 12 },
+  tipIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: nativeRadii.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
   },
-  tip: { gap: 2, paddingVertical: nativeSpacing.xs },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.xs },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   score: {
     width: 32,
     height: 32,
-    borderRadius: nativeRadii.full,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  memory: { borderRadius: nativeRadii.md, padding: nativeSpacing.sm + nativeSpacing.xs, gap: 4 },
+  more: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-start',
+    minHeight: 32,
+  },
+  memory: { borderRadius: 12, padding: 14, gap: 6 },
   link: { textDecorationLine: 'underline' },
   grow: { flex: 1 },
+  headline: nativeTextStyles.headlineLg,
+  title: nativeTextStyles.titleMd,
   body: nativeTextStyles.bodyMd,
-  label: nativeTextStyles.labelMd,
+  label: { ...nativeTextStyles.labelMd, ...nativeWeight('600') },
   small: nativeTextStyles.labelSm,
 });

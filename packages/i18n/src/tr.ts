@@ -344,6 +344,9 @@ export const tr = {
   },
   /** The user's lists on a country page (Phase 2 spec §5.3). */
   lists: {
+    savedFor: '{country} için kaydettiğin yerler',
+    fromSuggestions: 'Önerilenlerden ekle',
+    addTo: '{country} listesine ekle',
     suggested: 'Önerilenler',
     title: 'Listelerin',
     /** The kinds as rows with icons (2026-12-10 design); "kinds" stays for links and cards. */

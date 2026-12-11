@@ -335,6 +335,9 @@ export const en: Messages = {
   },
   /** The user's lists on a country page (Phase 2 spec §5.3). */
   lists: {
+    savedFor: 'Places you saved for {country}',
+    fromSuggestions: 'Add from suggestions',
+    addTo: 'Add to your {country} list',
     suggested: 'Suggested',
     title: 'Your lists',
     /** The kinds as rows with icons (2026-12-10 design); "kinds" stays for links and cards. */
