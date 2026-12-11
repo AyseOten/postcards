@@ -144,3 +144,24 @@ describe('the account invitation snooze (Phase 4 spec §5.2)', () => {
     await expect(repo.setInviteSnoozedUntil('yarın')).rejects.toThrow();
   });
 });
+
+describe('the phone app language (Phase 6 spec §4)', () => {
+  it('remembers a chosen language, forgets it to follow the device, and ignores a broken value', async () => {
+    const { storage, items } = memoryStorage();
+    const repo = new LocalPreferencesRepository(() => storage);
+    expect(await repo.getLanguage()).toBeUndefined();
+    await repo.setTheme('dark');
+    await repo.setLanguage('en');
+    const fresh = new LocalPreferencesRepository(() => storage);
+    expect(await fresh.getLanguage()).toBe('en');
+    expect(await fresh.getTheme()).toBe('dark');
+
+    await fresh.setLanguage(undefined);
+    expect(await fresh.getLanguage()).toBeUndefined();
+    expect(await new LocalPreferencesRepository(() => storage).getLanguage()).toBeUndefined();
+
+    items.set(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: 'Türkçe' }));
+    expect(await new LocalPreferencesRepository(() => storage).getLanguage()).toBeUndefined();
+    await expect(repo.setLanguage('Türkçe')).rejects.toThrow();
+  });
+});

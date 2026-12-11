@@ -2,9 +2,10 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useMemo } from 'react';
-import { I18nProvider, deviceLocale, useI18n } from '../src/i18n';
-import { useTheme } from '../src/theme';
+import { useEffect } from 'react';
+import { AppLanguage, useI18n } from '../src/i18n';
+import { preferences } from '../src/repositories';
+import { applyThemePreference, useTheme } from '../src/theme';
 import { MenuHost } from '../src/ui/ActionMenu';
 
 function Pages() {
@@ -22,6 +23,14 @@ function Pages() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ title: messages.settings.title }} />
       <Stack.Screen
+        name="country/[code]"
+        options={{ title: '', headerBackTitle: messages.countryPage.back }}
+      />
+      <Stack.Screen
+        name="passport/[code]"
+        options={{ title: '', headerBackTitle: messages.stampDetail.back }}
+      />
+      <Stack.Screen
         name="trip/[id]"
         // The trip page draws its own back button on the map cover (2026-12-10 design).
         options={{ headerShown: false, title: '', headerBackTitle: messages.trips.back }}
@@ -31,15 +40,18 @@ function Pages() {
 }
 
 export default function RootLayout() {
-  const locale = useMemo(deviceLocale, []);
+  // The theme chosen in Ayarlar, applied before the first screens settle.
+  useEffect(() => {
+    void preferences.getTheme().then(applyThemePreference);
+  }, []);
   return (
     // Native gestures (the map's drag and pinch) need this root (react-native-gesture-handler).
     <GestureHandlerRootView style={styles.root}>
-      <I18nProvider locale={locale}>
+      <AppLanguage>
         <StatusBar style="auto" />
         <Pages />
         <MenuHost />
-      </I18nProvider>
+      </AppLanguage>
     </GestureHandlerRootView>
   );
 }

@@ -98,6 +98,7 @@ export function SpendingCard({
 
   return (
     <Card
+      icon="payments"
       title={messages.trips.spending}
       collapsible
       summary={

@@ -27,6 +27,12 @@ export interface PreferencesRepository {
   /** Until when the account invitation stays hidden ("Daha sonra", Phase 4 spec §5.2), ISO 8601. */
   getInviteSnoozedUntil(): Promise<string | undefined>;
   setInviteSnoozedUntil(until: string): Promise<void>;
+  /**
+   * The app language chosen in Ayarlar on the phone (Phase 6 spec §4), a two-letter code, or
+   * undefined to follow the device. The web keeps the language in its URL instead.
+   */
+  getLanguage(): Promise<string | undefined>;
+  setLanguage(code: string | undefined): Promise<void>;
 }
 
 /** At most this many celebrated keys are kept (there are far fewer possible moments). */
@@ -38,7 +44,11 @@ interface StoredPreferences {
   celebrated?: unknown;
   homeCurrency?: unknown;
   inviteSnoozedUntil?: unknown;
+  language?: unknown;
 }
+
+const isLanguage = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-z]{2}$/.test(value);
 
 const isCurrency = (value: unknown): value is string =>
   typeof value === 'string' && /^[A-Z]{3}$/.test(value);
@@ -83,6 +93,8 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     celebrated?: string[];
     homeCurrency?: string;
     inviteSnoozedUntil?: string;
+    /** null: chosen to follow the device in this session. */
+    language?: string | null;
   } = {};
 
   constructor(
@@ -174,6 +186,21 @@ export class LocalPreferencesRepository implements PreferencesRepository {
     if (Number.isNaN(Date.parse(until))) throw new Error(`Not a date: ${until}`);
     this.session.inviteSnoozedUntil = until;
     this.write({ inviteSnoozedUntil: until });
+  }
+  async getLanguage(): Promise<string | undefined> {
+    if (this.session.language !== undefined) return this.session.language ?? undefined;
+    try {
+      const { language } = parseStored(this.getStorage()?.getItem(PREFERENCES_STORAGE_KEY));
+      return isLanguage(language) ? language : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async setLanguage(code: string | undefined): Promise<void> {
+    if (code !== undefined && !isLanguage(code)) throw new Error(`Not a language code: ${code}`);
+    this.session.language = code ?? null;
+    this.write({ language: code });
   }
 
   /** Merges a change into the stored object, keeping the other preferences. */

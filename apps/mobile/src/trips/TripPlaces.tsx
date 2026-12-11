@@ -31,8 +31,11 @@ const KINDS: readonly PlaceKind[] = ['see', 'eat', 'buy'];
 export function TripPlaces({
   countries,
   country,
+  title,
 }: {
   countries: readonly CountryCode[];
+  /** The card's title; the country page calls it "Listelerin". */
+  title?: string;
   /** The chosen stop's country: "+ Ekle" adds to its lists. */
   country?: CountryCode;
 }) {
@@ -67,7 +70,7 @@ export function TripPlaces({
 
   return (
     <Card
-      title={messages.trips.placesTitle}
+      title={title ?? messages.trips.placesTitle}
       collapsible
       summary={
         total

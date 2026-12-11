@@ -27,8 +27,8 @@ Durumlar:
 | Yakınlaştır / uzaklaştır / başlangıca dön | ✅ |
 | Üst özet: ülke, dünya yüzdesi, kıta | ✅ (#197'de birimleriyle) |
 | "Bu yıl" kartı ve "Yıl seç" | ✅ |
-| "Bu yıl"daki bayrağa dokununca ülke sayfası | ⏳ Keşfet ve ülke sayfası adımı |
-| Ülke detayında pul | ⏳ Pasaport adımı (pul bileşeni orada yapılacak) |
+| "Bu yıl"daki bayrağa dokununca ülke sayfası | ✅ (Keşfet PR'ı) |
+| Ülke detayında pul | ⏳ Sonraki adım (pul bileşeni `src/passport/Stamp.tsx` hazır) |
 | Ülke detayında "Anıların" ve "Ülke sayfasını aç" bağlantıları | ⏳ Keşfet ve ülke sayfası adımı |
 | Büyük kutlamalar (10. ülke, kıta tamamlandı) | ⏳ Kutlama tasarımı bekleniyor |
 | Küre görünümü | ⏳ Telefon küre tasarımı bekleniyor |
@@ -75,3 +75,58 @@ Durumlar:
 | Telefonun motorunda olmayan Intl özellikleri lint ile yakalanır | ✅ (bu PR) |
 | Tarih ve saat seçicileri uygulamanın dilinde | ✅ (#197) |
 | "⋯" menülerinde bütün seçenekler (Android'de uyarı penceresi en fazla 3 düğme gösteriyordu) | ✅ (iOS'ta sistemin alttan menüsü, Android'de bizim alttan menümüz) |
+
+## Pasaport
+
+| Web'de | Telefonda |
+|---|---|
+| Kapak: gezgin unvanı, ülke, dünya yüzdesi, kıta | ✅ (bu PR) |
+| Sayılarla: en çok gezilen kıta, son eklenen, yaşadığın ülke, hayal listesi | ✅ (bu PR) |
+| Pullar: kazanılanlar ve kilitliler, kıta filtresi, "Tüm damgaları göster" | ✅ (bu PR) |
+| Koleksiyonlar: son tamamlanan ve en yakın iki tanesi, "Tüm koleksiyonlar", eksik kıtalar | ✅ (bu PR) |
+| Favorilerin (puanlardan) | ✅ (bu PR) |
+| Pul detayı: ‹ › ile diğer pullar, durum, ilk ziyaret yılı, seyahat ve anı sayısı, kilitli pul notu | ✅ (bu PR) |
+| Pul detayında "Ülke sayfasına git" | ✅ (Keşfet PR'ı) |
+| Pasaportu paylaşma kartı | ⏳ Paylaşma adımı (telefonda resim üretmek gerekiyor) |
+| Pulun üstünde ülkenin kendi dilindeki adı ("ITALIA") | ➖ Telefonun motorunda (Hermes) bu dil verisi yok; büyük harfle Türkçe ad yazıyor |
+| Kutup Dairesi notu (Antarktika) | ⏳ Keşfet ve ülke sayfası adımında eklenecek |
+
+## Keşfet ve ülke sayfası
+
+| Web'de | Telefonda |
+|---|---|
+| Bütün ülkeler A–Z, fotoğraf, kıta ve Schengen etiketi | ✅ (bu PR) |
+| Arama ve kıta filtresi, "N ülke" | ✅ (bu PR) |
+| "Listelerim": listesi ya da puanı olan ülkeler, en yeni üstte | ✅ (bu PR) |
+| Karttan durum seçme; aynı duruma basınca kaldırma | ✅ (bu PR, menüden) |
+| Ülke sayfası: fotoğraf ve kaynak, durum düğmeleri, ilk ziyaret yılı | ✅ (bu PR) |
+| Kısaca: para birimi ve günlük kur, Türk pasaportu için vize ve resmî kaynak | ✅ (bu PR; para biriminin uzun adı yok, Hermes'te `Intl.DisplayNames` yok) |
+| Kısaca: Schengen başvuru istatistikleri ve kademeli vize | ⏳ Pasaportum adımıyla birlikte |
+| Bilmen gerekenler | ✅ (bu PR, açılır kart) |
+| Listelerin: ikonlu satırlar, işaretleme, ekleme | ✅ (bu PR, seyahat kartıyla aynı bileşen) |
+| Listelerde "Önerilenler" ve rota listeleri | ⏳ Öneriler adımı |
+| Senin puanların: 1–5, aynı puana basınca silinir, "N başlık daha" | ✅ (bu PR) |
+| Anıların · Seyahatlerinden, seyahatine bağlantı | ✅ (bu PR) |
+| Haritadaki ülke kartında "Ülke sayfası ›" | ✅ (bu PR) |
+
+## Ayarlar
+
+| Web'de | Telefonda |
+|---|---|
+| Dil: Türkçe / English | ✅ (bu PR; telefonda seçim saklanıyor, seçilmezse cihazın dili) |
+| Ana para birimi | ✅ (bu PR; TRY, EUR, USD, GBP ve "…" ile diğerleri) |
+| Tema: Açık / Koyu / Cihaza göre | ✅ (bu PR; iOS menüleri ve durum çubuğu da uyuyor) |
+| Verilerimi indir (hesapsız: bu cihazdakiler) | ✅ (bu PR; JSON dosyası paylaşma menüsüyle) |
+| Google veya Apple ile giriş, eşitleme, hesabı silme | ⏳ Giriş adımı: Google iOS istemcisi ve Apple ile girişin açılması ürün sahibinin hesaplarında yapılacak (Phase 6 spec §9) |
+| Gizlilik ve kullanım koşulları bağlantıları | ⏳ Giriş adımıyla birlikte |
+
+## Arkadaşlar
+
+| Web'de | Telefonda |
+|---|---|
+| "Senin haritan": arkadaşın göreceği sayılar | ✅ (bu PR) |
+| Takma ad (20 karakter), gizlilik notu, "Link oluştur" | ✅ (bu PR) |
+| Linki kopyala ve paylaş | ✅ (bu PR; paylaşma menüsü) |
+| "Nasıl çalışır?" | ✅ (bu PR) |
+| Ülkesi olmayanlara "Önce haritada … işaretle" | ✅ (bu PR) |
+| Karşılaştırma linkini açınca karşılaştırma sayfası | ⏳ Linkler şimdilik web'de açılıyor; uygulama içinde açılması (deep link) sonraki adım |
