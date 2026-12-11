@@ -122,7 +122,7 @@ export default function CountryScreen() {
   const average = rating ? averageScore(rating) : undefined;
   const shownCategories = allRatings ? RATING_CATEGORIES : RATING_CATEGORIES.slice(0, FIRST_SHOWN);
   const factRow = (title: string, body: ReactNode) => (
-    <View style={[styles.fact, { backgroundColor: colors.background }]}>
+    <View style={[styles.fact, styles.factCell, { backgroundColor: colors.background }]}>
       <Text style={[styles.small, { color: colors.textMuted }]}>{title}</Text>
       {body}
     </View>
@@ -224,80 +224,85 @@ export default function CountryScreen() {
               </Text>
             ) : null}
           </View>
-          {facts.currencies?.length
-            ? factRow(
-                messages.facts.currency,
-                <>
-                  <Text style={[styles.label, { color: colors.text }]}>
-                    {facts.currencies
-                      .map((c) => [c, rateLine(c)].filter(Boolean).join(' · '))
-                      .join(', ')}
-                  </Text>
-                  {rateDate && facts.currencies.some((c) => rateLine(c)) ? (
-                    <Text style={[styles.small, { color: colors.textMuted }]}>
-                      {format(messages.facts.rateNote, { date: rateDate })}
-                    </Text>
-                  ) : null}
-                </>,
-              )
-            : null}
-          {visa?.summary
-            ? factRow(
-                messages.facts.visa,
-                <>
-                  <Text style={[styles.label, { color: colors.text }]}>{visa.summary[locale]}</Text>
-                  {visa.link ? link(messages.curated.source, visa.link) : null}
-                </>,
-              )
-            : forTurkey
+          {/* Two by two, side by side (owner, 2026-12-11). */}
+          <View style={styles.factGrid}>
+            {facts.currencies?.length
               ? factRow(
-                  messages.facts.visa,
+                  messages.facts.currency,
                   <>
-                    {isSchengen(code) ? (
-                      <Text style={[styles.label, { color: colors.text }]}>
-                        {messages.facts.schengenVisa}
+                    <Text style={[styles.label, { color: colors.text }]}>
+                      {facts.currencies
+                        .map((c) => [c, rateLine(c)].filter(Boolean).join(' · '))
+                        .join(', ')}
+                    </Text>
+                    {rateDate && facts.currencies.some((c) => rateLine(c)) ? (
+                      <Text style={[styles.small, { color: colors.textMuted }]}>
+                        {format(messages.facts.rateNote, { date: rateDate })}
                       </Text>
                     ) : null}
-                    {link(messages.facts.visaCheck, VISA_INFO_URL)}
                   </>,
                 )
               : null}
-          {schengen
-            ? factRow(
-                format(messages.facts.schengen, { year: schengen.year }),
-                <>
-                  <Text style={[styles.label, { color: colors.text }]}>
-                    {format(messages.facts.schengenStats, {
-                      share: percent(schengen.multipleEntryShare),
-                      refusal: percent(schengen.refusalRate),
-                    })}
-                  </Text>
-                  {link(
-                    format(messages.facts.schengenApplied, {
-                      count: schengen.applied.toLocaleString(locale),
-                    }),
-                    SCHENGEN_VISA_STATS_SOURCE.url,
-                  )}
-                </>,
-              )
-            : null}
-          {forTurkey && isSchengen(code)
-            ? factRow(
-                messages.facts.cascade,
-                <>
-                  <Text style={[styles.label, { color: colors.text }]}>
-                    {messages.facts.cascadeShort}
-                  </Text>
-                  {link(messages.curated.source, CASCADE_INFO_URL)}
-                </>,
-              )
-            : null}
+            {visa?.summary
+              ? factRow(
+                  messages.facts.visa,
+                  <>
+                    <Text style={[styles.label, { color: colors.text }]}>
+                      {visa.summary[locale]}
+                    </Text>
+                    {visa.link ? link(messages.curated.source, visa.link) : null}
+                  </>,
+                )
+              : forTurkey
+                ? factRow(
+                    messages.facts.visa,
+                    <>
+                      {isSchengen(code) ? (
+                        <Text style={[styles.label, { color: colors.text }]}>
+                          {messages.facts.schengenVisa}
+                        </Text>
+                      ) : null}
+                      {link(messages.facts.visaCheck, VISA_INFO_URL)}
+                    </>,
+                  )
+                : null}
+            {schengen
+              ? factRow(
+                  format(messages.facts.schengen, { year: schengen.year }),
+                  <>
+                    <Text style={[styles.label, { color: colors.text }]}>
+                      {format(messages.facts.schengenStats, {
+                        share: percent(schengen.multipleEntryShare),
+                        refusal: percent(schengen.refusalRate),
+                      })}
+                    </Text>
+                    {link(
+                      format(messages.facts.schengenApplied, {
+                        count: schengen.applied.toLocaleString(locale),
+                      }),
+                      SCHENGEN_VISA_STATS_SOURCE.url,
+                    )}
+                  </>,
+                )
+              : null}
+            {forTurkey && isSchengen(code)
+              ? factRow(
+                  messages.facts.cascade,
+                  <>
+                    <Text style={[styles.label, { color: colors.text }]}>
+                      {messages.facts.cascadeShort}
+                    </Text>
+                    {link(messages.curated.source, CASCADE_INFO_URL)}
+                  </>,
+                )
+              : null}
+          </View>
         </View>
       )}
 
       {/* Bilmen gerekenler */}
       {tips.some((t) => t.topic !== 'visa') ? (
-        <Card title={messages.curated.tipsTitle} collapsible>
+        <Card title={messages.curated.tipsTitle}>
           {tips
             .filter((t) => t.topic !== 'visa')
             .map((tip, index) => (
@@ -314,7 +319,7 @@ export default function CountryScreen() {
       ) : null}
 
       {/* Lists: the same rows as the trip's "Yerler & alınacaklar"; added and ticked here. */}
-      <TripPlaces countries={[code]} country={code} title={messages.lists.title} editable />
+      <TripPlaces countries={[code]} country={code} title={messages.lists.title} editable open />
 
       {/* Ratings */}
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
@@ -454,7 +459,9 @@ export { CrashScreen as ErrorBoundary } from '../../src/CrashScreen';
 
 const styles = StyleSheet.create({
   hero: { borderRadius: nativeRadii.xl, overflow: 'hidden' },
-  photo: { width: '100%', aspectRatio: 16 / 10 },
+  // An explicit height: a bundled photo otherwise draws at its own size (2026-12-11).
+  photo: { width: '100%', height: 200 },
+  factGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   credit: {
     position: 'absolute',
     right: nativeSpacing.sm,
@@ -486,7 +493,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: nativeSpacing.sm,
   },
-  fact: { borderRadius: nativeRadii.md, padding: nativeSpacing.sm + nativeSpacing.xs, gap: 2 },
+  factCell: { flexBasis: '46%', flexGrow: 1 },
+  fact: {
+    borderRadius: nativeRadii.md,
+    padding: nativeSpacing.sm + nativeSpacing.xs,
+    gap: 2,
+  },
   tip: { gap: 2, paddingVertical: nativeSpacing.xs },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.xs },
   score: {

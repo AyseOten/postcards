@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { money } from '@postcards/app';
 import {
   EXPENSE_CATEGORIES,
@@ -54,7 +54,6 @@ export function BudgetPage({
   const { colors } = theme;
   const { home, rates } = useMoney();
   const [adding, setAdding] = useState(false);
-  const [only, setOnly] = useState<ExpenseCategory>();
   const { total, missing } = totalIn(expenses, home, rates);
   const oneCurrency = new Set(expenses.map((e) => e.currency)).size === 1;
   // Offline with one currency: everything in that currency (2026-12-11: "₺0,00").
@@ -101,9 +100,7 @@ export function BudgetPage({
           new Date(`${date}T00:00:00Z`),
         )
       : undefined;
-  const shown = [...expenses]
-    .filter((e) => !only || e.category === only)
-    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+  const shown = [...expenses].sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
   const remove = (expense: Expense, amount: string) =>
     showMenu(amount, undefined, [
       {
@@ -118,10 +115,6 @@ export function BudgetPage({
       },
       { text: messages.trips.cancel, style: 'cancel' },
     ]);
-  const pill = (on: boolean) => [
-    styles.pill,
-    { backgroundColor: on ? colors.surfaceMuted : colors.background },
-  ];
 
   return (
     <>
@@ -168,35 +161,18 @@ export function BudgetPage({
             ))}
           </View>
         ) : null}
+        {/* The colours named under the bar (owner, 2026-12-11). */}
         {byCategory.length ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.pills}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: !only }}
-              onPress={() => setOnly(undefined)}
-              style={pill(!only)}
-            >
-              <Text style={[styles.small, { color: colors.accentText }]}>{messages.list.all}</Text>
-            </Pressable>
+          <View style={styles.legend}>
             {byCategory.map((c) => (
-              <Pressable
-                key={c.category}
-                accessibilityRole="button"
-                accessibilityState={{ selected: only === c.category }}
-                onPress={() => setOnly(only === c.category ? undefined : c.category)}
-                style={pill(only === c.category)}
-              >
+              <View key={c.category} style={styles.legendItem}>
                 <View style={[styles.dot, { backgroundColor: color[c.category] }]} />
-                <Text style={[styles.small, { color: colors.text }]}>
-                  {messages.trips.categories[c.category]} {money(locale, c.amount, shownCurrency)}
+                <Text style={[styles.body, { color: colors.textMuted }]}>
+                  {messages.trips.categories[c.category]}
                 </Text>
-              </Pressable>
+              </View>
             ))}
-          </ScrollView>
+          </View>
         ) : null}
         <View style={[styles.note, { backgroundColor: colors.background }]}>
           <Icon name="lock" size={15} color={colors.textMuted} />
@@ -294,16 +270,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     gap: 2,
   },
-  pills: { gap: 6 },
-  pill: {
-    height: 28,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderRadius: nativeRadii.full,
-    paddingHorizontal: 10,
-  },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   note: {
     flexDirection: 'row',
     alignItems: 'center',

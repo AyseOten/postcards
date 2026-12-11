@@ -132,7 +132,7 @@ export function WeatherStrip({ trip, today }: { trip: Trip; today: string }) {
     [trip, today, locale],
   );
   const days = useMemo(() => forecastDays(trip, today), [trip, today]);
-  const [high, setHigh] = useState<number>();
+  const [forecast, setForecast] = useState<ReturnType<typeof summarizeForecast>>([]);
   const lat = place?.lat;
   const lon = place?.lon;
   const timeZone = place?.timeZone;
@@ -140,8 +140,7 @@ export function WeatherStrip({ trip, today }: { trip: Trip; today: string }) {
     if (lat === undefined || lon === undefined || !timeZone || !days.length) return;
     let active = true;
     void loadForecast(lat, lon, new Date()).then((steps) => {
-      const first = steps ? summarizeForecast(steps, timeZone, days)[0] : undefined;
-      if (active && first) setHigh(first.high);
+      if (active && steps) setForecast(summarizeForecast(steps, timeZone, days));
     });
     return () => {
       active = false;
@@ -153,31 +152,61 @@ export function WeatherStrip({ trip, today }: { trip: Trip; today: string }) {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date());
+  const weekday = (date: string) => {
+    const at = new Date(`${date}T00:00:00Z`);
+    return `${new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(at)} ${at.getUTCDate()}`;
+  };
+  const pill = [
+    styles.pill,
+    shadow,
+    { backgroundColor: colors.surface, shadowColor: colors.primary },
+  ];
+  const open = () => openSection(trip.id, 'weather');
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.strip}
     >
+      {/* The place and its time first, then each day of the trip's forecast (up to 8), sideways. */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[messages.weather.title, place.name, clock].join(', ')}
-        onPress={() => openSection(trip.id, 'weather')}
-        style={[
-          styles.pill,
-          shadow,
-          { backgroundColor: colors.surface, shadowColor: colors.primary },
-        ]}
+        onPress={open}
+        style={pill}
       >
-        <Icon name="wb-sunny" size={16} color={theme.status.visited.mapStroke} />
+        <Icon name="schedule" size={16} color={theme.status.visited.mapStroke} />
         <Text style={[styles.labelLg, { color: colors.accentText }]}>{place.name}</Text>
-        <Text style={[styles.small, { color: colors.textMuted }]}>
-          {[high !== undefined ? `${high}°` : undefined, clock].filter(Boolean).join(' · ')}
-        </Text>
+        <Text style={[styles.small, { color: colors.textMuted }]}>{clock}</Text>
       </Pressable>
+      {forecast.slice(0, 8).map((day) => (
+        <Pressable
+          key={day.date}
+          accessibilityRole="button"
+          accessibilityLabel={`${weekday(day.date)}, ${messages.weather.icons[day.icon]}, ${day.high}°/${day.low}°`}
+          onPress={open}
+          style={pill}
+        >
+          <Text style={[styles.small, { color: colors.textMuted }]}>{weekday(day.date)}</Text>
+          <Icon name={WEATHER_ICON[day.icon] ?? 'cloud'} size={16} color={colors.accentText} />
+          <Text style={[styles.labelLg, { color: colors.accentText }]}>
+            {day.high}°<Text style={{ color: colors.textMuted }}>/{day.low}°</Text>
+          </Text>
+        </Pressable>
+      ))}
     </ScrollView>
   );
 }
+
+const WEATHER_ICON: Record<string, IconName> = {
+  sun: 'wb-sunny',
+  partly: 'wb-cloudy',
+  cloud: 'cloud',
+  fog: 'blur-on',
+  rain: 'umbrella',
+  snow: 'ac-unit',
+  storm: 'thunderstorm',
+};
 
 /** A 2×2 tile: icon square, small title, chevron; then a big value and a line. */
 function Tile({
