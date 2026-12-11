@@ -17,6 +17,7 @@ import { useMoney } from '../money';
 import { useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { KEYBOARD_DONE, KeyboardDone } from '../ui/KeyboardDone';
 import { showMenu } from '../ui/ActionMenu';
 
 /**
@@ -238,8 +239,10 @@ function ExpenseForm({
         placeholderTextColor={colors.textPlaceholder}
         accessibilityLabel={messages.trips.amount}
         keyboardType="decimal-pad"
+        inputAccessoryViewID={KEYBOARD_DONE}
         style={input}
       />
+      <KeyboardDone />
       <Text style={[styles.label, { color: colors.text }]}>{messages.trips.currency}</Text>
       <ScrollView
         horizontal

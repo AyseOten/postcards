@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Link } from 'expo-router';
 import {
@@ -47,7 +47,7 @@ const KINDS = new Map(getMapShapes().map((s) => [s.code, s]));
 interface Props {
   byCode: ReadonlyMap<CountryCode, CountryMark>;
   selected: CountryCode | undefined;
-  onSelect: (code: CountryCode) => void;
+  onSelect: (code: CountryCode | undefined) => void;
   /** A status for a country; the chosen one again removes the mark (see `useMarking`). */
   onChoose: (code: CountryCode, status: MarkStatus) => void;
   /** The last change, while it can be undone. */
@@ -110,6 +110,17 @@ export function MapCard({
   const thisYear = new Date().getFullYear();
   const years: number[] = [];
   for (let y = thisYear; y >= FIRST_VISIT_YEAR_MIN; y -= 1) years.push(y);
+  /** "✓ 2024 kaydedildi" after a year is picked; the card then closes (2026-12-11, the owner). */
+  const [saved, setSaved] = useState<string>();
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => {
+      setSaved(undefined);
+      onSelect(undefined);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [saved, onSelect]);
+  useEffect(() => setSaved(undefined), [selected]);
 
   const button = (label: string, glyph: string, onPress: () => void) => (
     <Pressable
@@ -229,6 +240,15 @@ export function MapCard({
                 >
                   {mark ? statusName[mark.status] : messages.map.unmarked}
                 </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={messages.map.closeCard}
+                  onPress={() => onSelect(undefined)}
+                  hitSlop={8}
+                  style={styles.close}
+                >
+                  <Text style={[styles.label, { color: colors.textMuted }]}>✕</Text>
+                </Pressable>
               </View>
               {/* The continent and Schengen, as in the web's country detail. */}
               <View style={styles.meta}>
@@ -300,7 +320,14 @@ export function MapCard({
                           key={y ?? 'none'}
                           accessibilityRole="button"
                           accessibilityState={{ selected: on }}
-                          onPress={() => onSetYear(selected, y)}
+                          onPress={() => {
+                            onSetYear(selected, y);
+                            setSaved(
+                              y
+                                ? format(messages.map.yearSaved, { year: y })
+                                : messages.map.yearCleared,
+                            );
+                          }}
                           style={[
                             styles.year,
                             { backgroundColor: on ? colors.primary : colors.surface },
@@ -315,6 +342,14 @@ export function MapCard({
                       );
                     })}
                   </ScrollView>
+                  {saved ? (
+                    <Text
+                      style={[styles.label, { color: theme.status.visited.chipText }]}
+                      accessibilityRole="alert"
+                    >
+                      ✓ {saved}
+                    </Text>
+                  ) : null}
                 </View>
               ) : (
                 <Text style={[styles.small, { color: colors.textMuted }]}>
@@ -345,6 +380,13 @@ export function MapCard({
 }
 
 const styles = StyleSheet.create({
+  close: {
+    marginStart: 'auto',
+    minWidth: nativeMinTapSize - nativeSpacing.sm,
+    minHeight: nativeMinTapSize - nativeSpacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pageLink: { minHeight: nativeMinTapSize, justifyContent: 'center', alignSelf: 'flex-start' },
   card: {
     borderRadius: nativeRadii.xl,

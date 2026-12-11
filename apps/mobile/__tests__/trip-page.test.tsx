@@ -112,11 +112,22 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await seed({ id: 'it', title: 'İtalya', stops: [{ id: 's', countryCode: 'IT' }] });
     await open('/trip/it?edit=dates');
     // One calendar: the first tap is the start, the second the end, the days between are marked.
-    await screen.findByText(new RegExp(`^${m.trips.start}`));
-    const days = screen.getAllByRole('button', { name: /^\d{1,2} \S+ \d{4}$/ });
-    await act(async () => fireEvent.press(days.at(10) as never));
-    await act(async () => fireEvent.press(days.at(13) as never));
-    expect(days.filter((d) => d.props.accessibilityState?.selected)).toHaveLength(4);
+    // The boxes open the calendar; it says what the next tap picks and closes at the end.
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.trips.start}: `) }),
+      ),
+    );
+    expect(screen.getByText(m.trips.pickStart)).toBeOnTheScreen();
+    const days = () => screen.queryAllByRole('button', { name: /^\d{1,2} \S+ \d{4}$/ });
+    await act(async () => fireEvent.press(days().at(10) as never));
+    expect(screen.getByText(m.trips.pickEnd)).toBeOnTheScreen();
+    await act(async () => fireEvent.press(days().at(13) as never));
+    expect(days()).toHaveLength(0);
+    // The day is shown with its weekday ("14 Ara 2026 Pzt").
+    expect(
+      screen.getByRole('button', { name: new RegExp(`^${m.trips.end}: 14 .+ \\p{L}+$`, 'u') }),
+    ).toBeOnTheScreen();
     // Saving wrote the range without crashing (2026-12-10: the phone lacks formatRange).
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
     expect(await screen.findByText(/11\D{0,8}[–-]\s?14/)).toBeOnTheScreen();
