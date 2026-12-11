@@ -206,6 +206,7 @@ export function PrepCard({
 
       <Sheet
         visible={adding}
+        dirty={Boolean(text.trim())}
         title={t.sheetTitle}
         onClose={() => setAdding(false)}
         actions={
@@ -288,6 +289,7 @@ function ItemEditor({
     <Sheet
       visible
       title={format(t.editTitle, { item: item.text })}
+      dirty={text !== item.text || due !== item.due || note !== (item.note ?? '')}
       onClose={onCancel}
       actions={
         <SheetActions

@@ -273,6 +273,11 @@ function MemoryForm({
     <Sheet
       visible
       title={title}
+      dirty={
+        text !== initial.text ||
+        companions !== (initial.companions ?? '') ||
+        places !== (initial.places ?? '')
+      }
       onClose={onCancel}
       actions={
         <SheetActions

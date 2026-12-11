@@ -257,6 +257,7 @@ export default function TripsTab() {
       {/* The add sheet from the Stitch "Harcama ekle" design (owner, 2026-12-11). */}
       <Sheet
         visible={creating}
+        dirty={canCreate || Boolean(dates.start)}
         title={messages.trips.new}
         onClose={() => setCreating(false)}
         actions={
