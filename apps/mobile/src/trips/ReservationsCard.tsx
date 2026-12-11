@@ -32,7 +32,17 @@ import { MoreButton } from '../ui/MoreButton';
 import { DateField, DateRangeField } from '../ui/DateField';
 import { TimeField } from '../ui/TimeField';
 import { showMenu } from '../ui/ActionMenu';
+import type { IconName } from '../ui/Icon';
+import { ChoiceGrid, Sheet, SheetActions, SheetLabel } from '../ui/Sheet';
 
+/** The kinds as icon tiles in the booking sheet (2026-12-11). */
+const RESERVATION_ICON: Record<ReservationKind, IconName> = {
+  hotel: 'hotel',
+  car: 'directions-car',
+  rail: 'train',
+  activity: 'local-activity',
+  other: 'confirmation-number',
+};
 /** The address in Google Maps, the free link (no API, no key), as on the web. */
 const mapsUrl = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
@@ -264,11 +274,6 @@ function ReservationForm({
   const [failed, setFailed] = useState(false);
   const input = [styles.input, { backgroundColor: colors.background, color: colors.text }];
   const hotel = kind === 'hotel';
-  const chip = (on: boolean) => [
-    styles.choice,
-    { backgroundColor: on ? colors.primary : colors.background },
-  ];
-  const chipText = (on: boolean) => [styles.small, { color: on ? colors.onPrimary : colors.text }];
 
   const submit = async () => {
     const clean = name.trim();
@@ -292,23 +297,29 @@ function ReservationForm({
   };
 
   return (
-    <View style={styles.form} accessibilityLabel={title}>
-      <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
-        {title}
-      </Text>
-      <View style={styles.chips} accessibilityLabel={t.kind}>
-        {RESERVATION_KINDS.map((k) => (
-          <Pressable
-            key={k}
-            accessibilityRole="button"
-            accessibilityState={{ selected: k === kind }}
-            onPress={() => setKind(k)}
-            style={chip(k === kind)}
-          >
-            <Text style={chipText(k === kind)}>{t.kinds[k]}</Text>
-          </Pressable>
-        ))}
-      </View>
+    <Sheet
+      visible
+      title={title}
+      onClose={onCancel}
+      actions={
+        <SheetActions
+          cancelLabel={messages.trips.cancel}
+          onCancel={onCancel}
+          saveLabel={messages.trips.save}
+          onSave={() => submit()}
+          disabled={!name.trim()}
+        />
+      }
+    >
+      <SheetLabel>{t.kind}</SheetLabel>
+      <ChoiceGrid
+        label={t.kind}
+        options={RESERVATION_KINDS}
+        value={kind}
+        onChange={setKind}
+        labelOf={(k) => t.kinds[k]}
+        iconOf={(k) => RESERVATION_ICON[k]}
+      />
       <TextInput
         value={name}
         onChangeText={setName}
@@ -319,21 +330,23 @@ function ReservationForm({
         style={input}
       />
       {hotel && stops.length ? (
-        <View style={styles.chips} accessibilityLabel={t.stop}>
-          {stops.map((stop) => (
-            <Pressable
-              key={stop.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: stop.id === stopId }}
-              onPress={() => setStopId(stop.id === stopId ? undefined : stop.id)}
-              style={chip(stop.id === stopId)}
-            >
-              <Text style={chipText(stop.id === stopId)}>
-                {stop.place ?? getPlaceName(stop.countryCode)?.[locale] ?? stop.countryCode}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        <>
+          <SheetLabel>{t.stop}</SheetLabel>
+          <ChoiceGrid
+            label={t.stop}
+            options={stops.map((stop) => stop.id)}
+            value={stopId}
+            onChange={(id) => setStopId(id === stopId ? undefined : id)}
+            labelOf={(id) => {
+              const stop = stops.find((x) => x.id === id);
+              return stop
+                ? (stop.place ?? getPlaceName(stop.countryCode)?.[locale] ?? stop.countryCode)
+                : id;
+            }}
+            iconOf={() => 'place'}
+            columns={2}
+          />
+        </>
       ) : null}
       <DateRangeField
         startLabel={hotel ? t.checkIn : t.start}
@@ -388,16 +401,7 @@ function ReservationForm({
           {t.invalid}
         </Text>
       ) : null}
-      <View style={styles.buttons}>
-        <Button label={messages.trips.cancel} onPress={onCancel} />
-        <Button
-          label={messages.trips.save}
-          kind="primary"
-          disabled={!name.trim()}
-          onPress={() => submit()}
-        />
-      </View>
-    </View>
+    </Sheet>
   );
 }
 
