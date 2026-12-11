@@ -300,6 +300,13 @@ function ReservationForm({
     <Sheet
       visible
       title={title}
+      dirty={
+        name !== (initial?.name ?? '') ||
+        address !== (initial?.address ?? '') ||
+        confirmation !== (initial?.confirmation ?? '') ||
+        checkIn !== initial?.checkIn ||
+        checkOut !== initial?.checkOut
+      }
       onClose={onCancel}
       actions={
         <SheetActions

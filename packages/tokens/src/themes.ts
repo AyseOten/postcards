@@ -71,6 +71,8 @@ export interface ThemeColors {
   mapUnavailable: Hex;
   /** The thin gold edge of a rare country's stamp (ADR 0025). Decorative. */
   rareEdge: Hex;
+  /** Darkens the page behind a sheet or dialog; drawn see-through, the same in both themes. */
+  scrim: Hex;
 }
 
 export interface Theme {
@@ -119,6 +121,7 @@ const light: Theme = {
     mapGraticule: p.mapSeaLine,
     mapUnavailable: p.mapUnavailable,
     rareEdge: p.gold,
+    scrim: p.scrim,
   },
   status: {
     visited: {
@@ -189,6 +192,7 @@ const dark: Theme = {
     mapGraticule: p.nightSeaLine,
     mapUnavailable: p.nightUnavailable,
     rareEdge: p.goldLight,
+    scrim: p.scrim,
   },
   status: {
     visited: {

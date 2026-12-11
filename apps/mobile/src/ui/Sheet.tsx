@@ -1,25 +1,54 @@
-import type { ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+  usePanGesture,
+} from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
+import { scheduleOnRN } from 'react-native-worklets';
+import {
+  nativeMinTapSize,
+  nativeRadii,
+  nativeSpacing,
+  nativeTextStyles,
+  themes,
+} from '@postcards/tokens';
 import { useI18n } from '../i18n';
 import { useTheme } from '../theme';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
+/** How far down (points) or how fast a drag must go to close the sheet. */
+const DRAG_CLOSE = 110;
+const FLING_CLOSE = 900;
+const SLIDE_MS = 220;
+
+/** Lets "Vazgeç" inside a sheet slide it away before the page closes it. */
+const SheetClose = createContext<(then: () => void) => void>((then) => then());
+
 /**
  * A form that slides up from the bottom, as in the owner's Stitch "Harcama ekle" design
  * (2026-12-11): a handle, the title with a round close button, the fields, and one action row.
- * Tapping outside or the close button closes it. Every add form on the phone uses it.
+ * It closes with ✕, Android's back button, a tap outside or a drag down on its top, and slides
+ * away when it closes (2026-12-11 review). With `dirty` (something typed), a tap outside or a
+ * drag does not close it, so nothing is lost by accident; ✕ and Vazgeç still do (iOS's pattern,
+ * no question asked). Every form on the phone uses it.
  */
 export function Sheet(props: {
   visible: boolean;
@@ -27,9 +56,15 @@ export function Sheet(props: {
   onClose: () => void;
   children: ReactNode;
   actions?: ReactNode;
+  dirty?: boolean;
 }) {
-  // Nothing is mounted while closed, so a page can keep its sheet in place cheaply.
-  return props.visible ? <SheetBody {...props} /> : null;
+  // Mounted while open and while it slides away; nothing at all once closed.
+  const [mounted, setMounted] = useState(props.visible);
+  useEffect(() => {
+    if (props.visible) setMounted(true);
+  }, [props.visible]);
+  const hidden = useCallback(() => setMounted(false), []);
+  return mounted ? <SheetBody {...props} onHidden={hidden} /> : null;
 }
 
 function SheetBody({
@@ -38,6 +73,8 @@ function SheetBody({
   onClose,
   children,
   actions,
+  dirty = false,
+  onHidden,
 }: {
   visible: boolean;
   title: string;
@@ -45,58 +82,117 @@ function SheetBody({
   children: ReactNode;
   /** The action row, kept under the fields so the keyboard never hides it. */
   actions?: ReactNode;
+  dirty?: boolean;
+  onHidden: () => void;
 }) {
   const { colors } = useTheme();
   const { messages } = useI18n();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const offset = useSharedValue(height);
+  const shade = useSharedValue(0);
+  /** Slides the sheet away, then runs `then` (the page closes it). */
+  const slideOut = (then: () => void) => {
+    shade.value = withTiming(0, { duration: SLIDE_MS });
+    offset.value = withTiming(height, { duration: SLIDE_MS }, () => scheduleOnRN(then));
+  };
+  useEffect(() => {
+    if (visible) {
+      offset.value = withTiming(0, { duration: SLIDE_MS });
+      shade.value = withTiming(1, { duration: SLIDE_MS });
+    } else {
+      shade.value = withTiming(0, { duration: SLIDE_MS });
+      offset.value = withTiming(height, { duration: SLIDE_MS }, () => scheduleOnRN(onHidden));
+    }
+  }, [visible, height, offset, shade, onHidden]);
+  /** Outside tap and drag: only when nothing would be lost. */
+  const close = () => slideOut(onClose);
+  const dismiss = () => {
+    if (!dirty) close();
+  };
+  const drag = usePanGesture({
+    testID: 'sheet-drag',
+    onUpdate: (event) => {
+      'worklet';
+      // Down only; a pull up stays put.
+      offset.value = Math.max(0, event.translationY);
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      const far = event.translationY > DRAG_CLOSE || event.velocityY > FLING_CLOSE;
+      if (far && !dirty) scheduleOnRN(close);
+      else offset.value = withSpring(0, { damping: 20, stiffness: 220 });
+    },
+  });
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
+  const shadeStyle = useAnimatedStyle(() => ({ opacity: shade.value }));
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.fill}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={messages.map.close}
-          onPress={onClose}
-          style={[styles.fill, { backgroundColor: `${colors.primary}40` }]}
-        />
-        <View
-          accessibilityViewIsModal
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.surface,
-              shadowColor: colors.primary,
-              paddingBottom: Math.max(insets.bottom, nativeSpacing.md) + nativeSpacing.xs,
-            },
-          ]}
-        >
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
-          <View style={styles.head}>
-            <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
-              {title}
-            </Text>
+    <Modal
+      visible
+      transparent
+      animationType="none"
+      onRequestClose={close}
+      // Android 15+ draws edge to edge: the sheet reaches under the system bars and keeps
+      // its buttons above them with the safe-area inset below.
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      <GestureHandlerRootView style={styles.fill}>
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          <Animated.View style={[StyleSheet.absoluteFill, shadeStyle]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={messages.map.close}
-              onPress={onClose}
-              hitSlop={8}
-              style={[styles.close, { backgroundColor: colors.surfaceMuted }]}
-            >
-              <Icon name="close" size={18} color={colors.accentText} />
-            </Pressable>
-          </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.body}
-            bounces={false}
+              onPress={dismiss}
+              style={[styles.fill, { backgroundColor: `${colors.scrim}73` }]}
+            />
+          </Animated.View>
+          <View style={styles.fill} pointerEvents="none" />
+          <Animated.View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: colors.surface,
+                shadowColor: colors.scrim,
+                paddingBottom: Math.max(insets.bottom, nativeSpacing.md) + nativeSpacing.xs,
+              },
+              sheetStyle,
+            ]}
           >
-            {children}
-          </ScrollView>
-          {actions}
-        </View>
-      </KeyboardAvoidingView>
+            <GestureDetector gesture={drag}>
+              <View style={styles.top}>
+                <View style={[styles.handle, { backgroundColor: colors.border }]} />
+                <View style={styles.head}>
+                  <Text
+                    style={[styles.title, { color: colors.accentText }]}
+                    accessibilityRole="header"
+                  >
+                    {title}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={messages.map.close}
+                    onPress={close}
+                    hitSlop={8}
+                    style={[styles.close, { backgroundColor: colors.surfaceMuted }]}
+                  >
+                    <Icon name="close" size={18} color={colors.accentText} />
+                  </Pressable>
+                </View>
+              </View>
+            </GestureDetector>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.body}
+              bounces={false}
+            >
+              <SheetClose.Provider value={slideOut}>{children}</SheetClose.Provider>
+            </ScrollView>
+            <SheetClose.Provider value={slideOut}>{actions}</SheetClose.Provider>
+          </Animated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -121,10 +217,11 @@ export function SheetActions({
   onSave: () => unknown;
   disabled?: boolean;
 }) {
+  const slideOut = useContext(SheetClose);
   return (
     <View style={styles.actions}>
       <View style={styles.cancel}>
-        <Button label={cancelLabel} onPress={onCancel} />
+        <Button label={cancelLabel} onPress={() => slideOut(onCancel)} />
       </View>
       <View style={styles.save}>
         <Button
@@ -215,7 +312,10 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
+  // In the dark the white-ish chosen cell is the muted surface, or it hides on the track.
+  const chosen = theme === themes.dark ? colors.surfaceMuted : colors.surface;
   return (
     <View
       style={[styles.segments, { backgroundColor: colors.background }]}
@@ -232,7 +332,7 @@ export function Segmented<T extends string>({
             style={[
               styles.segment,
               on
-                ? { backgroundColor: colors.surface, shadowColor: colors.primary, ...styles.raised }
+                ? { backgroundColor: chosen, shadowColor: colors.primary, ...styles.raised }
                 : null,
             ]}
           >
@@ -253,7 +353,6 @@ const styles = StyleSheet.create({
   sheet: {
     borderTopLeftRadius: CARD_RADIUS,
     borderTopRightRadius: CARD_RADIUS,
-    paddingTop: nativeSpacing.sm + nativeSpacing.xs / 2,
     paddingHorizontal: nativeSpacing.md + nativeSpacing.xs,
     gap: nativeSpacing.md,
     maxHeight: '90%',
@@ -262,6 +361,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -8 },
     elevation: 12,
   },
+  top: { gap: nativeSpacing.md, paddingTop: nativeSpacing.sm + nativeSpacing.xs / 2 },
   handle: {
     width: 36,
     height: 4,
@@ -290,7 +390,8 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -nativeSpacing.sm / 2 },
   tile: {},
   tileInner: {
-    height: 40,
+    // 44: the smallest comfortable touch on both platforms (2026-12-11 review).
+    height: nativeMinTapSize,
     borderRadius: nativeRadii.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -309,7 +410,7 @@ const styles = StyleSheet.create({
   segment: {
     flexGrow: 1,
     flexBasis: '22%',
-    height: 32,
+    height: nativeMinTapSize - nativeSpacing.xs,
     borderRadius: nativeRadii.base,
     alignItems: 'center',
     justifyContent: 'center',

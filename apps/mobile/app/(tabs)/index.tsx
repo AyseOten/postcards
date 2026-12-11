@@ -54,7 +54,7 @@ export default function MapTab() {
           mapRef={map}
           gesture={gesture}
           only={filter === 'all' ? undefined : filter}
-          />
+        />
         <CountryList
           marks={marks}
           byCode={byCode}

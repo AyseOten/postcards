@@ -323,6 +323,13 @@ function StopForm({
     <Sheet
       visible
       title={initial ? messages.trips.editStop : messages.trips.addStop}
+      dirty={
+        country !== initial?.countryCode ||
+        place !== (initial?.place ?? '') ||
+        arrival !== initial?.arrival ||
+        departure !== initial?.departure ||
+        transport !== initial?.transport
+      }
       onClose={onCancel}
       actions={
         <SheetActions
@@ -450,6 +457,15 @@ function FlightForm({
     <Sheet
       visible
       title={initial ? messages.trips.edit : messages.trips.addFlight}
+      dirty={
+        from !== initial?.from ||
+        to !== initial?.to ||
+        date !== initial?.date ||
+        flightNumber !== (initial?.flightNumber ?? '') ||
+        airline !== (initial?.airline ?? '') ||
+        seat !== (initial?.seat ?? '') ||
+        pnr !== (initial?.pnr ?? '')
+      }
       onClose={onCancel}
       actions={
         <SheetActions

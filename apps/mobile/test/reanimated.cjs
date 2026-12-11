@@ -11,6 +11,12 @@ const useAnimatedStyle = (style) => style();
 const useAnimatedRef = () => useRef(null);
 // No layout in tests: the pinch falls back to the platform's focal point.
 const measure = () => null;
+// Animations end at once in tests; their end callback runs right away.
+const withTiming = (to, _config, done) => {
+  done?.(true);
+  return to;
+};
+const withSpring = withTiming;
 const createAnimatedComponent = (Component) => Component;
 const Animated = { View, createAnimatedComponent, call: () => undefined };
 
@@ -21,6 +27,8 @@ module.exports = {
   useAnimatedStyle,
   useAnimatedRef,
   measure,
+  withTiming,
+  withSpring,
   createAnimatedComponent,
   useEvent: () => () => undefined,
   useComposedEventHandler: () => () => undefined,

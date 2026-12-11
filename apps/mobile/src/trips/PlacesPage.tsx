@@ -233,6 +233,7 @@ export function PlacesPage({ countries }: { countries: readonly CountryCode[] })
         {/* The add sheet from the Stitch "Harcama ekle" design (owner, 2026-12-11). */}
         <Sheet
           visible={adding}
+          dirty={Boolean(text.trim())}
           title={format(messages.trips.listAdd, { country: name })}
           onClose={() => setAdding(false)}
           actions={

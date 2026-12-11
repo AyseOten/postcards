@@ -99,6 +99,7 @@ export const palette = {
   mapUnavailable: '#C5CED9', // territories and disputed areas
   gold: '#B8912F', // thin edge of a rare stamp
   dangerRed: '#B42318', // destructive actions (delete account); white text on it
+  scrim: '#05090E', // behind a sheet or dialog, used see-through (2026-12-11)
 
   // "Modern Explorer", dark theme.
   nightBg: '#0E1621',

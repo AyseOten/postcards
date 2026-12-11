@@ -122,6 +122,7 @@ export function TripHeader({
         <Sheet
           visible
           title={messages.trips.addDates}
+          dirty={draft.start !== start || draft.end !== end}
           onClose={() => onEditDates(false)}
           actions={
             <SheetActions

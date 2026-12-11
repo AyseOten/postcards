@@ -105,6 +105,7 @@ export function CountryLists({ code }: { code: CountryCode }) {
         <Sheet
           visible
           title={format(messages.lists.addTo, { country: name })}
+          dirty={Boolean(text.trim())}
           onClose={() => setAdding(false)}
           actions={
             <SheetActions

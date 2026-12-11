@@ -86,6 +86,7 @@ export function ExpenseSheet({
   return (
     <Sheet
       visible={visible}
+      dirty={Boolean(amount.trim() || note.trim())}
       title={t.addExpense}
       onClose={onClose}
       actions={
