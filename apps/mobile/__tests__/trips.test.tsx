@@ -66,14 +66,16 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
     expect(screen.getByText(m.trips.tomorrow)).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: m.trips.undated })).toBeOnTheScreen();
     expect(screen.getByText('Türkiye')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: m.trips.past })).toBeOnTheScreen();
     // No summary lines in the list any more (2026-12-11: too busy).
     expect(screen.queryByText('1 seyahat · 1 ülke · 8 gün yolda')).toBeNull();
     const year = String(new Date(`${day(-90)}T00:00:00`).getFullYear());
-    expect(screen.getByRole('header', { name: year })).toBeOnTheScreen();
+    // The year in the section title, as in the 2026-12-11 design ("Geçmiş · 2026").
+    expect(
+      screen.getByRole('header', { name: `${m.trips.filterPast} · ${year}` }),
+    ).toBeOnTheScreen();
     // The year's recap left the list (2026-12-11).
     expect(screen.queryByLabelText(`${year} özeti`)).toBeNull();
-    expect(screen.getByText(`✓ ${m.trips.done}`)).toBeOnTheScreen();
+    expect(screen.getByText(m.trips.done)).toBeOnTheScreen();
   });
 
   it('filters by status, with the counts on the chips', async () => {
@@ -101,9 +103,7 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
       { initialUrl: '/' },
     );
     await screen.findByText('Sakura Zamanı Japonya');
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.new}` })),
-    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.new })));
     await act(async () =>
       fireEvent.changeText(screen.getByLabelText(m.trips.name), 'Kış Viyanası'),
     );

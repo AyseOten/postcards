@@ -1,14 +1,23 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import {
-  CARD_ICON_PATHS,
-  nativeRadii,
-  nativeSpacing,
-  nativeTextStyles,
-  type CardIconKey,
-} from '@postcards/tokens';
+import { nativeRadii, nativeSpacing, nativeTextStyles, type CardIconKey } from '@postcards/tokens';
 import { useTheme } from '../theme';
+import { Icon, type IconName } from './Icon';
+
+/** The cards' icons, as in the owner's Stitch trip design (Material Symbols). */
+const CARD_ICONS: Record<CardIconKey, IconName> = {
+  checklist: 'checklist',
+  payments: 'payments',
+  weather: 'cloud',
+  bookings: 'confirmation-number',
+  documents: 'folder-open',
+};
+
+/**
+ * A card shown on its own page (2026-12-11: the trip page shows summaries, each opens a page):
+ * always open, no chevron.
+ */
+export const CardOnOwnPage = createContext(false);
 
 /**
  * A white card with a title (the owner's Stitch designs). `collapsible` cards start closed and
@@ -19,6 +28,7 @@ export function Card({
   icon,
   summary,
   right,
+  below,
   collapsible = false,
   initiallyOpen = false,
   forceOpen = false,
@@ -33,12 +43,15 @@ export function Card({
   summary?: string;
   /** Something at the end of the title row (a button, a total). */
   right?: ReactNode;
+  /** Shown under the title even when closed: a progress or spending bar (Stitch design). */
+  below?: ReactNode;
   collapsible?: boolean;
   initiallyOpen?: boolean;
   children?: ReactNode;
 }) {
   const theme = useTheme();
   const { colors } = theme;
+  if (useContext(CardOnOwnPage)) collapsible = false;
   const [openState, setOpen] = useState(!collapsible || initiallyOpen);
   const open = openState || forceOpen;
   const tinted = icon === 'checklist' || icon === 'weather';
@@ -51,18 +64,11 @@ export function Card({
             { backgroundColor: tinted ? theme.status.visited.chipBackground : colors.background },
           ]}
         >
-          <Svg
-            width={17}
-            height={17}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={tinted ? theme.status.visited.chipText : colors.accentText}
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <Path d={CARD_ICON_PATHS[icon]} />
-          </Svg>
+          <Icon
+            name={CARD_ICONS[icon]}
+            size={18}
+            color={tinted ? theme.status.visited.chipText : colors.accentText}
+          />
         </View>
       ) : null}
       <View style={styles.headText}>
@@ -77,14 +83,12 @@ export function Card({
       </View>
       {right}
       {collapsible ? (
-        <Text style={[styles.chevron, { color: colors.textMuted }]} accessible={false}>
-          {open ? '▴' : '▾'}
-        </Text>
+        <Icon name={open ? 'expand-less' : 'expand-more'} size={22} color={colors.textMuted} />
       ) : null}
     </View>
   );
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface, shadowColor: colors.primary }]}>
       {collapsible ? (
         <Pressable
           accessibilityRole="button"
@@ -93,9 +97,13 @@ export function Card({
           onPress={() => setOpen((v) => !v)}
         >
           {head}
+          {below}
         </Pressable>
       ) : (
-        head
+        <>
+          {head}
+          {below}
+        </>
       )}
       {open ? children : null}
     </View>
@@ -103,15 +111,20 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
+  // White on the pale page with the design's soft shadow (0 2px 12px, 5%).
   card: {
     borderRadius: nativeRadii.xl,
     padding: nativeSpacing.md,
     gap: nativeSpacing.sm + nativeSpacing.xs,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
   icon: {
-    width: nativeSpacing.xl,
-    height: nativeSpacing.xl,
+    width: 32,
+    height: 32,
     borderRadius: nativeRadii.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -119,5 +132,4 @@ const styles = StyleSheet.create({
   headText: { flex: 1, gap: nativeSpacing.xs / 2 },
   title: nativeTextStyles.titleMd,
   summary: nativeTextStyles.labelSm,
-  chevron: nativeTextStyles.bodyMd,
 });

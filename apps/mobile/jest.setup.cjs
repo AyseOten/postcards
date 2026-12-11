@@ -69,3 +69,6 @@ jest.mock('@expo-google-fonts/plus-jakarta-sans', () => ({
   PlusJakartaSans_800ExtraBold: 1,
 }));
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: () => [true, null] }));
+
+// Material icons (2026-12-11): drawn by a font, nothing to see in tests.
+jest.mock('@expo/vector-icons/MaterialIcons', () => () => null);

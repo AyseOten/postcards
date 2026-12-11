@@ -19,6 +19,7 @@ import { format } from '@postcards/i18n';
 import { nativeMinTapSize, nativeRadii, nativeSpacing, nativeTextStyles } from '@postcards/tokens';
 import { StatusIcon } from '../../src/StatusIcon';
 import { useI18n } from '../../src/i18n';
+import { photoSource } from '../../src/photos';
 import { stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
 import { showMenu } from '../../src/ui/ActionMenu';
@@ -203,7 +204,7 @@ export default function ExploreTab() {
               <Pressable accessibilityRole="link" style={styles.rowLink}>
                 {photo ? (
                   <Image
-                    source={{ uri: cardPhoto(photo) }}
+                    source={photoSource(cardPhoto(photo))}
                     style={[styles.thumb, { backgroundColor: colors.surfaceMuted }]}
                     accessibilityIgnoresInvertColors
                   />

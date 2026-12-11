@@ -34,8 +34,11 @@ export function TripHeader({
   onEditDates,
   onSaveDates,
   onFitDates,
+  hideIntro = false,
 }: {
   trip: Trip;
+  /** The photo hero shows the title, dates and countdown (2026-12-11); only the rest here. */
+  hideIntro?: boolean;
   today: string;
   editingDates: boolean;
   onEditDates: (editing: boolean) => void;
@@ -62,50 +65,57 @@ export function TripHeader({
 
   return (
     <View style={styles.card}>
-      <View style={styles.top}>
-        <Text style={styles.flags} accessibilityLabel={tripCountries(trip).map(name).join(', ')}>
-          {tripCountries(trip)
-            .map((code) => flagEmoji(code) ?? code)
-            .join(' ')}
-        </Text>
-        {status === 'past' ? (
-          <Text
-            style={[
-              styles.chip,
-              {
-                backgroundColor: theme.status.visited.chipBackground,
-                color: theme.status.visited.chipText,
-              },
-            ]}
-          >
-            ✓ {messages.trips.done}
+      {hideIntro ? null : (
+        <>
+          <View style={styles.top}>
+            <Text
+              style={styles.flags}
+              accessibilityLabel={tripCountries(trip).map(name).join(', ')}
+            >
+              {tripCountries(trip)
+                .map((code) => flagEmoji(code) ?? code)
+                .join(' ')}
+            </Text>
+            {status === 'past' ? (
+              <Text
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: theme.status.visited.chipBackground,
+                    color: theme.status.visited.chipText,
+                  },
+                ]}
+              >
+                ✓ {messages.trips.done}
+              </Text>
+            ) : countdown ? (
+              <Text
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: theme.status.wishlist.chipBackground,
+                    color: theme.status.wishlist.chipText,
+                  },
+                ]}
+              >
+                {countdown}
+              </Text>
+            ) : null}
+          </View>
+          <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
+            {trip.title}
           </Text>
-        ) : countdown ? (
-          <Text
-            style={[
-              styles.chip,
-              {
-                backgroundColor: theme.status.wishlist.chipBackground,
-                color: theme.status.wishlist.chipText,
-              },
-            ]}
-          >
-            {countdown}
+          <Text style={[styles.body, { color: colors.textMuted }]}>
+            {[
+              formatDateRange(locale, start, end) ?? messages.trips.datesNone,
+              days ? format(messages.trips.days, { count: days }) : undefined,
+              departure ? format(messages.trips.departsFrom, { city: departure }) : undefined,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </Text>
-        ) : null}
-      </View>
-      <Text style={[styles.title, { color: colors.accentText }]} accessibilityRole="header">
-        {trip.title}
-      </Text>
-      <Text style={[styles.body, { color: colors.textMuted }]}>
-        {[
-          formatDateRange(locale, start, end) ?? messages.trips.datesNone,
-          days ? format(messages.trips.days, { count: days }) : undefined,
-          departure ? format(messages.trips.departsFrom, { city: departure }) : undefined,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </Text>
+        </>
+      )}
 
       {editingDates ? (
         <View style={styles.form}>

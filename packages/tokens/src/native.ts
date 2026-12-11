@@ -67,6 +67,23 @@ function nativeText(style: TextStyle): NativeTextStyle {
 export const nativeSpacing = numbers(spacing);
 export const nativeRadii = numbers(radii);
 export const nativeMinTapSize = px(minTapSize);
+/**
+ * The phone's type scale, from the owner's Stitch mobile designs (2026-12-11: small labels were
+ * bold and widely spaced, the page title too large). The web keeps its own scale.
+ */
+const MOBILE_TEXT: Partial<Record<keyof typeof textStyles, TextStyle>> = {
+  headlineLg: { fontSize: '24px', lineHeight: '30px', fontWeight: '700', letterSpacing: '-0.0125em' },
+  headlineSm: { fontSize: '20px', lineHeight: '26px', fontWeight: '700', letterSpacing: '-0.01em' },
+  titleMd: { fontSize: '17px', lineHeight: '22px', fontWeight: '600', letterSpacing: '-0.006em' },
+  bodyLg: { fontSize: '15px', lineHeight: '22px', fontWeight: '400', letterSpacing: '0' },
+  bodyMd: { fontSize: '14px', lineHeight: '20px', fontWeight: '400', letterSpacing: '0' },
+  labelMd: { fontSize: '12px', lineHeight: '16px', fontWeight: '600', letterSpacing: '0' },
+  labelSm: { fontSize: '11px', lineHeight: '14px', fontWeight: '500', letterSpacing: '0.009em' },
+};
+
 export const nativeTextStyles = Object.fromEntries(
-  Object.entries(textStyles).map(([k, v]) => [k, nativeText(v)]),
+  Object.entries(textStyles).map(([k, v]) => [
+    k,
+    nativeText(MOBILE_TEXT[k as keyof typeof textStyles] ?? v),
+  ]),
 ) as Record<keyof typeof textStyles, NativeTextStyle>;
