@@ -102,7 +102,7 @@ export default function TripsTab() {
   const count: Record<Filter, number> = {
     all: trips.length,
     upcoming: ahead.length,
-    undated: undated.length,
+    undated: undated.length + suggestions.length,
     past: pastCount,
   };
   const label: Record<Filter, string> = {
@@ -112,6 +112,13 @@ export default function TripsTab() {
     past: messages.trips.filterPast,
   };
   const shows = (f: Filter) => filter === 'all' || filter === f;
+  const [undatedToggled, setUndatedOpen] = useState(false);
+  /** The "Tarihsiz" filter opens the section; under "Tümü" it starts closed. */
+  const undatedOpen = filter === 'undated' || undatedToggled;
+  const undatedCount = new Set([
+    ...undated.flatMap(tripCountries),
+    ...suggestions.map((m) => m.countryCode),
+  ]).size;
 
   const canCreate = Boolean(title.trim() || country);
   async function create() {
@@ -360,43 +367,6 @@ export default function TripsTab() {
         </View>
       ) : null}
 
-      {shows('undated') && undated.length + suggestions.length > 0 ? (
-        <View style={styles.section}>
-          {heading(
-            messages.trips.undated,
-            format(messages.explore.count, {
-              count: new Set([
-                ...undated.flatMap(tripCountries),
-                ...suggestions.map((m) => m.countryCode),
-              ]).size,
-            }),
-          )}
-          <Text style={[styles.small, { color: colors.textMuted }]}>
-            {messages.trips.undatedHint}
-          </Text>
-          {undated.map((trip) =>
-            undatedCard(
-              trip.id,
-              tripCountries(trip)[0],
-              trip.title,
-              trip.stops.length,
-              () => router.push(`/trip/${trip.id}`),
-              () => router.push(`/trip/${trip.id}?edit=dates`),
-            ),
-          )}
-          {suggestions.map((mark) =>
-            undatedCard(
-              mark.countryCode,
-              mark.countryCode,
-              name(mark.countryCode),
-              1,
-              () => askSuggestion(mark.countryCode),
-              () => void fromSuggestion(mark.countryCode, 'dates'),
-            ),
-          )}
-        </View>
-      ) : null}
-
       {shows('past')
         ? years.map(([year, list]) => (
             <View key={year} style={styles.section}>
@@ -411,11 +381,70 @@ export default function TripsTab() {
             </View>
           ))
         : null}
+      {shows('undated') && undated.length + suggestions.length > 0 ? (
+        // At the bottom and closed at first (owner, 2026-12-11): the dated trips come first.
+        <View style={styles.section}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: undatedOpen }}
+            accessibilityLabel={`${messages.trips.undated}, ${undatedCount}`}
+            onPress={() => setUndatedOpen((open) => !open)}
+            style={styles.toggle}
+          >
+            <View style={styles.grow}>
+              {heading(
+                messages.trips.undated,
+                format(messages.explore.count, { count: undatedCount }),
+                { name: 'event-busy', color: colors.textMuted },
+              )}
+            </View>
+            <Icon
+              name={undatedOpen ? 'expand-less' : 'expand-more'}
+              size={22}
+              color={colors.textMuted}
+            />
+          </Pressable>
+          {undatedOpen ? (
+            <>
+              <Text style={[styles.small, { color: colors.textMuted }]}>
+                {messages.trips.undatedHint}
+              </Text>
+              {undated.map((trip) =>
+                undatedCard(
+                  trip.id,
+                  tripCountries(trip)[0],
+                  trip.title,
+                  trip.stops.length,
+                  () => router.push(`/trip/${trip.id}`),
+                  () => router.push(`/trip/${trip.id}?edit=dates`),
+                ),
+              )}
+              {suggestions.map((mark) =>
+                undatedCard(
+                  mark.countryCode,
+                  mark.countryCode,
+                  name(mark.countryCode),
+                  1,
+                  () => askSuggestion(mark.countryCode),
+                  () => void fromSuggestion(mark.countryCode, 'dates'),
+                ),
+              )}
+            </>
+          ) : null}
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nativeSpacing.sm,
+    minHeight: nativeMinTapSize,
+  },
+  grow: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: nativeSpacing.sm },
   headText: { flex: 1, gap: nativeSpacing.xs / 2 },
   title: nativeTextStyles.headlineLg,

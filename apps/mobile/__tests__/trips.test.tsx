@@ -65,6 +65,11 @@ describe('Seyahatler tab on the phone (the 2026-12-10 Stitch design)', () => {
     expect(screen.getByRole('header', { name: m.trips.upcoming })).toBeOnTheScreen();
     expect(screen.getByText(m.trips.tomorrow)).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: m.trips.undated })).toBeOnTheScreen();
+    // "Tarihsiz" sits at the bottom, closed at first; a tap opens it (owner, 2026-12-11).
+    expect(screen.queryByText('Türkiye')).toBeNull();
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.undated}, `) })),
+    );
     expect(screen.getByText('Türkiye')).toBeOnTheScreen();
     // No summary lines in the list any more (2026-12-11: too busy).
     expect(screen.queryByText('1 seyahat · 1 ülke · 8 gün yolda')).toBeNull();
