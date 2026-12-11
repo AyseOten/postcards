@@ -603,6 +603,9 @@ export const tr = {
     arriveTime: 'Varış saati',
     terminal: 'Terminal',
     gate: 'Kapı',
+    seat: 'Koltuk',
+    pnr: 'PNR (rezervasyon kodu)',
+    pnrShort: 'PNR',
     terminalShort: 'Terminal {value}',
     gateShort: 'Kapı {value}',
     localTimes: 'Saatler her havalimanının yerel saatiyle.',
@@ -898,7 +901,8 @@ export const tr = {
       'Hazırlık listesi, rezervasyonlar, belgeler ve hava durumu',
       'Anılar, harcamalar ve yıl özeti',
     ],
-    emptyHint: 'Haritada "Gittim" dediğin ülkeler burada öneri olarak çıkar; bir dokunuşla seyahate dönüşür.',
+    emptyHint:
+      'Haritada "Gittim" dediğin ülkeler burada öneri olarak çıkar; bir dokunuşla seyahate dönüşür.',
     suggest: 'Son gittiğin yer {country} bir seyahat olarak eklensin mi?',
     suggestAdd: 'Ekle',
     countdown: '{count} gün kaldı',
@@ -1050,7 +1054,8 @@ export const tr = {
     flightsPrivate: 'Uçuşlar hiçbir paylaşım linkine girmez.',
     /** The trip's "Yerler & alınacaklar" page (2026-12-11 design). */
     listShared: '{country} listesiyle ortak',
-    listSharedText: 'Burada eklediğin ve işaretlediğin her şey Keşfet’teki {country} sayfasında da görünür.',
+    listSharedText:
+      'Burada eklediğin ve işaretlediğin her şey Keşfet’teki {country} sayfasında da görünür.',
     listCount: '{count} öğe · {done} tamamlandı',
     listEmpty: 'Henüz öğe yok',
     listGoTo: '{country} sayfasına git',

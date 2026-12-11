@@ -71,7 +71,7 @@ function CodeBox({ label, code }: { label: string; code: string }) {
 /**
  * A flight as a boarding pass (the owner's Stitch design, 2026-12-11): a navy band with the
  * airline and the date, the two airports with their times and the distance, terminal and gate,
- * then a perforated edge. Seat, PNR and passenger come when the flight form asks for them; no
+ * seat, then a perforated edge and the booking code (PNR) to copy. No passenger name and no
  * made-up barcode.
  */
 export function FlightDetail({ flight }: { flight: Flight }) {
@@ -84,6 +84,7 @@ export function FlightDetail({ flight }: { flight: Flight }) {
   const cells = [
     flight.terminal ? [messages.flight.terminal, flight.terminal] : undefined,
     flight.gate ? [messages.flight.gate, flight.gate] : undefined,
+    flight.seat ? [messages.flight.seat, flight.seat] : undefined,
     flight.flightNumber ? [messages.trips.flightNumber, flight.flightNumber] : undefined,
   ].filter(Boolean) as [string, string][];
   return (
@@ -177,6 +178,7 @@ export function FlightDetail({ flight }: { flight: Flight }) {
           <View style={[styles.notch, styles.notchRight, { backgroundColor: colors.background }]} />
         </View>
         <View style={styles.stub}>
+          {flight.pnr ? <CodeBox label={messages.flight.pnrShort} code={flight.pnr} /> : null}
           <Text style={[styles.small, { color: colors.textMuted }]}>
             {[flight.from, flight.to].join(' – ')} · {day(flight.date) ?? ''}
           </Text>

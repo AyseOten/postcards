@@ -55,6 +55,8 @@ export function demoJapanTrip(now: Date): { trip: Trip; memories: Postcard[] } {
         departTime: '01:55',
         arriveTime: '19:20',
         terminal: 'Dış',
+        seat: '14C',
+        pnr: 'XK7P2Q',
       },
       { id: 'demo-back', from: 'NRT', to: 'IST', date: day(8), flightNumber: 'TK4848' },
     ],

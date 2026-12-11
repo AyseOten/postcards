@@ -177,7 +177,17 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       start: day(10),
       end: day(14),
       stops: [{ id: 's', countryCode: 'JP', place: 'Tokyo', arrival: day(10), departure: day(14) }],
-      flights: [{ id: 'f', from: 'IST', to: 'NRT', date: day(10), departTime: '01:55' }],
+      flights: [
+        {
+          id: 'f',
+          from: 'IST',
+          to: 'NRT',
+          date: day(10),
+          departTime: '01:55',
+          seat: '14C',
+          pnr: 'XK7P2Q',
+        },
+      ],
       reservations: [
         {
           id: 'h',
@@ -194,6 +204,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       fireEvent.press(await screen.findByRole('button', { name: /^IST → NRT/ })),
     );
     expect(await screen.findByText(m.trips.boardingPass.toLocaleUpperCase('tr'))).toBeOnTheScreen();
+    // Seat and the booking code from the flight form (2026-12-11).
+    expect(screen.getByText('14C')).toBeOnTheScreen();
+    expect(screen.getByText('XK7P2Q')).toBeOnTheScreen();
     await open('/trip/yd');
     await act(async () =>
       fireEvent.press(await screen.findByRole('button', { name: /^Park Hotel Tokyo/ })),
