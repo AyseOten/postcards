@@ -233,10 +233,9 @@ export default function TripSectionScreen() {
   })();
 
   return (
-    <Screen>
+    <Screen stickyHeader>
       {/* The design's sub-page header: "‹ Japonya" as a pill, the page's name in the middle. */}
-      <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: colors.background }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={back}
@@ -274,13 +273,21 @@ export default function TripSectionScreen() {
           <UndoToast message={undo.text} onUndo={undo.run} onDone={clearUndo} />
         </View>
       ) : null}
+      <Stack.Screen options={{ headerShown: false }} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   toast: { marginTop: nativeSpacing.sm },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    // Sticky: a band of the page colour, so the cards slide under it.
+    paddingVertical: 6,
+  },
   back: {
     height: 36,
     maxWidth: 140,

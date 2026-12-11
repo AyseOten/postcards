@@ -175,10 +175,9 @@ export default function CountryScreen() {
   ];
 
   return (
-    <Screen>
+    <Screen stickyHeader>
       {/* The design's header: "‹ Geri" as a pill, the country's name in the middle. */}
-      <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: colors.background }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={messages.countryPage.back}
@@ -575,6 +574,7 @@ export default function CountryScreen() {
           )}
         </View>
       ) : null}
+      <Stack.Screen options={{ headerShown: false }} />
     </Screen>
   );
 }
@@ -583,7 +583,14 @@ export default function CountryScreen() {
 export { CrashScreen as ErrorBoundary } from '../../src/CrashScreen';
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    // Sticky: a band of the page colour, so the cards slide under it.
+    paddingVertical: 6,
+  },
   back: {
     height: 36,
     flexDirection: 'row',
