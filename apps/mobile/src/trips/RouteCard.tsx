@@ -16,6 +16,8 @@ import {
   type Trip,
   type TripStop,
   GATE_MAX_LENGTH,
+  PNR_MAX_LENGTH,
+  SEAT_MAX_LENGTH,
 } from '@postcards/core';
 import { flightKm, getAirport, searchAirports, type Airport } from '@postcards/core/airports';
 import { format } from '@postcards/i18n';
@@ -397,6 +399,8 @@ function FlightForm({
   const [arriveTime, setArriveTime] = useState(initial?.arriveTime);
   const [terminal, setTerminal] = useState(initial?.terminal ?? '');
   const [gate, setGate] = useState(initial?.gate ?? '');
+  const [seat, setSeat] = useState(initial?.seat ?? '');
+  const [pnr, setPnr] = useState(initial?.pnr ?? '');
   const [error, setError] = useState<string>();
   /** As on the web: a flight from an airport to itself is not saved. */
   const same = Boolean(from && to && from === to);
@@ -410,6 +414,8 @@ function FlightForm({
     if (!from || !to || same) return;
     const number = flightNumber.replace(/\s+/g, '').toUpperCase();
     if (number && !/^[A-Z0-9]{1,8}$/.test(number)) return setError(messages.flight.badNumber);
+    const seatCode = seat.replace(/\s+/g, '').toUpperCase();
+    const pnrCode = pnr.replace(/\s+/g, '').toUpperCase();
     const ok = await onSave({
       ...(initial ?? {}),
       id: initial?.id ?? newId(),
@@ -422,6 +428,8 @@ function FlightForm({
       ...(arriveTime ? { arriveTime } : { arriveTime: undefined }),
       ...(terminal.trim() ? { terminal: terminal.trim() } : { terminal: undefined }),
       ...(gate.trim() ? { gate: gate.trim() } : { gate: undefined }),
+      ...(seatCode ? { seat: seatCode } : { seat: undefined }),
+      ...(pnrCode ? { pnr: pnrCode } : { pnr: undefined }),
     });
     if (ok) onDone();
     else setError(messages.trips.saveFailed);
@@ -489,6 +497,29 @@ function FlightForm({
           placeholder={messages.flight.gate}
           placeholderTextColor={colors.textPlaceholder}
           accessibilityLabel={messages.flight.gate}
+          style={[...input, styles.half]}
+        />
+      </View>
+      <View style={styles.times}>
+        <TextInput
+          value={seat}
+          onChangeText={setSeat}
+          maxLength={SEAT_MAX_LENGTH}
+          placeholder={messages.flight.seat}
+          placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={messages.flight.seat}
+          autoCapitalize="characters"
+          style={[...input, styles.half]}
+        />
+        <TextInput
+          value={pnr}
+          onChangeText={(v) => setPnr(v.replace(/[^A-Za-z0-9]/g, ''))}
+          maxLength={PNR_MAX_LENGTH}
+          placeholder={messages.flight.pnr}
+          placeholderTextColor={colors.textPlaceholder}
+          accessibilityLabel={messages.flight.pnr}
+          autoCapitalize="characters"
+          autoCorrect={false}
           style={[...input, styles.half]}
         />
       </View>

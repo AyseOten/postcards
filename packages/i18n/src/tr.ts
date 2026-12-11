@@ -603,6 +603,9 @@ export const tr = {
     arriveTime: 'Varış saati',
     terminal: 'Terminal',
     gate: 'Kapı',
+    seat: 'Koltuk',
+    pnr: 'PNR (rezervasyon kodu)',
+    pnrShort: 'PNR',
     terminalShort: 'Terminal {value}',
     gateShort: 'Kapı {value}',
     localTimes: 'Saatler her havalimanının yerel saatiyle.',
@@ -610,6 +613,8 @@ export const tr = {
   },
   /** "Belgeler" on a trip (Phase 3.5 spec §5.4). */
   documents: {
+    pageTitle: 'Biletler ve QR kodları',
+    addShort: 'Bilet & QR ekle',
     title: 'Belgeler',
     subtitle: 'Yalnızca bu cihazda saklanır · çevrimdışı hazır',
     add: '+ Belge ekle',
@@ -896,7 +901,8 @@ export const tr = {
       'Hazırlık listesi, rezervasyonlar, belgeler ve hava durumu',
       'Anılar, harcamalar ve yıl özeti',
     ],
-    emptyHint: 'Haritada "Gittim" dediğin ülkeler burada öneri olarak çıkar; bir dokunuşla seyahate dönüşür.',
+    emptyHint:
+      'Haritada "Gittim" dediğin ülkeler burada öneri olarak çıkar; bir dokunuşla seyahate dönüşür.',
     suggest: 'Son gittiğin yer {country} bir seyahat olarak eklensin mi?',
     suggestAdd: 'Ekle',
     countdown: '{count} gün kaldı',
@@ -1037,6 +1043,28 @@ export const tr = {
     photoCredit: 'Foto: {author} · {licence}',
     /** "Yerler & alınacaklar": the trip countries' lists (2026-12-10 web design). */
     placesTitle: 'Yerler & alınacaklar',
+    /** The trip page's ordered list of flights, stops and bookings (2026-12-11 layout). */
+    journey: 'Yolculuk',
+    /** The detail pages behind "Yolculuk" (2026-12-11 designs). */
+    boardingPass: 'Biniş kartı',
+    stopNumber: '{n}. durak',
+    arrivedBy: '{how} geldin · {route}',
+    stay: 'Konaklama',
+    editStop: 'Durağı düzenle',
+    flightsPrivate: 'Uçuşlar hiçbir paylaşım linkine girmez.',
+    /** The trip's "Yerler & alınacaklar" page (2026-12-11 design). */
+    listShared: '{country} listesiyle ortak',
+    listSharedText:
+      'Burada eklediğin ve işaretlediğin her şey Keşfet’teki {country} sayfasında da görünür.',
+    listCount: '{count} öğe · {done} tamamlandı',
+    listEmpty: 'Henüz öğe yok',
+    listGoTo: '{country} sayfasına git',
+    listAdd: '{country} listesine ekle',
+    listQuick: 'Hızlı öneriler',
+    spendingTotal: 'Toplam harcama · {count} kalem',
+    seeOnMap: 'Haritada gör',
+    spendingPrivateShort: 'Yalnızca bu cihazda',
+    placesBridge: '{country} sayfasındaki listene git ve buradan işaretle',
     placesMeta: '{count} kayıt · {places}',
     placesEmpty:
       'Bu ülkeler için henüz listen yok. Ülke sayfasından gezilecek, yenecek ve alınacak yerler ekleyebilirsin.',

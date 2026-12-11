@@ -6,6 +6,8 @@ import {
   tripDatesToFit,
   AIRLINE_MAX_LENGTH,
   GATE_MAX_LENGTH,
+  PNR_MAX_LENGTH,
+  SEAT_MAX_LENGTH,
   BRAND,
   countriesToMark,
   editTrip,
@@ -1141,6 +1143,8 @@ function FlightRow({
     times,
     flight.terminal && format(t.terminalShort, { value: flight.terminal }),
     flight.gate && format(t.gateShort, { value: flight.gate }),
+    flight.seat && `${t.seat} ${flight.seat}`,
+    flight.pnr && `${t.pnrShort} ${flight.pnr}`,
   ].filter(Boolean);
   return (
     <li className={styles.routeItem} data-editing={editing || undefined}>
@@ -1207,6 +1211,8 @@ function FlightDetails({
   const [arriveTime, setArriveTime] = useState(flight.arriveTime ?? '');
   const [terminal, setTerminal] = useState(flight.terminal ?? '');
   const [gate, setGate] = useState(flight.gate ?? '');
+  const [seat, setSeat] = useState(flight.seat ?? '');
+  const [pnr, setPnr] = useState(flight.pnr ?? '');
   const [error, setError] = useState(false);
 
   async function submit(event: FormEvent) {
@@ -1224,6 +1230,10 @@ function FlightDetails({
     if (arriveTime) next.arriveTime = arriveTime;
     if (terminal.trim()) next.terminal = terminal.trim();
     if (gate.trim()) next.gate = gate.trim();
+    const seatCode = seat.replace(/\s+/g, '').toUpperCase();
+    const pnrCode = pnr.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (seatCode) next.seat = seatCode;
+    if (pnrCode) next.pnr = pnrCode;
     setError(false);
     if (await onSave(next)) track({ name: 'flight_details_saved' });
   }
@@ -1276,6 +1286,8 @@ function FlightDetails({
         ))}
         {field(t.terminal, terminal, setTerminal, { maxLength: GATE_MAX_LENGTH })}
         {field(t.gate, gate, setGate, { maxLength: GATE_MAX_LENGTH })}
+        {field(t.seat, seat, setSeat, { maxLength: SEAT_MAX_LENGTH })}
+        {field(t.pnr, pnr, setPnr, { maxLength: PNR_MAX_LENGTH })}
       </div>
       <p className={styles.stopMeta}>{t.localTimes}</p>
       {error && (

@@ -140,11 +140,11 @@ describe('Country page on the phone', () => {
 
   it('adds to a list on the country page, from Postcards suggestions too', async () => {
     await open('/country/PT');
+    // "Listelerin" is open on the country page (owner, 2026-12-11): the kinds are there at once.
     await act(async () =>
-      fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${m.lists.title}`) })),
-    );
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.sections.buy}`) })),
+      fireEvent.press(
+        await screen.findByRole('button', { name: new RegExp(`^${m.lists.sections.buy}`) }),
+      ),
     );
     await act(async () =>
       fireEvent.press(screen.getByLabelText(format(m.curated.addItem, { item: 'Porto şarabı' }))),

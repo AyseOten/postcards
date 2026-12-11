@@ -7,6 +7,7 @@ import { localDay, newTrip, type Trip } from '@postcards/core';
 import { format, getMessages } from '@postcards/i18n';
 import TripsTab from '../app/(tabs)/trips';
 import TripScreen from '../app/trip/[id]';
+import TripSectionScreen from '../app/trip/section/[id]';
 import { I18nProvider } from '../src/i18n';
 import { stores } from '../src/repositories';
 
@@ -41,7 +42,12 @@ async function seed(input: Partial<Trip> & { id: string; title: string }) {
 
 async function open(url: string) {
   await renderRouter(
-    { _layout: Layout, 'trip/[id]': TripScreen, trips: TripsTab },
+    {
+      _layout: Layout,
+      'trip/[id]': TripScreen,
+      'trip/section/[id]': TripSectionScreen,
+      trips: TripsTab,
+    },
     { initialUrl: url },
   );
 }
@@ -91,10 +97,13 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     });
     await open('/trip/jp');
     expect(await screen.findByRole('header', { name: 'Sakura Zamanı Japonya' })).toBeOnTheScreen();
-    expect(screen.getByText(`✓ ${m.trips.done}`)).toBeOnTheScreen();
-    // The chosen stop's card (2026-12-10 design): its number, place and country.
-    expect(screen.getByRole('header', { name: '1 · Kyoto' })).toBeOnTheScreen();
-    expect(screen.getByRole('tab', { name: '1 · Kyoto' })).toBeOnTheScreen();
+    expect(screen.getByText(m.trips.done)).toBeOnTheScreen();
+    // The 2026-12-11 layout: summaries, and "Yolculuk" with the stop; memories on their page.
+    expect(screen.getByRole('button', { name: /^Kyoto/ })).toBeOnTheScreen();
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.memories}`) })),
+    );
+    expect(screen).toHavePathname('/trip/section/jp');
 
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.memories.add}` })),
@@ -145,7 +154,7 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       updatedAt: at,
     });
     const alert = jest.spyOn(Alert, 'alert');
-    await open('/trip/nd');
+    await open('/trip/section/nd?s=memories');
     await screen.findByText('Çarşıda kaybolduk');
     await act(async () =>
       fireEvent.press(
@@ -158,6 +167,57 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     expect((await stores.postcards.list()).some((p) => p.id === 'nd-m')).toBe(false);
     expect(screen.queryByText('Çarşıda kaybolduk')).toBeNull();
     alert.mockRestore();
+  });
+
+  it('opens a flight and a booking from "Yolculuk" on their own pages (2026-12-11 designs)', async () => {
+    const Clipboard = jest.requireMock('expo-clipboard') as { setStringAsync: jest.Mock };
+    await seed({
+      id: 'yd',
+      title: 'Tokyo',
+      start: day(10),
+      end: day(14),
+      stops: [{ id: 's', countryCode: 'JP', place: 'Tokyo', arrival: day(10), departure: day(14) }],
+      flights: [
+        {
+          id: 'f',
+          from: 'IST',
+          to: 'NRT',
+          date: day(10),
+          departTime: '01:55',
+          seat: '14C',
+          pnr: 'XK7P2Q',
+        },
+      ],
+      reservations: [
+        {
+          id: 'h',
+          kind: 'hotel',
+          name: 'Park Hotel Tokyo',
+          checkIn: day(10),
+          checkOut: day(14),
+          confirmation: 'JP-849201',
+        },
+      ],
+    });
+    await open('/trip/yd');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: /^IST → NRT/ })),
+    );
+    expect(await screen.findByText(m.trips.boardingPass.toLocaleUpperCase('tr'))).toBeOnTheScreen();
+    // Seat and the booking code from the flight form (2026-12-11).
+    expect(screen.getByText('14C')).toBeOnTheScreen();
+    expect(screen.getByText('XK7P2Q')).toBeOnTheScreen();
+    await open('/trip/yd');
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: /^Park Hotel Tokyo/ })),
+    );
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', { name: 'Onay kodunu kopyala: JP-849201' }),
+      ),
+    );
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('JP-849201');
+    expect(await screen.findByText(m.reservations.copied)).toBeOnTheScreen();
   });
 
   it('asks before deleting a trip with memories, and undo brings both back', async () => {
@@ -224,19 +284,16 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       end: day(24),
       stops: [{ id: 's', countryCode: 'AT' }],
     });
-    await open('/trip/up');
+    await open('/trip/section/up?s=prep');
     await act(async () =>
-      fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${m.prep.title}`) })),
-    );
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: m.prep.addSuggested })),
+      fireEvent.press(await screen.findByRole('button', { name: m.prep.addSuggested })),
     );
     const passport = screen.getByRole('checkbox', { name: m.prep.suggested.passport });
     await act(async () => fireEvent.press(passport));
     const trip = (await stores.trips.list()).find((t) => t.id === 'up');
     expect(trip?.checklist).toHaveLength(10);
     expect(trip?.checklist?.find((i) => i.text === m.prep.suggested.passport)?.done).toBe(true);
-    expect(screen.getByRole('button', { name: new RegExp(`1/10 hazır`) })).toBeOnTheScreen();
+    expect(screen.getByText(/1\/10 hazır/)).toBeOnTheScreen();
   });
 
   it('adds a reservation and copies its confirmation code', async () => {
@@ -248,14 +305,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       end: day(14),
       stops: [{ id: 's', countryCode: 'JP' }],
     });
-    await open('/trip/rs');
+    await open('/trip/section/rs?s=bookings');
     await act(async () =>
-      fireEvent.press(
-        await screen.findByRole('button', { name: new RegExp(`^${m.reservations.title}`) }),
-      ),
-    );
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: m.reservations.addButton })),
+      fireEvent.press(await screen.findByRole('button', { name: m.reservations.addButton })),
     );
     await act(async () =>
       fireEvent.changeText(screen.getByLabelText(m.reservations.name), 'Park Hotel Tokyo'),
@@ -281,21 +333,19 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
 
   it('adds a stop and a flight to the route, and spending', async () => {
     await seed({ id: 'rt', title: 'Akdeniz', start: day(-20), end: day(-10), stops: [] });
+    // A trip with no stops: the overview asks for one, and its button opens the Rota page.
     await open('/trip/rt');
-    await screen.findByRole('header', { name: 'Akdeniz' });
-
-    // A trip with no stops: the cover says so, and its "+ Durak ekle" opens the stop form.
-    expect(screen.getByText(m.trips.noStopsTitle)).toBeOnTheScreen();
     await act(async () =>
-      fireEvent.press(first(screen.getAllByRole('button', { name: `+ ${m.trips.addStop}` }))),
+      fireEvent.press(await screen.findByRole('button', { name: m.trips.firstStopAction })),
     );
+    expect(screen).toHavePathname('/trip/section/rt');
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.country), 'İtal'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'İtalya' })));
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.place), 'Roma'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
 
     await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addFlight}` })),
+      fireEvent.press(await screen.findByRole('button', { name: `+ ${m.trips.addFlight}` })),
     );
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.from), 'IST'));
     await act(async () =>
@@ -320,7 +370,8 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       expect.objectContaining({ from: 'IST', to: 'FCO', flightNumber: 'TK1861' }),
     ]);
     expect(screen.getByText('Roma')).toBeOnTheScreen();
-
+    await open('/trip/rt');
+    await screen.findByRole('header', { name: 'Akdeniz' });
     // A past trip's unmarked country: marking says so, and undo takes back only that.
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: m.trips.markAction })),
@@ -330,11 +381,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.map.undo })));
     expect((await stores.marks.list()).some((x) => x.countryCode === 'IT')).toBe(false);
 
+    await open('/trip/section/rt?s=budget');
     await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.spending}`) })),
-    );
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addExpense}` })),
+      fireEvent.press(await screen.findByRole('button', { name: m.trips.addExpense })),
     );
     await act(async () => fireEvent.changeText(screen.getByLabelText(m.trips.amount), '45,50'));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.save })));
@@ -359,11 +408,14 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       flights: [{ id: 'f', from: 'IST', to: 'NRT', date: '2027-04-01', flightNumber: 'TK52' }],
     });
     await open('/trip/cal');
-    // As on the web: the map is named after the route, and shows the first flight's distance.
+    // The route map opens from "Haritada gör", named after the route (as on the web).
+    await act(async () =>
+      fireEvent.press(await screen.findByRole('button', { name: m.trips.seeOnMap })),
+    );
     expect(
-      await screen.findByLabelText(m.trips.routeMap.replace('{route}', 'Japonya')),
+      first(screen.getAllByLabelText(m.trips.routeMap.replace('{route}', 'Japonya'))),
     ).toBeOnTheScreen();
-    expect(screen.getByText(/^IST → NRT · [\d.,]+ km$/)).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.listView })));
 
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: 'Tokyo baharı için seçenekler' })),
@@ -393,17 +445,16 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     });
     await open('/trip/cv');
     await screen.findByRole('header', { name: 'Avrupa 2026' });
-    // The cover: the route map, with back and ⋯ on it.
-    expect(
-      screen.getByLabelText(m.trips.routeMap.replace('{route}', 'Portekiz → İspanya')),
-    ).toBeOnTheScreen();
+    // The photo hero (2026-12-11 design), with back and ⋯ on it, and the places on it.
     expect(screen.getByRole('button', { name: m.trips.backToTrips })).toBeOnTheScreen();
-    // The first stop's card: how the traveller came, and the photo's credit as its licence asks.
-    expect(screen.getByRole('header', { name: '1 · Lizbon' })).toBeOnTheScreen();
-    expect(screen.getByText('✈ IST → LIS')).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: /^Foto: / })).toBeOnTheScreen();
-
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.mapView })));
+    expect(screen.getByText('Lizbon · Madrid')).toBeOnTheScreen();
+    // "Yolculuk": the flight and the stops in order.
+    expect(screen.getByRole('button', { name: /^IST → LIS/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Madrid/ })).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.trips.seeOnMap })));
+    expect(
+      first(screen.getAllByLabelText(m.trips.routeMap.replace('{route}', 'Portekiz → İspanya'))),
+    ).toBeOnTheScreen();
     const list = screen.getAllByRole('button', { name: m.trips.listView });
     await act(async () => fireEvent.press(list.at(-1) as never));
     expect(screen.getByRole('header', { name: 'Avrupa 2026' })).toBeOnTheScreen();
@@ -424,22 +475,25 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       title: 'Lizbon',
       stops: [{ id: 's', countryCode: 'PT', place: 'Lizbon' }],
     });
-    await open('/trip/pl');
-    const card = await screen.findByRole('button', { name: new RegExp(`^${m.trips.placesTitle}`) });
-    await act(async () => fireEvent.press(card));
-    await act(async () =>
-      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.lists.sections.see}`) })),
-    );
-    expect(screen.getByText(/Belém$/)).toBeOnTheScreen();
+    await open('/trip/section/pl?s=places');
+    // The country's list, shared with its page in Keşfet (2026-12-11 design).
+    expect(await screen.findByText('Portekiz listesiyle ortak')).toBeOnTheScreen();
+    expect(screen.getByText('1 öğe · 0 tamamlandı')).toBeOnTheScreen();
     // Ticked here, the same list as on the country page.
     await act(async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Belém' })));
     const saved = (await stores.lists.list()).find((l) => l.id === 'pt-see');
     expect(saved?.items[0]?.done).toBe(true);
-    // Added on the country page only, as on the web (owner, 2026-12-11): no add box here.
-    expect(screen.queryByRole('button', { name: `+ ${m.trips.placesAdd}` })).toBeNull();
-    expect(
-      screen.getByRole('link', { name: new RegExp(`^Portekiz listelerine ekle`) }),
-    ).toBeOnTheScreen();
+    // And added here too, without leaving the page (Stitch, approved 2026-12-11).
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: 'Portekiz listesine ekle' })),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.lists.kinds.eat })));
+    await act(async () =>
+      fireEvent.changeText(screen.getByLabelText('Portekiz listesine ekle'), 'Pastel de nata'),
+    );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.curated.add })));
+    const eat = (await stores.lists.list()).find((l) => l.countryCode === 'PT' && l.kind === 'eat');
+    expect(eat?.items.map((i) => i.name)).toContain('Pastel de nata');
   });
 
   it('shows the dated flights as boarding passes in Rezervasyonlar, as on the web', async () => {
@@ -461,12 +515,8 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
         },
       ],
     });
-    await open('/trip/bp');
-    await act(async () =>
-      fireEvent.press(
-        await screen.findByRole('button', { name: new RegExp(`^${m.reservations.title}`) }),
-      ),
-    );
+    await open('/trip/section/bp?s=bookings');
+    await screen.findByLabelText('IST → LIS, 09:20, 12:15, TK1759');
     expect(screen.getByLabelText('IST → LIS, 09:20, 12:15, TK1759')).toBeOnTheScreen();
   });
 
@@ -484,8 +534,7 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
 
   it('refuses a flight from an airport to itself, as on the web', async () => {
     await seed({ id: 'sa', title: 'Aynı', start: day(-20), end: day(-10), stops: [] });
-    await open('/trip/sa');
-    await screen.findByRole('header', { name: 'Aynı' });
+    await open('/trip/section/sa?s=route');
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.trips.addFlight}` })),
     );
@@ -512,13 +561,15 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
     });
     await open('/trip/mi');
     await screen.findByRole('header', { name: 'Balkanlar' });
-    expect(screen.getByText(m.trips.memoriesInvite)).toBeOnTheScreen();
-    // The second stop's tab: its memories are written in Bosna-Hersek.
-    await act(async () => fireEvent.press(screen.getByRole('tab', { name: /^2 · Bosna/ })));
-    expect(screen.getByRole('header', { name: /^2 · Bosna/ })).toBeOnTheScreen();
+    // The memories page (2026-12-11 layout): it invites one, and the country can be chosen.
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${m.trips.memories}`) })),
+    );
+    expect(await screen.findByText(m.trips.memoriesInvite)).toBeOnTheScreen();
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: `+ ${m.memories.add}` })),
     );
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: /Bosna/ })));
     await act(async () =>
       fireEvent.changeText(screen.getByLabelText(m.memories.text), 'Mostar köprüsü'),
     );
@@ -539,12 +590,8 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       end: day(6),
       stops: [{ id: 's', countryCode: 'JP' }],
     });
-    await open('/trip/dc');
-    await act(async () =>
-      fireEvent.press(
-        await screen.findByRole('button', { name: new RegExp(`^${m.documents.title}`) }),
-      ),
-    );
+    await open('/trip/section/dc?s=documents');
+    await screen.findByText(m.documents.pageTitle);
 
     picker.getDocumentAsync.mockResolvedValueOnce({
       canceled: false,
@@ -557,7 +604,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
         },
       ],
     });
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.documents.add })));
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.documents.add.replace(/^\+\s*/, '') })),
+    );
     await pressAlert(alert, m.documents.fromFiles);
     expect(
       await screen.findByRole('button', { name: 'e-Bilet TK 293.pdf belgesini aç' }),
@@ -590,7 +639,9 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
         },
       ],
     });
-    await act(async () => fireEvent.press(screen.getByRole('button', { name: m.documents.add })));
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: m.documents.add.replace(/^\+\s*/, '') })),
+    );
     await pressAlert(alert, m.documents.fromFiles);
     expect(await screen.findByText('“büyük.pdf” çok büyük: en fazla 10 MB.')).toBeOnTheScreen();
     alert.mockRestore();
@@ -605,11 +656,15 @@ describe('the trip page on the phone (Phase 6 step 5, part 1)', () => {
       stops: [{ id: 's', countryCode: 'JP' }],
       flights: [{ id: 'f', from: 'IST', to: 'NRT', date: day(2) }],
     });
+    // The overview's strip: the place and its local time; it opens the weather page.
     await open('/trip/wx');
-    const card = await screen.findByRole('button', {
-      name: new RegExp(`^${m.weather.title}, Tokyo \\d{2}:\\d{2}`),
-    });
-    await act(async () => fireEvent.press(card));
+    await act(async () =>
+      fireEvent.press(
+        await screen.findByRole('button', {
+          name: new RegExp(`^${m.weather.title}, Tokyo, \\d{2}:\\d{2}`),
+        }),
+      ),
+    );
     expect(await screen.findByText(m.weather.failed)).toBeOnTheScreen();
   });
 });
