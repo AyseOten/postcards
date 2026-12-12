@@ -322,6 +322,8 @@ export const tr = {
   },
   /** The user's own ratings of a country (Phase 2 spec §5.2). */
   ratings: {
+    community: 'Herkes {value} · {count} kişi',
+    communityNone: 'Herkesin puanları burada görünecek; henüz yeterli puan yok.',
     average: 'Ort. {value}',
     title: 'Senin puanların',
     hint: 'Bir damgaya dokun. Aynı damgaya tekrar dokunursan puan silinir.',

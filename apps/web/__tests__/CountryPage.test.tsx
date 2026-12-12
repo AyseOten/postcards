@@ -1,6 +1,17 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { CountryCode, CountryMark, CountryRating, Postcard } from '@postcards/core';
-import type { MarksRepository, PostcardsRepository, RatingsRepository } from '@postcards/data';
+import type {
+  CommunityScore,
+  CountryCode,
+  CountryMark,
+  CountryRating,
+  Postcard,
+} from '@postcards/core';
+import type {
+  CommunityRatingsRepository,
+  MarksRepository,
+  PostcardsRepository,
+  RatingsRepository,
+} from '@postcards/data';
 import { getMessages } from '@postcards/i18n';
 import { CountryPage } from '../components/explore/CountryPage';
 
@@ -35,9 +46,25 @@ function ratingsRepo(initial: CountryRating[] = []) {
   return repository;
 }
 
-async function open(marks: CountryMark[], ratings: CountryRating[] = []) {
+const communityRepo = (scores: CommunityScore[] | undefined): CommunityRatingsRepository => ({
+  forCountry: jest.fn(async () => scores),
+});
+
+async function open(
+  marks: CountryMark[],
+  ratings: CountryRating[] = [],
+  community: CommunityScore[] | undefined = undefined,
+) {
   const repos = { marks: marksRepo(marks), ratings: ratingsRepo(ratings) };
-  render(<CountryPage code="JP" name="Japonya" marks={repos.marks} ratings={repos.ratings} />);
+  render(
+    <CountryPage
+      code="JP"
+      name="Japonya"
+      marks={repos.marks}
+      ratings={repos.ratings}
+      community={communityRepo(community)}
+    />,
+  );
   await act(async () => {});
   return repos;
 }
@@ -83,6 +110,30 @@ describe('first-visit year (2026-12-08 design)', () => {
   it('is not asked on the country page; the map card, "Bu yıl" and trips set it', async () => {
     await open([mark('JP', 'visited')]);
     expect(screen.queryByRole('combobox', { name: m.detail.year })).not.toBeInTheDocument();
+  });
+});
+
+describe('community ratings (Phase 2 spec §6)', () => {
+  it("shows everyone's average under a category that has enough raters", async () => {
+    await open([mark('JP', 'visited')], [], [{ category: 'food', average: 4.8, raters: 1240 }]);
+    expect(screen.getByText('Herkes 4,8 · 1.240 kişi')).toBeInTheDocument();
+    expect(screen.queryByText(m.ratings.communityNone)).not.toBeInTheDocument();
+  });
+
+  it('shows it on a wishlist country too, where the user cannot rate yet', async () => {
+    await open([mark('JP', 'wishlist')], [], [{ category: 'food', average: 4, raters: 20 }]);
+    expect(screen.getByText('Herkes 4,0 · 20 kişi')).toBeInTheDocument();
+  });
+
+  it('says there are not enough ratings yet when no category has 20', async () => {
+    await open([mark('JP', 'visited')], [], []);
+    expect(screen.getByText(m.ratings.communityNone)).toBeInTheDocument();
+  });
+
+  it('shows no community line while offline', async () => {
+    await open([mark('JP', 'visited')], [], undefined);
+    expect(screen.queryByText(m.ratings.communityNone)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Herkes /)).not.toBeInTheDocument();
   });
 });
 

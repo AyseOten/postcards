@@ -2,10 +2,19 @@ import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { checkedMonth, money, useMarks, useMemories, useRatings, useTrips } from '@postcards/app';
+import {
+  checkedMonth,
+  money,
+  useCommunityRatings,
+  useMarks,
+  useMemories,
+  useRatings,
+  useTrips,
+} from '@postcards/app';
 import {
   averageScore,
   canRate,
+  communityScoreFor,
   convert,
   flagEmoji,
   getCuratedTips,
@@ -18,6 +27,7 @@ import {
   postcardsForCountry,
   RATING_CATEGORIES,
   RATING_SCORES,
+  type RatingCategory,
   SCHENGEN_VISA_STATS_SOURCE,
   tripOfMemory,
   visitYear,
@@ -33,7 +43,7 @@ import { Screen } from '../../src/Screen';
 import { useI18n } from '../../src/i18n';
 import { useMoney } from '../../src/money';
 import { photoSource } from '../../src/photos';
-import { stores } from '../../src/repositories';
+import { communityRatings, stores } from '../../src/repositories';
 import { useTheme } from '../../src/theme';
 import { Icon, type IconName } from '../../src/ui/Icon';
 
@@ -84,6 +94,7 @@ export default function CountryScreen() {
   const { colors } = theme;
   const { byCode, loaded, setStatus, remove } = useMarks(stores.marks);
   const { ratings, tap } = useRatings(stores.ratings);
+  const community = useCommunityRatings(communityRatings, code);
   const { memories } = useMemories(stores.postcards);
   const { trips } = useTrips(stores.trips, null);
   const { home, rates } = useMoney();
@@ -95,6 +106,19 @@ export default function CountryScreen() {
   const mark = byCode.get(code);
   const beenThere = canRate(mark);
   const rating = ratings.find((r) => r.countryCode === code);
+  /** "Herkes 4,8 · 1.240 kişi" for a category with enough raters (Phase 2 spec §6). */
+  const communityText = (category: RatingCategory) => {
+    const score = community && communityScoreFor(community, category);
+    return score
+      ? format(messages.ratings.community, {
+          value: score.average.toLocaleString(locale, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          }),
+          count: score.raters.toLocaleString(locale),
+        })
+      : undefined;
+  };
   const countryMemories = postcardsForCountry(memories, code);
   const forTurkey = locale === 'tr';
   const visa = forTurkey ? getVisaTip(code) : undefined;
@@ -440,9 +464,15 @@ export default function CountryScreen() {
             </Text>
           ) : null}
         </View>
+        {community?.length === 0 ? (
+          <Text style={[styles.small, { color: colors.textMuted }]}>
+            {messages.ratings.communityNone}
+          </Text>
+        ) : null}
         {beenThere ? (
           <>
             {shownCategories.map((category) => {
+              const everyone = communityText(category);
               const current = rating?.scores[category];
               const categoryName = messages.ratings.categories[category];
               return (
@@ -455,9 +485,12 @@ export default function CountryScreen() {
                       : format(messages.ratings.groupEmpty, { category: categoryName })
                   }
                 >
-                  <Text style={[styles.body, styles.grow, { color: colors.accentText }]}>
-                    {categoryName}
-                  </Text>
+                  <View style={styles.grow}>
+                    <Text style={[styles.body, { color: colors.accentText }]}>{categoryName}</Text>
+                    {everyone ? (
+                      <Text style={[styles.small, { color: colors.textMuted }]}>{everyone}</Text>
+                    ) : null}
+                  </View>
                   {RATING_SCORES.map((score) => {
                     const on = current === score;
                     return (
@@ -515,6 +548,20 @@ export default function CountryScreen() {
             </Text>
           </View>
         )}
+        {/* Not there yet: everyone's averages alone, only the categories that have one. */}
+        {!beenThere
+          ? RATING_CATEGORIES.map((category) => {
+              const everyone = communityText(category);
+              return everyone ? (
+                <View key={category} style={styles.ratingRow}>
+                  <Text style={[styles.body, styles.grow, { color: colors.accentText }]}>
+                    {messages.ratings.categories[category]}
+                  </Text>
+                  <Text style={[styles.small, { color: colors.textMuted }]}>{everyone}</Text>
+                </View>
+              ) : null;
+            })
+          : null}
       </View>
 
       {/* Anıların, written in trips (2026-12-10): each with its trip, opening it. */}

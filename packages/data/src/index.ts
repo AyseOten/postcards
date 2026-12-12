@@ -97,3 +97,9 @@ export {
   type SyncConflict,
   type SyncResult,
 } from './sync-engine';
+export {
+  COMMUNITY_FRESH_MS,
+  HttpCommunityRatingsRepository,
+  type CommunityRatingsRepository,
+  type JsonFetcher,
+} from './community-ratings-repository';

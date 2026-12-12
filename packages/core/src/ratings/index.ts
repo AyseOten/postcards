@@ -172,3 +172,4 @@ export function averageScore(rating: CountryRating | undefined): number | undefi
   if (values.length === 0) return undefined;
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
+export * from './community';

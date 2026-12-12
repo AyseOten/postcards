@@ -1,5 +1,7 @@
 import {
   createLocalRepositories,
+  HttpCommunityRatingsRepository,
+  type CommunityRatingsRepository,
   LocalPreferencesRepository,
   LocalRatesRepository,
   LocalWeatherRepository,
@@ -42,6 +44,9 @@ export const marksRepository: MarksRepository = stores.marks;
 export const postcardsRepository: PostcardsRepository = stores.postcards;
 /** The user's own country ratings (Phase 2 spec §5.2). */
 export const ratingsRepository: RatingsRepository = stores.ratings;
+/** Everyone's averages per country, from /api/community-ratings (Phase 2 spec §6). */
+export const communityRatingsRepository: CommunityRatingsRepository =
+  new HttpCommunityRatingsRepository();
 /** The user's lists and routes (Phase 2 spec §5.3). */
 export const listsRepository: ListsRepository = stores.lists;
 /** The user's trips, with stops, flights and spending (Phase 3 spec §4). */
