@@ -313,6 +313,8 @@ export const en: Messages = {
   },
   /** The user's own ratings of a country (Phase 2 spec §5.2). */
   ratings: {
+    community: 'Everyone {value} · {count} people',
+    communityNone: "Everyone's ratings will show here; not enough ratings yet.",
     average: 'Avg. {value}',
     title: 'Your ratings',
     hint: 'Tap a stamp. Tap the same stamp again to clear it.',

@@ -22,6 +22,7 @@ import {
 } from '@postcards/core';
 import type { CountryFacts } from '@postcards/core/facts';
 import type {
+  CommunityRatingsRepository,
   ListsRepository,
   MarksRepository,
   PostcardsRepository,
@@ -32,6 +33,7 @@ import { format } from '@postcards/i18n';
 import { track } from '../../lib/analytics';
 import { photoSrcSet } from '../../lib/country-photo';
 import {
+  communityRatingsRepository,
   listsRepository,
   marksRepository,
   postcardsRepository,
@@ -52,7 +54,7 @@ import { RatingsPanel } from './RatingsPanel';
 import { TipsPanel } from './TipsPanel';
 import { useLists } from '@postcards/app';
 import { newId, useMemories, useTrips } from '@postcards/app';
-import { useRatings } from '@postcards/app';
+import { useCommunityRatings, useRatings } from '@postcards/app';
 
 /** The EU Delegation to Türkiye on the visa cascade for Turkish citizens (15 July 2025). */
 const CASCADE_INFO_URL =
@@ -67,6 +69,7 @@ interface CountryPageProps {
   facts?: CountryFacts;
   marks?: MarksRepository;
   ratings?: RatingsRepository;
+  community?: CommunityRatingsRepository;
   lists?: ListsRepository;
   postcards?: PostcardsRepository;
   trips?: TripsRepository;
@@ -82,6 +85,7 @@ export function CountryPage({
   facts = {},
   marks: marksRepo = marksRepository,
   ratings: ratingsRepo = ratingsRepository,
+  community: communityRepo = communityRatingsRepository,
   lists: listsRepo = listsRepository,
   postcards: postcardsRepo = postcardsRepository,
   trips: tripsRepo = tripsRepository,
@@ -90,6 +94,7 @@ export function CountryPage({
   const locale = useLocale();
   const { byCode, loaded, setStatus, remove } = useMarks(marksRepo);
   const { ratings, loaded: ratingsLoaded, tap } = useRatings(ratingsRepo);
+  const community = useCommunityRatings(communityRepo, code);
   const { lists, loaded: listsLoaded, save, remove: removeList } = useLists(listsRepo);
   const memories = useMemories(postcardsRepo);
   const countryMemories = postcardsForCountry(memories.memories, code);
@@ -260,6 +265,7 @@ export function CountryPage({
         <RatingsPanel
           rating={beenThere ? rating : undefined}
           canRate={beenThere}
+          community={community}
           onTap={async (category, score) => {
             const setting = rating?.scores[category] !== score;
             const ok = await tap(code, category, score);

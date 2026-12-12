@@ -3,7 +3,9 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import {
   averageScore,
+  communityScoreFor,
   RATING_CATEGORIES,
+  type CommunityScore,
   RATING_SCORES,
   type CountryRating,
   type RatingCategory,
@@ -36,6 +38,11 @@ interface RatingsPanelProps {
   /** False for wishlist and unmarked countries: the categories are shown, but greyed out. */
   canRate: boolean;
   onTap: (category: RatingCategory, score: RatingScore) => Promise<boolean>;
+  /**
+   * Everyone's averages (Phase 2 spec §6): a line under each category that has enough raters.
+   * Undefined while loading or offline: no community line at all.
+   */
+  community?: readonly CommunityScore[];
 }
 
 /**
@@ -43,7 +50,7 @@ interface RatingsPanelProps {
  * One tap sets a score; tapping the current score clears it. Each category is a radio group
  * for screen readers and keyboards (arrow keys move and choose, like any radio group).
  */
-export function RatingsPanel({ rating, canRate, onTap }: RatingsPanelProps) {
+export function RatingsPanel({ rating, canRate, onTap, community }: RatingsPanelProps) {
   const messages = useMessages();
   const titleId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -86,12 +93,17 @@ export function RatingsPanel({ rating, canRate, onTap }: RatingsPanelProps) {
         </p>
       )}
 
+      {community?.length === 0 && (
+        <p className={styles.communityNone}>{messages.ratings.communityNone}</p>
+      )}
+
       <ul className={styles.rows}>
         {shown.map((category) => (
           <li key={category}>
             <CategoryRow
               category={category}
               score={scores[category]}
+              community={community && communityScoreFor(community, category)}
               disabled={!canRate}
               onTap={(score) => void tap(category, score)}
             />
@@ -118,15 +130,18 @@ export function RatingsPanel({ rating, canRate, onTap }: RatingsPanelProps) {
 function CategoryRow({
   category,
   score,
+  community,
   disabled,
   onTap,
 }: {
   category: RatingCategory;
   score: RatingScore | undefined;
+  community: CommunityScore | undefined;
   disabled: boolean;
   onTap: (score: RatingScore) => void;
 }) {
   const messages = useMessages();
+  const locale = useLocale();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const name = messages.ratings.categories[category];
   // Roving focus: the chosen score is the tab stop, or the first one when nothing is chosen.
@@ -152,11 +167,24 @@ function CategoryRow({
 
   return (
     <div className={styles.row} data-ink={INK[category]}>
-      <span className={styles.label} aria-hidden="true">
-        <span className={styles.icon}>
-          <RatingIcon category={category} />
+      <span className={styles.labelColumn}>
+        <span className={styles.label} aria-hidden="true">
+          <span className={styles.icon}>
+            <RatingIcon category={category} />
+          </span>
+          {name}
         </span>
-        {name}
+        {community && (
+          <span className={styles.community}>
+            {format(messages.ratings.community, {
+              value: community.average.toLocaleString(locale, {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              }),
+              count: community.raters.toLocaleString(locale),
+            })}
+          </span>
+        )}
       </span>
       <div
         className={styles.scores}

@@ -1,11 +1,13 @@
 import { Storage } from 'expo-sqlite/kv-store';
 import {
   createLocalRepositories,
+  HttpCommunityRatingsRepository,
   LocalPreferencesRepository,
   LocalRatesRepository,
   LocalWeatherRepository,
   syncStoreStorage,
 } from '@postcards/data';
+import { apiUrl } from './api';
 import { PhoneDocumentsRepository } from './documents';
 
 /**
@@ -26,3 +28,8 @@ export const weather = new LocalWeatherRepository(() => storage);
 
 /** Trip documents in the app's own folder, on this phone only (spec 3.5 §5.4). */
 export const documents = new PhoneDocumentsRepository(() => storage);
+
+/** Everyone's averages per country, from the web's route (Phase 2 spec §6). */
+export const communityRatings = new HttpCommunityRatingsRepository((code) =>
+  apiUrl(`/api/community-ratings?country=${encodeURIComponent(code)}`),
+);

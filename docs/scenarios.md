@@ -104,6 +104,7 @@ Web ile telefonun birebir listesi: `docs/parity/mobile-web.md`.
 | Kaç kez gidildi | (Henüz yok; pul detayına ve ülke sayfasına "N seyahat · M anı" eklenecek. Seyahati yoksa "Henüz seyahat yok".) |
 | Listeler | Alınacaklar, Yenecekler, Gezilecekler, Rota fikirleri; Instagram açıklamasından madde ayıklama. |
 | Rota fikri | Tek adımda seyahate dönüşür; fikir ülke sayfasında kalır. |
+| Herkesin puanları | Her başlığın altında "Herkes 4,8 · 1.240 kişi". O başlıkta en az 20 kişi yoksa satır görünmez; hiçbir başlıkta yoksa bir kez "henüz yeterli puan yok". İnternet yoksa hiçbir şey görünmez. İstiyorum ya da işaretsiz ülkede de görünür (telefonda yalnızca ortalaması olan başlıklar). Hesabı olan, 7 günden eski, ülkeyi Gittim/Yaşadım işaretlemiş kişiler sayılır; uçlardaki %10 atılır; her şeye aynı puanı verenler ve 10 dakikada 15 ülke puanlayanlar sayılmaz. Kimin ne verdiği görünmez (ADR 0037). Telefonda giriş gelene kadar telefondan verilen puanlar sayılmaz. |
 
 ## Pasaport
 

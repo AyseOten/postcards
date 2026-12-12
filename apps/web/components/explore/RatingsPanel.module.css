@@ -103,6 +103,26 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* Name, and under it everyone's average (Phase 2 spec §6). */
+.labelColumn {
+  display: grid;
+  gap: 2px;
+}
+
+.community {
+  padding-inline-start: calc(2rem + var(--space-sm));
+  color: var(--color-text-muted);
+  font-size: var(--text-label-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.communityNone {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label-md-font-size);
+  line-height: var(--text-label-md-line-height);
+}
+
 .icon {
   display: grid;
   flex-shrink: 0;
