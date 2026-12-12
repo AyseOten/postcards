@@ -19,7 +19,9 @@ import { useTheme } from '../theme';
 import { StatusIcon } from '../StatusIcon';
 import { useStatusNames } from './useMarking';
 import { storage } from '../repositories';
+import { Icon } from '../ui/Icon';
 import { WorldMap, type MapGesture, type WorldMapHandle } from './WorldMap';
+import { GlobeMap, type GlobeGesture, type GlobeMapHandle } from './GlobeMap';
 
 /** Thin, so the map gets the room (2026-12-10: "haritaya çok yer kalması gerek"). */
 /** Set once the map's first-visit tip was closed or a country was chosen. */
@@ -55,7 +57,14 @@ interface Props {
   gesture: MapGesture;
   /** The list's status filter: only these countries are coloured on the map. */
   only?: MarkStatus;
+  /** "Düz" or "Küre" (2026-12-11), kept by the page. */
+  mode: MapMode;
+  onMode: (mode: MapMode) => void;
+  globeRef: RefObject<GlobeMapHandle | null>;
+  globeGesture: GlobeGesture;
 }
+
+export type MapMode = 'flat' | 'globe';
 
 /**
  * The map card of the Harita tab (the owner's Stitch design for mobile): the map with zoom
@@ -73,6 +82,10 @@ export function MapCard({
   mapRef: map,
   gesture,
   only,
+  mode,
+  onMode,
+  globeRef,
+  globeGesture,
 }: Props) {
   const { messages, locale } = useI18n();
   const theme = useTheme();
@@ -132,31 +145,78 @@ export function MapCard({
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={[styles.map, { height: mapHeight, backgroundColor: colors.mapOcean }]}>
-        <WorldMap
-          ref={map}
-          gesture={gesture}
-          theme={theme}
-          byCode={byCode}
-          selected={selected}
-          beenOnly={beenOnly}
-          only={only}
-          onSelect={(code) => {
-            // The first-step banner goes as soon as the map is touched (2026-12-11, the owner).
-            setTouched(true);
-            if (tip) closeTip();
-            onSelect(code);
-          }}
-          label={messages.map.label}
-          // The card's inner width: the page margins and the card padding on each side.
-          initialSize={{
-            width: width - 2 * (nativeSpacing.marginMobile + CARD_PADDING),
-            height: mapHeight,
-          }}
-        />
+        {mode === 'globe' ? (
+          <GlobeMap
+            ref={globeRef}
+            gesture={globeGesture}
+            theme={theme}
+            byCode={byCode}
+            selected={selected}
+            beenOnly={beenOnly}
+            {...(only ? { only } : {})}
+            label={messages.map.globeLabel}
+            initialSize={{
+              width: width - 2 * (nativeSpacing.marginMobile + CARD_PADDING),
+              height: mapHeight,
+            }}
+          />
+        ) : (
+          <WorldMap
+            ref={map}
+            gesture={gesture}
+            theme={theme}
+            byCode={byCode}
+            selected={selected}
+            beenOnly={beenOnly}
+            only={only}
+            onSelect={(code) => {
+              // The first-step banner goes as soon as the map is touched (2026-12-11, the owner).
+              setTouched(true);
+              if (tip) closeTip();
+              onSelect(code);
+            }}
+            label={messages.map.label}
+            // The card's inner width: the page margins and the card padding on each side.
+            initialSize={{
+              width: width - 2 * (nativeSpacing.marginMobile + CARD_PADDING),
+              height: mapHeight,
+            }}
+          />
+        )}
         <View style={[styles.zoomGroup, { backgroundColor: colors.surface }]}>
-          {button(messages.map.zoomIn, '+', () => map.current?.zoomIn())}
-          {button(messages.map.zoomOut, '−', () => map.current?.zoomOut())}
-          {button(messages.map.zoomReset, '⌂', () => map.current?.reset())}
+          {/* The globe only turns (owner, 2026-12-11): it keeps just "Başa dön". */}
+          {mode === 'flat' ? (
+            <>
+              {button(messages.map.zoomIn, '+', () => map.current?.zoomIn())}
+              {button(messages.map.zoomOut, '−', () => map.current?.zoomOut())}
+            </>
+          ) : null}
+          {button(messages.map.zoomReset, '⌂', () =>
+            mode === 'globe' ? globeRef.current?.reset() : map.current?.reset(),
+          )}
+        </View>
+        {/* "Düz | Küre", as on the web (2026-12-11). */}
+        <View
+          style={[styles.modes, { backgroundColor: colors.surface }]}
+          accessibilityRole="radiogroup"
+        >
+          {(['flat', 'globe'] as const).map((m) => {
+            const on = m === mode;
+            return (
+              <Pressable
+                key={m}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                onPress={() => onMode(m)}
+                hitSlop={4}
+                style={[styles.mode, on ? { backgroundColor: colors.primary } : null]}
+              >
+                <Text style={[styles.small, { color: on ? colors.onPrimary : colors.text }]}>
+                  {m === 'flat' ? messages.map.viewFlat : messages.map.viewGlobe}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
         {/* First visit only: how the map works, then never again (2026-12-10, like an intro). */}
         {byCode.size === 0 && !touched ? (
@@ -176,25 +236,6 @@ export function MapCard({
             </Pressable>
           </View>
         ) : null}
-        {/* "Sadece gezdiklerim" as a small switch on the map, not a row of its own. */}
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: beenOnly }}
-          accessibilityLabel={messages.map.beenOnly}
-          onPress={() => setBeenOnly((v) => !v)}
-          hitSlop={nativeSpacing.sm}
-          style={[styles.beenOnly, { backgroundColor: beenOnly ? colors.primary : colors.surface }]}
-        >
-          <View
-            style={[
-              styles.swatch,
-              { backgroundColor: beenOnly ? colors.onPrimary : theme.status.visited.mapFill },
-            ]}
-          />
-          <Text style={[styles.small, { color: beenOnly ? colors.onPrimary : colors.text }]}>
-            {messages.map.beenOnly}
-          </Text>
-        </Pressable>
         <View
           style={[styles.legend, { backgroundColor: colors.surface }]}
           accessibilityLabel={messages.map.legend}
@@ -209,6 +250,28 @@ export function MapCard({
           ))}
         </View>
       </View>
+
+      {/* "Sadece gördüklerim" as a checkbox under the map (owner, 2026-12-11: on the map it
+          looked like a legend). */}
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: beenOnly }}
+        accessibilityLabel={messages.map.beenOnly}
+        onPress={() => setBeenOnly((v) => !v)}
+        style={styles.beenOnly}
+      >
+        <View
+          style={[
+            styles.box,
+            beenOnly
+              ? { backgroundColor: colors.primary, borderColor: colors.primary }
+              : { borderColor: colors.controlBorder },
+          ]}
+        >
+          {beenOnly ? <Icon name="check" size={14} color={colors.onPrimary} /> : null}
+        </View>
+        <Text style={[styles.small, { color: colors.text }]}>{messages.map.beenOnly}</Text>
+      </Pressable>
 
       {selected && shape ? (
         <View style={[styles.selection, { backgroundColor: colors.background }]}>
@@ -431,15 +494,34 @@ const styles = StyleSheet.create({
     minHeight: nativeMinTapSize - nativeSpacing.sm,
     justifyContent: 'center',
   },
-  beenOnly: {
+  modes: {
     position: 'absolute',
-    top: nativeSpacing.sm,
-    start: nativeSpacing.sm,
+    bottom: nativeSpacing.sm,
+    end: nativeSpacing.sm,
+    flexDirection: 'row',
+    padding: 3,
+    gap: 2,
+    borderRadius: nativeRadii.full,
+  },
+  mode: {
+    minHeight: 28,
+    justifyContent: 'center',
+    paddingHorizontal: nativeSpacing.sm + nativeSpacing.xs / 2,
+    borderRadius: nativeRadii.full,
+  },
+  beenOnly: {
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: nativeSpacing.xs,
-    borderRadius: nativeRadii.full,
+    gap: nativeSpacing.sm,
     paddingHorizontal: nativeSpacing.sm,
-    paddingVertical: nativeSpacing.xs,
+  },
+  box: {
+    width: 20,
+    height: 20,
+    borderRadius: nativeRadii.sm + 2,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

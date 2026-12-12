@@ -1,9 +1,15 @@
-import { Children, useContext, type ComponentRef, type ReactNode, type Ref } from 'react';
+import {
+  Children,
+  useContext,
+  type ComponentProps,
+  type ComponentRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 import { nativeSpacing } from '@postcards/tokens';
-import type { MapGesture } from './map/WorldMap';
 import { useTheme } from './theme';
 
 /**
@@ -19,7 +25,7 @@ export function Screen({
   children?: ReactNode;
   ref?: Ref<ComponentRef<typeof ScrollView>>;
   /** A gesture inside the page that wins over scrolling (the map's fingers). */
-  waitFor?: MapGesture['gesture'];
+  waitFor?: ComponentProps<typeof ScrollView>['requireToFail'];
   /**
    * The first child stays at the top while the page scrolls: the sub-pages' "‹ Geri" header, so
    * going back never needs a scroll to the top (owner, 2026-12-11; sticky in the Stitch design).

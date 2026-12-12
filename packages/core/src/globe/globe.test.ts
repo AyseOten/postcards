@@ -80,4 +80,13 @@ describe('globe name labels (SPEC.md §5.1)', () => {
     expect(near).toBeGreaterThan(0);
     expect(zoomed).toBeCloseTo(near * 3, -1);
   });
+
+  it('draws a lighter frame while turning, with the same places (2026-12-11)', () => {
+    const view = { centre: { lon: 35, lat: 39 }, zoom: 1, width: 360, height: 360 };
+    const full = projectGlobe(view);
+    const quick = projectGlobe(view, { quick: true });
+    expect(quick.shapes.map((s) => s.code).sort()).toEqual(full.shapes.map((s) => s.code).sort());
+    const size = (f: typeof full) => f.shapes.reduce((n, s) => n + s.d.length, 0);
+    expect(size(quick)).toBeLessThan(size(full) * 0.6);
+  });
 });

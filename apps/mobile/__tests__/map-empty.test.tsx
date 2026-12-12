@@ -5,6 +5,7 @@ import { getMessages } from '@postcards/i18n';
 import { I18nProvider } from '../src/i18n';
 import { MapCard } from '../src/map/MapCard';
 import { useMapGesture, type WorldMapHandle } from '../src/map/WorldMap';
+import { useGlobeGesture, type GlobeMapHandle } from '../src/map/GlobeMap';
 
 jest.mock('expo-sqlite/kv-store', () => ({
   // Nothing stored: the first-visit tip has not been seen either.
@@ -15,6 +16,7 @@ const m = getMessages('tr');
 
 function Card() {
   const gesture = useMapGesture();
+  const globeGesture = useGlobeGesture();
   return (
     <MapCard
       byCode={new Map()}
@@ -24,6 +26,10 @@ function Card() {
       saveFailed={false}
       mapRef={createRef<WorldMapHandle>()}
       gesture={gesture}
+      mode="flat"
+      onMode={() => undefined}
+      globeRef={createRef<GlobeMapHandle>()}
+      globeGesture={globeGesture}
     />
   );
 }

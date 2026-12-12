@@ -10,7 +10,26 @@ import { ThisYear } from '../../src/map/ThisYear';
 import { TravelStats } from '../../src/map/TravelStats';
 import { useMarking } from '../../src/map/useMarking';
 import { useMapGesture, type WorldMapHandle } from '../../src/map/WorldMap';
-import { stores } from '../../src/repositories';
+import { useGlobeGesture, type GlobeMapHandle } from '../../src/map/GlobeMap';
+import type { MapMode } from '../../src/map/MapCard';
+import { storage, stores } from '../../src/repositories';
+
+/** "Düz" or "Küre", remembered on this phone (2026-12-11). */
+const MODE_KEY = 'postcards.mapMode.v1';
+function readMode(): MapMode {
+  try {
+    return storage.getItem(MODE_KEY) === 'globe' ? 'globe' : 'flat';
+  } catch {
+    return 'flat';
+  }
+}
+function saveMode(mode: MapMode) {
+  try {
+    storage.setItem(MODE_KEY, mode);
+  } catch {
+    // Storage blocked: the choice lasts this session.
+  }
+}
 
 const LABELS = new Map(getMapLabels().map((l) => [l.code, l]));
 
@@ -28,13 +47,21 @@ export default function MapTab() {
   const [filter, setFilter] = useState<Filter>('all');
   const map = useRef<WorldMapHandle>(null);
   const gesture = useMapGesture();
+  const globe = useRef<GlobeMapHandle>(null);
+  const globeGesture = useGlobeGesture();
+  const [mode, setMode] = useState<MapMode>(readMode);
+  const changeMode = (next: MapMode) => {
+    setMode(next);
+    saveMode(next);
+  };
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
 
   /** From the list: select the country, show it on the map, and scroll up to the map. */
   const selectFromList = (code: CountryCode) => {
     setSelected(code);
     const label = LABELS.get(code);
-    if (label) {
+    if (mode === 'globe') globe.current?.turnTo(code);
+    else if (label) {
       const w = Math.max(label.width, 2);
       map.current?.focus({ x: label.x - w / 2, y: label.y - w * 0.35, width: w, height: w * 0.7 });
     }
@@ -43,9 +70,13 @@ export default function MapTab() {
 
   return (
     <View style={styles.page}>
-      <Screen ref={page} waitFor={gesture.gesture}>
+      <Screen ref={page} waitFor={[gesture.gesture, globeGesture.gesture]}>
         <TravelStats marks={marks} />
         <MapCard
+          mode={mode}
+          onMode={changeMode}
+          globeRef={globe}
+          globeGesture={globeGesture}
           byCode={byCode}
           selected={selected}
           onSelect={setSelected}

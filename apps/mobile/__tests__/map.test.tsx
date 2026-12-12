@@ -251,9 +251,20 @@ describe('Harita tab on the phone (Phase 6 spec §8 step 3)', () => {
     expect(fill('DE')).not.toEqual(land);
   });
 
-  it('switches "Sadece gezdiklerim" from the small chip on the map', async () => {
+  it('turns to a globe with "Küre": it only turns, no zoom buttons (2026-12-11)', async () => {
     await show();
-    const chip = screen.getByRole('switch', { name: m.map.beenOnly });
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: m.map.viewGlobe })));
+    expect(screen.getByTestId('globe')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: m.map.zoomIn })).toBeNull();
+    expect(screen.getByRole('button', { name: m.map.zoomReset })).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByRole('radio', { name: m.map.viewFlat })));
+    expect(screen.queryByTestId('globe')).toBeNull();
+    expect(screen.getByRole('button', { name: m.map.zoomIn })).toBeOnTheScreen();
+  }, 15_000);
+
+  it('ticks "Sadece gördüklerim" in the checkbox under the map (2026-12-11)', async () => {
+    await show();
+    const chip = screen.getByRole('checkbox', { name: m.map.beenOnly });
     expect(screen.getByText(m.status.wishlistShort)).toBeOnTheScreen();
     await act(async () => fireEvent.press(chip));
     expect(chip.props.accessibilityState).toEqual({ checked: true });
